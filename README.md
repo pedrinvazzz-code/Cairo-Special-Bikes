@@ -139,6 +139,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Correção de registros com concorrência otimista:** a tela envia o registro como o viu e como quer que fique, e o servidor só grava se a planilha ainda estiver como a pessoa viu. Toda alteração vai para uma aba de histórico, com quem, quando, o valor antes e o depois.
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
 - **Desfazer logo depois de gravar:** o servidor só desfaz se o registro ainda estiver como acabou de ser gravado; depois disso, o caminho é a correção.
+- **Painel:** as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Modo escuro** seguindo o tema do celular, esqueleto de carregamento e ícone próprio na tela inicial.
 
@@ -199,7 +200,7 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 |---|---|---|
 | Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
-| App (`appsscript/teste_formulario.js`) | 46 casos contra uma planilha falsa em memória: correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico | `node appsscript/teste_formulario.js` |
+| App (`appsscript/teste_formulario.js`) | 55 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico | `node appsscript/teste_formulario.js` |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
 
@@ -255,6 +256,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v3.4** | dez/2026 | Painel do Power BI dentro do app, em quatro páginas; app com a identidade visual da loja (Bebas Neue, preto, prata e vermelho); valores digitados como texto lidos como no pipeline; 55 testes do app |
 | **v3.3** | out/2026 | Revisão dos parados com conferência registrada; desfazer entrada e saída; resumo do mês; atualização automática; modo escuro; esqueleto de carregamento; ícone na tela inicial; rodada de QA com 16 bugs corrigidos; 46 testes do app |
 | **v3.2** | set/2026 | App redesenhado; busca nos seletores; aba Estoque; ficha do proprietário; correção de registros com concorrência otimista e trilha de auditoria; conta conectada visível; 14 testes do app |
 | **v3.1** | set/2026 | Correção de dois bugs de parser (milhar sem centavos, data ISO); view de vendas fechada para a chave pública; grants movidos para o `views.sql`; privilégios padrão fechados |

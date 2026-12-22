@@ -16,7 +16,7 @@ function aplicarTema(t) {
   document.documentElement.classList.toggle('escuro', t === 'escuro');
   document.documentElement.style.colorScheme = t === 'escuro' ? 'dark' : 'light';
   var metas = document.querySelectorAll('meta[name="theme-color"]');
-  for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute('media'); metas[i].content = t === 'escuro' ? '#141416' : '#FFFFFF'; }
+  for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute('media'); metas[i].content = t === 'escuro' ? '#121212' : '#F3F3F2'; }
 }
 aplicarTema(TEMA_SALVO || temaDoSistema());
 if (window.matchMedia) {
@@ -27,7 +27,7 @@ if (window.matchMedia) {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   /* Linguagem visual inspirada na tela de verificação da Delphi (refero.design):
      fundo claro, campos em cinza suave, cantos arredondados, botões em pílula
@@ -709,6 +709,266 @@ if (window.matchMedia) {
   html.escuro .veu { background: rgba(0,0,0,.55); }
   html.escuro .avatar { box-shadow: 0 0 0 6px rgba(255,198,173,.12), 0 8px 22px rgba(0,0,0,.4); }
   @media (prefers-reduced-motion: reduce) { .entrar, .rev-cartao { animation: none; } }
+
+  /* ================================================================ marca */
+  /* Mesma identidade da loja nova: preto, vermelho e prata do logo, títulos em
+     Bebas Neue e texto em Archivo. Cinzas neutros, sem o tom quente de antes. */
+  :root {
+    --carbono: #141414;  --tinta: #141414;  --grafite: #555555;  --fraco: #6E6E6E;
+    --fundo:   #F3F3F2;  --papel: #FFFFFF;  --folha:   #FFFFFF;  --heroi: #121212;
+    --campo:   #EFEFEE;  --campo2: #E4E4E3; --linha:   #E5E5E4;  --risco: #CFCFCE;
+    --vermelho: #D22630; --vermelho-tx: #BE1E28; --rosado: #F7ECEC; --topo: rgba(243,243,242,.92);
+    --barra: rgba(243,243,242,.97); --barra0: rgba(243,243,242,0);
+    --prata: #8A8A8A;    --sobre-prata: #141414; --trilha: #E9E9E8;
+    --f1: #E8959A; --f2: #D22630; --f3: #7A1119;
+    --r-card: 6px; --r-campo: 6px;
+    --sombra: none;
+    --titulo: 'Bebas Neue', 'Archivo Narrow', Impact, sans-serif;
+  }
+  html.escuro {
+    --carbono: #F1F1F1;  --sobre-carbono: #141414; --tinta: #F1F1F1; --grafite: #B4B4B4; --fraco: #8F8F8F;
+    --fundo:   #121212;  --papel: #1C1C1C;  --folha: #1C1C1C;  --heroi: #1C1C1C;
+    --campo:   #262626;  --campo2: #333333; --linha: #2B2B2B;  --risco: #3D3D3D;
+    --vermelho: #DB323C; --vermelho-tx: #FF7A80; --rosado: #2B1A1B; --topo: rgba(18,18,18,.92);
+    --barra: rgba(18,18,18,.97); --barra0: rgba(18,18,18,0);
+    --prata: #8C8C8C;    --sobre-prata: #141414; --trilha: #2C2C2C;
+    --f1: #F2A3A7; --f2: #DB434B; --f3: #A32833;
+    --sombra: none;
+  }
+  html { scroll-padding-top: 80px; }
+  body { font-family: Archivo, system-ui, -apple-system, sans-serif; background: var(--fundo); letter-spacing: 0; }
+  body::before { display: none; }
+
+  /* o logo rola com a página; só as abas ficam presas no topo */
+  .topo { top: -76px; background: var(--topo); }
+  .topo .dentro { padding: 14px 16px 10px 16px; }
+  .topo img { width: 132px; margin: -20px auto -4px auto; }
+  .conta, .tema { top: 12px; }
+  .conta { right: 16px; color: var(--tinta); background: var(--papel); border: none; box-shadow: none; }
+  .conta.sem { color: var(--fraco); background: var(--papel); }
+  .tema { left: 16px; background: var(--papel); box-shadow: none; }
+  main { padding-left: 16px; padding-right: 16px; }
+
+  /* cinco abas: ícone em cima do nome, sempre visível, também na tela estreita */
+  .abas { gap: 2px; padding: 3px; background: var(--papel); border-radius: 8px; }
+  .abas button { height: 52px; flex-direction: column; gap: 4px; padding: 0; font-size: 11.5px; line-height: 1; border-radius: 6px; color: var(--grafite); }
+  .abas button svg { display: block; width: 19px; height: 19px; }
+  .abas button[aria-selected="true"], html.escuro .abas button[aria-selected="true"] { background: var(--vermelho); color: #FFF; box-shadow: none; }
+  .abas button[aria-selected="true"] svg { color: #FFF; }
+  @media (max-width: 400px) { .abas button svg { display: block; } }
+  @media (max-width: 360px) { .abas button { font-size: 10.5px; } }
+
+  /* títulos da marca, em todas as telas */
+  .titulo h2, .vazio h2, .sucesso h2, .ficha-topo h2, .rev-fim h3 {
+    font-family: var(--titulo); font-weight: 400; letter-spacing: .02em; color: var(--tinta); line-height: 1.1;
+  }
+  .titulo h2 { font-size: 23px; } .vazio h2 { font-size: 30px; }
+  .sucesso h2 { font-size: 34px; } .ficha-topo h2 { font-size: 32px; }
+  .folha .cab h3 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+  .mes h4, .idades h4 { font-size: 15.5px; font-weight: 650; color: var(--tinta); }
+  .num { font-size: 13px; color: var(--sobre-carbono); background: var(--carbono); }
+
+  /* campos: brancos sobre o fundo cinza, cinza dentro das folhas brancas */
+  main input, main select, main textarea, main .campoBusca { background-color: var(--papel); }
+  main .segmento, main .chips button, main .atualizado button, main .maisItens { background-color: var(--papel); }
+  main .segmento button[aria-pressed="true"] { background: var(--carbono); color: var(--sobre-carbono); }
+  main .chips button[aria-pressed="true"] { background: var(--carbono); }
+  .tiles button, .stat, .idades, .mes, .reg, .dono-chip, .rev-cartao, .sugestoes button { border-color: transparent; }
+  .tiles button[aria-pressed="true"] { border-color: var(--vermelho); box-shadow: 0 0 0 1px var(--vermelho); }
+  .tiles button[aria-pressed="true"]::after { background-color: var(--vermelho); }
+  .enviar { box-shadow: none; background: var(--vermelho); color: #FFF; height: 54px; border-radius: 6px; font-size: 16px; }
+  .denovo, .acoes button, .acoes a { border-radius: 6px; }
+  .barra { background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); }
+  .faixa .preench { background: var(--prata); } .faixa .trilho { background: var(--trilha); }
+  .faixa .nome { font-size: 13.5px; }
+  /* números grandes na fonte da marca; nada de brilho nem desenho de fundo */
+  .heroi b, .stat b, .mes b, .ficha-stats b { font-family: var(--titulo); font-weight: 400; letter-spacing: .01em; line-height: 1; }
+  .heroi { box-shadow: none; } html.escuro .heroi { border: none; } .heroi::after, .heroi .arte { display: none; }
+  .heroi b { font-size: 50px; margin: 6px 0 8px 0; } .stat b { font-size: 34px; margin: 6px 0 4px 0; }
+  .stat > span:first-child svg { display: none; }
+  .faixa .trilho, .faixa .preench { border-radius: 0; }
+  .chips button, .atualizado button { border-radius: 6px; }
+  .selo-dias, .selo-dias.critico, .selo-dias.atencao, .selo-dias.vendido,
+  html.escuro .selo-dias.critico, html.escuro .selo-dias.atencao, html.escuro .selo-dias.vendido { padding: 0; font-weight: 600; background: none; border: none; }
+  .selo-dias.critico, html.escuro .selo-dias.critico { color: var(--vermelho-tx); } .selo-dias svg { display: none; }
+  /* conversa e folhas: mesmos cantos do resto, sem a risca decorativa */
+  .estrada { display: none; }
+  .sugestoes button { border-radius: 6px; box-shadow: none; }
+  .linhaChat, .linhaChat input { border-radius: 8px; } .linhaChat button { border-radius: 6px; }
+  .folha { border-radius: 10px 10px 0 0; } html.escuro .folha { --campo: #282828; --campo2: #333333; }
+  .reg, .ficha-stats div, .segmento button, .toast, .conta-dica, .dono-chip, .rev-nota, .desfazer, .maisItens, .atualizado button { border-radius: 6px; }
+  .segmento { border-radius: 8px; } .fala .texto { border-radius: 10px 10px 10px 2px; } .fala.eu .texto { border-radius: 10px 10px 2px 10px; }
+  .vazio { padding-top: 12px; text-align: left; } .vazio .marca, .vazio .arte, .vazio > svg { display: none; } .vazio p { margin-left: 0; max-width: 34ch; }
+  .avatar, .link-dono .mini, .dono-chip .mini { color: var(--tinta); background: var(--campo); border-radius: 6px; box-shadow: none; }
+  html.escuro .avatar { box-shadow: none; }
+  .ficha-topo .arte, .semResultado .arte { display: none; }
+  .ficha-stats b { font-size: 30px; margin-bottom: 4px; }
+  .stat.alerta b, .stat .revisar, .opcao.criar, .mudou label::after, .dica .menos { color: var(--vermelho-tx); }
+  .linhaChat { border-color: transparent; } main .linhaChat input { background: transparent; }
+  .selo { box-shadow: none; background: var(--vermelho); color: #FFF; }
+  mark { background: rgba(210,38,48,.18); } html.escuro mark { background: rgba(219,50,60,.42); }
+
+  /* =============================================================== painel */
+  .pag { display: flex; justify-content: space-between; gap: 4px; margin: -4px 0 0 0; border-bottom: 1px solid var(--linha); }
+  .pag button {
+    position: relative; padding: 10px 2px 12px 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco);
+    background: none; border: none; cursor: pointer; white-space: nowrap; transition: color .2s;
+  }
+  .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+                       background: var(--vermelho); transform: scaleX(0); transition: transform .22s ease-out; }
+  .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 650; }
+  .pag button[aria-selected="true"]::after { transform: none; }
+  .p-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; margin: 14px 0 10px 0; font-size: 13.5px; color: var(--grafite); }
+  .p-linha button { flex-shrink: 0; }
+  .p-atualizar { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 2px; font: inherit; font-size: 13.5px; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  .p-atualizar.girando svg { animation: girar .8s linear infinite; }
+
+  .p-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .p-cartao { padding: 18px 16px 18px 16px; border-radius: var(--r-card); background: var(--papel); min-width: 0; }
+  .p-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .p-cab h3 { margin: 0; font-size: 15.5px; font-weight: 650; line-height: 1.3; letter-spacing: -.005em; }
+  .p-cab + * { margin-top: 14px; }
+
+  /* destaque do mês: a roda é o único desenho do painel */
+  .p-meta { padding: 18px 18px 20px 18px; color: #FFF; background: #121212; }
+  html.escuro .p-meta { background: #1C1C1C; }
+  .p-meta .mesNome { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; }
+  .p-meta .mesNome b { font-weight: 650; } .p-meta .mesNome span { color: rgba(255,255,255,.76); }
+  .p-meta .valor { display: block; margin: 14px 0 0 0; font-family: var(--titulo); font-size: 72px; font-weight: 400; line-height: .9; letter-spacing: .005em; white-space: nowrap; }
+  .metaLinha { display: flex; align-items: center; gap: 22px; margin-top: 20px; }
+  .p-roda { flex: 0 0 auto; width: 152px; height: 152px; }
+  .p-roda circle, .p-roda line { fill: none; }
+  .p-roda .raio { stroke: rgba(255,255,255,.34); stroke-width: .8; }
+  .p-roda .r-aro { stroke: #9C9C9C; stroke-width: 3; }
+  .p-roda .r-valvula { stroke: #C9C9C9; stroke-width: 2.2; }
+  .p-roda .r-cubo { stroke: #9C9C9C; stroke-width: 2; fill: #121212; } html.escuro .p-roda .r-cubo { fill: #1C1C1C; }
+  .p-roda .r-eixo { fill: #C9C9C9; }
+  .p-roda .pneu { stroke: #3A3A3A; stroke-width: 11; }
+  .p-roda .cheio { stroke: #E5323D; stroke-width: 11; animation: encher .7s cubic-bezier(.2,.8,.2,1) both; }
+  .p-roda .r-sombra { stroke: #121212; stroke-width: 8; } html.escuro .p-roda .r-sombra { stroke: #1C1C1C; }
+  .p-roda .r-marca { stroke: #FFF; stroke-width: 3; }
+  @keyframes encher { from { stroke-dasharray: 0 100; } }
+  .dados { flex: 1; min-width: 0; }
+  .dados div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.16); font-size: 13.5px; }
+  .dados div:last-child { padding-bottom: 0; }
+  .dados span { color: rgba(255,255,255,.76); } .dados b { font-size: 14.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .dados .pcMeta { justify-content: flex-start; padding: 0 0 9px 0; border-top: none; }
+  .dados .pcMeta b { font-family: var(--titulo); font-size: 46px; font-weight: 400; line-height: .9; } .dados .pcMeta span { font-size: 14.5px; }
+  .dados .r-marca span::before { content: ''; display: inline-block; width: 3px; height: 11px; margin-right: 7px; background: #FFF; vertical-align: -1px; }
+
+  /* quatro números num bloco só, separados por fio */
+  .p-nums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; overflow: hidden; }
+  .p-nums div { padding: 14px 16px 13px 16px; border-bottom: 1px solid var(--linha); }
+  .p-nums div:nth-child(odd) { border-right: 1px solid var(--linha); }
+  .p-nums div:nth-last-child(-n+2) { border-bottom: none; }
+  .p-nums span { display: block; font-size: 13.5px; color: var(--grafite); }
+  .p-nums b { display: block; margin-top: 7px; font-family: var(--titulo); font-size: 40px; font-weight: 400; line-height: .95; letter-spacing: .01em; white-space: nowrap; }
+  .p-nums.longo b { font-size: 34px; }
+  @media (max-width: 380px) { .p-nums b { font-size: 35px; } .p-nums.longo b { font-size: 26px; } }
+
+  /* o todo em blocos */
+  .partes { display: flex; gap: 2px; height: 46px; }
+  .partes i { display: flex; align-items: flex-end; min-width: 3px; padding: 0 0 5px 9px; font-family: var(--titulo); font-style: normal; font-size: 22px; line-height: 1; overflow: hidden; }
+  .partes i:empty { padding: 0; }
+  .p-linhas { margin-top: 6px; }
+  .parte { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linha); font-size: 14.5px; }
+  .parte:last-child { border-bottom: none; padding-bottom: 0; }
+  .parte > i { width: 9px; height: 9px; }
+  .parte b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .parte small { font-size: 13.5px; color: var(--fraco); }
+
+  /* colunas: tocar numa coluna troca a leitura em cima do gráfico */
+  .leitura { min-height: 50px; }
+  .leitura b { display: block; font-family: var(--titulo); font-size: 36px; font-weight: 400; line-height: .95; letter-spacing: .01em; }
+  .leitura span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--grafite); }
+  .cols { position: relative; display: flex; align-items: stretch; height: 168px; margin-top: 12px; }
+  .cols.baixa { height: 140px; }
+  .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  .col .area { flex: 1; position: relative; display: block; margin: 18px 0 0 0; border-bottom: 1px solid var(--risco); }
+  .col .haste { position: absolute; left: 50%; bottom: 0; width: min(30px, calc(100% - 4px)); transform: translateX(-50%); background: var(--prata); transition: background .15s; }
+  .col .cap { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .col .rot { height: 24px; padding-top: 7px; font-size: 12.5px; line-height: 1; text-align: center; white-space: nowrap; }
+  .col[aria-pressed="true"] { color: var(--tinta); }
+  .col[aria-pressed="true"] .haste { background: var(--vermelho); }
+  .col[aria-pressed="true"] .cap, .col[aria-pressed="true"] .rot { font-weight: 650; }
+  @media (hover: hover) { .col:hover .haste { filter: brightness(1.15); } }
+  .media { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--grafite); pointer-events: none; }
+  .mediaTexto { display: flex; align-items: center; gap: 8px; margin: 10px 0 0 0; font-size: 13.5px; color: var(--grafite); }
+  .mediaTexto::before { content: ''; width: 20px; border-top: 1.5px dashed var(--grafite); }
+  .col:focus-visible { outline-offset: -2px; border-radius: 6px; }
+  .p-linhaSvg { display: block; width: 100%; height: 84px; margin-top: 6px; overflow: visible; }
+  .rotuloEixo { margin: 14px 0 0 0; font-size: 13.5px; font-weight: 600; color: var(--grafite); }
+
+  /* ranking: rótulo curto na mesma linha da barra; nome de cliente em cima dela */
+  .rk { display: block; width: 100%; padding: 8px 0; font: inherit; font-size: 14.5px; text-align: left; color: var(--tinta); background: none; border: none; }
+  button.rk { cursor: pointer; }
+  .rk:first-child { padding-top: 0; } .rk:last-child { padding-bottom: 0; }
+  .rk .l { display: flex; justify-content: space-between; gap: 12px; }
+  .rk .l span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk .l b { flex-shrink: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rk .t { display: block; height: 7px; margin-top: 6px; }
+  .rk .t i { display: block; height: 100%; min-width: 2px; background: var(--prata); }
+  .rk.lider .t i { background: var(--vermelho); }
+  .rk.umaLinha { display: grid; grid-template-columns: 104px minmax(0, 1fr) 30px; align-items: center; gap: 10px; padding: 5px 0; }
+  .rk.umaLinha.comValor { grid-template-columns: 92px minmax(0, 1fr) 78px; }
+  .rk.umaLinha .l { display: contents; } .rk.umaLinha .l span { white-space: normal; line-height: 1.2; } .rk.umaLinha .l b { order: 3; text-align: right; }
+  .rk.umaLinha .t { order: 2; height: 16px; margin: 0; }
+  @media (hover: hover) { button.rk:hover .l span { text-decoration: underline; text-underline-offset: 3px; } }
+  button.rk:active { opacity: .7; }
+  .verTodos { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; min-height: 40px; margin: -10px 0; padding: 0; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--grafite); background: none; border: none; cursor: pointer; }
+
+  /* filtros da página */
+  .p-filtro { flex: 1; min-width: 0; }
+  .p-filtro.segmento { padding: 3px; border-radius: 8px; }
+  .p-filtro.segmento button { height: 38px; border-radius: 6px; font-size: 14px; }
+  .p-dono { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 46px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 500; color: var(--tinta); background: var(--papel); border: none; border-radius: 6px; cursor: pointer; }
+  .p-dono span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-dono.ativo { box-shadow: inset 0 0 0 1.5px var(--vermelho); }
+  .p-limpar { flex-shrink: 0; height: 46px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--vermelho-tx); background: none; border: none; cursor: pointer; }
+
+  /* tabela curta: bikes, componentes e total */
+  .p-tab { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .p-tab th { padding: 0 0 8px 0; font-size: 13.5px; font-weight: 500; color: var(--fraco); text-align: right; }
+  .p-tab th:first-child, .p-tab td:first-child { text-align: left; font-weight: 500; color: var(--tinta); }
+  .p-tab td { padding: 11px 0; border-top: 1px solid var(--linha); text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .p-tab tr:last-child td { padding-bottom: 0; }
+
+  .leitura span b { display: inline; font-family: inherit; font-size: inherit; font-weight: 650; letter-spacing: 0; }
+  .p-nums b small, .leitura b small { font-family: Archivo, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--grafite); }
+  .leitura + .partes { margin-top: 14px; }
+  .p-itens { margin-top: 16px; border-top: 1px solid var(--risco); }
+  .it { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; width: 100%; padding: 11px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: 1px solid var(--linha); cursor: pointer; }
+  .it:last-child { border-bottom: none; padding-bottom: 0; }
+  .it .nm { font-size: 14.5px; font-weight: 500; line-height: 1.35; } .it .vl { margin-top: 3px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; }
+  .it .d { grid-column: 2; grid-row: 1 / 3; min-width: 44px; text-align: right; }
+  .it .d b { display: block; font-family: var(--titulo); font-size: 28px; font-weight: 400; line-height: .95; } .it .d small { font-size: 13px; color: var(--grafite); }
+  .it .d.velho b { color: var(--vermelho-tx); }
+  @media (hover: hover) { .it:hover .nm { text-decoration: underline; text-underline-offset: 3px; } }
+  .p-vazio { margin: 0; font-size: 14.5px; color: var(--grafite); }
+  .p-regras { display: block; margin: 14px 0 0 0; padding: 10px 0; font: inherit; font-size: 14px; color: var(--grafite); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
+  .regra { padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14.5px; line-height: 1.5; color: var(--grafite); }
+  .regra:last-child { border-bottom: none; }
+  .regra b { display: block; color: var(--tinta); font-weight: 650; }
+
+  @media (prefers-reduced-motion: reduce) { .p-roda .cheio { animation: none; } }
+  @media (max-width: 370px) { .p-roda { width: 116px; height: 116px; } .metaLinha { gap: 14px; } .dados div { font-size: 13px; column-gap: 6px; } .p-meta .valor { font-size: 62px; } .rk.umaLinha { grid-template-columns: 92px minmax(0, 1fr) 28px; } }
+
+  /* no computador da loja o painel abre em colunas */
+  @media (min-width: 900px) {
+    body.painel main .dentro { max-width: 1120px; }
+    .p-grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 14px; }
+    .p-grade.inversa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .p-lado { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .p-cartao { padding: 22px; }
+    .cresce { flex: 1; display: flex; flex-direction: column; } .cresce .cols { flex: 1; min-height: 170px; }
+    .p-nums { padding: 0; } .p-nums div { padding: 20px 22px 18px 22px; } .p-nums b { font-size: 50px; } .p-nums.longo b { font-size: 42px; }
+    .rk.umaLinha { grid-template-columns: 124px minmax(0, 1fr) 34px; } .rk.umaLinha.comValor { grid-template-columns: 104px minmax(0, 1fr) 82px; }
+    .p-meta { padding: 22px 24px 26px 24px; } .p-meta .valor { font-size: 96px; } .p-roda { width: 196px; height: 196px; } .metaLinha { gap: 40px; margin-top: 26px; } .dados .pcMeta b { font-size: 64px; }
+    .pag { justify-content: flex-start; gap: 32px; }
+    .cols { height: 190px; }
+    .p-filtro.segmento { flex: 0 0 380px; } .p-dono { width: 380px; }
+    .p-linha { justify-content: flex-start; } .p-linha .p-atualizar { margin-left: auto; }
+  }
 </style>
 </head>
 <body>
@@ -725,7 +985,8 @@ if (window.matchMedia) {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c1.3-3.2 3.9-4.8 7-4.8s5.7 1.6 7 4.8"></path></svg>
     </button>
     <div class="abas" role="tablist">
-      <button id="abaEntrada" role="tab" aria-selected="true" onclick="trocar('entrada')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17"></rect><path d="M12 8v8M8 12h8"></path></svg>Entrada</button>
+      <button id="abaPainel" role="tab" aria-selected="true" onclick="trocar('painel')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"></path><path d="M7 16v-4M12 16V5M17 16V9"></path></svg>Painel</button>
+      <button id="abaEntrada" role="tab" aria-selected="false" onclick="trocar('entrada')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17"></rect><path d="M12 8v8M8 12h8"></path></svg>Entrada</button>
       <button id="abaSaida"   role="tab" aria-selected="false" onclick="trocar('saida')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l7.8 7.8a1 1 0 0 1 0 1.4l-8.2 8.2a1 1 0 0 1-1.4 0l-7.8-7.8a1 1 0 0 1-.3-.7Z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Fechar</button>
       <button id="abaEstoque" role="tab" aria-selected="false" onclick="trocar('estoque')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5Z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path></svg>Estoque</button>
       <button id="abaChat"    role="tab" aria-selected="false" onclick="trocar('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H10l-4.5 4v-4H4Z"></path><path d="M8 9h8M8 12.2h5"></path></svg>Perguntar</button>
@@ -744,6 +1005,17 @@ if (window.matchMedia) {
     <div class="esq esq-rotulo"></div><div class="esq esq-campo"></div>
     <div class="esq esq-rotulo"></div><div class="esq esq-campo"></div>
     <div class="status"><svg class="roda" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle class="aro" cx="20" cy="20" r="17" stroke-width="2.5" stroke-dasharray="80 27"></circle><circle cx="20" cy="20" r="2.5" stroke-width="2"></circle><path d="M20 4.5v13M20 22.5v13M4.5 20h13M22.5 20h13M9 9l9.2 9.2M21.8 21.8 31 31M31 9l-9.2 9.2M18.2 21.8 9 31" stroke-width="1.2" opacity=".55"></path></svg><span id="textoCarregando">carregando a planilha…</span></div>
+  </div>
+
+  <!-- ============================================================= painel -->
+  <div id="telaPainel" class="oculto">
+    <div class="pag" id="paginas" role="tablist" aria-label="Páginas do painel">
+      <button type="button" role="tab" data-pag="geral" onclick="abrirPagina('geral')">Visão geral</button>
+      <button type="button" role="tab" data-pag="financeiro" onclick="abrirPagina('financeiro')">Financeiro</button>
+      <button type="button" role="tab" data-pag="estoque" onclick="abrirPagina('estoque')">Estoque</button>
+      <button type="button" role="tab" data-pag="produtos" onclick="abrirPagina('produtos')">Produtos</button>
+    </div>
+    <div id="corpoPainel"></div>
   </div>
 
   <!-- ============================================================ entrada -->
@@ -920,7 +1192,7 @@ if (window.matchMedia) {
         </span>
       </div>
       <div class="stat">
-        <span>Idade mediana</span>
+        <span>Idade mediana, em dias</span>
         <b id="stMediana">—</b><small id="stMedianaObs"></small>
       </div>
     </div>
@@ -1018,7 +1290,7 @@ if (window.matchMedia) {
 </div>
 
 <script>
-var OPCOES = null, ABA = 'entrada', TIPO = 'Bicicleta', STATUS = 'Vendido';
+var OPCOES = null, ABA = 'painel', TIPO = 'Bicicleta', STATUS = 'Vendido';
 
 function el(id) { return document.getElementById(id); }
 function opcoes(sel, vals, vazio) {
@@ -1136,6 +1408,7 @@ function aplicarOpcoes(d) {
   mostrarConta();
   atualizarRotulos();
   if (ABA === 'estoque') desenharEstoque();
+  if (ABA === 'painel') desenharPainel();
 }
 
 /**
@@ -1158,17 +1431,21 @@ function trocar(qual) {
   el('formEntrada').classList.toggle('oculto', qual !== 'entrada');
   el('formSaida').classList.toggle('oculto', qual !== 'saida');
   el('telaEstoque').classList.toggle('oculto', qual !== 'estoque');
+  el('telaPainel').classList.toggle('oculto', qual !== 'painel');
+  document.body.classList.toggle('painel', qual === 'painel');
   el('telaChat').classList.toggle('oculto', !chat);
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', !chat);
+  el('abaPainel').setAttribute('aria-selected', qual === 'painel');
   el('abaEntrada').setAttribute('aria-selected', qual === 'entrada');
   el('abaSaida').setAttribute('aria-selected', qual === 'saida');
   el('abaEstoque').setAttribute('aria-selected', qual === 'estoque');
   el('abaChat').setAttribute('aria-selected', chat);
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
+  if (qual === 'painel') desenharPainel(true);
   // entrar suave na tela nova
-  var tela = { entrada: 'formEntrada', saida: 'formSaida', estoque: 'telaEstoque', chat: 'telaChat' }[qual];
+  var tela = { painel: 'telaPainel', entrada: 'formEntrada', saida: 'formSaida', estoque: 'telaEstoque', chat: 'telaChat' }[qual];
   if (tela) { el(tela).classList.remove('entrar'); void el(tela).offsetWidth; el(tela).classList.add('entrar'); }
   DESFAZER = null;
   el('botaoDesfazer').classList.add('oculto');
@@ -1497,7 +1774,7 @@ function desenharEstoque(animar) {
   var comData = est.filter(function (r) { return r.dias !== null; }).map(function (r) { return r.dias; });
   var med = mediana(comData);
   if (med === null) el('stMediana').textContent = '—';
-  else contar(el('stMediana'), med, function (n) { return n + (n === 1 ? ' dia' : ' dias'); }, animar);
+  else contar(el('stMediana'), med, brl, animar);
   var semData = est.length - comData.length;
   el('stMedianaObs').textContent = 'do estoque atual' + (semData ? ' · ' + semData + ' sem data' : '');
 
@@ -1787,13 +2064,18 @@ function desenharRevisao(corpo) {
  */
 var ULTIMA = 0, ATUALIZANDO = false;
 
-function mostrarAtualizado() {
-  if (!ULTIMA) return;
+function textoAtualizado() {
+  if (!ULTIMA) return '';
   var min = Math.floor((Date.now() - ULTIMA) / 60000), t;
   if (min < 1) t = 'Atualizado agora';
   else if (min < 60) t = 'Atualizado há ' + min + ' min';
   else { var d = new Date(ULTIMA); t = 'Atualizado às ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  el('textoAtualizado').textContent = t;
+  return t;
+}
+function mostrarAtualizado() {
+  if (!ULTIMA) return;
+  el('textoAtualizado').textContent = textoAtualizado();
+  if (el('painelAtualizar')) el('painelAtualizar').lastChild.textContent = textoAtualizado();
 }
 setInterval(mostrarAtualizado, 30000);
 
@@ -1801,6 +2083,7 @@ function atualizarAgora(silencioso) {
   if (ATUALIZANDO) return;
   ATUALIZANDO = true;
   el('botaoAtualizar').classList.add('girando');
+  if (el('painelAtualizar')) el('painelAtualizar').classList.add('girando');
   google.script.run
     .withSuccessHandler(function (d) {
       ATUALIZANDO = false; el('botaoAtualizar').classList.remove('girando');
@@ -2299,6 +2582,473 @@ function enviarSaida(ev) {
     });
 }
 
+// ================================================================ painel
+/**
+ * As quatro páginas do Power BI, dentro do app e com os mesmos cálculos.
+ *
+ * Lê REGISTROS, que já vem da planilha: não passa pelo banco nem espera a
+ * sincronização de 2 em 2 horas. As regras são as de sql/views.sql: comissão
+ * por faixa, giro pela mediana e janela a partir de maio/2026.
+ */
+var INICIO_PAINEL = '2026-05-01';
+var P = { pag: 'geral', tipo: '', dono: null, sel: {} };
+var SETA = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+var SETA_BAIXO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+var RECARGA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+
+var SVGNS = 'http://www.w3.org/2000/svg';
+function svgNo(t, at, pai) { var e = document.createElementNS(SVGNS, t); for (var k in at) e.setAttribute(k, at[k]); if (pai) pai.appendChild(e); return e; }
+/**
+ * A meta como roda de bike: o pneu enche conforme a venda do mês, a válvula em
+ * cima é o zero e o traço branco marca onde a venda estaria hoje se a meta
+ * andasse igual todo dia.
+ */
+function roda(parte, ritmo) {
+  var C = 80, s = svgNo('svg', { 'class': 'p-roda', viewBox: '0 0 160 160', role: 'img', 'aria-label': pct(parte, 1) + ' da meta' }), i, a, b;
+  function pol(r, g) { return [C + r * Math.cos(g), C + r * Math.sin(g)]; }
+  function risco(r1, g1, r2, g2, classe) { var p = pol(r1, g1), q = pol(r2, g2); svgNo('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], 'class': classe }, s); }
+  // 32 raios cruzados, saindo de lado das duas flanges do cubo, como numa roda montada
+  for (i = 0; i < 32; i++) { a = (i + .5) / 32 * 2 * Math.PI; risco(11, a + (i % 4 < 2 ? 1.25 : -1.25), 61, a, 'raio'); }
+  svgNo('circle', { cx: C, cy: C, r: 62.5, 'class': 'r-aro' }, s);
+  risco(61, -Math.PI / 2, 52, -Math.PI / 2, 'r-valvula');
+  svgNo('circle', { cx: C, cy: C, r: 11, 'class': 'r-cubo' }, s); svgNo('circle', { cx: C, cy: C, r: 3.5, 'class': 'r-eixo' }, s);
+  svgNo('circle', { cx: C, cy: C, r: 71, 'class': 'pneu' }, s);
+  if (parte > 0) svgNo('circle', { cx: C, cy: C, r: 71, pathLength: 100, 'stroke-dasharray': Math.min(100, parte * 100) + ' 100', transform: 'rotate(-90 80 80)', 'class': 'cheio' }, s);
+  a = (ritmo - .25) * 2 * Math.PI; risco(65, a, 77, a, 'r-sombra'); risco(62, a, 80, a, 'r-marca');
+  return s;
+}
+
+/** Taxa da faixa, em %: sai da própria comissao(). */
+function taxaDe(v) { return v ? comissao(v) / v * 100 : 0; }
+function somar(xs, f) { return xs.reduce(function (t, x) { return t + f(x); }, 0); }
+function valorDe(r) { return r.valor; }
+function reais(n) { return 'R$\u00a0' + brl(Math.round(n)); }
+/** R$ 42 mil, R$ 5,6 mil, R$ 1,2 mi: para rótulo de gráfico, onde o valor cheio não cabe. */
+function curto(n) {
+  var f = function (x) { return x.toLocaleString('pt-BR', { maximumFractionDigits: x < 10 ? 1 : 0 }); };
+  if (n >= 999500) return f(n / 1e6) + ' mi';
+  if (n >= 1000) return f(n / 1000) + ' mil';
+  return f(Math.round(n));
+}
+function pct(a, b, casas) { return (b ? a / b * 100 : 0).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 }) + '%'; }
+/** "14 dias": número grande na fonte da marca, unidade em texto normal. */
+function numero(e, texto) {
+  var m = /^([\d.,]+) (\D+)$/.exec(texto);
+  e.textContent = m ? m[1] : texto;
+  if (m) e.appendChild(criar('small', '', ' ' + m[2]));
+  return e;
+}
+function plural(n, um, varios) { return brl(n) + ' ' + (n === 1 ? um : varios); }
+function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+/** Conta (ou soma) por chave e devolve em ordem decrescente. */
+function agrupar(xs, chave, peso) {
+  var m = {}, ordem = [];
+  xs.forEach(function (x) {
+    var k = chave(x);
+    if (!k) return;
+    if (!m[k]) { m[k] = { nome: k, valor: 0, itens: [] }; ordem.push(m[k]); }
+    m[k].valor += peso ? peso(x) : 1; m[k].itens.push(x);
+  });
+  return ordem.sort(function (a, b) { return b.valor - a.valor || a.nome.localeCompare(b.nome); });
+}
+/** Agrupa por dono (ID quando existe, nome nas linhas antigas). */
+function porDono(xs, peso) {
+  return agrupar(xs, function (r) { return r.donoId || sem(r.dono); }, peso).map(function (g) {
+    return { nome: g.itens[0].dono || 'sem nome', id: g.itens[0].donoId, valor: g.valor, itens: g.itens };
+  });
+}
+/** Todos os meses desde o início do painel; os gráficos mostram os 12 últimos. */
+function mesesDoPainel() {
+  var ms = [], a = Number(INICIO_PAINEL.slice(0, 4)), m = Number(INICIO_PAINEL.slice(5, 7)), fim = OPCOES.hoje.slice(0, 7), k;
+  while ((k = a + '-' + ('0' + m).slice(-2)) <= fim) { ms.push(k); if (++m > 12) { m = 1; a++; } }
+  return ms;
+}
+function nomeMes(k) { return MESES_LONGOS[Number(k.slice(5, 7)) - 1]; }
+function mesCurto(k) { return MESES[Number(k.slice(5, 7)) - 1]; }
+function noMes(k, campo) { return function (r) { return r[campo].slice(0, 7) === k; }; }
+
+/**
+ * As vendas, como a vw_vendas conta: só com valor, e venda sem data de saída
+ * entra como entrada + 15 dias (transform.py). Sem isso o painel e o Power BI
+ * mostrariam totais diferentes para a mesma planilha.
+ */
+function itensVendidos() {
+  return REGISTROS.filter(function (r) { return r.status === 'Vendido' && r.valor >= 10 && (r.saida || r.entrada); }).map(function (r) {
+    if (r.saida) return r;
+    var c = {}, d = new Date(r.entrada + 'T12:00:00'); for (var k in r) c[k] = r[k];
+    d.setDate(d.getDate() + 15);
+    c.saida = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return c;
+  });
+}
+function vendasPainel() { return itensVendidos().filter(function (r) { return r.saida >= INICIO_PAINEL; }); }
+
+// --------------------------------------------------------- peças da tela
+function cartaoP(grade, titulo, classe) {
+  var c = criar('section', 'p-cartao ' + (classe || ''));
+  if (titulo) { c.cab = criar('div', 'p-cab'); c.cab.appendChild(criar('h3', '', titulo)); c.appendChild(c.cab); }
+  lado(grade, classe).appendChild(c);
+  return c;
+}
+/** No computador cada página tem duas colunas ('pE' e 'pD'); no celular, uma fila só. */
+function lado(grade, classe) { return grade.lados ? grade.lados[/pD/.test(classe) ? 1 : 0] : grade; }
+function numeros(grade, xs, classe) {
+  // valor na casa do milhão não cabe em meia tela no tamanho normal
+  var longo = xs.some(function (x) { return x[0].length > 10; }) ? 'longo ' : '';
+  var c = criar('section', 'p-cartao p-nums ' + longo + (classe || ''));
+  xs.forEach(function (x) { var d = criar('div'); d.appendChild(criar('span', '', maiuscula(x[1]))); d.appendChild(numero(criar('b'), x[0])); c.appendChild(d); });
+  lado(grade, classe).appendChild(c);
+}
+/**
+ * O todo repartido em blocos, com uma linha por parte. O percentual vai dentro
+ * do bloco; quando não cabe, vai na linha.
+ * partes: {nome, valor, cor, sobre, texto, nota}; nome aceita elemento.
+ */
+function repartir(pai, partes) {
+  partes = partes.filter(function (p) { return p.valor > 0; });
+  var total = somar(partes, valorDe);
+  if (!total) { pai.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
+  var b = criar('div', 'partes'), li = criar('div', 'p-linhas'); b.setAttribute('aria-hidden', 'true');
+  partes.forEach(function (p) {
+    var cabe = p.valor / total >= .13, i = criar('i', '', cabe ? pct(p.valor, total) : ''), l = criar('div', 'parte'), m = criar('i'), n = criar('span', '', typeof p.nome === 'string' ? p.nome : '');
+    i.style.flex = p.valor + ' 1 0'; i.style.background = m.style.background = p.cor; i.style.color = p.sobre || '#FFF'; b.appendChild(i);
+    if (typeof p.nome !== 'string') n.appendChild(p.nome);
+    l.appendChild(m); l.appendChild(n); l.appendChild(criar('small', '', p.nota || (cabe ? '' : pct(p.valor, total)))); l.appendChild(criar('b', '', p.texto || brl(p.valor))); li.appendChild(l);
+  });
+  pai.appendChild(b); pai.appendChild(li);
+}
+/**
+ * Colunas com leitura em cima. Tocar (ou passar o mouse) numa coluna troca a
+ * leitura: no celular não existe "passar o mouse", então o detalhe não pode
+ * morar só numa etiqueta flutuante.
+ * cfg: { chave, itens: [{rotulo, valor, cap}], ler(i) -> [grande, pequeno], media, rotulos(i) }
+ */
+function colunas(pai, cfg) {
+  var n = cfg.itens.length, sel = P.sel[cfg.chave];
+  if (sel === undefined || sel >= n) sel = cfg.inicial === undefined ? n - 1 : cfg.inicial;
+  var maior = Math.max.apply(null, cfg.itens.map(valorDe).concat(cfg.media || 0, 1));
+  var leitura = criar('div', 'leitura'); leitura.setAttribute('aria-live', 'polite');
+  var grande = criar('b'), pequeno = criar('span'); leitura.appendChild(grande); leitura.appendChild(pequeno); pai.appendChild(leitura);
+  var g = criar('div', 'cols ' + (cfg.classe || '')); g.setAttribute('role', 'group');
+  var topo = cfg.itens.reduce(function (t, x, i) { return x.valor > cfg.itens[t].valor ? i : t; }, 0);
+  function escolher_(i) {
+    sel = P.sel[cfg.chave] = i;
+    var t = cfg.ler(i); numero(grande, t[0]); pequeno.textContent = t[1];
+    [].forEach.call(g.querySelectorAll('.col'), function (c, j) {
+      c.setAttribute('aria-pressed', j === i);
+      // com muitas colunas só o maior e o escolhido levam número
+      c.querySelector('.cap').style.visibility = n <= 7 || j === i || (j === topo && Math.abs(j - i) > 1) ? '' : 'hidden';
+    });
+    if (cfg.aoEscolher) cfg.aoEscolher(i);
+  }
+  cfg.itens.forEach(function (x, i) {
+    var c = criar('button', 'col'), a = criar('span', 'area'), h = criar('span', 'haste'), cap = criar('span', 'cap', x.cap), alt = x.valor / maior * 100;
+    c.type = 'button'; c.setAttribute('aria-label', cfg.ler(i).join(', '));
+    h.style.height = x.valor ? 'max(2px, ' + alt + '%)' : '0'; cap.style.bottom = alt + '%';
+    a.appendChild(h); a.appendChild(cap); c.appendChild(a);
+    var rot = criar('span', 'rot', !cfg.rotulos || cfg.rotulos(i) ? x.rotulo : '\u00a0'); c.appendChild(rot);
+    c.onclick = c.onfocus = function () { escolher_(i); };
+    c.onpointerenter = function (e) { if (e.pointerType === 'mouse') escolher_(i); };
+    g.appendChild(c);
+  });
+  if (cfg.media) {
+    // a linha vive dentro da área das colunas: 18px de folga em cima, 24px de rótulo embaixo
+    var m = criar('div', 'media'); m.style.bottom = 'calc(24px + (100% - 42px) * ' + (cfg.media / maior) + ')';
+    g.appendChild(m);
+    pai.appendChild(criar('p', 'mediaTexto', cfg.mediaTexto));
+  }
+  pai.appendChild(g);
+  escolher_(sel);
+}
+/** Ranking com o nome inteiro. itens: {nome, valor}; tocar abre o que fizer sentido. */
+function ranking(pai, itens, cfg) {
+  cfg = cfg || {};
+  var maior = itens.length ? itens[0].valor : 1, n = cfg.n || 5;
+  if (!itens.length) { pai.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
+  function linha(x) {
+    var b = criar(cfg.tocar ? 'button' : 'div', 'rk' + (cfg.tocar ? '' : ' umaLinha') + (cfg.fmt ? ' comValor' : '') + (x === itens[0] ? ' lider' : '')), l = criar('span', 'l'), t = criar('span', 't'), i = criar('i');
+    if (cfg.tocar) { b.type = 'button'; b.onclick = function () { cfg.tocar(x); }; }
+    l.appendChild(criar('span', '', x.nome)); l.appendChild(criar('b', '', (cfg.fmt || brl)(x.valor)));
+    i.style.width = Math.max(0, x.valor / maior * 100) + '%'; t.appendChild(i);
+    b.appendChild(l); b.appendChild(t);
+    return b;
+  }
+  var caixa = criar('div'); itens.slice(0, n).forEach(function (x) { caixa.appendChild(linha(x)); }); pai.appendChild(caixa);
+  if (itens.length <= n) return;
+  var v = criar('button', 'verTodos', (cfg.genero === 'f' ? 'Todas as ' : 'Todos os ') + itens.length); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA);
+  v.onclick = function () {
+    abrirFolha({ titulo: cfg.titulo, alta: itens.length > 10, busca: itens.length > 15 ? 'Buscar' : null, desenhar: function (corpo, termo) {
+      var xs = itens.filter(function (x) { return sem(x.nome).indexOf(sem(termo)) >= 0; });
+      if (!xs.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+      xs.forEach(function (x) { corpo.appendChild(linha(x)); });
+    } });
+  };
+  pai.cab.appendChild(v);
+}
+function linhaTopo(corpo, texto) {
+  var l = criar('div', 'p-linha');
+  if (typeof texto === 'string') l.appendChild(criar('span', '', texto)); else texto.forEach(function (e) { l.appendChild(e); });
+  corpo.appendChild(l);
+  return l;
+}
+function botaoRecarga() {
+  var b = criar('button', 'p-atualizar'); b.type = 'button'; b.id = 'painelAtualizar'; b.innerHTML = RECARGA;
+  b.appendChild(criar('span', '', textoAtualizado())); b.setAttribute('aria-label', 'Atualizar os dados'); b.onclick = function () { atualizarAgora(); };
+  return b;
+}
+var LARGA = window.matchMedia('(min-width: 900px)');
+function graduar(corpo, estreitaEsq) {
+  var g = criar('div', 'p-grade' + (estreitaEsq ? ' inversa' : ''));
+  if (LARGA.matches) { g.lados = [criar('div', 'p-lado'), criar('div', 'p-lado')]; g.lados.forEach(function (l) { g.appendChild(l); }); }
+  corpo.appendChild(g);
+  return g;
+}
+
+// -------------------------------------------------------------- páginas
+function abrirPagina(p) { P.pag = p; desenharPainel(true); window.scrollTo(0, Math.min(window.scrollY, 66)); }
+
+function desenharPainel(animar) {
+  if (!OPCOES) return;
+  [].forEach.call(el('paginas').children, function (b) { b.setAttribute('aria-selected', b.dataset.pag === P.pag); });
+  var corpo = el('corpoPainel'); corpo.innerHTML = '';
+  ({ geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos })[P.pag](corpo, animar);
+  var r = criar('button', 'p-regras', 'Como os números são calculados'); r.type = 'button'; r.onclick = abrirRegras; corpo.appendChild(r);
+  if (animar) { corpo.classList.remove('entrar'); void corpo.offsetWidth; corpo.classList.add('entrar'); }
+}
+
+/** Meta do mês: média dos meses já fechados desde maio, como no Power BI. */
+function metaMensal(vendas) {
+  var fechados = mesesDoPainel().slice(0, -1);
+  if (!fechados.length) return 0;
+  return somar(vendas.filter(function (r) { return fechados.indexOf(r.saida.slice(0, 7)) >= 0; }), valorDe) / fechados.length;
+}
+
+function paginaGeral(corpo, animar) {
+  var vendas = vendasPainel(), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7), dia = Number(OPCOES.hoje.slice(8, 10));
+  var diasMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+  // entrou na janela, ou entrou antes e vendeu dentro dela
+  var vendidoAgora = {}; vendas.forEach(function (r) { vendidoAgora[r.id] = true; });
+  var mov = REGISTROS.filter(function (r) { return r.entrada >= INICIO_PAINEL || vendidoAgora[r.id]; });
+  var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaMensal(vendas);
+
+  linhaTopo(corpo, 'Desde 1º de maio de 2026').appendChild(botaoRecarga());
+  var g = graduar(corpo);
+
+  var h = cartaoP(g, '', 'p-meta pE'), t = criar('div', 'mesNome'), onde = dia / diasMes, falta = meta - receita;
+  t.appendChild(criar('b', '', maiuscula(nomeMes(mes)) + ', dia ' + dia + ' de ' + diasMes)); t.appendChild(criar('span', '', plural(doMes.length, 'venda', 'vendas'))); h.appendChild(t);
+  var v = criar('b', 'valor'); h.appendChild(v); contar(v, Math.round(receita), reais, false);
+  if (meta) {
+    var linha = criar('div', 'metaLinha'), dados = criar('div', 'dados'), pc = criar('div', 'pcMeta');
+    pc.appendChild(criar('b', '', pct(receita, meta))); pc.appendChild(criar('span', '', 'da meta')); dados.appendChild(pc);
+    [['Meta', reais(meta)], [falta > 0 ? 'Faltam' : 'Passou', reais(Math.abs(falta))], ['Esperado hoje', pct(onde, 1), 'r-marca']].forEach(function (x) {
+      var d = criar('div', x[2] || ''); d.appendChild(criar('span', '', x[0])); d.appendChild(criar('b', '', x[1])); dados.appendChild(d);
+    });
+    linha.appendChild(roda(receita / meta, onde)); linha.appendChild(dados); h.appendChild(linha);
+  }
+
+  var giros = vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); });
+  var giro = mediana(giros);
+  numeros(g, [[brl(mov.length), 'consignações'], [brl(vendas.length), 'vendas'],
+              [brl(porDono(mov).length), 'clientes ativos'], [giro === null ? '—' : plural(giro, 'dia', 'dias'), 'giro mediano']], 'pD');
+
+  var situacao = function (s) { return mov.filter(function (r) { return r.status === s; }).length; };
+  repartir(cartaoP(g, 'Status das consignações', 'pD'), [
+    { nome: 'Vendido', valor: situacao('Vendido'), cor: 'var(--tinta)', sobre: 'var(--papel)' },
+    { nome: 'Em estoque', valor: situacao('Em estoque'), cor: 'var(--prata)', sobre: 'var(--sobre-prata)' },
+    { nome: 'Retirado', valor: situacao('Retirado'), cor: 'var(--vermelho)' }]);
+
+  var ent = meses.map(function (k) { return REGISTROS.filter(noMes(k, 'entrada')); });
+  colunas(cartaoP(g, 'Entradas por mês', 'pE cresce'), { chave: 'entradas',
+    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length) }; }),
+    ler: function (i) {
+      var bk = ent[i].filter(function (r) { return r.tipo === 'Bicicleta'; }).length, n = ent[i].length;
+      return [plural(n, 'entrada', 'entradas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(bk, 'bike', 'bikes') + ' e ' + plural(n - bk, 'componente', 'componentes')];
+    } });
+
+  ranking(cartaoP(g, 'Consignações por cliente', 'pD'), porDono(mov), { titulo: 'Consignações por cliente', n: LARGA.matches ? 8 : 5, tocar: function (x) { abrirFicha(x.id, x.nome); } });
+  var canal = function (s) { return vendas.filter(function (r) { return r.loja === s; }).length; };
+  repartir(cartaoP(g, 'Canal de vendas', 'pE'), [
+    { nome: 'Loja física', valor: canal('Física'), cor: 'var(--tinta)', sobre: 'var(--papel)' },
+    { nome: 'Online', valor: canal('Online'), cor: 'var(--vermelho)' }]);
+}
+
+function filtroTipo() {
+  var s = criar('div', 'p-filtro segmento'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Filtrar por tipo');
+  [['', 'Tudo'], ['Bicicleta', 'Bikes'], ['Componente/Acessório', 'Componentes']].forEach(function (o) {
+    var b = criar('button', '', o[1]); b.type = 'button'; b.setAttribute('aria-pressed', P.tipo === o[0]);
+    b.onclick = function () { P.tipo = o[0]; desenharPainel(); }; s.appendChild(b);
+  });
+  return s;
+}
+
+function paginaFinanceiro(corpo) {
+  var vendas = vendasPainel().filter(function (r) { return !P.tipo || r.tipo === P.tipo; }), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7);
+  var com = function (r) { return comissao(r.valor); }, receita = somar(vendas, valorDe), total = somar(vendas, com);
+  linhaTopo(corpo, [filtroTipo()]);
+  var g = graduar(corpo);
+  numeros(g, [[reais(receita), 'receita desde maio'], [reais(total), 'comissão da loja'],
+              [vendas.length ? reais(receita / vendas.length) : '—', 'ticket médio'], [pct(total, receita, 1), 'comissão média']], 'pD');
+
+  var pm = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); }), rec = pm.map(function (xs) { return somar(xs, valorDe); }), media = metaMensal(vendas);
+  colunas(cartaoP(g, 'Receita por mês', 'pE cresce'), { chave: 'receita', media: media, mediaTexto: 'média dos meses fechados: ' + reais(media),
+    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: rec[i], cap: curto(rec[i]) }; }),
+    ler: function (i) {
+      return [reais(rec[i]), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(pm[i].length, 'venda', 'vendas') + ', ' + reais(somar(pm[i], com)) + ' de comissão'];
+    } });
+
+  // a faixa sai da própria comissao(), para as fronteiras existirem num lugar só
+  var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); };
+  var fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
+  repartir(cartaoP(g, 'Comissão por faixa', 'pE'), [
+    { nome: '12% até R$ 10 mil', valor: fs[0], cor: 'var(--f1)', sobre: '#141414', texto: reais(fs[0]) },
+    { nome: '10% de R$ 10 a 30 mil', valor: fs[1], cor: 'var(--f2)', sobre: '#FFF', texto: reais(fs[1]) },
+    { nome: '8% acima de R$ 30 mil', valor: fs[2], cor: 'var(--f3)', sobre: '#FFF', texto: reais(fs[2]) }]);
+  ranking(cartaoP(g, 'Receita por cliente', 'pD'), porDono(vendas, valorDe), { titulo: 'Receita por cliente', fmt: reais, n: 6, tocar: function (x) { abrirFicha(x.id, x.nome); } });
+}
+
+function escolherDono() {
+  var donos = porDono(REGISTROS.filter(function (r) { return r.status === 'Em estoque'; })).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  abrirFolha({ titulo: 'Proprietário', alta: true, busca: 'Buscar pelo nome', desenhar: function (corpo, termo) {
+    donos.filter(function (d) { return sem(d.nome).indexOf(sem(termo)) >= 0; }).forEach(function (d) {
+      var b = criar('button', 'opcao'), t = criar('span', 'txt'), n = criar('b'); b.type = 'button';
+      b.appendChild(criar('span', 'ini', iniciais(d.nome))); destacar(n, d.nome, termo); t.appendChild(n);
+      t.appendChild(criar('small', '', plural(d.valor, 'item na loja', 'itens na loja') + ', ' + reais(somar(d.itens, valorDe)))); b.appendChild(t);
+      b.onclick = function () { P.dono = { id: d.id, nome: d.nome }; fecharFolha(); desenharPainel(); }; corpo.appendChild(b);
+    });
+    if (!corpo.children.length) corpo.appendChild(criar('div', 'semResultado', 'Ninguém com esse nome tem item na loja.'));
+  } });
+}
+
+function paginaEstoque(corpo) {
+  var est = (P.dono ? itensDoDono(P.dono.id, P.dono.nome) : REGISTROS).filter(function (r) { return r.status === 'Em estoque'; });
+  var bikes = est.filter(function (r) { return r.tipo === 'Bicicleta'; }), comps = est.filter(function (r) { return r.tipo !== 'Bicicleta'; });
+  var f = criar('button', 'p-dono' + (P.dono ? ' ativo' : '')); f.type = 'button'; f.onclick = escolherDono;
+  f.appendChild(criar('span', '', P.dono ? P.dono.nome : 'Todos os proprietários')); f.insertAdjacentHTML('beforeend', SETA_BAIXO);
+  var pecas = [f];
+  if (P.dono) { var x = criar('button', 'p-limpar', 'Limpar'); x.type = 'button'; x.onclick = function () { P.dono = null; desenharPainel(); }; pecas.push(x); }
+  linhaTopo(corpo, pecas);
+  var g = graduar(corpo, true);
+
+  var c = cartaoP(g, 'O que está na loja', 'pE');
+  var tudo = somar(est, valorDe), lt = criar('div', 'leitura'); c.appendChild(lt);
+  lt.appendChild(criar('b', '', reais(tudo))); var qi = criar('span'); qi.appendChild(document.createTextNode('em ')); qi.appendChild(criar('b', '', plural(est.length, 'item', 'itens'))); lt.appendChild(qi);
+  var qtd = function (xs, um, varios) { var s = criar('span'); s.appendChild(criar('b', '', brl(xs.length))); s.appendChild(document.createTextNode(' ' + (xs.length === 1 ? um : varios))); return s; };
+  repartir(c, [{ nome: qtd(bikes, 'bike', 'bikes'), valor: somar(bikes, valorDe), texto: reais(somar(bikes, valorDe)), cor: 'var(--tinta)', sobre: 'var(--papel)' },
+               { nome: qtd(comps, 'componente', 'componentes'), valor: somar(comps, valorDe), texto: reais(somar(comps, valorDe)), cor: 'var(--prata)', sobre: 'var(--sobre-prata)' }]);
+
+  var marca = {}; (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
+  ranking(cartaoP(g, 'Valor das bikes por marca', 'pE cresce'), agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', fmt: reais, n: LARGA.matches ? 11 : 5, genero: 'f' });
+
+  var ord = est.slice().sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); });
+  var parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; });
+  var li = cartaoP(g, 'Há mais tempo na loja', 'pD'), noPrazo = est.length - parados.length;
+  if (est.length) repartir(li, [
+    { nome: 'Parados há 90 dias ou mais', valor: parados.length, nota: reais(somar(parados, valorDe)), cor: 'var(--vermelho)' },
+    { nome: 'Há menos de 90 dias', valor: noPrazo, cor: 'var(--prata)', sobre: 'var(--sobre-prata)' }]);
+  var caixa = criar('div', 'p-itens'); li.appendChild(caixa);
+  ord.slice(0, 7).forEach(function (r) {
+    var b = criar('button', 'it'), d = criar('span', 'd' + (r.dias >= LIMITE_PARADO ? ' velho' : '')); b.type = 'button';
+    b.appendChild(criar('span', 'nm', r.item)); b.appendChild(criar('span', 'vl', reais(r.valor)));
+    d.appendChild(criar('b', '', r.dias === null ? '—' : brl(r.dias))); d.appendChild(criar('small', '', r.dias === null ? 'sem data' : r.dias === 1 ? 'dia' : 'dias')); b.appendChild(d);
+    b.onclick = function () { abrirDetalhe(r.id); }; caixa.appendChild(b);
+  });
+  if (!ord.length) caixa.appendChild(criar('p', 'p-vazio', 'Este proprietário não tem item na loja.'));
+  if (ord.length > 7) {
+    var v = criar('button', 'verTodos', 'Todos os ' + ord.length); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA);
+    v.onclick = function () { FILTRO = 'estoque'; FAIXA = null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; li.cab.appendChild(v);
+  }
+}
+
+/** Número de quadro (54, 17...) para letra. Speed e MTB usam escalas diferentes. */
+var TAMANHOS = ['2XS', 'XS', 'S', 'M', 'L', 'XL', 'Único'];
+function letraTamanho(t) {
+  var s = String(t || '').trim().toUpperCase().replace(',', '.'), n = parseFloat(s);
+  if (!s) return '';
+  if (s === 'ÚNICO' || s === 'UNICO') return 'Único';
+  if (s === 'P') return 'S'; if (s === 'G') return 'L'; if (s === 'GG') return 'XL';
+  if (isNaN(n) || /^[0-9]X/.test(s)) return s;
+  if (n < 30) return n < 15 ? 'XS' : n < 17 ? 'S' : n < 19 ? 'M' : n < 21 ? 'L' : 'XL';          // polegadas, MTB
+  return n < 48 ? 'XS' : n < 52 ? 'S' : n < 55 ? 'M' : n < 59 ? 'L' : 'XL';                       // centímetros, speed
+}
+
+function paginaProdutos(corpo) {
+  var bikes = OPCOES.bikes || [], comps = OPCOES.comps || [], vs = itensVendidos();
+  var media = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : '—'; };
+  linhaTopo(corpo, 'Tudo que já passou pela loja').appendChild(botaoRecarga());
+  var g = graduar(corpo);
+  numeros(g, [[brl(bikes.length), 'bikes cadastradas'], [brl(comps.length), 'componentes'],
+              [media(vs.filter(function (r) { return r.tipo === 'Bicicleta'; })), 'ticket médio da bike'],
+              [media(vs.filter(function (r) { return r.tipo !== 'Bicicleta'; })), 'ticket do componente']], 'pD');
+  ranking(cartaoP(g, 'Bikes por categoria', 'pE'), agrupar(bikes, function (b) { return b.categoria; }), { titulo: 'Bikes por categoria', n: 4, genero: 'f' });
+  ranking(cartaoP(g, 'Bikes por marca', 'pD'), agrupar(bikes, function (b) { return b.marca; }), { titulo: 'Bikes por marca', n: 6, genero: 'f' });
+
+  if (!bikes.some(function (b) { return b.ano; })) return;
+
+  // ano de fabricação: quantas bikes e por quanto saem, em dois gráficos com o mesmo eixo
+  var ano = {}, corte = 2012; bikes.forEach(function (b) { ano[b.id] = b.ano ? Math.max(corte, b.ano) : 0; });
+  var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano || corte; })), anos = [], a;
+  for (a = corte; a <= ultimo; a++) anos.push(a);
+  var qtd = anos.map(function (y) { return bikes.filter(function (b) { return ano[b.id] === y; }).length; });
+  var preco = anos.map(function (y) { var xs = vs.filter(function (r) { return r.idBike && ano[r.idBike] === y; }); return xs.length ? somar(xs, valorDe) / xs.length : null; });
+  var nomeAno = function (i) { return i ? String(anos[i]) : 'até ' + anos[0]; };
+  var ca = cartaoP(g, 'Bikes por ano de fabricação', 'pE cresce'), svg;
+  colunas(ca, { chave: 'ano', classe: 'baixa', inicial: qtd.indexOf(Math.max.apply(null, qtd)),
+    itens: anos.map(function (y, i) { return { rotulo: (i ? "'" : '≤') + String(y).slice(2), valor: qtd[i], cap: brl(qtd[i]) }; }),
+    rotulos: function (i) { return (anos[i] - anos[0]) % 2 === 0; },
+    ler: function (i) { return [plural(qtd[i], 'bike', 'bikes'), 'Fabricadas ' + (i ? 'em ' : '') + nomeAno(i) + (preco[i] === null ? ', nenhuma vendida' : ', vendidas por ' + reais(preco[i]) + ' em média')]; },
+    aoEscolher: function (i) { if (svg) marcar(i); } });
+  ca.appendChild(criar('p', 'rotuloEixo', 'Preço médio de venda'));
+  svg = linhaPreco(ca, preco); var marcar = svg.marcar; marcar(P.sel.ano);
+  var va = criar('button', 'verTodos', 'Ano a ano'); va.type = 'button'; va.insertAdjacentHTML('beforeend', SETA); ca.cab.appendChild(va);
+  va.onclick = function () { abrirFolha({ titulo: 'Ano de fabricação', alta: true, desenhar: function (corpo) {
+    var tb = criar('table', 'p-tab'), l = criar('tr'); ['Ano', 'Bikes', 'Preço médio'].forEach(function (x) { l.appendChild(criar('th', '', x)); }); tb.appendChild(l);
+    anos.forEach(function (y, i) { l = criar('tr'); [nomeAno(i), brl(qtd[i]), preco[i] === null ? '—' : reais(preco[i])].forEach(function (x) { l.appendChild(criar('td', '', x)); }); tb.appendChild(l); });
+    corpo.appendChild(tb);
+  } }); };
+
+  var mat = agrupar(bikes, function (b) { return b.material; }).slice(0, 4);
+  repartir(cartaoP(g, 'Material do quadro', 'pD'), mat.map(function (x, i) {
+    return { nome: x.nome, valor: x.valor, cor: ['var(--tinta)', 'var(--prata)', 'var(--vermelho)', 'var(--risco)'][i], sobre: ['var(--papel)', 'var(--sobre-prata)', '#FFF', 'var(--tinta)'][i] }; }));
+  var tam = agrupar(bikes, function (b) { return letraTamanho(b.tamanho); }), nT = function (t) { var x = tam.filter(function (q) { return q.nome === t; })[0]; return x ? x.valor : 0; };
+  var ordem = TAMANHOS.filter(nT), dica = { S: '48 a 51 na speed, 15 e 16 na MTB', M: '52 a 54 na speed, 17 e 18 na MTB', L: '55 a 58 na speed, 19 e 20 na MTB', XL: '59 ou mais na speed, 21 ou mais na MTB', XS: 'menor que 48 na speed' };
+  colunas(cartaoP(g, 'Bikes por tamanho', 'pE cresce'), { chave: 'tam', classe: 'baixa', inicial: ordem.indexOf('M') < 0 ? 0 : ordem.indexOf('M'),
+    itens: ordem.map(function (t) { return { rotulo: t, valor: nT(t), cap: brl(nT(t)) }; }),
+    ler: function (i) { var t = ordem[i]; return [plural(nT(t), 'bike', 'bikes'), 'Tamanho ' + t + (dica[t] ? ': ' + dica[t] : '')]; } });
+  ranking(cartaoP(g, 'Tipos de componente', 'pD'), agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Tipos de componente', n: 6 });
+}
+
+/** Linha do preço médio, com um ponto por ano alinhado à coluna de cima. */
+function linhaPreco(pai, ys) {
+  var L = ys.length * 20, A = 84, maior = Math.max.apply(null, ys.map(function (y) { return y || 0; }).concat(1));
+  // largura real em px: esticar o viewBox deformaria os pontos
+  var caixa = criar('div'); caixa.style.position = 'relative'; pai.appendChild(caixa);
+  var s = svgNo('svg', { 'class': 'p-linhaSvg', 'aria-hidden': 'true' }), larg = caixa.clientWidth || L; s.setAttribute('viewBox', '0 0 ' + larg + ' ' + A);
+  var x = function (i) { return (i + .5) / ys.length * larg; }, y = function (v) { return A - 6 - v / maior * (A - 34); };
+  s.appendChild(svgNo('line', { x1: 0, x2: larg, y1: A - 1, y2: A - 1, stroke: 'var(--risco)' }));
+  var d = '', solto = true; ys.forEach(function (v, i) { if (v === null) { solto = true; return; } d += (solto ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); solto = false; });
+  s.appendChild(svgNo('path', { d: d, fill: 'none', stroke: 'var(--prata)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  var p = svgNo('circle', { r: 5, fill: 'var(--vermelho)', stroke: 'var(--papel)', 'stroke-width': 2 }), t = svgNo('text', { 'font-size': 12.5, 'font-weight': 650, fill: 'var(--tinta)', stroke: 'var(--papel)', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
+  s.appendChild(p); s.appendChild(t); caixa.appendChild(s);
+  return { marcar: function (i) {
+    var v = ys[i]; p.style.display = t.style.display = v === null ? 'none' : ''; if (v === null) return;
+    p.setAttribute('cx', x(i)); p.setAttribute('cy', y(v)); t.textContent = curto(v);
+    t.setAttribute('x', x(i) < 24 ? 0 : x(i) > larg - 24 ? larg : x(i)); t.setAttribute('text-anchor', x(i) < 24 ? 'start' : x(i) > larg - 24 ? 'end' : 'middle'); t.setAttribute('y', y(v) - 11);
+  } };
+}
+
+function abrirRegras() {
+  abrirFolha({ titulo: 'Como os números são calculados', desenhar: function (corpo) {
+    [['Período', 'Visão geral e Financeiro contam o que entrou ou foi vendido a partir de 1º de maio de 2026. Estoque mostra o que está na loja agora. Produtos usa todo o histórico.'],
+     ['Meta do mês', 'Média da receita dos meses já fechados desde maio. Na roda, a válvula é o zero e o traço branco é o esperado para hoje: onde a venda estaria hoje se a meta fosse cumprida em partes iguais por dia.'],
+     ['Comissão da loja', '12% em itens abaixo de R$ 10 mil, 10% de R$ 10 mil a R$ 30 mil e 8% acima de R$ 30 mil.'],
+     ['Giro mediano', 'Metade dos itens que entraram e venderam desde maio saiu em até esse número de dias.'],
+     ['Clientes ativos', 'Donos com item que entrou ou foi vendido desde maio.']].forEach(function (r) {
+      var d = criar('div', 'regra'); d.appendChild(criar('b', '', r[0])); d.appendChild(document.createTextNode(r[1])); corpo.appendChild(d);
+    });
+  } });
+}
+var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () { if (ABA !== 'painel' || FOLHA || (P.pag !== 'produtos' && eraLarga === LARGA.matches)) return; eraLarga = LARGA.matches; desenharPainel(); }, 200); });
+
 // ------------------------------------------------------------ início
 // no fim do script: as funções e variáveis acima já existem
 montarBusca('dono', {
@@ -2317,9 +3067,7 @@ montarBusca('item', {
 google.script.run.withSuccessHandler(function (d) {
   aplicarOpcoes(d);
   el('carregando').classList.add('oculto');
-  el('formEntrada').classList.remove('oculto');
-  el('barra').classList.remove('oculto');
-  el('formEntrada').classList.add('entrar');
+  trocar('painel');
 }).withFailureHandler(function (e) {
   el('carregando').className = 'carregando falhou';
   el('carregando').textContent = 'Erro ao carregar: ' + e.message;

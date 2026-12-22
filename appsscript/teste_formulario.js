@@ -9,8 +9,8 @@ function novaPlanilha() {
       [101, 11, '', 1, 'Bicicleta', 'Tarmac SL7', 'Beatriz Almeida', 24900, 'Física', 'Vendido', new Date(2026,6,1), new Date(2026,8,10), ''],
       [102, 12, '', 2, 'Bicicleta', 'Trek Madone', 'Caio Barbosa', 31500, '', 'Em estoque', new Date(2026,7,5), '', 'risco no quadro'],
     ],
-    'Bicicletas': [['ID_Bike','Nome/Descrição','Status'], [11,'Tarmac SL7','Vendido'], [12,'Trek Madone','Em estoque']],
-    'Componentes': [['ID_Componente','Nome/Descrição','Status']],
+    'Bicicletas': [['ID_Bike','Nome/Descrição','Status','Marca','Categoria','Tamanho','Material','Ano'], [11,'Tarmac SL7','Vendido','Specialized','Speed',54,'Carbono',2022], [12,'Trek Madone','Em estoque','Trek ','Speed','M','Carbono','20023']],
+    'Componentes': [['ID_Componente','Nome/Descrição','Status','Marca','Categoria']],
     'Proprietários': [['ID_Cliente','Nome','Contato'], [1,'Beatriz Almeida',''], [2,'Caio Barbosa',''], [3,'Daniela Carvalho','']],
   };
   const formatos = {};
@@ -72,6 +72,32 @@ caso('carregarOpcoes lista registros do mais recente ao mais antigo, com datas I
   igual(rs.map(r => r.id), ['102', '101']);
   igual(rs[1].entrada, '2026-07-01'); igual(rs[1].saida, '2026-09-10'); igual(rs[0].saida, '');
 });
+
+caso('carregarOpcoes manda ao painel os dados das bikes, sem repetir nem inventar ano', () => {
+  const o = carregar().carregarOpcoes();
+  igual(o.bikes, [
+    { id: '11', marca: 'Specialized', categoria: 'Speed', tamanho: '54', material: 'Carbono', ano: 2022 },
+    { id: '12', marca: 'Trek', categoria: 'Speed', tamanho: 'M', material: 'Carbono', ano: 0 },   // 20023 é erro de digitação
+  ]);
+  igual(o.registros.map(r => r.idBike), ['12', '11']);
+  igual([o.comps, o.marcas, o.categoriasBike, o.tamanhos], [[], ['Specialized', 'Trek'], ['Speed'], ['54', 'M']]);
+});
+
+caso('linha sem ID não vira bike no painel, e coluna que falta não quebra', () => {
+  const g = carregar();
+  g.abas['Bicicletas'].push(['', 'rascunho', '', 'Oggi']);
+  g.abas['Componentes'].push([1, 'Selle', 'Em estoque']); g.abas['Componentes'][0].length = 3;
+  const o = g.carregarOpcoes();
+  igual(o.bikes.length, 2);
+  igual(o.comps, [{ id: '1', marca: '', categoria: '' }]);
+});
+
+[['R$ 12.500,00', 12500], ['12.500', 12500], ['1,234.56', 1234.56], ['1500,50', 1500.5], [24900, 24900], ['', 0], ['a combinar', 0]]
+  .forEach(([celula, valor]) => caso('valor lido da célula ' + JSON.stringify(celula), () => {
+    const g = carregar();
+    g.abas['Consignações'][2][7] = celula;
+    igual(reg(g, 102).valor, valor);
+  }));
 
 caso('carregarOpcoes diz qual conta está usando o app', () => {
   const u = carregar().carregarOpcoes().usuario;

@@ -141,6 +141,26 @@ function dataIso_(v) {
 }
 
 /**
+ * Valor da planilha como número, ou 0 se vazio ou ilegível.
+ *
+ * Célula digitada como texto ("R$ 12.500,00", "12.500") não chega como número,
+ * e Number("12.500") daria 12,5. Mesma leitura do fmt_valor() do pipeline.
+ */
+function numero_(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v === null || v === undefined ? '' : v).replace(/R\$|\s/g, '');
+  if (s.indexOf('.') >= 0 && s.indexOf(',') >= 0) {
+    // os dois separadores: o que vem por último é o decimal
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+    s = s.replace(/[.,]/g, '');            // só separador de milhar
+  } else {
+    s = s.replace(',', '.');
+  }
+  return Number(s) || 0;
+}
+
+/**
  * Uma linha da aba Consignações no formato que a tela usa.
  *
  * O mesmo formato serve para listar (aba Estoque) e para conferir, na hora de
@@ -154,7 +174,8 @@ function registro_(linha, cols) {
     item:    String(v('Item / Produto')).trim(),
     dono:    String(v('Proprietário')).trim(),
     donoId:  String(v('ID_Cliente')).trim(),
-    valor:   Number(v('Valor (R$)')) || 0,
+    idBike:  String(v('ID_Bike')).trim(),
+    valor:   numero_(v('Valor (R$)')),
     status:  String(v('Status')).trim(),
     entrada: dataIso_(v('Data Entrada')),
     saida:   dataIso_(v('Data Saída')),
@@ -218,16 +239,30 @@ function semAcento_(t) {
   return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function valoresUnicos_(aba, nomeColuna) {
-  var cols = colunas_(aba);
-  if (!cols[nomeColuna]) return [];
-  var i = cols[nomeColuna] - 1;
+/**
+ * Bicicletas ou componentes, só com os campos pedidos: { chave: 'Cabeçalho' }.
+ * O painel da tela conta por marca, categoria, tamanho, material e ano.
+ */
+function itens_(chaveAba, campos) {
+  var aba = aba_(chaveAba), cols = colunas_(aba);
+  return dados_(aba).map(function (linha) {
+    var x = {};
+    for (var k in campos) x[k] = cols[campos[k]] ? String(linha[cols[campos[k]] - 1]).trim() : '';
+    return x;
+  });
+}
+
+/** Ano de fabricação, ou 0. Um ano digitado errado (20023) esticaria o gráfico. */
+function anoValido_(v) {
+  var n = Math.floor(Number(v));
+  return n >= 1950 && n <= new Date().getFullYear() + 2 ? n : 0;
+}
+
+function unicos_(itens, campo) {
   var vistos = {}, saida = [];
-  var linhas = dados_(aba);
-  for (var k = 0; k < linhas.length; k++) {
-    var v = String(linhas[k][i]).trim();
-    if (v && !vistos[v]) { vistos[v] = true; saida.push(v); }
-  }
+  itens.forEach(function (x) {
+    if (x[campo] && !vistos[x[campo]]) { vistos[x[campo]] = true; saida.push(x[campo]); }
+  });
   return saida.sort();
 }
 
@@ -281,18 +316,26 @@ function carregarOpcoes() {
     if (r.id) registros.push(r);
   }
 
+  // cada aba é lida uma vez só; daqui saem as sugestões do formulário e o painel
+  var bikes = itens_('bicicletas', { id: 'ID_Bike', marca: 'Marca', categoria: 'Categoria',
+                                     tamanho: 'Tamanho', material: 'Material', ano: 'Ano' });
+  var comps = itens_('componentes', { id: 'ID_Componente', marca: 'Marca', categoria: 'Categoria' });
+  bikes.forEach(function (b) { b.ano = anoValido_(b.ano); });
+  var comId = function (x) { return x.id; };
+
   return {
     usuario: usuario_(),
     agora: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"),
     conferencias: conferencias_(),
     donos: donos,
     registros: registros,
-    marcas:         valoresUnicos_(aba_('bicicletas'), 'Marca')
-                      .concat(valoresUnicos_(aba_('componentes'), 'Marca')).sort(),
-    categoriasBike: valoresUnicos_(aba_('bicicletas'), 'Categoria'),
-    materiais:      valoresUnicos_(aba_('bicicletas'), 'Material'),
-    tamanhos:       valoresUnicos_(aba_('bicicletas'), 'Tamanho'),
-    categoriasComp: valoresUnicos_(aba_('componentes'), 'Categoria'),
+    bikes: bikes.filter(comId),
+    comps: comps.filter(comId),
+    marcas:         unicos_(bikes, 'marca').concat(unicos_(comps, 'marca')).sort(),
+    categoriasBike: unicos_(bikes, 'categoria'),
+    materiais:      unicos_(bikes, 'material'),
+    tamanhos:       unicos_(bikes, 'tamanho'),
+    categoriasComp: unicos_(comps, 'categoria'),
     hoje: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')
   };
 }
