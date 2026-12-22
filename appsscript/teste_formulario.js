@@ -324,5 +324,41 @@ caso('conferir duas vezes no mesmo dia grava uma linha só', () => {
   igual(g.abas['Histórico de correções'].length, 2);
 });
 
+// ---- abertura da página: o HtmlService recusa ícone sem extensão e etiqueta fora da lista
+function abrirPagina(arquivos, recusaTudo) {
+  const avisos = [];
+  const saida = html => {
+    const s = { html, metas: [] };
+    s.setTitle = t => { if (recusaTudo) throw new Error('título recusado'); s.titulo = t; return s; };
+    s.setFaviconUrl = u => { if (recusaTudo || !/\.(png|ico|gif|jpe?g)$/.test(u)) throw new Error('The favicon icon image type is not supported.'); s.icone = u; return s; };
+    s.addMetaTag = n => {
+      if (recusaTudo || !['apple-mobile-web-app-capable', 'google-site-verification', 'mobile-web-app-capable', 'twitter:card', 'twitter:site', 'viewport'].includes(n)) throw new Error('The meta tag you specified is not allowed in this context.');
+      s.metas.push(n); return s;
+    };
+    return s;
+  };
+  const HtmlService = {
+    createHtmlOutput: saida,
+    createHtmlOutputFromFile: n => { if (!(n in arquivos)) throw new Error('No HTML file named ' + n + ' was found.'); if (arquivos[n] instanceof Error) throw arquivos[n]; return saida(arquivos[n]); },
+  };
+  const pagina = new Function('HtmlService', 'console', codigo + '\nreturn doGet();')(HtmlService, { warn: m => avisos.push(m) });
+  return { pagina, avisos };
+}
+
+caso('a página abre com ícone, título e etiquetas aceitos pelo Google', () => {
+  const { pagina, avisos } = abrirPagina({ 'Formulário_visual': 'APP' });
+  igual([pagina.html, pagina.titulo, pagina.metas.includes('viewport'), !!pagina.icone, avisos], ['APP', 'Cairo Special Bikes', true, true, []]);
+});
+
+caso('ícone ou etiqueta recusados não derrubam o app', () => {
+  const { pagina, avisos } = abrirPagina({ 'Formulário_visual': 'APP' }, true);
+  igual([pagina.html, avisos.length], ['APP', 5]);
+});
+
+caso('se o HTML não abrir, a tela mostra o motivo que o Google deu', () => {
+  const { pagina } = abrirPagina({ 'Formulário_visual': new Error('Malformed HTML <x>') });
+  igual([pagina.html.includes('Malformed HTML &lt;x>'), pagina.html.includes('No HTML file named Formulario was found')], [true, true]);
+});
+
 console.log(falhas ? '\n❌ ' + falhas + ' falha(s)' : '\n✅ todos passaram');
 process.exit(falhas ? 1 : 0);

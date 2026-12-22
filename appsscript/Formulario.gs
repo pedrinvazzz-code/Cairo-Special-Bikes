@@ -41,33 +41,41 @@ var TIPO_COMP = 'Componente/Acessório';
  * O nome do arquivo HTML é digitado à mão na criação do projeto, e o Apps Script
  * não aceita dois arquivos com o mesmo nome-base — nem sendo um .gs e outro
  * .html. Então o HTML acaba ganhando um sufixo. Em vez de amarrar o código a
- * uma grafia, tenta as prováveis e, se nenhuma existir, diz o que fazer.
+ * uma grafia, tenta as prováveis e, se nenhuma abrir, mostra o erro de cada uma.
  *
  * Na instalação de 22/09 o arquivo ficou como "Formulário_visual".
  */
 function doGet() {
   var candidatos = ['Formulário_visual', 'Formulario_visual',
                     'Formulario', 'Formulário', 'formulario', 'Form'];
-  for (var i = 0; i < candidatos.length; i++) {
-    try {
-      // Ícone e título usados quando o app é adicionado à tela inicial do
-      // celular: o mesmo ícone do site da loja.
-      return HtmlService.createHtmlOutputFromFile(candidatos[i])
-        .setTitle('Cairo Special Bikes')
-        .setFaviconUrl('https://cairospecialbikes.com.br/cdn/shop/files/2_Sem_fundo.png?crop=center&height=192&v=1766172221&width=192')
-        .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-        .addMetaTag('apple-mobile-web-app-capable', 'yes')
-        .addMetaTag('mobile-web-app-capable', 'yes')
-        .addMetaTag('apple-mobile-web-app-title', 'Cairo');
-    } catch (e) {
-      // não existe com esse nome, tenta o próximo
-    }
+  var pagina = null, erros = [];
+  for (var i = 0; i < candidatos.length && !pagina; i++) {
+    try { pagina = HtmlService.createHtmlOutputFromFile(candidatos[i]); }
+    catch (e) { erros.push(candidatos[i] + ': ' + e.message); }
   }
-  return HtmlService.createHtmlOutput(
-    '<p style="font-family:system-ui;padding:24px;line-height:1.6">' +
-    'Falta o arquivo HTML. No editor do Apps Script: <b>+</b> ao lado de Arquivos ' +
-    '&rarr; <b>HTML</b> &rarr; nome <b>Formulario</b> (sem acento) &rarr; cole o ' +
-    'conteúdo de Formulario.html.</p>');
+  if (!pagina) {
+    return HtmlService.createHtmlOutput(
+      '<div style="font-family:system-ui;padding:24px;line-height:1.6">' +
+      '<p>Não deu para abrir a tela do app. Se o arquivo HTML não existir no Apps Script: <b>+</b> ao ' +
+      'lado de Arquivos &rarr; <b>HTML</b> &rarr; nome <b>Formulario_visual</b> &rarr; cole o ' +
+      'conteúdo de Formulario.html.</p><p>O que o Google respondeu:</p><ul><li>' +
+      erros.map(function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }).join('</li><li>') +
+      '</li></ul></div>');
+  }
+
+  // Título, ícone e etiquetas são acabamento: o Google recusa endereço de ícone
+  // que não termina em .png e etiqueta fora da lista dele. Já aconteceu de uma
+  // recusa dessas derrubar o app inteiro, então cada uma falha sozinha.
+  [
+    function () { pagina.addMetaTag('viewport', 'width=device-width, initial-scale=1'); },
+    function () { pagina.setTitle('Cairo Special Bikes'); },
+    function () { pagina.addMetaTag('apple-mobile-web-app-capable', 'yes'); },
+    function () { pagina.addMetaTag('mobile-web-app-capable', 'yes'); },
+    function () { pagina.setFaviconUrl('https://cairospecialbikes.com.br/cdn/shop/files/2_Sem_fundo.png'); }
+  ].forEach(function (enfeitar) {
+    try { enfeitar(); } catch (e) { console.warn('Acabamento da página recusado: ' + e.message); }
+  });
+  return pagina;
 }
 
 
