@@ -20,7 +20,7 @@ Plataforma de dados de ponta a ponta para uma loja de consignação de bicicleta
 | **Problema** | A operação vivia em 12 planilhas preenchidas à mão, com datas inconsistentes, valores em formatos misturados e a mesma regra de negócio reescrita em vários lugares. Não dava para confiar em faturamento, giro ou estoque. |
 | **O que construí** | Aplicativo mobile (Apps Script) → Google Sheets → ETL em Python (GitHub Actions, a cada 2h) → Supabase/PostgreSQL → 7 views com as regras de negócio → Power BI e um assistente com ferramentas parametrizadas. |
 | **Resultado** | Uma fonte única de escrita, uma definição única de cada métrica, carga que falha alto em vez de gravar errado em silêncio, e uma janela de análise confiável declarada **no próprio dado**. |
-| **Destaques técnicos** | Auditoria de qualidade que encontrou uma estimativa de migração contaminando 2/3 da receita histórica; um bug de parser que passou por **1.236 execuções verdes**; RLS e papéis no Postgres; concorrência otimista e trilha de auditoria no app; 99 testes automatizados. |
+| **Destaques técnicos** | Auditoria de qualidade que encontrou uma estimativa de migração contaminando 2/3 da receita histórica; um bug de parser que passou por **1.236 execuções verdes**; RLS e papéis no Postgres; concorrência otimista e trilha de auditoria no app; 142 testes automatizados. |
 
 ---
 
@@ -141,22 +141,25 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Desfazer logo depois de gravar:** o servidor só desfaz se o registro ainda estiver como acabou de ser gravado; depois disso, o caminho é a correção.
 - **Painel:** as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
+- **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
 - **Modo escuro** seguindo o tema do celular, esqueleto de carregamento e ícone próprio na tela inicial.
 
 > [!WARNING]
 > **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os itens, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais.
 
 <p align="center">
+  <img src="docs/app/painel.png" width="200" alt="Painel, visão geral (dados fictícios)">
   <img src="docs/app/estoque.png" width="200" alt="Aba Estoque (dados fictícios)">
+  <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
   <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do proprietário (dados fictícios)">
-  <img src="docs/app/correcao.png" width="200" alt="Correção de registro (dados fictícios)">
-  <img src="docs/app/busca.png" width="200" alt="Busca de proprietário (dados fictícios)">
 </p>
 <p align="center">
+  <img src="docs/app/correcao.png" width="200" alt="Correção de registro (dados fictícios)">
+  <img src="docs/app/busca.png" width="200" alt="Busca de proprietário (dados fictícios)">
   <img src="docs/app/revisao_parados.png" width="200" alt="Revisão dos parados (dados fictícios)">
-  <img src="docs/app/estoque_escuro.png" width="200" alt="Estoque no modo escuro (dados fictícios)">
+  <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Estoque · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Painel · Estoque · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Modo escuro</sub></p>
 
 ## O assistente
 
@@ -200,7 +203,9 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 |---|---|---|
 | Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
-| App (`appsscript/teste_formulario.js`) | 58 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico | `node appsscript/teste_formulario.js` |
+| Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
+| App (`appsscript/teste_formulario.js`) | 71 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
+| Assistente (`appsscript/teste_agente.js`) | 13 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
 
@@ -220,7 +225,9 @@ cd pipeline
 python test_transform.py             # testes dos parsers (sem rede)
 python main.py                       # extract → transform → load → verificar
 
+python test_load.py                  # testes da carga (sem rede)
 node ../appsscript/teste_formulario.js   # testes do servidor do app (sem rede)
+node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 ```
 
 Banco: rodar `sql/views.sql` e depois `sql/seguranca.sql` no SQL Editor do Supabase (os dois são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
@@ -244,7 +251,8 @@ appsscript/
 ├── Formulario.gs / .html   → o app de campo
 ├── Agente.gs               → o assistente e suas ferramentas
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
-└── teste_formulario.js     → testes do servidor do app
+├── teste_formulario.js     → testes do servidor do app
+└── teste_agente.js         → testes do assistente
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
 .github/workflows/sync.yml  → testes + pipeline a cada 2h
@@ -256,6 +264,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v3.5** | dez/2026 | Rodada de qualidade com 200 métricas medidas por teste automático: envio repetido não duplica, rascunho do cadastro, erro ao lado do campo, botão voltar do Android, leitor de tela e teclado, conversa longa no assistente; 84 testes do app |
 | **v3.4** | dez/2026 | Painel do Power BI dentro do app, em quatro páginas; app com a identidade visual da loja (Bebas Neue, preto, prata e vermelho); valores digitados como texto lidos como no pipeline; 58 testes do app |
 | **v3.3** | out/2026 | Revisão dos parados com conferência registrada; desfazer entrada e saída; resumo do mês; atualização automática; modo escuro; esqueleto de carregamento; ícone na tela inicial; rodada de QA com 16 bugs corrigidos; 46 testes do app |
 | **v3.2** | set/2026 | App redesenhado; busca nos seletores; aba Estoque; ficha do proprietário; correção de registros com concorrência otimista e trilha de auditoria; conta conectada visível; 14 testes do app |

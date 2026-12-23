@@ -44,16 +44,20 @@ function novaPlanilha() {
 }
 
 function carregar() {
-  const p = novaPlanilha();
+  const p = novaPlanilha(), guardado = {}, passos = [], props = {};
+  const trava = { tryLock: () => { passos.push('trava'); return !p.ocupada; }, releaseLock() { passos.push('solta'); } };
   const ctx = {
-    SpreadsheetApp: { getActive: () => p.ss },
-    LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    SpreadsheetApp: { getActive: () => p.ss, flush: () => passos.push('flush') },
+    // em app da Web o Google pode devolver null na trava do documento
+    LockService: { getDocumentLock: () => p.semTravaDoDocumento ? null : trava, getScriptLock: () => trava },
+    CacheService: { getScriptCache: () => { if (p.semCache) throw new Error('cache fora do ar'); return { get: k => guardado[k] || null, put: (k, v) => { guardado[k] = v; } }; } },
+    PropertiesService: { getUserProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     Session: { getScriptTimeZone: () => 'America/Sao_Paulo', getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
     Utilities: { formatDate: (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') },
     HtmlService: {},
   };
-  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia };');
-  return Object.assign(f(...Object.values(ctx)), { abas: p.abas });
+  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarTema };');
+  return Object.assign(f(...Object.values(ctx)), { abas: p.abas, planilha: p, passos });
 }
 
 let falhas = 0;
@@ -322,6 +326,99 @@ caso('conferir duas vezes no mesmo dia grava uma linha só', () => {
   const g = carregar();
   g.registrarConferencia('102'); g.registrarConferencia('102');
   igual(g.abas['Histórico de correções'].length, 2);
+});
+
+// ---- gravação: trava, repetição, cadastro pela metade
+const NOVA = { tipo: 'Bicicleta', descricao: 'Venge', donoId: '3', donoNovo: '', valor: '9000', dataEntrada: '2026-08-10', chave: 'k1' };
+const SAIDA = { idCons: '102', status: 'Vendido', canal: 'Física', valor: '30000', dataSaida: '2026-08-20', chave: 'k2' };
+const tamanhos = g => ['Consignações', 'Bicicletas', 'Componentes', 'Proprietários'].map(a => g.abas[a].length);
+
+caso('toda gravação confirma na planilha antes de soltar a trava', () => {
+  const g = carregar(), a = reg(g, 102);
+  g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '29900' }) });
+  g.registrarConferencia('102'); g.registrarSaida(SAIDA); g.desfazerSaida({ id: '102', status: 'Vendido', valor: 31500, obs: '' });
+  g.desfazerEntrada(g.registrarEntrada(NOVA));
+  igual(g.passos.join(' '), Array(6).fill('trava flush solta').join(' '));
+});
+
+caso('funciona sem a trava do documento e recusa com a planilha ocupada', () => {
+  const g = carregar(); g.planilha.semTravaDoDocumento = true;
+  g.registrarSaida(SAIDA); igual(reg(g, 102).status, 'Vendido');
+  g.planilha.ocupada = true;
+  falha(() => g.registrarConferencia('102'), 'ocupada');
+});
+
+caso('repetir a mesma entrada ou saída não grava duas vezes', () => {
+  const g = carregar(), r = g.registrarEntrada(NOVA), t = tamanhos(g);
+  igual(g.registrarEntrada(NOVA), r); igual(tamanhos(g), t);
+  igual(g.registrarSaida(SAIDA), g.registrarSaida(SAIDA));
+  g.registrarEntrada(Object.assign({}, NOVA, { chave: 'outra' })); igual(tamanhos(g)[0], t[0] + 1);
+});
+
+caso('repetir uma correção que já entrou não acusa conflito', () => {
+  const g = carregar(), a = reg(g, 102), f = { id: '102', antes: a, depois: Object.assign({}, a, { valor: '29900' }) };
+  g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nada mudou.');
+});
+
+caso('cache fora do ar não impede nem desfaz a gravação', () => {
+  const g = carregar(); g.planilha.semCache = true;
+  g.registrarEntrada(NOVA); igual(tamanhos(g)[0], 4);
+});
+
+caso('coluna renomeada recusa a entrada sem deixar dono nem item sobrando', () => {
+  [['Consignações', 7], ['Bicicletas', 1], ['Proprietários', 1]].forEach(([aba, col]) => {
+    const g = carregar(), t = tamanhos(g); g.abas[aba][0][col] = 'Outro nome';
+    falha(() => g.registrarEntrada(Object.assign({}, NOVA, { donoId: '', donoNovo: 'Zélia' })), 'não existe na aba ' + aba);
+    igual(tamanhos(g), t);
+  });
+});
+
+caso('falha no meio da entrada volta atrás', () => {
+  const g = carregar(), t = tamanhos(g), pegar = g.planilha.ss.getSheetByName;
+  g.planilha.ss.getSheetByName = n => { const a = pegar(n); if (a && n === 'Consignações') { const r = a.getRange; a.getRange = (...x) => { const c = r(...x); if (x[0] > 3 && x[1] === 8) c.setValue = () => { throw new Error('Service Spreadsheets failed'); }; return c; }; } return a; };
+  falha(() => g.registrarEntrada(Object.assign({}, NOVA, { donoId: '', donoNovo: 'Zélia' })), 'Service');
+  igual(tamanhos(g), t);
+});
+
+caso('observação da venda soma à da entrada, e desfazer devolve valor, canal e observação', () => {
+  const g = carregar(); g.abas['Consignações'][2][8] = 'Online';
+  g.registrarSaida(Object.assign({}, SAIDA, { observacoes: 'pago no pix' }));
+  igual(reg(g, 102).obs, 'risco no quadro | pago no pix');
+  g.desfazerSaida({ id: '102', status: 'Vendido', valor: 31500, loja: 'Online', obs: 'risco no quadro' });
+  const r = reg(g, 102); igual([r.obs, r.loja, r.valor, r.saida, r.status], ['risco no quadro', 'Online', 31500, '', 'Em estoque']);
+});
+
+caso('venda sem valor na tela nem na planilha é recusada', () => {
+  const g = carregar(); g.abas['Consignações'][2][7] = '';
+  falha(() => g.registrarSaida(Object.assign({}, SAIDA, { valor: '' })), 'Falta o valor');
+  igual(reg(g, 102).status, 'Em estoque');
+});
+
+caso('corrigir a passagem antiga não muda o status da bike que voltou', () => {
+  const g = carregar(); g.abas['Consignações'].push([103, 11, '', 3, 'Bicicleta', 'Tarmac SL7', 'Daniela Carvalho', 20000, '', 'Em estoque', new Date(2026,8,12), '', '']);
+  g.abas['Bicicletas'][1][2] = 'Em estoque';
+  const a = reg(g, 101); g.corrigirRegistro({ id: '101', antes: a, depois: Object.assign({}, a, { status: 'Retirado', loja: '' }) });
+  igual(g.abas['Bicicletas'][1][2], 'Em estoque');
+});
+
+caso('texto que parece fórmula ou data entra como texto, também no histórico', () => {
+  const g = carregar(), r = g.registrarEntrada(Object.assign({}, NOVA, { categoria: '=A1', material: '@x', observacoes: '15/10' }));
+  igual([g.abas['Bicicletas'][3][4], g.abas['Bicicletas'][3][6]], ["'=A1", "'@x"]);
+  igual(g.abas['Consignações'][3][12], "'15/10");
+  const a = reg(g, 102); g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { obs: '- pago' }) });
+  igual(g.abas['Histórico de correções'][1][5], "'- pago");
+});
+
+caso('ano impossível e texto gigante são recusados', () => {
+  const g = carregar(), t = tamanhos(g);
+  ['2100', '20023', 'abc'].forEach(ano => falha(() => g.registrarEntrada(Object.assign({}, NOVA, { ano })), 'Ano de fabricação'));
+  falha(() => g.registrarEntrada(Object.assign({}, NOVA, { descricao: 'x'.repeat(5000) })), 'Texto longo');
+  igual(tamanhos(g), t);
+});
+
+caso('tema guardado na conta volta ao abrir, e só aceita claro ou escuro', () => {
+  const g = carregar(); g.salvarTema('escuro'); igual(g.carregarOpcoes().usuario.tema, 'escuro');
+  falha(() => g.salvarTema('roxo'), 'Tema inválido');
 });
 
 // ---- abertura da página: o HtmlService recusa ícone sem extensão e etiqueta fora da lista

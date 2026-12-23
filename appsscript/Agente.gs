@@ -63,7 +63,6 @@ var MODELOS = {
 };
 
 var MAX_VOLTAS = 6;          // teto de idas e voltas com ferramenta, por pergunta
-var JANELA_CONFIAVEL = '2026-04-01';
 
 
 // =====================================================================
@@ -194,7 +193,8 @@ var INSTRUCOES =
   'dono da loja, não um programador.\n' +
   '- Em português do Brasil, direto, sem rodeio.\n' +
   '- Valores como R$ 12.345. Datas como 22/09/2026.\n' +
-  '- Curto. Duas ou três frases resolvem quase tudo. Tabela só se forem vários itens.\n' +
+  '- Curto. Duas ou três frases resolvem quase tudo.\n' +
+  '- Texto simples: sem asteriscos, sem cerquilha e sem tabela. Vários itens, um por linha.\n' +
   '- Diga o período que usou quando a pergunta não disser.\n\n' +
 
   'A REGRA QUE NÃO PODE SER QUEBRADA\n' +
@@ -245,10 +245,6 @@ function prop_(nome) {
   return v;
 }
 
-function base64url_(bytes) {
-  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
-}
-
 /**
  * Token do agente, obtido por login de verdade.
  *
@@ -291,28 +287,31 @@ function tokenAgente_() {
   return d.access_token;
 }
 
-function consultar_(view, query) {
+function consultar_(view, query, segundaVez) {
   var url = prop_('SUPABASE_URL').replace(/\/+$/, '') + '/rest/v1/' + view + '?' + query;
-  var r = UrlFetchApp.fetch(url, {
-    headers: {
-      apikey: prop_('SUPABASE_ANON_KEY'),          // o portão exige uma chave válida
-      Authorization: 'Bearer ' + tokenAgente_()    // o papel vem daqui
-    },
-    muteHttpExceptions: true
-  });
-  if (r.getResponseCode() >= 300) {
-    throw new Error('Supabase respondeu ' + r.getResponseCode() + ': ' + r.getContentText());
+  try {
+    return http_(url, {
+      headers: {
+        apikey: prop_('SUPABASE_ANON_KEY'),          // o portão exige uma chave válida
+        Authorization: 'Bearer ' + tokenAgente_()    // o papel vem daqui
+      },
+      muteHttpExceptions: true
+    }, 'Supabase');
+  } catch (e) {
+    // token guardado que o banco não aceita mais: entra de novo, uma vez só
+    if (segundaVez || !/respondeu 401/.test(e.message)) throw e;
+    CacheService.getScriptCache().remove('token_agente');
+    return consultar_(view, query, true);
   }
-  return JSON.parse(r.getContentText());
 }
 
-function primeiroDia_(mes) { return mes + '-01'; }
-
-/** Último dia do mês, sem depender de tabela de dias. */
-function ultimoDia_(mes) {
-  var p = mes.split('-');
-  var d = new Date(Number(p[0]), Number(p[1]), 0);
-  return Utilities.formatDate(d, 'America/Sao_Paulo', 'yyyy-MM-dd');
+/** O mês e a quantidade vêm do modelo e vão para o endereço da consulta: só passa o formato certo. */
+function primeiroDia_(mes) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(mes))) throw new Error('Mês inválido: use AAAA-MM, como 2026-08.');
+  return mes + '-01';
+}
+function limite_(v, padrao) {
+  return Math.min(100, Math.max(1, parseInt(v, 10) || padrao));
 }
 
 function executarFerramenta_(nome, args) {
@@ -361,14 +360,14 @@ function executarFerramenta_(nome, args) {
       },
       aviso: 'Use os números de "contagens". NÃO recount as linhas: o limite de ' +
              '90 dias é "90 ou mais", e refazer a conta aqui dá resultado diferente.',
-      itens: linhas.slice(0, args.limite || 40)
+      itens: linhas.slice(0, limite_(args.limite, 40))
     };
   }
 
   if (nome === 'top_parados') {
     return consultar_('vw_estoque_parado',
       'select=item_produto,proprietario,valor,dias_em_loja,faixa_idade' +
-      '&dias_em_loja=not.is.null&order=dias_em_loja.desc&limit=' + (args.limite || 10));
+      '&dias_em_loja=not.is.null&order=dias_em_loja.desc&limit=' + limite_(args.limite, 10));
   }
 
   if (nome === 'giro') {
@@ -396,7 +395,7 @@ function executarFerramenta_(nome, args) {
   if (nome === 'proprietarios') {
     return consultar_('vw_proprietarios',
       'select=proprietario,vendas,receita,comissao,estoque_proprio' +
-      '&order=receita.desc&limit=' + (args.limite || 15));
+      '&order=receita.desc&limit=' + limite_(args.limite, 15));
   }
 
   if (nome === 'tendencias') {
@@ -626,13 +625,6 @@ function voltaNvidia_(mensagens) {
 
 
 /**
- * Chamada pela tela. `historico` é o que já foi dito, para a pergunta seguinte
- * entender "e em julho?" sem repetir o assunto.
- *
- * O histórico fica no formato do provedor em uso. Trocar de provedor no meio de
- * uma conversa quebra — por isso a tela recomeça do zero ao recarregar.
- */
-/**
  * Quem esta usando pode ver os dados da loja?
  *
  * As abas de entrada e saida ja sao barradas sozinhas: elas escrevem na
@@ -653,16 +645,42 @@ function _temAcesso_() {
 }
 
 
+/**
+ * As últimas perguntas inteiras: cada uma com as consultas e a resposta dela.
+ *
+ * Cortar por número de mensagens deixava a resposta de uma ferramenta sem o
+ * pedido que a gerou, e o provedor recusava a conversa a partir da 4ª pergunta.
+ * As instruções saem daqui e entram de novo a cada volta: o histórico passa pelo
+ * navegador, e quem mexesse nele poderia trocá-las.
+ */
+var PERGUNTAS_LEMBRADAS = 3, PERGUNTA_MAX = 500;
+function historicoInteiro_(historico) {
+  var ms = (Array.isArray(historico) ? historico : []).filter(function (m) { return m && m.role !== 'system'; });
+  var inicios = [];
+  ms.forEach(function (m, i) { if (m.role === 'user' && typeof m.content === 'string') inicios.push(i); });
+  if (!inicios.length) return [];
+  return ms.slice(inicios[Math.max(0, inicios.length - PERGUNTAS_LEMBRADAS)]);
+}
+
+/**
+ * Chamada pela tela. `historico` é o que já foi dito, para a pergunta seguinte
+ * entender "e em julho?" sem repetir o assunto.
+ *
+ * O histórico fica no formato do provedor em uso. Trocar de provedor no meio de
+ * uma conversa quebra — por isso a tela recomeça do zero ao recarregar.
+ */
 function perguntar(texto, historico) {
   if (!_temAcesso_()) {
     throw new Error('Você não tem acesso aos dados desta loja. '
                     + 'Peça para o responsável compartilhar a planilha com a sua conta.');
   }
-  if (!texto || !texto.trim()) throw new Error('Escreva a pergunta.');
+  texto = String(texto || '').trim();
+  if (!texto) throw new Error('Escreva a pergunta.');
+  if (texto.length > PERGUNTA_MAX) throw new Error('Pergunta longa demais. Resuma em até ' + PERGUNTA_MAX + ' letras.');
 
   var umaVolta = PROVEDOR === 'nvidia' ? voltaNvidia_ : voltaAnthropic_;
-  var mensagens = (historico || []).slice(-10);
-  mensagens.push({ role: 'user', content: texto.trim() });
+  var mensagens = historicoInteiro_(historico);
+  mensagens.push({ role: 'user', content: texto });
 
   for (var i = 0; i < MAX_VOLTAS; i++) {
     var r = umaVolta(mensagens);
