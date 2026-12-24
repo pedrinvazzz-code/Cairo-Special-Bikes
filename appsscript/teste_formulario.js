@@ -56,7 +56,7 @@ function carregar() {
     Utilities: { formatDate: (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') },
     HtmlService: {},
   };
-  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarTema };');
+  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarPreferencia, listarHistorico };');
   return Object.assign(f(...Object.values(ctx)), { abas: p.abas, planilha: p, passos });
 }
 
@@ -416,9 +416,25 @@ caso('ano impossível e texto gigante são recusados', () => {
   igual(tamanhos(g), t);
 });
 
-caso('tema guardado na conta volta ao abrir, e só aceita claro ou escuro', () => {
-  const g = carregar(); g.salvarTema('escuro'); igual(g.carregarOpcoes().usuario.tema, 'escuro');
-  falha(() => g.salvarTema('roxo'), 'Tema inválido');
+caso('preferências ficam na conta, voltam ao abrir e só aceitam o que existe', () => {
+  const g = carregar();
+  g.salvarPreferencia('tema', 'escuro'); g.salvarPreferencia('tema', 'sistema'); g.salvarPreferencia('inicio', 'painel/produtos');
+  const u = g.carregarOpcoes().usuario;
+  igual([u.tema, u.inicio], ['sistema', 'painel/produtos']);
+  [['tema', 'roxo'], ['inicio', 'cofre'], ['senha', 'x'], ['constructor', 'x']].forEach(p => falha(() => g.salvarPreferencia(...p), 'Preferência inválida'));
+});
+
+caso('histórico vem da mudança mais nova para a mais antiga, com data em texto', () => {
+  const g = carregar(); igual(g.listarHistorico(), []);
+  const a = reg(g, 102);
+  g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '30000' }) }); g.registrarConferencia('102');
+  const h = g.listarHistorico();
+  igual(h.map(m => [m.id, m.campo, m.antes, m.depois]), [['102', 'conferência', '', 'ainda na loja'], ['102', 'valor', '31500', '30000']]);
+  igual(h[0].quem, 'cairo@loja.com');
+  g.abas['Histórico de correções'].push([new Date(2026, 8, 2), 'x', 101, 'saida', new Date(2026, 8, 1), new Date(2026, 8, 2)]);
+  igual([g.listarHistorico()[0].antes, g.listarHistorico()[0].depois], ['2026-09-01', '2026-09-02']);
+  for (let i = 0; i < 300; i++) g.abas['Histórico de correções'].push([new Date(2026, 8, 3), 'x', 101, 'obs', '', 'n' + i]);
+  igual([g.listarHistorico().length, g.listarHistorico()[0].depois], [150, 'n299']);
 });
 
 // ---- abertura da página: o HtmlService recusa ícone sem extensão e etiqueta fora da lista

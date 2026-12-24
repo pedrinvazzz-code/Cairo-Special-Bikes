@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <title>Cairo Bikes</title>
 <base target="_top">
-<meta name="theme-color" content="#DEDEDC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141414">
 <meta name="color-scheme" content="light dark">
 <script>
-/* Tema antes da primeira pintura, para não piscar claro e virar escuro.
-   Escolha salva no aparelho; sem escolha, segue o tema do celular. */
+/* antes da primeira pintura, para não piscar */
 var TEMA_SALVO = null;
-try { TEMA_SALVO = localStorage.getItem('tema'); } catch (e) {}
+try {
+  TEMA_SALVO = localStorage.getItem('tema');
+  if (localStorage.getItem('menu') === 'recolhido') document.documentElement.classList.add('recolhido');
+} catch (e) {}
 function temaDoSistema() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
 function aplicarTema(t) {
+  if (t !== 'claro' && t !== 'escuro') t = temaDoSistema();
   document.documentElement.classList.toggle('escuro', t === 'escuro');
   document.documentElement.style.colorScheme = t === 'escuro' ? 'dark' : 'light';
-  var metas = document.querySelectorAll('meta[name="theme-color"]');
-  for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute('media'); metas[i].content = t === 'escuro' ? '#0B0B0B' : '#DEDEDC'; }
 }
-aplicarTema(TEMA_SALVO || temaDoSistema());
+aplicarTema(TEMA_SALVO);
 if (window.matchMedia) {
   var mqTema = matchMedia('(prefers-color-scheme: dark)');
-  var seguirSistema = function () { if (!TEMA_SALVO) aplicarTema(temaDoSistema()); };
+  var seguirSistema = function () { aplicarTema(TEMA_SALVO); };
   if (mqTema.addEventListener) mqTema.addEventListener('change', seguirSistema); else if (mqTema.addListener) mqTema.addListener(seguirSistema);
 }
 </script>
@@ -31,7 +31,6 @@ if (window.matchMedia) {
 <!-- media="print" até chegar: a fonte lenta não segura a primeira pintura -->
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Barlow:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  /* Base. O bloco "marca", mais abaixo, completa. */
   :root {
     --ok:       #1F7A4D;
     --sobre-carbono: #FFFFFF;
@@ -39,35 +38,13 @@ if (window.matchMedia) {
     --erro-tx:  #8A1C24;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  /* o cabeçalho é fixo: sem isto, rolar até um aviso de erro o deixa
-     escondido atrás das abas */
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 130px; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; min-height: 100vh; color: var(--tinta);
     font-size: 15px; line-height: 1.5;
   }
   .dentro { max-width: 480px; margin: 0 auto; }
 
-  /* ------------------------------------------------------- cabeçalho */
-  .topo {
-    position: sticky; z-index: 20;
-    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
-  }
-  .topo .dentro { position: relative; }
-  /* a conta logada, no canto do cabeçalho */
-  .conta {
-    position: absolute; padding: 0; border-radius: 50%;
-    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  /* alternar claro/escuro, espelhando o botão da conta do outro lado */
-  .tema {
-    position: absolute; padding: 0; border-radius: 50%; cursor: pointer; color: var(--tinta); display: flex; align-items: center; justify-content: center;
-  }
-  .tema .sol { display: none; }
-  html.escuro .tema .sol { display: block; }
-  html.escuro .tema .lua { display: none; }
   .conta-email { font-size: 17px; font-weight: 600; word-break: break-all; margin: 0 0 2px 0; text-align: center; }
   .conta-sub { font-size: 13.5px; color: var(--fraco); text-align: center; margin: 0 0 18px 0; }
   .conta-dica {
@@ -75,28 +52,6 @@ if (window.matchMedia) {
     background: var(--campo); font-size: 13.5px; color: var(--grafite); line-height: 1.45;
   }
   .conta-dica svg { flex-shrink: 0; margin-top: 1px; color: var(--fraco); }
-  /* O logo tem "CAIRO" em prata e a bike em vermelho, feito para o fundo
-     preto do site. No claro o prata some um pouco: o filtro escurece e dá
-     contraste sem perder o vermelho. As margens negativas cortam a sobra
-     transparente que o PNG tem em cima e embaixo. */
-  .topo img {
-    display: block; height: auto;
-    filter: brightness(.75) contrast(1.3) saturate(1.15);
-  }
-
-  .abas {
-    display: flex;
-  }
-  .abas button {
-    flex: 1; min-width: 0; font: inherit; font-weight: 600; background: transparent; border: none; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background .2s, color .2s, box-shadow .2s;
-  }
-
-  .abas button:disabled { opacity: .45; cursor: default; }
-
-  .abas button svg { flex-shrink: 0; }
-
   main { position: relative; z-index: 1; padding: 0 20px 120px 20px; overflow-x: hidden; overflow-x: clip; }
 
   /* ---------------------------------------------------------- seções */
@@ -166,8 +121,6 @@ if (window.matchMedia) {
   .tiles button[aria-pressed="true"] { color: var(--tinta); background: var(--papel);
   }
   .tiles button[aria-pressed="true"] svg { color: var(--vermelho); }
-  /* selo de marcado no canto: a cor sozinha não basta para quem não
-     distingue bem o vermelho */
   .tiles button[aria-pressed="true"]::after {
     content: ''; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
     background: var(--carbono) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") no-repeat center;
@@ -207,7 +160,6 @@ if (window.matchMedia) {
     line-height: 20px; text-align: center;
   }
 
-  /* o erro fica embaixo do campo, que ganha a borda e o foco */
   .erroCampo { margin: 7px 0 0 2px; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--vermelho-tx); }
   main [aria-invalid="true"], .folha [aria-invalid="true"] { border-color: var(--vermelho-tx); }
   .rascunho { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13.5px; color: var(--grafite); }
@@ -227,7 +179,7 @@ if (window.matchMedia) {
   .selo path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tracar .35s .25s ease-out forwards; }
   @keyframes surgir { from { transform: scale(.4); opacity: 0; } }
   @keyframes tracar { to { stroke-dashoffset: 0; } }
-  .sucesso h2 { margin: 0 0 8px 0; }
+  .sucesso h1 { margin: 0 0 8px 0; }
   .sucesso p { margin: 0 auto; max-width: 340px; color: var(--grafite); font-size: 15px; overflow-wrap: anywhere; }
   .sucesso .resumo { margin-bottom: 6px; color: var(--tinta); font-size: 16.5px; }
   .sucesso .resumo:empty { display: none; }
@@ -239,9 +191,7 @@ if (window.matchMedia) {
   .sucesso .denovo + .denovo { margin-top: 10px; color: var(--tinta); }
 
   /* ------------------------------------------------------- perguntar */
-  .conversa { padding-top: 22px; }
   .vazio { padding: 28px 0 8px 0; }
-  .vazio h2 { margin: 0 0 6px 0; }
   .vazio p { margin: 0 auto 22px auto; color: var(--grafite); font-size: 15px; }
   .sugestoes { display: flex; flex-direction: column; gap: 8px; text-align: left; }
   .sugestoes button {
@@ -262,8 +212,7 @@ if (window.matchMedia) {
   }
   .fala.eu { align-items: flex-end; }
   .fala.eu .texto { color: var(--sobre-carbono); }
-  /* três pontos pulando no lugar do "consultando…": a resposta pode levar
-     uns segundos, e texto parado parece travado */
+  /* texto parado parecia travado */
   .pensando { display: flex; gap: 5px; padding: 6px 2px; }
   .pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--fraco); animation: pular 1s infinite ease-in-out; }
   .pensando i:nth-child(2) { animation-delay: .15s; }
@@ -281,8 +230,7 @@ if (window.matchMedia) {
   .linhaChat button:disabled { opacity: .45; cursor: default; }
 
   /* -------------------------------------------- seletor com busca */
-  /* O <select> continua na página, escondido: o resto do código lê o valor
-     dele. O botão abaixo só abre a busca e mostra o escolhido. */
+  /* o <select> fica escondido: o código lê o valor dele */
   .campoBusca {
     width: 100%; min-height: 50px; padding: 8px 40px 8px 14px; font: inherit; font-size: 16px; text-align: left;
     color: var(--tinta); background: var(--campo); border: 1px solid transparent; border-radius: var(--r-campo);
@@ -309,7 +257,7 @@ if (window.matchMedia) {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .folha.aberta { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s; }
-  .folha:focus, .sucesso h2:focus { outline: none; }
+  .folha:focus, .sucesso h1:focus { outline: none; }
   .folha.alta { height: 90vh; height: 90dvh; }
   .folha .alca { width: 38px; height: 5px; border-radius: 6px; background: var(--campo2); margin: 8px auto 4px auto; flex-shrink: 0; }
   .folha .cab { display: flex; align-items: center; gap: 10px; padding: 4px 14px 10px 20px; flex-shrink: 0; }
@@ -390,9 +338,7 @@ if (window.matchMedia) {
   .buscaLista svg { position: absolute; left: 14px; top: 15px; color: var(--fraco); }
 
   .lista { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  /* Cartão é um <button>. No Safari, botão não encolhe o conteúdo como uma
-     div: o título longo não cortava, passava da borda e alargava a página
-     inteira. Bloco + overflow hidden + linhas com min-width 0 resolvem nos dois. */
+  /* no Safari um <button> não encolhe o texto: bloco, overflow e min-width 0 resolvem */
   .reg {
     display: block; width: 100%; max-width: 100%; min-width: 0; overflow: hidden;
     padding: 13px 14px; font: inherit; text-align: left; cursor: pointer; color: var(--tinta);
@@ -418,7 +364,6 @@ if (window.matchMedia) {
   .maisItens { margin: 6px auto 0 auto; display: block; height: 44px; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 600;
                color: var(--tinta); background: var(--campo); border: none; cursor: pointer; }
 
-  /* detalhes de um registro, dentro da folha */
   .detalhe { margin: 0 0 16px 0; }
   .detalhe .linha { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linha); font-size: 14.5px; }
   .detalhe .linha:last-child { border-bottom: none; }
@@ -491,7 +436,6 @@ if (window.matchMedia) {
   .link-dono .mini { width: 26px; height: 26px; flex-shrink: 0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .link-dono svg { color: var(--fraco); }
 
-  /* proprietários sugeridos no topo da busca do estoque */
   .donos-achados { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 4px -20px; padding: 2px 20px 6px 20px; scrollbar-width: none; }
   .donos-achados::-webkit-scrollbar { display: none; }
   .dono-chip {
@@ -508,8 +452,7 @@ if (window.matchMedia) {
   }
 
   /* --------------------------------------------- esqueleto de carregamento */
-  /* No lugar de uma roda sozinha numa tela vazia: o formato do que vai
-     aparecer, para a espera parecer menor e a tela não "pular" ao chegar. */
+  /* o formato do que vai aparecer, para a tela não pular ao chegar */
   .esq { background: var(--papel); border-radius: 6px; position: relative; overflow: hidden; }
   .esq::after {
     content: ''; position: absolute; inset: 0; transform: translateX(-100%);
@@ -524,13 +467,6 @@ if (window.matchMedia) {
   @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
 
   /* ------------------------------------------- atualizado há / recarregar */
-  .atualizado { display: flex; align-items: center; justify-content: space-between; gap: 10px;
-                margin-top: 18px; font-size: 13px; color: var(--fraco); }
-  .atualizado button {
-    display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; font: inherit; font-size: 13px;
-    font-weight: 600; color: var(--tinta); background: var(--campo); border: none; cursor: pointer;
-  }
-  .atualizado button.girando svg { animation: girar .8s linear infinite; }
 
   /* ------------------------------------------------------- resumo do mês */
   .mes { margin-top: 12px; padding: 16px 16px 14px 16px;
@@ -580,22 +516,16 @@ if (window.matchMedia) {
   .desfazer:disabled { opacity: .6; }
 
   /* ================================================================ escuro */
-  /* Segue o tema do celular. Superfícies vão para o carvão; botões e o balão
-     do usuário invertem (claros com texto escuro), como no estilo de
-     referência; o cartão do estoque continua escuro e ganha uma borda. */
-  /* Classe "escuro" no <html>: posta pelo script do <head> conforme o tema do
-     celular ou a escolha feita no botão do cabeçalho. Antes era só
-     @media (prefers-color-scheme), que não deixava escolher. */
+  /* botões e balão do usuário invertem; o cartão do estoque ganha borda */
   html.escuro { --ok:      #4CC38A;
       --erro-bg:  #3A1518; --erro-tx: #FFB4B8;
     }
-  html.escuro /* o logo foi feito para fundo escuro: no escuro, html.escuro sem o filtro */
-    .topo img { filter: none; }
+  html.escuro
 
   html.escuro input:focus, html.escuro select:focus, html.escuro textarea:focus { box-shadow: 0 0 0 4px rgba(255,255,255,.06); }
 
   html.escuro .selo { box-shadow: 0 0 0 10px rgba(255,184,150,.10), 0 10px 30px rgba(0,0,0,.4); }
-  html.escuro /* ícones embutidos como imagem: inverte para aparecerem no escuro */
+  html.escuro
     .campoBusca::after, html.escuro .sugestoes button::after { filter: invert(1); }
   html.escuro .tiles button[aria-pressed="true"]::after { background-color: var(--vermelho); }
 
@@ -608,7 +538,6 @@ if (window.matchMedia) {
   @media (prefers-reduced-motion: reduce) { .entrar, .rev-cartao { animation: none; } }
 
   /* ================================================================ marca */
-  /* Preto, vermelho e prata do logo. Títulos e números em Barlow, texto em Archivo. */
   :root {
     --carbono: #141414; --tinta: #141414; --papel: #FFFFFF; --folha:   #FFFFFF; --heroi: #121212; --campo2: #E4E4E3; --linha:   #E5E5E4;
     --vermelho: #D22630; --vermelho-tx: #BE1E28; --rosado: #F7ECEC;
@@ -622,40 +551,24 @@ if (window.matchMedia) {
     --prata: #8C8C8C; --trilha: #2C2C2C;
     --sombra: none;
   }
-  html { scroll-padding: 80px 0 110px 0; }
+  html { scroll-padding: 72px 0 110px 0; }
   body { font-family: Archivo, system-ui, -apple-system, sans-serif; background: var(--fundo); letter-spacing: 0; }
 
-  /* o logo rola com a página; só as abas ficam presas no topo */
-  .topo { top: -76px; background: var(--topo); }
-  .topo .dentro { padding: 14px 16px 10px 16px; }
-  .topo h1 { margin: 0; font-size: 12px; } .topo img { width: 132px; margin: -20px auto -4px auto; }
-  .conta, .tema { top: 8px; width: 44px; height: 44px; }
-  .conta { right: 16px; color: var(--tinta); background: var(--papel); box-shadow: none; }
-  .conta.sem { color: var(--fraco); background: var(--papel); }
-  .tema { left: 16px; background: var(--papel); box-shadow: none; }
   main { padding-left: 16px; padding-right: 16px; }
 
-  /* cinco abas: ícone em cima do nome, sempre visível, também na tela estreita */
-  .abas { gap: 2px; padding: 3px; background: var(--papel); }
-  .abas button { height: 52px; flex-direction: column; gap: 4px; padding: 0; font-size: 12px; line-height: 1; color: var(--grafite); }
-  .abas button svg { display: block; width: 19px; height: 19px; }
-  .abas button[aria-selected="true"], html.escuro .abas button[aria-selected="true"] { background: var(--vermelho); color: #FFF; box-shadow: none; }
-  .abas button[aria-selected="true"] svg { color: #FFF; }
-  @media (max-width: 374px) { .topo .abas { margin: 0 -8px; gap: 0; } .abas button { letter-spacing: -.02em; } }
-
   /* títulos da marca, em todas as telas */
-  .titulo h2, .vazio h2, .sucesso h2, .ficha-topo h3, .rev-fim h3 {
+  .titulo h2, .sucesso h1, .ficha-topo h3, .rev-fim h3 {
     font-family: var(--titulo); font-weight: 700; letter-spacing: -.02em; color: var(--tinta); line-height: 1.15;
   }
-  .titulo h2 { font-size: 19px; } .vazio h2 { font-size: 24.5px; }
-  .sucesso h2 { font-size: 27.5px; } .ficha-topo h3 { font-size: 25.5px; }
+  .titulo h2 { font-size: 19px; }
+  .sucesso h1 { font-size: 27.5px; } .ficha-topo h3 { font-size: 25.5px; }
   .folha .cab h2 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
   .mes h2, .idades h2 { color: var(--tinta); }
   .num { font-size: 13px; color: var(--sobre-carbono); background: var(--carbono); }
 
   /* campos: brancos sobre o fundo cinza, cinza dentro das folhas brancas */
   main input, main select, main textarea, main .campoBusca { background-color: var(--papel); }
-  main .segmento, main .chips button, main .atualizado button, main .maisItens { background-color: var(--papel); }
+  main .segmento, main .chips button, main .maisItens { background-color: var(--papel); }
   main .segmento button[aria-pressed="true"] { background: var(--carbono); color: var(--sobre-carbono); }
   main .chips button[aria-pressed="true"] { background: var(--carbono); }
   .tiles button, .stat, .idades, .mes, .reg, .dono-chip, .rev-cartao, .sugestoes button { border-color: transparent; }
@@ -674,7 +587,6 @@ if (window.matchMedia) {
   .selo-dias, .selo-dias.critico, .selo-dias.atencao, .selo-dias.vendido,
   html.escuro .selo-dias.critico, html.escuro .selo-dias.atencao, html.escuro .selo-dias.vendido { padding: 0; font-weight: 600; background: none; border: none; }
   .selo-dias.critico, html.escuro .selo-dias.critico { color: var(--vermelho-tx); }
-  /* conversa e folhas: mesmos cantos do resto */
   .sugestoes button { box-shadow: none; }
 
    html.escuro .folha { --campo: #282828; --campo2: #333333; }
@@ -688,28 +600,57 @@ if (window.matchMedia) {
   .selo { box-shadow: none; background: var(--vermelho); color: #FFF; }
   mark { background: rgba(210,38,48,.18); } html.escuro mark { background: rgba(219,50,60,.42); }
 
-  /* card: canto redondo, fio translúcido e sombra curta sobre um fundo mais
-     escuro que ele, para não se confundir com a página */
+  /* fio e sombra curta, para o card não sumir no fundo */
   :root { --contorno: rgba(20,20,20,.17); --r-card: 16px; --r-campo: 10px; --sombraCard: 0 1px 2px rgba(20,20,20,.07), 0 8px 18px -10px rgba(20,20,20,.28);
           --fundo: #DEDEDC; --topo: rgba(222,222,220,.94); --barra: rgba(222,222,220,.97); --barra0: rgba(222,222,220,0); --grafite: #4C4C4C; --fraco: #595959; --risco: #C2C2C1; --campo: #EDEDEC; }
   html.escuro { --contorno: rgba(255,255,255,.17); --sombraCard: none; --fundo: #0B0B0B; --topo: rgba(11,11,11,.94); --barra: rgba(11,11,11,.97); --barra0: rgba(11,11,11,0); --papel: #1E1E1E; --folha: #1E1E1E; --heroi: #1E1E1E; --campo: #2A2A2A; --grafite: #B8B8B8; --fraco: #9A9A9A; }
-  .p-cartao, .stat, .idades, .mes, .heroi, .abas, .tiles button, main .reg, .p-dono, main .segmento { box-shadow: var(--sombraCard); }
+  .p-cartao, .stat, .idades, .mes, .heroi, .tiles button, main .reg, .p-dono, main .segmento { box-shadow: var(--sombraCard); }
   .tiles button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--vermelho), var(--sombraCard); }
-  .conta, .tema { border: 1px solid var(--contorno); }
   .sucesso .denovo + .denovo, .desfazer, .fala .texto { background: var(--papel); } .fala.eu .texto { background: var(--carbono); }
   .segmento, .linhaChat input { border-radius: 10px; }
   .stat, .idades, .mes, .reg, .dono-chip, .rev-cartao, .sugestoes button, .tiles button, .ficha-stats div { border: 1px solid var(--contorno); }
   .heroi, .stat, .idades, .mes, .rev-cartao, .tiles button { border-radius: var(--r-card); } html.escuro .heroi { border: 1px solid var(--contorno); }
   .reg, .ficha-stats div, .dono-chip, .sugestoes button, .conta-dica, .rev-nota, .toast { border-radius: 10px; }
-  .abas, main .segmento, .linhaChat { border: 1px solid var(--contorno); border-radius: 10px; } .abas button, .segmento button { border-radius: 10px; }
+  main .segmento, .linhaChat { border: 1px solid var(--contorno); border-radius: 10px; } .segmento button { border-radius: 10px; }
   main input, main select, main textarea, main .campoBusca { border-color: var(--contorno); } main .linhaChat input { border-color: transparent; }
-  .enviar, .denovo, .acoes button, .acoes a, .dupla-acao button, .desfazer, .maisItens, .atualizado button, .chips button, .linhaChat button { border-radius: 10px; }
-  .chips button, .atualizado button, .maisItens { box-shadow: inset 0 0 0 1px var(--contorno); }
+  .enviar, .denovo, .acoes button, .acoes a, .dupla-acao button, .desfazer, .maisItens, .chips button, .linhaChat button { border-radius: 10px; }
+  .chips button, .maisItens { box-shadow: inset 0 0 0 1px var(--contorno); }
   .folha { border-radius: 16px 16px 0 0; } .avatar, .link-dono .mini, .dono-chip .mini { border-radius: 10px; }
   .faixa .trilho, .faixa .preench, .progresso .trilho, .progresso .trilho span { border-radius: 4px; }
   .fala .texto { border-radius: 10px 10px 10px 4px; } .fala.eu .texto { border-radius: 10px 10px 4px 10px; }
+  /* ================================================================ menu */
+  /* gaveta no celular; no computador, coluna fixa que os três riscos recolhem */
+  :root { --menu: 0px; }
+  .topo, .menu { --tinta: #FFF; color: #D2D2D2; background: #141414; }
+  .topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px 0 6px; }
+  .topo img, .menuTopo img { display: block; width: 112px; height: 46px; object-fit: cover; }
+  .topo img { position: absolute; left: 50%; margin-left: -56px; }
+  .riscos { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; color: #FFF; background: none; border: none; border-radius: 10px; cursor: pointer; }
+  .topo svg, .menu svg { flex-shrink: 0; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .riscos svg { width: 24px; height: 24px; }
+  .nova { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 13px 0 10px; font: inherit; font-size: 14.5px; font-weight: 600; color: #FFF; background: var(--vermelho); border: none; border-radius: 10px; cursor: pointer; } .nova.some { visibility: hidden; }
+  .menu { position: fixed; top: 0; bottom: 0; left: 0; z-index: 45; display: flex; flex-direction: column; width: min(296px, 86vw); padding: 0 10px calc(10px + env(safe-area-inset-bottom)) 10px; overflow-y: auto; overscroll-behavior: contain; transform: translateX(-100%); visibility: hidden; transition: transform .22s ease-in, visibility 0s .22s; }
+  .menuAberto .menu { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+  .menuTopo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; height: 60px; margin-left: -4px; } .menuTopo img { width: 124px; height: 50px; }
+  .menu p { margin: 14px 12px 5px 12px; font-size: 13px; color: #A3A3A3; }
+  .menu [data-ir], .quem { display: flex; align-items: center; gap: 13px; flex-shrink: 0; width: 100%; min-height: 44px; margin: 1px 0; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 500; text-align: left; white-space: nowrap; color: inherit; background: none; border: none; border-radius: 10px; cursor: pointer; }
+  .menu [data-ir][aria-current] { font-weight: 650; color: #FFF; background: var(--vermelho); }
+  .menu [data-ir]:disabled, .nova:disabled { opacity: .45; cursor: default; }
+  .menuPe { margin-top: auto; padding-top: 16px; } .menuPe::before { content: ''; display: block; margin: 0 12px 9px 12px; border-top: 1px solid rgba(255,255,255,.17); }
+  .quem { gap: 10px; min-height: 54px; padding: 0 8px; } .quem i { flex-shrink: 0; width: 30px; height: 30px; font-size: 14px; font-style: normal; font-weight: 700; line-height: 30px; text-align: center; color: #FFF; background: #3A3A3A; border-radius: 50%; }
+  .quem .tx { min-width: 0; } .quem b, .quem small { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; } .quem b { font-size: 14px; font-weight: 600; color: #FFF; } .quem small { font-size: 13px; color: #A3A3A3; }
+  #veuMenu { z-index: 44; }
+  @media (hover: hover) { .menu [data-ir]:not([aria-current]):hover, .quem:hover, .riscos:hover { color: #FFF; background: rgba(255,255,255,.1); } }
+  @media (prefers-reduced-motion: reduce) { .menu, .menuAberto .menu { transition: none; } }
+
+  .cfg { margin-top: 12px; } .cfg h2 { margin: 0 0 4px 0; font-family: var(--titulo); font-size: 18.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .ajuste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; border-top: 1px solid var(--linha); } .cfg h2 + .ajuste { border-top: none; } .ajuste:last-child { padding-bottom: 0; }
+  .ajuste > :first-child { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; } .ajuste small { display: block; font-size: 13.5px; font-weight: 400; color: var(--grafite); }
+  .ajuste .segmento { flex: 1 1 250px; box-shadow: none; } .ajuste select { flex: 1 1 190px; width: 0; height: 46px; }
+  .ajuste > .bt { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: none; color: var(--tinta); background: none; border: 1px solid var(--contorno); border-radius: 10px; cursor: pointer; } .ajuste > .bt.girando { opacity: .5; }
+  .dia { margin-top: 12px; } .it:disabled { cursor: default; opacity: 1; }
+
   /* =============================================================== painel */
-  /* Cada card tem o desenho do assunto dele. Colunas numa cor só. */
   :root { --pneu: #191919; --aro: #A9A9A9; --raio: #8C8C8C; } html.escuro { --pneu: #4E4E4E; --aro: #A0A0A0; --raio: #7A7A7A; }
   .pag { display: flex; justify-content: space-between; gap: 4px; min-height: 47px; margin: -4px 0 0 0; border-bottom: 1px solid var(--contorno); }
   .pag button { position: relative; padding: 12px 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
@@ -717,7 +658,7 @@ if (window.matchMedia) {
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 650; } .pag button[aria-selected="true"]::after { transform: none; }
 
   .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; }
-  .p-topo h2 { margin: 0; font-family: var(--titulo); font-size: 25.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .p-topo h1 { margin: 0; font-family: var(--titulo); font-size: 25.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
   .p-atualizar { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0; font: inherit; font-size: 13.5px; color: var(--grafite); background: none; border: none; cursor: pointer; }
   .p-atualizar.girando svg { animation: girar .8s linear infinite; }
   .p-linha { display: flex; align-items: center; gap: 12px; margin: 8px 0 0 0; }
@@ -730,7 +671,6 @@ if (window.matchMedia) {
   .p-vazio { margin: 0; font-size: 14.5px; color: var(--grafite); }
   .p-frase { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--grafite); } .p-frase b { white-space: nowrap; font-weight: 650; color: var(--tinta); font-variant-numeric: tabular-nums; }
 
-  /* o mês: quanto entrou, a roda e o que falta */
   .p-meta { --tinta: #FFF; --grafite: #C6C6C6; --papel: #141414; --linha: rgba(255,255,255,.17); --pneu: #474747; --aro: #B5B5B5; --raio: #8E8E8E; --vermelho: #E5323D; padding: 20px 18px; color: #FFF; }
   html.escuro .p-meta { --papel: #1C1C1C; }
   .p-meta .valor { display: block; font-family: var(--titulo); font-size: 49px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -749,8 +689,6 @@ if (window.matchMedia) {
   .dados .pcMeta { margin: 0 0 8px 0; font-size: 15px; color: var(--grafite); } .dados .pcMeta b { font-family: var(--titulo); font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: var(--tinta); }
   .dados .p-frase + .p-frase { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linha); font-size: 13.5px; }
 
-  /* linhas de conta: nome, observação e número alinhado à direita */
-  /* o todo em blocos, com o percentual dentro */
   .partes { display: flex; gap: 2px; height: 46px; border-radius: 10px; overflow: hidden; }
   .partes i { display: flex; align-items: flex-end; min-width: 4px; padding: 0 0 8px 10px; font-size: 15px; font-weight: 650; font-style: normal; line-height: 1; overflow: hidden; } .partes i:empty { padding: 0; }
   .partes + div { margin-top: 6px; } .parte span i { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 4px; }
@@ -758,7 +696,6 @@ if (window.matchMedia) {
   .parte b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; } .parte small { font-size: 13.5px; color: var(--grafite); font-variant-numeric: tabular-nums; }
   .parte:last-child { border-bottom: none; padding-bottom: 0; }
 
-  /* vendas e itens parados: a linha do caderno */
   .it { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; width: 100%; padding: 10px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: 1px solid var(--linha); cursor: pointer; }
   .it:last-child { border-bottom: none; padding-bottom: 0; }
   .it .quando { font-size: 13.5px; line-height: 1.45; color: var(--grafite); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -774,7 +711,6 @@ if (window.matchMedia) {
   .p-tab th { font-size: 13.5px; font-weight: 500; color: var(--grafite); border-bottom-color: var(--risco); }
   .p-tab tr:last-child td { border-bottom: none; } .p-tab tr.soma td { font-weight: 700; }
 
-  /* colunas: tocar numa coluna troca a leitura */
   .leitura { min-height: 44px; }
   .leitura b { display: block; font-family: var(--titulo); font-size: 26.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; } .leitura b small { font-family: Archivo, sans-serif; font-size: 15px; font-weight: 500; font-stretch: normal; letter-spacing: 0; }
   .leitura span { display: block; margin-top: 1px; text-wrap: balance; font-size: 14px; line-height: 1.35; color: var(--grafite); }
@@ -794,7 +730,6 @@ if (window.matchMedia) {
   .p-linhaSvg { display: block; width: 100%; height: 84px; margin-top: 6px; overflow: visible; }
   .rotuloEixo { margin: 14px 0 0 0; font-size: 14px; font-weight: 600; color: var(--grafite); }
 
-  /* classificação: gente em lista, marca e categoria com barra */
   .rk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: baseline; width: 100%; padding: 11px 0; font: inherit; font-size: 15px; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: 1px solid var(--linha); }
   .rk:last-child { border-bottom: none; }
   .p-cab + div:not(:empty) > .rk:first-child { margin-top: -6px; } .p-cab + div > .rk:last-child { margin-bottom: -10px; }
@@ -810,15 +745,12 @@ if (window.matchMedia) {
   .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0 0; font-size: 14.5px; } .legenda i { display: inline-block; width: 15px; margin-right: 7px; vertical-align: -2px; } .legenda b { font-weight: 650; }
   i.vendida { border-color: var(--vermelho); background: radial-gradient(circle, var(--vermelho) 1.6px, transparent 2.2px); } i.saiu { border-color: var(--risco); background: none; } html.escuro i.saiu { border-color: #666; }
   .rodinhas ~ .p-frase { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
-  /* adesivos: quanto mais bikes, maior a marca */
   .adesivos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; } .adesivos span { max-width: 100%; font-family: var(--titulo); font-weight: 700; line-height: 1.02; letter-spacing: -.025em; text-transform: uppercase; overflow-wrap: anywhere; }
   .adesivos small { margin-left: 5px; font-family: Archivo, sans-serif; font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--vermelho-tx); font-variant-numeric: tabular-nums; }
   .emDuas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } .emDuas .rk:nth-last-child(-n+2) { border-bottom: none; } .p-cab + .emDuas > .rk:nth-child(2) { margin-top: -6px; }
-  /* trena: um risco por item, na altura dos dias que ele está na loja */
   .trena { display: block; width: 100%; height: 74px; margin: 14px 0 4px 0; } .trena text { font-size: 12.5px; fill: var(--grafite); }
   .trena .fita { fill: var(--campo); } .trena .passou { fill: var(--rosado); } .trena .marca { stroke: var(--prata); stroke-width: 1; } .trena .item { stroke: var(--tinta); stroke-width: 2.4; stroke-linecap: round; } .trena .item.velho { stroke: var(--vermelho); } .trena text.limite { font-weight: 650; fill: var(--vermelho-tx); }
 
-  /* páginas que abrem com o número solto, fora de card */
   .p-abre { margin: 20px 0 20px 0; } .p-abre .valor { display: block; margin-bottom: 8px; font-family: var(--titulo); font-size: 46.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; white-space: nowrap; } .p-abre .p-frase { font-size: 15.5px; }
 
   /* filtros da página */
@@ -834,15 +766,20 @@ if (window.matchMedia) {
   /* abrindo e sem conseguir abrir */
   .esq-linha { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; font-size: 14.5px; color: var(--grafite); }
   .p-grade .esq { height: 420px; border: 1px solid var(--contorno); border-radius: var(--r-card); } .p-grade .esq-meta { height: 312px; }
-  .falha { margin-top: 24px; } .falha p { margin: 8px 0 18px 0; color: var(--grafite); } .falha h2 { margin: 0; font-family: var(--titulo); font-size: 22.5px; font-weight: 700; letter-spacing: -.02em; }
+  .falha { margin-top: 24px; } .falha p { margin: 8px 0 18px 0; color: var(--grafite); } .falha h1 { margin: 0; font-family: var(--titulo); font-size: 22.5px; font-weight: 700; letter-spacing: -.02em; }
 
-  @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h2 { font-size: 21px; } .p-roda { width: 118px; height: 118px; } .metaLinha { gap: 12px; } .p-meta .valor { font-size: 40.5px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .p-abre .valor { font-size: 39px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
+  @media (max-width: 370px) { .nova { padding: 0 12px; } .nova span { display: none; } .pag button { font-size: 14px; } .p-topo h1 { font-size: 21px; } .p-roda { width: 118px; height: 118px; } .metaLinha { gap: 12px; } .p-meta .valor { font-size: 40.5px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .p-abre .valor { font-size: 39px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
 
-  /* no computador da loja a folha abre em duas colunas */
-  @media (min-width: 900px) {
+  @media (min-width: 1000px) {
     body.painel main .dentro { max-width: 1120px; }
-    .pag { justify-content: flex-start; gap: 32px; }
-    .p-topo h2 { font-size: 32px; }
+    :root { --menu: 248px; } :root.recolhido { --menu: 68px; }
+    body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
+    .topo, #paginas, #esqueleto .pag, #veuMenu { display: none; } main { padding: 12px 32px 120px 32px; } main .dentro { max-width: 600px; }
+    .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid rgba(255,255,255,.1); }
+    .recolhido .menuTopo img { display: none; } .recolhido .menu [data-ir], .recolhido .quem { justify-content: center; padding: 0; } .recolhido .menuTopo { margin: 0; }
+    .recolhido .menu p { height: 1px; margin: 10px 12px; overflow: hidden; color: transparent; background: rgba(255,255,255,.17); } .recolhido .menuTopo + p { visibility: hidden; margin: 0; }
+    .recolhido .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .p-topo h1 { font-size: 32px; }
     .p-cartao { padding: 22px 24px; } .p-meta { padding: 26px 28px; }
     .p-grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 12px; } .p-grade.inversa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .p-lado { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -859,25 +796,30 @@ if (window.matchMedia) {
 <body class="painel">
 
 <header class="topo">
-  <div class="dentro">
-    <h1><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600"
-             width="600" height="432" alt="Cairo Special Bikes"></h1>
-    <button type="button" class="tema" id="botaoTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">
-      <svg class="lua" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg>
-      <svg class="sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
-    </button>
-    <button type="button" class="conta sem" id="botaoConta" onclick="abrirConta()" aria-label="Conta conectada">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c1.3-3.2 3.9-4.8 7-4.8s5.7 1.6 7 4.8"></path></svg>
-    </button>
-    <nav aria-label="Telas do app"><div class="abas" role="tablist" onkeydown="setas(event)">
-      <button type="button" id="abaPainel" role="tab" aria-controls="telaPainel" aria-selected="true" onclick="trocar('painel')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"></path><path d="M7 16v-4M12 16V5M17 16V9"></path></svg>Painel</button>
-      <button type="button" id="abaEntrada" role="tab" aria-controls="telaEntrada" tabindex="-1" aria-selected="false" onclick="trocar('entrada')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17"></rect><path d="M12 8v8M8 12h8"></path></svg>Entrada</button>
-      <button type="button" id="abaSaida" role="tab" aria-controls="telaSaida" tabindex="-1" aria-selected="false" onclick="trocar('saida')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l7.8 7.8a1 1 0 0 1 0 1.4l-8.2 8.2a1 1 0 0 1-1.4 0l-7.8-7.8a1 1 0 0 1-.3-.7Z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Fechar</button>
-      <button type="button" id="abaEstoque" role="tab" aria-controls="telaEstoque" tabindex="-1" aria-selected="false" onclick="trocar('estoque')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5Z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path></svg>Estoque</button>
-      <button type="button" id="abaChat" role="tab" aria-controls="telaChat" tabindex="-1" aria-selected="false" onclick="trocar('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H10l-4.5 4v-4H4Z"></path><path d="M8 9h8M8 12.2h5"></path></svg>Perguntar</button>
-    </div></nav>
-  </div>
+  <button type="button" class="riscos" id="botaoMenu" onclick="alternarMenu()" aria-label="Abrir o menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+  <img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes">
+  <button type="button" class="nova" id="botaoNova" aria-label="Registrar entrada" onclick="ir('entrada')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Entrada</span></button>
 </header>
+
+<nav class="menu" id="menu" aria-label="Menu" onclick="var b = event.target.closest('[data-ir]'); if (b) ir(b.dataset.ir)">
+  <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt=""></div>
+  <p>Painel</p>
+  <button type="button" data-ir="painel/geral" id="abaPainel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"></path></svg><span class="tx">Visão geral</span></button>
+  <button type="button" data-ir="painel/financeiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"></rect><circle cx="12" cy="12" r="2.6"></circle><path d="M6.5 10v4M17.5 10v4"></path></svg><span class="tx">Financeiro</span></button>
+  <button type="button" data-ir="painel/estoque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5Zm0 4.5 9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"></path></svg><span class="tx">Estoque</span></button>
+  <button type="button" data-ir="painel/produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16H11l5-7 2.5 7M5.5 16 9 9h7M9 9l2 7M7.5 6.5h3M9 6.5V9M16 9l-.8-3H18"></path></svg><span class="tx">Produtos</span></button>
+  <p>Loja</p>
+  <button type="button" data-ir="entrada" id="abaEntrada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"></rect><path d="M12 8v8M8 12h8"></path></svg><span class="tx">Registrar entrada</span></button>
+  <button type="button" data-ir="saida" id="abaSaida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l7.8 7.8a1 1 0 0 1 0 1.4l-8.2 8.2a1 1 0 0 1-1.4 0l-7.8-7.8a1 1 0 0 1-.3-.7Z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg><span class="tx">Fechar item</span></button>
+  <button type="button" data-ir="estoque" id="abaEstoque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4ZM4 8l8 4 8-4M12 12v8"></path></svg><span class="tx">Itens na loja</span></button>
+  <button type="button" data-ir="chat" id="abaChat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16V16H10l-4.5 4v-4H4ZM8 9h8M8 12.2h5"></path></svg><span class="tx">Perguntar</span></button>
+  <button type="button" data-ir="historico" id="abaHistorico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5A8.3 8.3 0 1 1 3.7 12M4 4v4.5h4.5M12 7.5V12l3 2"></path></svg><span class="tx">Histórico</span></button>
+  <div class="menuPe">
+    <button type="button" data-ir="config" id="abaConfig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="8" cy="17" r="2.5"></circle></svg><span class="tx">Configurações</span></button>
+    <button type="button" class="quem" id="botaoConta" onclick="if (MENU) fecharMenu(); abrirConta()"><i id="inicialConta" aria-hidden="true">?</i><span class="tx"><b id="emailConta">Sua conta</b><small id="planilhaConta"></small></span></button>
+  </div>
+</nav>
+<div class="veu" id="veuMenu" onclick="fecharMenu()"></div>
 
 <main>
 <div class="dentro">
@@ -889,14 +831,14 @@ if (window.matchMedia) {
       <div class="p-grade"><div class="esq esq-meta"></div><div class="esq"></div></div>
     </div>
     <div class="p-cartao falha oculto" id="falha" role="alert">
-      <h2>O app não abriu</h2>
+      <h1>O app não abriu</h1>
       <p id="textoFalha"></p>
       <button type="button" class="enviar" onclick="abrirApp()">Tentar de novo</button>
     </div>
   </div>
 
   <!-- ============================================================= painel -->
-  <div id="telaPainel" class="oculto" role="tabpanel" aria-labelledby="abaPainel">
+  <div id="telaPainel" class="oculto">
     <div class="pag" id="paginas" role="tablist" aria-label="Páginas do painel" onkeydown="setas(event)">
       <button type="button" role="tab" id="pag_geral" aria-controls="corpoPainel" data-pag="geral" onclick="abrirPagina('geral')">Visão geral</button>
       <button type="button" role="tab" id="pag_financeiro" aria-controls="corpoPainel" data-pag="financeiro" onclick="abrirPagina('financeiro')">Financeiro</button>
@@ -907,7 +849,8 @@ if (window.matchMedia) {
   </div>
 
   <!-- ============================================================ entrada -->
-  <div id="telaEntrada" class="oculto" role="tabpanel" aria-labelledby="abaEntrada">
+  <div id="telaEntrada" class="oculto">
+  <div class="p-topo"><h1>Registrar entrada</h1></div>
   <form id="formEntrada" novalidate onsubmit="event.preventDefault(); submeter()">
     <div class="rascunho oculto" id="rascunho"><span id="textoRascunho"></span><button type="button" onclick="limparEntrada()">Limpar</button></div>
 
@@ -994,7 +937,8 @@ if (window.matchMedia) {
   </div>
 
   <!-- ============================================================== saída -->
-  <div id="telaSaida" class="oculto" role="tabpanel" aria-labelledby="abaSaida">
+  <div id="telaSaida" class="oculto">
+  <div class="p-topo"><h1>Fechar item</h1></div>
   <form id="formSaida" novalidate onsubmit="event.preventDefault(); submeter()">
 
     <div class="secao">
@@ -1052,13 +996,9 @@ if (window.matchMedia) {
   </div>
 
   <!-- ============================================================ estoque -->
-  <div id="telaEstoque" class="oculto" role="tabpanel" aria-labelledby="abaEstoque">
-    <div class="atualizado">
-      <span id="textoAtualizado">—</span>
-      <button type="button" id="botaoAtualizar" onclick="atualizarAgora()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
-        Atualizar
-      </button>
+  <div id="telaEstoque" class="oculto">
+    <div class="p-topo"><h1>Itens na loja</h1>
+      <button type="button" class="p-atualizar" id="botaoAtualizar" onclick="atualizarAgora()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg><span></span></button>
     </div>
     <div class="mes" id="cartaoMes">
       <h2><span id="tituloMes">Vendas do mês</span><small id="subMes"></small></h2>
@@ -1106,10 +1046,10 @@ if (window.matchMedia) {
   </div>
 
   <!-- ========================================================== perguntar -->
-  <div id="telaChat" class="oculto" role="tabpanel" aria-labelledby="abaChat">
+  <div id="telaChat" class="oculto">
+    <div class="p-topo"><h1>Pergunte sobre a loja</h1></div>
     <div id="conversa" class="conversa" role="log" aria-live="polite">
       <div class="vazio">
-        <h2>Pergunte sobre a loja</h2>
         <p>Em português, do seu jeito. O assistente vê os dados da última sincronização, que roda a cada 2 horas.</p>
         <div class="sugestoes">
           <button type="button" onclick="sugerir(this)">Quanto vendi em agosto?</button>
@@ -1121,6 +1061,31 @@ if (window.matchMedia) {
     </div>
   </div>
 
+  <!-- ========================================================== histórico -->
+  <div id="telaHistorico" class="oculto">
+    <div class="p-topo"><h1>Histórico</h1></div>
+    <p class="p-frase">Correções, conferências e registros desfeitos pelo app. Toque para abrir o item.</p>
+    <div id="corpoHistorico" aria-live="polite"></div>
+  </div>
+
+  <!-- ====================================================== configurações -->
+  <div id="telaConfig" class="oculto">
+    <div class="p-topo"><h1>Configurações</h1></div>
+    <section class="p-cartao cfg"><h2>Aparência</h2>
+      <div class="ajuste"><div id="cfgTemaTx">Tema<small>Automático segue o do aparelho.</small></div><div class="segmento" id="cfgTema" role="group" aria-labelledby="cfgTemaTx"><button type="button" data-tema="sistema" onclick="mudarTema(this.dataset.tema)">Automático</button><button type="button" data-tema="claro" onclick="mudarTema(this.dataset.tema)">Claro</button><button type="button" data-tema="escuro" onclick="mudarTema(this.dataset.tema)">Escuro</button></div></div>
+      <div class="ajuste"><label for="cfgInicio">Página inicial<small>A que aparece quando o app abre.</small></label><select id="cfgInicio" onchange="mudarInicio(this.value)"></select></div>
+    </section>
+    <section class="p-cartao cfg"><h2>Conta e dados</h2>
+      <div class="ajuste"><div>Conta Google<small id="cfgConta"></small></div><button type="button" class="bt" onclick="abrirConta()">Trocar</button></div>
+      <div class="ajuste"><div>Planilha<small id="cfgPlanilha"></small></div><a class="bt" id="cfgLink" target="_blank" rel="noopener" aria-label="Abrir planilha">Abrir</a></div>
+      <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
+    </section>
+    <section class="p-cartao cfg"><h2>Sobre</h2>
+      <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
+      <div class="ajuste"><div>Versão 3.6<small>Dezembro de 2026</small></div></div>
+    </section>
+  </div>
+
   <!-- ============================================================ sucesso -->
   <div id="telaOk" class="sucesso oculto">
     <div class="selo">
@@ -1128,7 +1093,7 @@ if (window.matchMedia) {
         <path d="M4 12.5 9.5 18 20 6.5"></path>
       </svg>
     </div>
-    <h2 id="tituloOk" tabindex="-1">Registrado</h2>
+    <h1 id="tituloOk" tabindex="-1">Registrado</h1>
     <p class="resumo" id="resumoOk"></p>
     <p id="textoOk"></p>
     <button type="button" class="desfazer oculto" id="botaoDesfazer" onclick="desfazer()">
@@ -1196,11 +1161,7 @@ function brl2(n) { return Number(n).toLocaleString('pt-BR', { minimumFractionDig
 var CALMA = window.matchMedia('(prefers-reduced-motion: reduce)');
 function rolar(e, bloco) { e.scrollIntoView({ behavior: CALMA.matches ? 'auto' : 'smooth', block: bloco }); }
 
-/**
- * Erro do servidor em português de gente. O Apps Script embrulha o texto em
- * "Exception: ", devolve "NetworkError ... HTTP 0" sem internet e mensagens em
- * inglês quando é o Google que falha. As mensagens do próprio app passam direto.
- */
+/** Erro do servidor em português: tira o "Exception: " e troca as mensagens em inglês do Google. */
 function traduzir(e) {
   var x = String((e && e.message) || e || '').replace(/(^|: )(Exception|Error): /g, '$1').trim();
   if (navigator.onLine === false || /NetworkError|HTTP 0|Failed to fetch/i.test(x)) return 'Sem conexão com a internet. Confira o sinal e tente de novo.';
@@ -1208,7 +1169,7 @@ function traduzir(e) {
   if (!x || /^Servi(ce|ço) |maximum execution|tempo máximo|server error|erro no servidor|timed out|with id |too many/i.test(x)) return 'A planilha do Google não respondeu. Tente de novo em alguns segundos.';
   return x;
 }
-/** Na conversa, o erro pode vir do modelo ou do banco: código e nome de sistema não ajudam quem perguntou. */
+/** Na conversa, código e nome de sistema não ajudam quem perguntou. */
 function traduzirConversa(e) {
   var x = String((e && e.message) || e || '');
   if (/respondeu (5\d\d|429)/.test(x)) return 'O assistente está fora do ar no momento. Tente de novo em alguns segundos.';
@@ -1216,10 +1177,7 @@ function traduzirConversa(e) {
   return traduzir(e);
 }
 
-/**
- * Redesenhar troca os botões por outros iguais. Sem isto, quem usa teclado
- * voltava ao começo da página a cada filtro, e a tela pulava ao atualizar.
- */
+/** Redesenhar troca os botões: devolve o foco e a posição da página. */
 function mantendoLugar(caixa, desenhar) {
   var a = document.activeElement, dentro = a && caixa.contains(a), id = dentro && a.id, txt = dentro && a.textContent;
   var y = window.scrollY, dy = caixa.scrollTop;
@@ -1233,13 +1191,7 @@ function mantendoLugar(caixa, desenhar) {
   if (window.scrollY !== y) window.scrollTo(0, y);
   if (caixa.scrollTop !== dy) caixa.scrollTop = dy;
 }
-/**
- * Lê o valor como o Cairo digita, com a mesma regra do transform.fmt_valor do
- * pipeline: ponto ou vírgula seguidos de exatamente 3 dígitos são milhar.
- *
- * O campo era type=number, e o navegador lia "24.900" como 24,9: o mesmo bug
- * de escala que já tinha corrompido a base, agora entrando pela tela.
- */
+/** Lê o valor como no transform.fmt_valor: ponto ou vírgula seguidos de 3 dígitos são milhar ("24.900" não é 24,9). */
 var VALOR_MIN = 10, VALOR_MAX = 1000000;
 function lerValor(t) {
   var s = String(t === undefined || t === null ? '' : t).replace(/R\$|\s/g, '');
@@ -1262,13 +1214,7 @@ function problemaValor(t, obrigatorio) {
   return '';
 }
 
-/**
- * Mostra o valor digitado já formatado embaixo do campo.
- *
- * O teclado numérico não tem separador de milhar, e "24900" e "2490" são
- * fáceis de confundir de relance — um zero a mais ou a menos é a diferença
- * entre a bike e a roda. Na saída, compara também com o valor combinado.
- */
+/** O valor digitado, formatado embaixo do campo: "24900" e "2490" se confundem. Na saída, compara com o combinado. */
 function mostrarValor(idCampo, idDica) {
   var v = lerValor(el(idCampo).value), alvo = el(idDica);
   alvo.textContent = '';
@@ -1293,7 +1239,6 @@ function pontos() {
   return d;
 }
 
-/** Preenche as listas com o que veio do servidor. */
 function aplicarOpcoes(d) {
   OPCOES = d;
   opcoes(el('categoriaBike'), d.categoriasBike, '—');
@@ -1331,8 +1276,7 @@ function aplicarOpcoes(d) {
   });
   if (itemEscolhido) item.value = itemEscolhido;
 
-  // Só preenche a data se estiver vazia: a atualização automática apagava a
-  // data que o Cairo tinha escolhido no meio do preenchimento.
+  // só se estiver vazia: a atualização automática apagava a data escolhida
   if (!el('dataEntrada').value) el('dataEntrada').value = d.hoje;
   if (!el('dataSaida').value) el('dataSaida').value = d.hoje;
   ['dataEntrada', 'dataSaida'].forEach(function (id) { el(id).max = d.hoje; el(id).min = '2020-01-01'; });
@@ -1352,19 +1296,13 @@ function lerPlanilha(ok, falhou) {
   }).withFailureHandler(falhou).carregarOpcoes();
 }
 
-/**
- * Relê a planilha depois de gravar.
- *
- * Sem isto, o item que acabou de ser cadastrado não aparece na aba de fechar
- * até alguém recarregar a página — e ninguém adivinha que precisa recarregar.
- */
+/** Relê depois de gravar, para o item novo já aparecer nas listas. */
 function recarregarOpcoes() {
   lerPlanilha(null, function () { aviso('Gravado, mas a lista não atualizou. Toque em Atualizar no Painel.'); });
 }
 
-// ================================================================ abas
-var TELA  = { painel: 'telaPainel', entrada: 'telaEntrada', saida: 'telaSaida', estoque: 'telaEstoque', chat: 'telaChat' };
-var BOTAO = { painel: 'abaPainel', entrada: 'abaEntrada', saida: 'abaSaida', estoque: 'abaEstoque', chat: 'abaChat' };
+// ================================================================ telas
+var TELA = { painel: 'telaPainel', entrada: 'telaEntrada', saida: 'telaSaida', estoque: 'telaEstoque', chat: 'telaChat', historico: 'telaHistorico', config: 'telaConfig' };
 
 function marcarAba(b, sim) { b.setAttribute('aria-selected', sim); b.tabIndex = sim ? 0 : -1; }
 
@@ -1380,17 +1318,19 @@ function setas(ev) {
 
 function trocar(qual) {
   ABA = qual;
-  for (var k in TELA) marcarAba(el(BOTAO[k]), k === qual);
-  if (!OPCOES) return;      // ainda abrindo: a aba fica marcada e abre quando os dados chegarem
+  marcarMenu();
+  if (!OPCOES) return;  // ainda abrindo: abre quando os dados chegarem
   var form = qual === 'entrada' || qual === 'saida';
   el('telaOk').classList.add('oculto');
-  for (k in TELA) el(TELA[k]).classList.toggle('oculto', k !== qual);
+  for (var k in TELA) el(TELA[k]).classList.toggle('oculto', k !== qual);
   document.body.classList.toggle('painel', qual === 'painel');
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', qual !== 'chat');
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
   if (qual === 'painel') desenharPainel(true);
+  if (qual === 'historico') lerHistorico();
+  if (qual === 'config') mostrarConfig();
   entrar(el(TELA[qual]));
   DESFAZER = null;
   el('botaoDesfazer').classList.add('oculto');
@@ -1400,15 +1340,66 @@ function trocar(qual) {
 /** Entrada suave da tela nova. */
 function entrar(e) { e.classList.remove('entrar'); void e.offsetWidth; e.classList.add('entrar'); }
 
+// ================================================================= menu
+var MENU = false, MEXEU = false;
+
+/** destino: a tela, ou "painel/página". */
+function ir(destino) {
+  var d = destino.split('/');
+  MEXEU = true;
+  if (MENU) fecharMenu();
+  if (d[1]) P.pag = d[1];
+  trocar(d[0]);
+}
+function itensDoMenu() { return [].slice.call(el('menu').querySelectorAll('[data-ir]')); }
+function marcarMenu() {
+  var aqui = ABA === 'painel' ? 'painel/' + P.pag : ABA, raiz = document.documentElement;
+  var curto = LARGA.matches && raiz.classList.contains('recolhido');
+  itensDoMenu().forEach(function (b) {
+    if (b.dataset.ir === aqui) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.title = curto ? b.textContent : '';
+  });
+  el('botaoNova').classList.toggle('some', ABA === 'entrada');
+  el('botaoRecolher').setAttribute('aria-label', !LARGA.matches ? 'Fechar o menu' : curto ? 'Expandir o menu' : 'Recolher o menu');
+}
+/** No celular abrem a gaveta; no computador recolhem a coluna. */
+function alternarMenu() {
+  if (!LARGA.matches) { if (MENU) fecharMenu(); else abrirMenu(); return; }
+  var r = document.documentElement.classList.toggle('recolhido');
+  try { localStorage.setItem('menu', r ? 'recolhido' : ''); } catch (e) {}
+  marcarMenu();
+  if (ABA === 'painel') desenharPainel();      // os gráficos usam a largura nova
+}
+function abrirMenu() {
+  MENU = true;
+  menuNaTela(true);
+  (el('menu').querySelector('[aria-current]') || el('botaoRecolher')).focus({ preventScroll: true });
+  armarVoltar();
+}
+function fecharMenu() {
+  MENU = false;
+  menuNaTela(false);
+  el('botaoMenu').focus({ preventScroll: true });
+}
+function menuNaTela(sim) {
+  document.documentElement.classList.toggle('menuAberto', sim);
+  el('veuMenu').classList.toggle('aberto', sim);
+  el('botaoMenu').setAttribute('aria-expanded', sim);
+  document.body.style.overflow = sim ? 'hidden' : '';
+  fundoParado(sim, '.topo, main');
+}
+// arrastar para a esquerda também fecha
+(function () {
+  var x = 0;
+  el('menu').addEventListener('touchstart', function (e) { x = e.touches[0].clientX; }, { passive: true });
+  el('menu').addEventListener('touchend', function (e) { if (MENU && x - e.changedTouches[0].clientX > 60) fecharMenu(); });
+})();
+
 // ===================================================== voltar do celular
-/**
- * O botão voltar do Android fecha a folha aberta, ou volta ao Painel, em vez
- * de sair do app no meio de um cadastro. Uma entrada só no histórico: enquanto
- * houver para onde voltar, ela é reposta.
- */
+/** O voltar do Android fecha a folha ou o menu, ou vai ao Painel, em vez de sair do app. Uma entrada só no histórico, reposta enquanto houver para onde voltar. */
 var ARMADO = false;
 function armarVoltar() {
-  if (ARMADO || (!FOLHA && ABA === 'painel')) return;
+  if (ARMADO || (!FOLHA && !MENU && ABA === 'painel')) return;
   try { google.script.history.push({ app: 1 }, {}, ''); ARMADO = true; } catch (e) { /* sem histórico, o voltar segue o do navegador */ }
 }
 try {
@@ -1416,6 +1407,7 @@ try {
     ARMADO = !!(e && e.state && e.state.app);
     if (ARMADO) return;
     if (FOLHA) dispensar();
+    else if (MENU) fecharMenu();
     else if (ABA !== 'painel' && !el('abaPainel').disabled) trocar('painel');
     armarVoltar();
   });
@@ -1440,10 +1432,7 @@ function bolha(quem, texto, classe) {
   return t;
 }
 
-/**
- * O modelo às vezes responde em markdown. Aqui vira texto limpo, com negrito de
- * verdade, sem montar HTML com o que veio de fora.
- */
+/** Markdown do modelo vira texto limpo, sem montar HTML com o que veio de fora. */
 function escreverResposta(alvo, texto) {
   alvo.textContent = '';
   String(texto || '').replace(/R\$ /g, 'R$\u00a0').split('\n').forEach(function (l) {
@@ -1460,8 +1449,7 @@ function escreverResposta(alvo, texto) {
 
 function enviarPergunta() {
   var txt = el('pergunta').value.trim();
-  // o botão já ficava desativado, mas o Enter disparava uma segunda pergunta
-  // em paralelo e as duas respostas brigavam pelo mesmo histórico
+  // o Enter disparava uma segunda pergunta em paralelo
   if (!txt || el('botaoChat').disabled) return;
 
   var vazio = el('conversa').querySelector('.vazio');
@@ -1478,7 +1466,6 @@ function enviarPergunta() {
       escreverResposta(alvo, r.resposta);
       HISTORICO = r.historico;
       el('botaoChat').disabled = false;
-      // resposta comprida: começa pelo começo
       rolar(alvo, alvo.offsetHeight > window.innerHeight * .6 ? 'start' : 'end');
     })
     .withFailureHandler(function (e) {
@@ -1537,11 +1524,7 @@ function aviso(txt) {
 }
 
 // ================================================================= folha
-/**
- * Uma folha que sobe do rodapé, reaproveitada pela busca, pelos detalhes de
- * um item e pela correção. Elas se empilham: a busca de proprietário abre por
- * cima da correção, e fechar a busca volta para a correção como estava.
- */
+/** Folhas se empilham: fechar a busca volta para a correção como estava. */
 var FOLHA = null, PILHA = [], ORIGEM = null;
 
 function abrirFolha(cfg) {
@@ -1573,9 +1556,8 @@ function mostrarFolha(cfg) {
   if (cfg.busca) setTimeout(function () { if (FOLHA === cfg) el('campoFolha').focus(); }, 280);
   armarVoltar();
 }
-/** Com a folha aberta, a página de trás não recebe toque, foco nem leitor de tela. */
-function fundoParado(sim) {
-  [].forEach.call(document.querySelectorAll('.topo, main'), function (e) { e.inert = sim; });
+function fundoParado(sim, quais) {
+  [].forEach.call(document.querySelectorAll(quais || '.topo, .menu, main'), function (e) { e.inert = sim; });
 }
 function fecharFolha() {
   if (!FOLHA) return;
@@ -1587,11 +1569,10 @@ function fecharFolha() {
   document.body.style.overflow = '';
   fundoParado(false);
   el('campoFolha').blur();
-  // devolve o foco a quem abriu; se a lista foi redesenhada, à aba. Campo de
-  // texto fica de fora: o teclado do celular subiria sozinho
-  if (ORIGEM && /^(BUTTON|A)$/.test(ORIGEM.tagName)) (document.contains(ORIGEM) ? ORIGEM : el(BOTAO[ABA])).focus({ preventScroll: true });
+  // foco em quem abriu ou, se sumiu, no menu. Campo de texto não: o teclado subiria sozinho
+  if (ORIGEM && /^(BUTTON|A)$/.test(ORIGEM.tagName)) (document.contains(ORIGEM) ? ORIGEM : LARGA.matches ? el('menu').querySelector('[aria-current]') : el('botaoMenu')).focus({ preventScroll: true });
 }
-/** Fechar pelo X, pelo fundo, pelo Esc ou pelo voltar: com alteração por salvar, pergunta antes. */
+/** Com alteração por salvar, pergunta antes. */
 function dispensar() {
   if (!FOLHA) return;
   if (!FOLHA.sujo || !FOLHA.sujo()) { fecharFolha(); return; }
@@ -1615,11 +1596,11 @@ function fecharTudo() {
   fecharFolha();
 }
 document.addEventListener('keydown', function (e) {
-  if (!FOLHA) return;
-  if (e.key === 'Escape') { dispensar(); return; }
+  var caixa = FOLHA ? el('folha') : MENU ? el('menu') : null;
+  if (!caixa) return;
+  if (e.key === 'Escape') { if (FOLHA) dispensar(); else fecharMenu(); return; }
   if (e.key !== 'Tab') return;
-  // o Tab dá a volta dentro da folha
-  var xs = [].filter.call(el('folha').querySelectorAll('button, a[href], input, select, textarea'), function (x) { return !x.disabled && x.getClientRects().length; });
+  var xs = [].filter.call(caixa.querySelectorAll('button, a[href], input, select, textarea'), function (x) { return !x.disabled && x.getClientRects().length; });
   var i = xs.indexOf(document.activeElement);
   if (i >= 0 && i !== (e.shiftKey ? 0 : xs.length - 1)) return;
   e.preventDefault();
@@ -1627,14 +1608,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 // ======================================================= seletor com busca
-/**
- * Troca um <select> longo por um campo que abre uma busca.
- *
- * A lista de proprietários tem todos os clientes da história da loja: rolar
- * um select nativo atrás de um nome é lento e convida a cadastrar de novo
- * quem já existe. O select continua na página (escondido), então o resto do
- * código segue lendo .value e ouvindo 'change' como antes.
- */
+/** Troca um <select> longo por uma busca. O select continua na página, então .value e 'change' seguem valendo. */
 var BUSCAS = {};
 
 function montarBusca(idSelect, cfg) {
@@ -1643,7 +1617,6 @@ function montarBusca(idSelect, cfg) {
   var b = criar('button', 'campoBusca');
   b.type = 'button';
   b.id = idSelect + 'Busca';
-  // para o leitor de tela: um campo de escolha, com o rótulo e o que está escolhido
   b.setAttribute('role', 'combobox'); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'folha');
   b.onclick = function () { abrirBusca(idSelect); };
   sel.parentNode.insertBefore(b, sel.nextSibling);
@@ -1696,8 +1669,7 @@ function abrirBusca(idSelect) {
         corpo.appendChild(criar('div', 'semResultado',
           termo ? 'Nada encontrado para "' + termo + '".' : 'A lista está vazia.'));
       }
-      // Cadastrar fica DEPOIS dos resultados: no topo, convidava a criar de
-      // novo quem já estava logo abaixo — a origem dos donos duplicados.
+      // depois dos resultados: no topo, convidava a duplicar quem já existe
       var exato = termo && opcoesSel.some(function (o) {
         return sem(o.textContent).replace(/\s+/g, ' ').trim() === sem(termo).replace(/\s+/g, ' ').trim();
       });
@@ -1713,11 +1685,7 @@ function abrirBusca(idSelect) {
   });
 }
 
-/**
- * Recebe o próprio <select>, não o id: aberta por cima da correção, a busca
- * limpa a folha e o select da correção sai da página. A referência continua
- * valendo, e o 'change' atualiza o rascunho antes de a correção ser redesenhada.
- */
+/** Recebe o próprio <select>: na correção ele sai da página, mas a referência e o 'change' continuam valendo. */
 function escolher(sel, valor) {
   sel.value = valor;
   sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1742,7 +1710,7 @@ function mediana(xs) {
   return o.length % 2 ? o[m] : Math.round((o[m - 1] + o[m]) / 2);
 }
 
-/** O número conta até o valor ao abrir a aba. Sem animação se o celular pede menos movimento. */
+/** O número conta até o valor, se o aparelho não pede menos movimento. */
 function contar(elm, alvo, fmt, animar) {
   if (!animar || CALMA.matches || !isFinite(alvo)) {
     elm.textContent = fmt(alvo); return;
@@ -1973,12 +1941,7 @@ function abrirDetalhe(id) {
 }
 
 // ================================================================ revisão
-/**
- * Passa pelos itens parados há 90 dias ou mais, um por vez, perguntando o que
- * aconteceu com cada um. Muitos são de antes de abril/2026, com data de
- * entrada estimada na migração — e alguns já saíram sem ter sido fechados.
- * Item conferido nos últimos 30 dias não volta para a fila.
- */
+/** Passa pelos itens parados há 90 dias ou mais, um por vez. Muitos têm entrada estimada na migração. Conferido nos últimos 30 dias não volta. */
 var CONFERENCIAS = {}, REV = null;
 
 function pendentesRevisao() {
@@ -2083,11 +2046,7 @@ function desenharRevisao(corpo) {
 }
 
 // ========================================================== atualização
-/**
- * Se alguém mexe direto na planilha, o app só vê depois de recarregar.
- * Mostra há quanto tempo os dados foram lidos, atualiza com um toque e, ao
- * voltar para o app depois de 5 minutos fora, atualiza sozinho.
- */
+/** Há quanto tempo os dados foram lidos. Ao voltar depois de 5 minutos fora, atualiza sozinho. */
 var ULTIMA = 0, ATUALIZANDO = false;
 
 function textoAtualizado() {
@@ -2100,7 +2059,8 @@ function textoAtualizado() {
 }
 function mostrarAtualizado() {
   if (!ULTIMA) return;
-  el('textoAtualizado').textContent = textoAtualizado();
+  rotularRecarga(el('botaoAtualizar'));
+  el('cfgAtualizado').textContent = textoAtualizado();
   if (el('painelAtualizar')) rotularRecarga(el('painelAtualizar'));
 }
 setInterval(mostrarAtualizado, 30000);
@@ -2110,7 +2070,7 @@ function rotularRecarga(b) {
 }
 function girarAtualizar(sim) {
   ATUALIZANDO = sim;
-  ['botaoAtualizar', 'painelAtualizar'].forEach(function (id) { if (el(id)) el(id).classList.toggle('girando', sim); });
+  ['botaoAtualizar', 'painelAtualizar', 'cfgAtualizar'].forEach(function (id) { if (el(id)) el(id).classList.toggle('girando', sim); });
 }
 
 function atualizarAgora(silencioso) {
@@ -2132,11 +2092,7 @@ document.addEventListener('visibilitychange', function () {
 });
 
 // ============================================================== desfazer
-/**
- * Logo depois de registrar, a tela de sucesso oferece "Desfazer". O servidor
- * só desfaz se o registro ainda estiver como acabou de ser gravado; depois
- * disso, o caminho é a correção.
- */
+/** O servidor só desfaz se o registro estiver como acabou de ser gravado. */
 var DESFAZER = null;
 
 function desfazer() {
@@ -2147,10 +2103,8 @@ function desfazer() {
     b.disabled = false;
     DESFAZER = null;
     aviso('↩ ' + msg);
-    // volta ao formulário como estava, para corrigir e registrar de novo
     trocar(ABA);
     lerPlanilha(function () {
-      // o item tinha saído da lista ao ser vendido: volta escolhido
       if (d.tipo === 'saida' && !el('item').value) { el('item').value = d.dados.id; atualizarRotulos(); }
     }, function () { aviso('Desfeito, mas a lista não atualizou. Toque em Atualizar no Painel.'); });
   };
@@ -2159,26 +2113,90 @@ function desfazer() {
   else google.script.run.withSuccessHandler(ok).withFailureHandler(falhou).desfazerSaida(d.dados);
 }
 
-// ================================================================= tema
-function alternarTema() {
-  var t = document.documentElement.classList.contains('escuro') ? 'claro' : 'escuro';
-  TEMA_SALVO = t;
-  aplicarTema(t);
-  try { localStorage.setItem('tema', t); } catch (e) {}
-  // também na conta Google: o armazenamento do navegador pode ser apagado
-  // (o Safari limpa dados de sites em iframe com frequência)
-  try { google.script.run.salvarTema(t); } catch (e) {}
+// ======================================================== configurações
+/** Vale na hora neste aparelho e fica guardado na conta Google. */
+function preferir(chave, valor) {
+  try { localStorage.setItem(chave, valor); } catch (e) {}
+  try { google.script.run.salvarPreferencia(chave, valor); } catch (e) {}
+}
+function mudarTema(t) { TEMA_SALVO = t; aplicarTema(t); preferir('tema', t); mostrarConfig(); }
+function mudarInicio(v) { INICIO = v; preferir('inicio', v); aviso('O app vai abrir em ' + el('cfgInicio').selectedOptions[0].text); }
+
+var INICIO = '';
+try { INICIO = localStorage.getItem('inicio') || ''; } catch (e) {}
+itensDoMenu().slice(0, 8).forEach(function (b, i) {
+  var o = criar('option', '', (i < 4 ? 'Painel: ' : '') + b.textContent); o.value = b.dataset.ir; el('cfgInicio').appendChild(o);
+});
+/** Ao abrir, vai para a página escolhida, a não ser que a pessoa já tenha tocado no menu. */
+function irParaInicio() {
+  var existe = [].some.call(el('cfgInicio').options, function (o) { return o.value === INICIO; });
+  if (MEXEU || !existe) trocar(ABA); else ir(INICIO);
+}
+function mostrarConfig() {
+  var u = (OPCOES && OPCOES.usuario) || {}, tema = TEMA_SALVO || 'sistema';
+  [].forEach.call(el('cfgTema').children, function (b) { b.setAttribute('aria-pressed', b.dataset.tema === tema); });
+  el('cfgInicio').value = INICIO || 'painel/geral';
+  el('cfgConta').textContent = u.email || 'Não identificada';
+  el('cfgPlanilha').textContent = u.planilha || '';
+  el('cfgLink').classList.toggle('oculto', !u.link);
+  if (u.link) el('cfgLink').href = u.link;
+}
+
+// ============================================================ histórico
+var CAMPOS = { item: 'Descrição', valor: 'Valor', entrada: 'Entrada', saida: 'Saída', loja: 'Canal', obs: 'Observação', status: 'Situação', dono: 'Proprietário' };
+var LIDO = null;
+function lerHistorico() {
+  var c = el('corpoHistorico');
+  if (LIDO) desenharHistorico(); else c.textContent = 'Carregando…';
+  google.script.run.withSuccessHandler(function (xs) { LIDO = xs; desenharHistorico(); }).withFailureHandler(function (e) {
+    if (LIDO) { aviso(traduzir(e)); return; }
+    c.textContent = traduzir(e);
+    var b = criar('button', 'denovo', 'Tentar de novo'); b.type = 'button'; b.onclick = lerHistorico; c.appendChild(b);
+  }).listarHistorico();
+}
+function mudancaEmTexto(m) {
+  if (m.campo === 'conferência') return 'Conferido, ainda na loja';
+  if (m.campo === 'entrada desfeita') return 'Entrada desfeita';
+  if (m.campo === 'saída desfeita') return 'Fechamento desfeito, voltou ao estoque';
+  if (!CAMPOS[m.campo]) return '';
+  var f = function (v) { return m.campo === 'valor' ? 'R$\u00a0' + brl(v) : /^\d{4}-\d\d-\d\d$/.test(v) ? dataBR(v) : v; };
+  return CAMPOS[m.campo] + (!m.antes ? ': ' + f(m.depois) : !m.depois ? ' apagado, era ' + f(m.antes) : ': de ' + f(m.antes) + ' para ' + f(m.depois));
+}
+/** Um cartão por dia; as mudanças feitas juntas no mesmo item viram uma linha só. */
+function desenharHistorico() {
+  var c = el('corpoHistorico'), dia = '', chave = '', cartao, linha;
+  c.innerHTML = '';
+  LIDO.forEach(function (m) {
+    var tx = mudancaEmTexto(m), d = m.quando.slice(0, 10), r = registro(m.id);
+    if (!tx) return;
+    if (d !== dia) {
+      dia = d; cartao = criar('section', 'p-cartao dia'); c.appendChild(cartao);
+      var cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', d === OPCOES.hoje ? 'Hoje' : dataBR(d))); cartao.appendChild(cab);
+    }
+    if (chave !== m.quando + m.id) {
+      chave = m.quando + m.id;
+      var b = criar('button', 'it'); b.type = 'button'; b.disabled = !r;
+      if (r) b.onclick = function () { abrirDetalhe(m.id); };
+      b.appendChild(criar('span', 'quando', m.quando.slice(11)));
+      linha = criar('span', 'nm', r ? r.item : m.antes.split(' · ')[0] || 'Consignação ' + m.id); b.appendChild(linha);
+      b.appendChild(criar('span', 'quando', m.quem.split('@')[0])); cartao.appendChild(b);
+    }
+    linha.appendChild(criar('small', '', tx));
+  });
+  if (!cartao) c.appendChild(criar('p', 'p-cartao dia', 'Nada foi corrigido ainda. Quando alguém mudar um item, aparece aqui quem foi e o que mudou.'));
 }
 
 // ================================================================ conta
 function mostrarConta() {
-  var u = (OPCOES && OPCOES.usuario) || {}, b = el('botaoConta');
-  // tema escolhido em outro aparelho, quando este não tem escolha própria
+  var u = (OPCOES && OPCOES.usuario) || {};
+  // escolhas feitas em outro aparelho, quando este não tem a própria
   if (u.tema && !TEMA_SALVO) { TEMA_SALVO = u.tema; aplicarTema(u.tema); try { localStorage.setItem('tema', u.tema); } catch (e) {} }
+  if (u.inicio && !INICIO) INICIO = u.inicio;
+  el('planilhaConta').textContent = u.planilha || '';
+  if (ABA === 'config') mostrarConfig();
   if (!u.email) return;
-  b.classList.remove('sem');
-  b.textContent = u.email[0].toUpperCase();
-  b.setAttribute('aria-label', 'Conta conectada: ' + u.email);
+  el('inicialConta').textContent = u.email[0].toUpperCase();
+  el('emailConta').textContent = u.email;
 }
 
 function abrirConta() {
@@ -2193,9 +2211,7 @@ function abrirConta() {
       corpo.appendChild(criar('p', 'conta-sub', u.planilha ? 'Gravando na planilha "' + u.planilha + '"' : 'Ainda carregando a planilha…'));
 
       var acoes = criar('div', 'acoes');
-      // o seletor de contas do Google, voltando direto para o app. É um link
-      // com target=_top, e não window.open: o app roda num iframe do Google,
-      // e só a navegação da página inteira escapa dele sem ser bloqueada.
+      // link com target=_top: o app roda num iframe do Google, e window.open seria bloqueado
       if (u.url) {
         var trocar = criar('a', 'primario', 'Trocar de conta');
         trocar.href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(u.url);
@@ -2214,13 +2230,7 @@ function abrirConta() {
 }
 
 // ================================================================ ficha
-/**
- * Tudo de um proprietário numa tela: o que está na loja, o que vendeu e o que
- * ele levou de volta. É a resposta para o dono que liga perguntando
- * "vendeu minha bike?".
- *
- * Casa por ID_Cliente e, nas linhas antigas sem ID, pelo nome.
- */
+/** Tudo de um proprietário numa tela. Casa por ID_Cliente e, nas linhas antigas sem ID, pelo nome. */
 function itensDoDono(id, nome) {
   return REGISTROS.filter(function (r) {
     return (id && r.donoId === String(id)) || (!r.donoId && nome && sem(r.dono) === sem(nome));
@@ -2270,7 +2280,6 @@ function abrirFicha(id, nome) {
         var l = criar('div', 'lista');
         ys.forEach(function (r) {
           var c = cartao(r, '');
-          // na ficha o dono já está no topo: a segunda linha mostra a entrada
           var dono = c.querySelector('.dono');
           dono.textContent = r.entrada ? 'entrou em ' + dataBR(r.entrada) : 'sem data de entrada';
           l.appendChild(c);
@@ -2288,10 +2297,7 @@ function abrirFicha(id, nome) {
 }
 
 // ============================================================== corrigir
-/**
- * Editor de uma consignação. Guarda o registro como veio (ANTES) e manda os
- * dois para o servidor, que só grava se a planilha ainda estiver como ANTES.
- */
+/** Manda o registro como veio (ANTES) e como fica: o servidor recusa se a planilha mudou no meio. */
 function abrirCorrecao(id) {
   var antes = registro(id);
   if (!antes) return;
@@ -2477,17 +2483,13 @@ function preencherValor() {
   } else {
     el('dicaItem').textContent = ''; el('valorSaida').value = '';
   }
-  // a venda não pode ser anterior à entrada do item
   var r = o && o.value ? registro(o.value) : null;
   el('dataSaida').min = r && r.entrada ? r.entrada : '2020-01-01';
   mostrarValor('valorSaida', 'valorSaidaFmt');
   atualizarRotulos();
 }
 
-/**
- * Mostra o erro e leva até ele. Com campo, a mensagem fica embaixo dele, que
- * ganha o foco; sem campo (erro do servidor), vai para o fim do formulário.
- */
+/** Com campo, a mensagem fica embaixo dele; sem campo, no fim do formulário. */
 function erro(id, txt, campo) {
   limparErro();
   var a = el(id), c = campo && el(campo);
@@ -2513,9 +2515,8 @@ function limparErro() {
 function ocupado(sim) {
   var b = el('botaoAcao');
   b.disabled = sim;
-  // Sem isto, trocar de aba durante a gravação mostrava "Venda registrada"
-  // por cima do Estoque, com o título da aba errada.
-  [].forEach.call(document.querySelectorAll('.abas button'), function (t) { t.disabled = sim; });
+  // a pessoa pode ter trocado de tela durante a gravação
+  itensDoMenu().concat(el('botaoNova')).forEach(function (t) { t.disabled = sim; });
   if (sim) b.innerHTML = '<span class="giro"></span>Gravando…';
   else {
     b.textContent = ABA === 'entrada' ? 'Registrar entrada' : 'Registrar';
@@ -2524,17 +2525,13 @@ function ocupado(sim) {
 }
 
 // ============================================================ rascunho
-/**
- * O celular fecha o app no meio do cadastro (ligação, bateria) e a entrada
- * inteira se perdia. O que foi digitado fica no aparelho por 12 horas e some
- * assim que a entrada é registrada.
- */
+/** O celular fecha o app no meio do cadastro: o digitado fica no aparelho por 12 horas. */
 var CAMPOS_ENTRADA = ['descricao', 'marca', 'modelo', 'categoriaBike', 'ano', 'tamanho', 'material', 'categoriaComp',
                       'dono', 'donoNovo', 'donoContato', 'donoCidade', 'valor', 'dataEntrada', 'obsEntrada'];
 var tempoRascunho;
 
 function novaChave() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
-/** Uma chave por gravação: se a resposta se perder e a pessoa tocar de novo, o servidor reconhece e não grava duas vezes. */
+/** Uma chave por gravação: tocar de novo depois de uma queda não grava duas vezes. */
 var CHAVE = { entrada: novaChave(), saida: novaChave() };
 
 function guardarRascunho() {
@@ -2569,7 +2566,6 @@ function retomarRascunho() {
   el('rascunho').classList.remove('oculto');
 }
 
-/** resumo: item, valor e dono, para conferir de relance o que foi gravado. */
 function sucesso(msg, resumo) {
   el(TELA[ABA]).classList.add('oculto');
   el('barra').classList.add('oculto');
@@ -2605,7 +2601,6 @@ function voltar() {
   trocar(ABA);
 }
 
-/** Da tela de sucesso direto para a outra aba, já limpa. */
 function irOutra() {
   voltar();
   trocar(ABA === 'entrada' ? 'saida' : 'entrada');
@@ -2623,7 +2618,7 @@ function problemaData(v, inicio, antes) {
 }
 function mesmoNome(a, b) { return sem(a).replace(/\s+/g, ' ').trim() === sem(b).replace(/\s+/g, ' ').trim(); }
 
-/** O primeiro problema da entrada, na ordem da tela: [mensagem, campo]. */
+/** O primeiro problema, na ordem da tela: [mensagem, campo]. */
 function problemaEntrada() {
   if (!el('descricao').value.trim()) return ['Falta a descrição do item.', 'descricao'];
   var ano = el('ano').value.trim(), limite = Number(OPCOES.hoje.slice(0, 4)) + 2;
@@ -2682,7 +2677,7 @@ function enviarEntrada() {
 
 function enviarSaida() {
   if (!el('item').value) { erro('avisoSaida', 'Escolha o item.', 'itemBusca'); return; }
-  // guarda como o item estava, para o "Desfazer" devolver valor, canal e observação
+  // como o item estava, para o "Desfazer"
   var antes = registro(el('item').value), status = STATUS;
   var pv = problemaValor(el('valorSaida').value, status === 'Vendido');
   if (pv) { erro('avisoSaida', pv, 'valorSaida'); return; }
@@ -2721,13 +2716,7 @@ function falhouGravar(tipo, idAviso, e) {
 }
 
 // ================================================================ painel
-/**
- * As quatro páginas do Power BI, dentro do app e com os mesmos cálculos.
- *
- * Lê REGISTROS, que já vem da planilha: não passa pelo banco nem espera a
- * sincronização de 2 em 2 horas. As regras são as de sql/views.sql: comissão
- * por faixa, giro pela mediana e janela a partir de maio/2026.
- */
+/** As páginas do Power BI, com as regras de sql/views.sql, lidas de REGISTROS e não do banco. */
 var INICIO_PAINEL = '2026-05-01';
 var P = { pag: 'geral', tipo: '', dono: null, sel: {} };
 var SETA = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
@@ -2736,11 +2725,7 @@ var RECARGA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 
 var SVGNS = 'http://www.w3.org/2000/svg';
 function svgNo(t, at, pai) { var e = document.createElementNS(SVGNS, t); for (var k in at) e.setAttribute(k, at[k]); if (pai) pai.appendChild(e); return e; }
-/**
- * A meta como roda de bike: o pneu vai ficando vermelho conforme a venda do
- * mês, a válvula em cima é o zero e o corte no pneu marca onde a venda estaria
- * hoje se a meta andasse igual todo dia.
- */
+/** O pneu avança com a venda do mês; o corte marca o esperado para hoje. */
 function roda(parte, ritmo) {
   var C = 100, TOPO = -Math.PI / 2, VOLTA = 2 * Math.PI, s = svgNo('svg', { 'class': 'p-roda', viewBox: '0 0 200 200', role: 'img', 'aria-label': pct(parte, 1) + ' da meta' }), i, a;
   function risco(r1, g1, r2, g2, classe) { svgNo('line', { x1: C + r1 * Math.cos(g1), y1: C + r1 * Math.sin(g1), x2: C + r2 * Math.cos(g2), y2: C + r2 * Math.sin(g2), 'class': classe }, s); }
@@ -2750,7 +2735,6 @@ function roda(parte, ritmo) {
   circulo(87, 'pneu');
   if (parte > 0) circulo(87, 'cheio', { pathLength: 100, 'stroke-dasharray': Math.min(100, parte * 100) + ' 100', transform: 'rotate(-90 100 100)' });
   circulo(85, 'friso');
-  // 32 raios cruzados, saindo de lado das duas flanges do cubo, como numa roda montada
   for (i = 0; i < 32; i++) { a = (i + .5) / 32 * VOLTA; risco(11, a + (i % 4 < 2 ? 1.25 : -1.25), 74, a, 'raio'); }
   circulo(77.5, 'r-aro'); circulo(74, 'r-borda'); circulo(81, 'r-borda');
   risco(74, TOPO, 62, TOPO, 'r-valvula');
@@ -2759,12 +2743,11 @@ function roda(parte, ritmo) {
   return s;
 }
 
-/** Taxa da faixa, em %: sai da própria comissao(). */
 function taxaDe(v) { return v ? comissao(v) / v * 100 : 0; }
 function somar(xs, f) { return xs.reduce(function (t, x) { return t + f(x); }, 0); }
 function valorDe(r) { return r.valor; }
 function reais(n) { return 'R$\u00a0' + brl(Math.round(n)); }
-/** R$ 42 mil, R$ 5,6 mil, R$ 1,2 mi: para rótulo de gráfico, onde o valor cheio não cabe. */
+/** R$ 42 mil, R$ 1,2 mi: para rótulo de gráfico. */
 function curto(n) {
   var f = function (x) { return x.toLocaleString('pt-BR', { maximumFractionDigits: x < 10 ? 1 : 0 }); };
   if (n >= 999500) return f(n / 1e6) + ' mi';
@@ -2772,7 +2755,6 @@ function curto(n) {
   return f(Math.round(n));
 }
 function pct(a, b, casas) { return (b ? a / b * 100 : 0).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 }) + '%'; }
-/** "14 dias": número grande na fonte da marca, unidade em texto normal. */
 function numero(e, texto) {
   var m = /^([\d.,]+) (\D+)$/.exec(texto);
   e.textContent = m ? m[1] : texto;
@@ -2782,7 +2764,6 @@ function numero(e, texto) {
 function palavra(n, um, varios) { return n === 1 ? um : varios; }
 function plural(n, um, varios) { return brl(n) + ' ' + palavra(n, um, varios); }
 function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-/** Conta (ou soma) por chave e devolve em ordem decrescente. */
 function agrupar(xs, chave, peso) {
   var m = {}, ordem = [];
   xs.forEach(function (x) {
@@ -2809,11 +2790,7 @@ function nomeMes(k) { return MESES_LONGOS[Number(k.slice(5, 7)) - 1]; }
 function mesCurto(k) { return MESES[Number(k.slice(5, 7)) - 1]; }
 function noMes(k, campo) { return function (r) { return r[campo].slice(0, 7) === k; }; }
 
-/**
- * As vendas, como a vw_vendas conta: só com valor, e venda sem data de saída
- * entra como entrada + 15 dias (transform.py). Sem isso o painel e o Power BI
- * mostrariam totais diferentes para a mesma planilha.
- */
+/** Como a vw_vendas conta: só com valor; sem data de saída, entrada + 15 dias. */
 function itensVendidos() {
   return REGISTROS.filter(function (r) { return r.status === 'Vendido' && r.valor >= 10 && (r.saida || r.entrada); }).map(function (r) {
     if (r.saida) return r;
@@ -2832,19 +2809,14 @@ function cartaoP(grade, titulo, classe) {
   lado(grade, classe).appendChild(c);
   return c;
 }
-/** No computador cada página tem duas colunas ('pE' e 'pD'); no celular, uma fila só. */
+/** 'pE' e 'pD' são as colunas no computador; no celular, uma fila só. */
 function lado(grade, classe) { return grade.lados ? grade.lados[/pD/.test(classe) ? 1 : 0] : grade; }
-/** Uma linha de conta: nome, observação e número. */
 function linhaConta(pai, nome, valor, nota) {
   var l = criar('div', 'parte'), n = criar('span', '', nome);
   l.appendChild(n); l.appendChild(criar('small', '', nota || '')); l.appendChild(criar('b', '', valor)); pai.appendChild(l);
   return l;
 }
-/**
- * O todo repartido em blocos, com uma linha por parte. O percentual vai dentro
- * do bloco; quando não cabe, vai na linha.
- * partes: {nome, valor, cor, sobre, texto}
- */
+/** partes: {nome, valor, cor, sobre, texto} */
 function repartir(pai, partes) {
   partes = partes.filter(function (p) { return p.valor > 0; });
   var total = somar(partes, valorDe), b = criar('div', 'partes'), c = criar('div');
@@ -2857,11 +2829,10 @@ function repartir(pai, partes) {
   });
   pai.appendChild(b); pai.appendChild(c);
 }
-/** Número grande solto no topo da página, com a frase que o explica. */
 function abertura(corpo, valor, pedacos) {
   var d = criar('div', 'p-abre'); d.appendChild(criar('b', 'valor', valor)); frase(d, pedacos); corpo.appendChild(d);
 }
-/** Uma rodinha por item; passando de RODAS, cada uma vale mais. grupos: {valor, nome, classe} */
+/** Uma rodinha por item; passando de RODAS, cada uma vale mais. */
 var RODAS = 240;
 function rodinhas(pai, grupos) {
   var vale = Math.ceil(somar(grupos, valorDe) / RODAS) || 1, c = criar('div', 'rodinhas'), l = legenda(grupos);
@@ -2887,7 +2858,7 @@ function adesivos(pai, itens) {
   });
   pai.appendChild(c);
 }
-/** Trena de dias: um risco por item na loja, com a parte que passou do limite em vermelho. */
+/** Um risco por item; vermelho é o que passou do limite. */
 function trena(pai, dias) {
   var L = pai.clientWidth - 34, fim = Math.max(120, Math.ceil(Math.max.apply(null, dias) / 30) * 30), x = function (d) { return 2 + d / fim * (L - 4); };
   var s = svgNo('svg', { 'class': 'trena', viewBox: '0 0 ' + L + ' 74', role: 'img', 'aria-label': 'Um risco por item, de 0 a ' + fim + ' dias na loja' }), d, vao = function (n) { return n / fim * L; }, passo = [30, 90, 180, 360].filter(function (n) { return vao(n) > 46; })[0] || 720;
@@ -2902,12 +2873,10 @@ function trena(pai, dias) {
   rotulo(LIMITE_PARADO, LIMITE_PARADO + ' dias', 'limite');
   pai.appendChild(s);
 }
-/** Os materiais com a cara deles: trama de carbono, alumínio escovado, aço. */
 var MATERIAL = {
   'Carbono': ['repeating-linear-gradient(45deg, #1A1A1A 0 3px, #3A3A3A 3px 6px)', '#FFF'], 'Alumínio': ['repeating-linear-gradient(90deg, #B2B2B2 0 1px, #C4C4C4 1px 3px)', '#141414'],
   'Aço': ['#5D7180', '#FFF']
 };
-/** Botão no canto do card que abre os mesmos dados em tabela. */
 function emTabela(c, rotulo, titulo, cabecalho, linhas, soma) {
   var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); c.cab.appendChild(v);
   v.onclick = function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
@@ -2917,19 +2886,14 @@ function emTabela(c, rotulo, titulo, cabecalho, linhas, soma) {
     corpo.appendChild(tb);
   } }); };
 }
-/** Frase com os números em destaque: os pedaços ímpares vão em negrito. */
+/** Os pedaços ímpares vão em negrito. */
 function frase(pai, pedacos) {
   var p = criar('p', 'p-frase');
   pedacos.forEach(function (t, i) { p.appendChild(i % 2 ? criar('b', '', t) : document.createTextNode(t)); });
   pai.appendChild(p);
   return p;
 }
-/**
- * Colunas com leitura em cima. Tocar (ou passar o mouse) numa coluna troca a
- * leitura: no celular não existe "passar o mouse", então o detalhe não pode
- * morar só numa etiqueta flutuante.
- * cfg: { chave, itens: [{rotulo, valor, cap}], ler(i) -> [grande, pequeno], media, rotulos(i) }
- */
+/** Tocar numa coluna troca a leitura em cima. cfg: { chave, itens: [{rotulo, valor, cap}], ler(i) -> [grande, pequeno], media, rotulos(i) } */
 function colunas(pai, cfg) {
   var n = cfg.itens.length, sel = P.sel[cfg.chave];
   if (sel === undefined || sel >= n) sel = cfg.inicial === undefined ? n - 1 : cfg.inicial;
@@ -2967,7 +2931,7 @@ function colunas(pai, cfg) {
   pai.appendChild(g);
   escolher_(sel);
 }
-/** Ranking com o nome inteiro. itens: {nome, valor}; tocar abre o que fizer sentido. */
+/** itens: {nome, valor} */
 function ranking(pai, itens, cfg) {
   cfg = cfg || {};
   var maior = itens.length ? itens[0].valor : 1, n = cfg.n || 5;
@@ -2995,12 +2959,11 @@ function ranking(pai, itens, cfg) {
   pai.cab.appendChild(v);
 }
 function topoFolha(corpo, titulo) {
-  var t = criar('div', 'p-topo'); t.appendChild(criar('h2', '', titulo)); t.appendChild(botaoRecarga()); corpo.appendChild(t);
+  var t = criar('div', 'p-topo'); t.appendChild(criar('h1', '', titulo)); t.appendChild(botaoRecarga()); corpo.appendChild(t);
 }
 function linhaFiltro(corpo, pecas) {
   var l = criar('div', 'p-linha'); pecas.forEach(function (e) { l.appendChild(e); }); corpo.appendChild(l);
 }
-/** Uma venda por linha, como no caderno: dia, bike, de quem era, por onde saiu e quanto. */
 function linhaVenda(r) {
   var b = criar('button', 'it'), q = criar('span', 'quando'), n = criar('span', 'nm', r.item); b.type = 'button';
   q.textContent = Number(r.saida.slice(8, 10)) + ' ' + mesCurto(r.saida);
@@ -3026,7 +2989,7 @@ function botaoRecarga() {
   b.appendChild(criar('span')); rotularRecarga(b); if (ATUALIZANDO) b.classList.add('girando'); b.onclick = function () { atualizarAgora(); };
   return b;
 }
-var LARGA = window.matchMedia('(min-width: 900px)');
+var LARGA = window.matchMedia('(min-width: 1000px)');
 function graduar(corpo, estreitaEsq) {
   var g = criar('div', 'p-grade' + (estreitaEsq ? ' inversa' : ''));
   if (LARGA.matches) { g.lados = [criar('div', 'p-lado'), criar('div', 'p-lado')]; g.lados.forEach(function (l) { g.appendChild(l); }); }
@@ -3035,7 +2998,7 @@ function graduar(corpo, estreitaEsq) {
 }
 
 // -------------------------------------------------------------- páginas
-function abrirPagina(p) { P.pag = p; desenharPainel(true); window.scrollTo(0, Math.min(window.scrollY, 66)); }
+function abrirPagina(p) { P.pag = p; marcarMenu(); desenharPainel(true); window.scrollTo(0, 0); }
 
 function desenharPainel(animar) {
   if (!OPCOES) return;
@@ -3050,7 +3013,7 @@ function montarPainel(corpo, animar) {
   var r = criar('button', 'p-regras', 'Como os números são calculados'); r.type = 'button'; r.onclick = abrirRegras; corpo.appendChild(r);
 }
 
-/** Meta do mês: média dos meses já fechados desde maio, como no Power BI. */
+/** Média dos meses já fechados desde maio, como no Power BI. */
 function metaMensal(vendas) {
   var fechados = mesesDoPainel().slice(0, -1);
   if (!fechados.length) return 0;
@@ -3130,7 +3093,6 @@ function paginaFinanceiro(corpo) {
       return [reais(rec[i]), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(pm[i].length, 'venda', 'vendas') + ', ' + reais(somar(pm[i], com)) + ' de comissão'];
     } });
 
-  // a faixa sai da própria comissao(), para as fronteiras existirem num lugar só
   var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); };
   var fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
   repartir(cartaoP(g, 'Comissão por faixa', 'pD'), [
@@ -3212,7 +3174,6 @@ function paginaProdutos(corpo) {
 
   if (!bikes.some(function (b) { return b.ano; })) return;
 
-  // ano de fabricação: quantas bikes e por quanto saem, em dois gráficos com o mesmo eixo
   // no celular junta mais anos na primeira coluna: abaixo de 24 px não dá para acertar o dedo
   var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano; })), cabem = Math.floor((corpo.clientWidth - 32) / 24);
   var ano = {}, corte = Math.max(2012, LARGA.matches ? 0 : ultimo - cabem + 1), anos = [], a; bikes.forEach(function (b) { ano[b.id] = b.ano ? Math.max(corte, b.ano) : 0; });
@@ -3242,7 +3203,6 @@ function paginaProdutos(corpo) {
   ranking(cartaoP(g, 'Tipos de componente', 'pD'), agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Tipos de componente', emDuas: true, n: LARGA.matches ? 16 : 10 });
 }
 
-/** Linha do preço médio, com um ponto por ano alinhado à coluna de cima. */
 function linhaPreco(pai, ys) {
   var L = ys.length * 20, A = 84, maior = Math.max.apply(null, ys.map(function (y) { return y || 0; }).concat(1));
   // largura real em px: esticar o viewBox deformaria os pontos
@@ -3272,10 +3232,9 @@ function abrirRegras() {
     });
   } });
 }
-var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () { if (ABA !== 'painel' || FOLHA || (P.pag !== 'produtos' && eraLarga === LARGA.matches)) return; eraLarga = LARGA.matches; desenharPainel(); }, 200); });
+var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () { if (MENU && LARGA.matches) fecharMenu(); marcarMenu(); if (ABA !== 'painel' || FOLHA || (P.pag !== 'produtos' && eraLarga === LARGA.matches)) return; eraLarga = LARGA.matches; desenharPainel(); }, 200); });
 
 // ------------------------------------------------------------ início
-// no fim do script: as funções e variáveis acima já existem
 montarBusca('dono', {
   titulo: 'Proprietário', placeholder: 'Buscar pelo nome', vazio: 'Escolha o proprietário', iniciais: true,
   criar: function (termo) { el('donoNovo').value = termo; setTimeout(function () { el('donoNovo').focus(); }, 300); }
@@ -3300,7 +3259,7 @@ function abrirApp() {
     clearTimeout(tempoDemora);
     el('carregando').classList.add('oculto');
     retomarRascunho();
-    trocar(ABA);
+    irParaInicio();
   }, function (e) {
     clearTimeout(tempoDemora);
     el('esqueleto').classList.add('oculto'); el('falha').classList.remove('oculto');

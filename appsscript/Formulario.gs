@@ -344,16 +344,21 @@ function usuario_() {
   var email = '', url = '';
   try { email = Session.getActiveUser().getEmail() || ''; } catch (e) {}
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
-  var tema = '';
-  try { tema = PropertiesService.getUserProperties().getProperty('tema') || ''; } catch (e) {}
-  return { email: email, planilha: SpreadsheetApp.getActive().getName(), url: url, tema: tema };
+  var ss = SpreadsheetApp.getActive(), link = '', pref = {};
+  try { link = ss.getUrl(); } catch (e) {}
+  try { var p = PropertiesService.getUserProperties(); for (var k in PREFERENCIAS) pref[k] = p.getProperty(k) || ''; } catch (e) {}
+  return { email: email, planilha: ss.getName(), link: link, url: url, tema: pref.tema || '', inicio: pref.inicio || '' };
 }
 
-/** Claro ou escuro, guardado na conta de quem usa (vale em qualquer aparelho). */
-function salvarTema(t) {
-  if (t !== 'claro' && t !== 'escuro') throw new Error('Tema inválido.');
-  PropertiesService.getUserProperties().setProperty('tema', t);
-  return t;
+/** O que cada pessoa escolhe em Configurações, guardado na conta dela: um aparelho novo já abre do mesmo jeito. */
+var PREFERENCIAS = {
+  tema:   ['sistema', 'claro', 'escuro'],
+  inicio: ['painel/geral', 'painel/financeiro', 'painel/estoque', 'painel/produtos', 'entrada', 'saida', 'estoque', 'chat']
+};
+function salvarPreferencia(chave, valor) {
+  if (!PREFERENCIAS.hasOwnProperty(chave) || PREFERENCIAS[chave].indexOf(valor) < 0) throw new Error('Preferência inválida.');
+  PropertiesService.getUserProperties().setProperty(chave, valor);
+  return valor;
 }
 
 function carregarOpcoes() {
@@ -892,6 +897,21 @@ function registrarConferencia(id) {
   } finally {
     soltar_(trava);
   }
+}
+
+/** As últimas mudanças feitas pelo app, da mais nova para a mais antiga. */
+var HISTORICO_MAX = 150;
+function listarHistorico() {
+  var aba = SpreadsheetApp.getActive().getSheetByName('Histórico de correções');
+  var ultima = aba ? aba.getLastRow() : 0, n = Math.min(HISTORICO_MAX, ultima - 1);
+  if (n < 1) return [];
+  var fuso = Session.getScriptTimeZone();
+  // a planilha transforma "2026-09-01" em data: volta como texto
+  var t = function (v) { return v instanceof Date ? dataIso_(v) : String(v); };
+  return aba.getRange(ultima - n + 1, 1, n, 6).getValues().reverse().map(function (l) {
+    return { quando: l[0] instanceof Date ? Utilities.formatDate(l[0], fuso, 'yyyy-MM-dd HH:mm') : String(l[0]),
+             quem: String(l[1]), id: t(l[2]), campo: t(l[3]), antes: t(l[4]), depois: t(l[5]) };
+  });
 }
 
 /** id da consignação -> data (yyyy-mm-dd) da última conferência. */

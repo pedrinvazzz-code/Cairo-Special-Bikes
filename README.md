@@ -134,7 +134,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 
 - **Entrada e fechamento** com IDs automáticos, trava contra preenchimento simultâneo (`LockService`) e recusa de fechar um item que já saiu.
 - **Busca que ignora acento** nos seletores de proprietário e de item. "Cadastrar novo" só aparece *depois* dos resultados, para não duplicar quem já existe.
-- **Aba Estoque:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Itens na loja:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
 - **Ficha do proprietário:** tudo de um dono numa tela, que responde ao dono que liga perguntando "vendeu minha bike?".
 - **Correção de registros com concorrência otimista:** a tela envia o registro como o viu e como quer que fique, e o servidor só grava se a planilha ainda estiver como a pessoa viu. Toda alteração vai para uma aba de histórico, com quem, quando, o valor antes e o depois.
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
@@ -142,28 +142,37 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Painel:** as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
-- **Modo escuro** seguindo o tema do celular, esqueleto de carregamento e ícone próprio na tela inicial.
+- **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que recolhe para os ícones. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
+- **Histórico na tela:** quem corrigiu, conferiu ou desfez o quê, por dia, com o valor antes e o depois.
+- **Esqueleto de carregamento** e ícone próprio na tela inicial.
 
 > [!WARNING]
 > **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os itens, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais.
 
 <p align="center">
-  <img src="docs/app/painel.png" width="200" alt="Painel, visão geral (dados fictícios)">
-  <img src="docs/app/estoque.png" width="200" alt="Aba Estoque (dados fictícios)">
-  <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
-  <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do proprietário (dados fictícios)">
+  <img src="docs/app/computador.png" width="820" alt="Painel no computador, com o menu lateral (dados fictícios)">
 </p>
 <p align="center">
+  <img src="docs/app/painel.png" width="200" alt="Painel, visão geral (dados fictícios)">
+  <img src="docs/app/menu.png" width="200" alt="Menu lateral no celular (dados fictícios)">
+  <img src="docs/app/estoque.png" width="200" alt="Itens na loja (dados fictícios)">
+  <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do proprietário (dados fictícios)">
   <img src="docs/app/correcao.png" width="200" alt="Correção de registro (dados fictícios)">
   <img src="docs/app/busca.png" width="200" alt="Busca de proprietário (dados fictícios)">
   <img src="docs/app/revisao_parados.png" width="200" alt="Revisão dos parados (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/configuracoes.png" width="200" alt="Configurações (dados fictícios)">
   <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Painel · Estoque · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Painel no computador · Painel · Menu · Itens na loja · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Modo escuro</sub></p>
 
 ## O assistente
 
-Uma aba do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. O provedor do modelo (Anthropic ou NVIDIA NIM) é trocável em uma linha. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
+Uma tela do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. O provedor do modelo (Anthropic ou NVIDIA NIM) é trocável em uma linha. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
 
 ## Dashboard (Power BI)
 
@@ -204,7 +213,7 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
-| App (`appsscript/teste_formulario.js`) | 71 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
+| App (`appsscript/teste_formulario.js`) | 72 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
 | Assistente (`appsscript/teste_agente.js`) | 13 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
@@ -264,6 +273,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v3.6** | dez/2026 | Menu lateral no lugar das duas fileiras de abas; configurações (tema, página inicial, conta, planilha) guardadas na conta de quem usa; histórico de correções na tela; 85 testes do app |
 | **v3.5** | dez/2026 | Rodada de qualidade com 200 métricas medidas por teste automático: envio repetido não duplica, rascunho do cadastro, erro ao lado do campo, botão voltar do Android, leitor de tela e teclado, conversa longa no assistente. Painel em cards, cada um com um desenho do assunto (roda da meta, uma roda por consignação, trena do tempo parado), e títulos em Barlow; 84 testes do app |
 | **v3.4** | dez/2026 | Painel do Power BI dentro do app, em quatro páginas; app com a identidade visual da loja (Bebas Neue, preto, prata e vermelho); valores digitados como texto lidos como no pipeline; 58 testes do app |
 | **v3.3** | out/2026 | Revisão dos parados com conferência registrada; desfazer entrada e saída; resumo do mês; atualização automática; modo escuro; esqueleto de carregamento; ícone na tela inicial; rodada de QA com 16 bugs corrigidos; 46 testes do app |
