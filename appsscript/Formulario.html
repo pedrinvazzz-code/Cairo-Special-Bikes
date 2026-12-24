@@ -249,7 +249,7 @@ if (window.matchMedia) {
   .folha .cab { display: flex; align-items: center; gap: 10px; padding: 4px 14px 10px 20px; flex-shrink: 0; }
   .folha .cab h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; }
   .fecharFolha {
-    width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--campo); cursor: pointer;
+    width: 44px; height: 44px; border: none; border-radius: 4px; margin-right: -12px; background: none; cursor: pointer;
     display: flex; align-items: center; justify-content: center; color: var(--grafite); flex-shrink: 0;
   }
   .folha .corpo { overflow-y: auto; padding: 0 20px 20px 20px; -webkit-overflow-scrolling: touch; }
@@ -391,7 +391,6 @@ if (window.matchMedia) {
     display: flex; align-items: center; gap: 8px; margin: 22px 0 10px 2px;
     font-size: 13px; font-weight: 500; color: var(--grafite);
   }
-  .ficha h4::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
   .ficha .lista { margin-top: 0; }
   .ficha .reg { box-shadow: none; }
 
@@ -567,7 +566,7 @@ if (window.matchMedia) {
   .chips button, .maisItens { box-shadow: inset 0 0 0 1px var(--contorno); }
   .folha { border-radius: 8px 8px 0 0; }
   .faixa .trilho, .faixa .preench, .progresso .trilho, .progresso .trilho span { border-radius: 4px; }
-  .fala .texto { border-radius: 4px 10px 10px 4px; } .fala.eu .texto { border-radius: 4px 10px 4px 10px; }
+  .fala .texto { border-radius: 4px; }
   /* ================================================================ menu */
   /* gaveta no celular; no computador, coluna fixa que os três riscos escondem */
   :root { --menu: 0px; }
@@ -604,6 +603,13 @@ if (window.matchMedia) {
   .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
 
+  /* três materiais em textura baixa e um vermelho: nada de cor por enfeite */
+  :root {
+    --luz: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%, rgba(0,0,0,.14)); --luzPe: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%, rgba(0,0,0,.14));
+    --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%231d2026' d='M0 0h6v6H0z'/%3E%3Cpath fill='%233b4049' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); --alu: repeating-linear-gradient(90deg, #B4B7BB 0 1px, #BFC2C6 1px 3px); --aco: linear-gradient(#6C7F8D, #6C7F8D);
+  }
+  html.escuro { --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%23535963' d='M0 0h6v6H0z'/%3E%3Cpath fill='%23737a86' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); }
+
   .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; }
   .p-topo h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.1; }
   .p-atualizar { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0; font: inherit; font-size: 13px; color: var(--grafite); background: none; border: none; cursor: pointer; }
@@ -623,16 +629,16 @@ if (window.matchMedia) {
   .metaLinha { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
   .p-roda { flex: 0 0 auto; width: 158px; height: 158px; margin-left: -4px; }
   .p-roda circle, .p-roda line { fill: none; stroke: var(--prata); stroke-width: 1; }
-  .p-roda .pneu { stroke: var(--campo2); stroke-width: 6; } .p-roda .cheio { stroke: var(--vermelho); stroke-width: 6; }
+  .p-roda .pneu { stroke: #2B2E33; stroke-width: 8; } html.escuro .p-roda .pneu { stroke: #4B515B; } .p-roda .cheio { stroke: var(--vermelho); stroke-width: 8; }
   .p-roda .raio { stroke-width: .7; } .p-roda .r-valvula { stroke-width: 2; } .p-roda .disco { stroke-dasharray: 3 2; stroke-width: 2.5; }
   .p-roda .r-sombra { stroke: var(--papel); stroke-width: 6; } .p-roda .r-marca { stroke: var(--tinta); stroke-width: 2; }
   .dados { flex: 1; min-width: 0; }
   .dados .pcMeta { margin: 0 0 8px 0; font-size: 15px; color: var(--grafite); } .dados .pcMeta b { font-size: 30px; font-weight: 400; line-height: 1; color: var(--tinta); }
   .dados .p-frase + .p-frase { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linha); font-size: 13px; }
 
-  .partes { display: flex; gap: 2px; height: 34px; border-radius: 4px; overflow: hidden; }
-  .partes i { display: flex; align-items: flex-end; min-width: 4px; padding: 0 0 10px 10px; font-size: 14px; font-weight: 500; font-style: normal; line-height: 1; overflow: hidden; } .partes i:empty { padding: 0; }
-  .partes + div { margin-top: 6px; } .parte span i { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 4px; }
+  .partes { display: flex; gap: 2px; height: 36px; border-radius: 4px; overflow: hidden; }
+  .partes i { min-width: 8px; } .partes + div { margin-top: 6px; }
+  .parte span { padding-left: 26px; text-indent: -26px; } .parte span i { display: inline-block; width: 16px; height: 10px; margin-right: 10px; border-radius: 2px; }
   .parte { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(34px, auto); align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--linha); font-size: 15px; line-height: 1.35; }
   .parte b { font-weight: 500; text-align: right; } .parte small { font-size: 13px; color: var(--grafite); }
   .parte:last-child { border-bottom: none; padding-bottom: 0; }
@@ -659,7 +665,8 @@ if (window.matchMedia) {
   .cols.baixa { height: 140px; }
   .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
   .col .area { flex: 1; position: relative; display: block; margin: 18px 0 0 0; border-bottom: 1px solid var(--risco); }
-  .col .haste { position: absolute; left: 50%; bottom: 0; width: min(20px, 62%); transform: translateX(-50%); background: var(--tinta); border-radius: 2px 2px 0 0; }
+  .col .haste { position: absolute; left: 50%; bottom: 0; width: min(20px, 62%); transform: translateX(-50%); background: var(--luzPe), var(--carb); border-radius: 2px 2px 0 0; }
+  .col .haste.dupla { background: var(--luzPe), linear-gradient(var(--papel), var(--papel)) 0 var(--corte) / 100% 2px no-repeat, var(--alu) 0 0 / 100% var(--corte) no-repeat, var(--carb); }
   .col .cap { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 13px; white-space: nowrap; }
   .col .rot { height: 24px; padding-top: 7px; font-size: 13px; line-height: 1; text-align: center; white-space: nowrap; }
   .col[aria-pressed="true"] { color: var(--tinta); }
@@ -677,14 +684,15 @@ if (window.matchMedia) {
   button.rk { min-height: 44px; cursor: pointer; } button.rk:active, .it:active { opacity: .7; }
   .rk span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk small { font-size: 13px; color: var(--grafite); } .rk b { font-weight: 500; text-align: right; }
   .rk.barra1 { grid-template-columns: 98px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; border-bottom: none; } .rk.barra1 > span { white-space: normal; line-height: 1.2; }
-  .rk .t { display: flex; align-items: center; gap: 9px; } .rk .t i { flex: none; height: 8px; min-width: 2px; background: var(--tinta); border-radius: 0 2px 2px 0; } .rk .t b { flex-shrink: 0; }
+  .rk .t { display: flex; align-items: center; gap: 9px; } .rk .t i { flex: none; height: 10px; min-width: 3px; background: var(--luz), var(--carb); border-radius: 0 2px 2px 0; } .rk .t i.aco { background: var(--luz), var(--aco); } .rk .t b { flex-shrink: 0; }
 
   /* uma rodinha por consignação */
   .p-frase + .rodinhas { margin-top: 14px; }
   .rodinhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 6px; }
-  .rodinhas i, .legenda i { aspect-ratio: 1; border: 1.5px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 1px, transparent 1.6px); }
+  .rodinhas i, .legenda i { aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 1px, transparent 1.6px); }
   .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0 0; font-size: 14px; } .legenda i { display: inline-block; width: 15px; margin-right: 7px; vertical-align: -2px; } .legenda b { font-weight: 500; }
   i.vendida { border-color: var(--vermelho); background: radial-gradient(circle, var(--vermelho) 1px, transparent 1.6px); } i.saiu { border-color: var(--risco); background: none; } html.escuro i.saiu { border-color: #666; }
+  .legenda .carb, .legenda .alu { aspect-ratio: auto; width: 16px; height: 10px; border: none; border-radius: 2px; vertical-align: 0; background: var(--luz), var(--carb); } .legenda .alu { background: var(--luz), var(--alu); }
   .rodinhas ~ .p-frase { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
   .adesivos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; } .adesivos span { max-width: 100%; line-height: 1.1; overflow-wrap: anywhere; }
   .adesivos small { margin-left: 5px; font-size: 13px; font-weight: 500; color: var(--grafite); }
@@ -1019,7 +1027,7 @@ if (window.matchMedia) {
     </section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 3.6<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 3.7<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -2651,8 +2659,8 @@ function roda(parte, ritmo) {
   var C = 100, TOPO = -Math.PI / 2, VOLTA = 2 * Math.PI, s = svgNo('svg', { 'class': 'p-roda', viewBox: '0 0 200 200', role: 'img', 'aria-label': pct(parte, 1) + ' da meta' }), i, a;
   function risco(r1, g1, r2, g2, classe) { svgNo('line', { x1: C + r1 * Math.cos(g1), y1: C + r1 * Math.sin(g1), x2: C + r2 * Math.cos(g2), y2: C + r2 * Math.sin(g2), 'class': classe }, s); }
   function circulo(r, classe, extra) { var at = { cx: C, cy: C, r: r, 'class': classe }; for (var k in extra) at[k] = extra[k]; svgNo('circle', at, s); }
-  circulo(94, 'pneu');
-  if (parte > 0) circulo(94, 'cheio', { pathLength: 100, 'stroke-dasharray': Math.min(100, parte * 100) + ' 100', transform: 'rotate(-90 100 100)' });
+  circulo(95, 'pneu');
+  if (parte > 0) circulo(95, 'cheio', { pathLength: 100, 'stroke-dasharray': Math.min(100, parte * 100) + ' 100', transform: 'rotate(-90 100 100)' });
   for (i = 0; i < 24; i++) { a = (i + .5) / 24 * VOLTA; risco(9, a + (i % 4 < 2 ? 1.25 : -1.25), 80, a, 'raio'); }
   circulo(87, 'aro'); circulo(80, 'aro'); risco(80, TOPO, 70, TOPO, 'r-valvula');
   circulo(17, 'disco'); circulo(9, 'cubo'); circulo(3, 'cubo');
@@ -2733,16 +2741,16 @@ function linhaConta(pai, nome, valor, nota) {
   l.appendChild(n); l.appendChild(criar('small', '', nota || '')); l.appendChild(criar('b', '', valor)); pai.appendChild(l);
   return l;
 }
-/** partes: {nome, valor, cor, sobre, texto} */
+/** partes: {nome, valor, cor, texto} */
 function repartir(pai, partes) {
   partes = partes.filter(function (p) { return p.valor > 0; });
   var total = somar(partes, valorDe), b = criar('div', 'partes'), c = criar('div');
   if (!total) { pai.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
   b.setAttribute('aria-hidden', 'true');
   partes.forEach(function (p) {
-    var cabe = p.valor / total >= .13, i = criar('i', '', cabe ? pct(p.valor, total) : ''), m = criar('i');
-    i.style.flex = p.valor + ' 1 0'; i.style.background = m.style.background = p.cor; i.style.color = p.sobre || '#FFF'; b.appendChild(i);
-    var l = linhaConta(c, p.nome, p.texto || brl(p.valor), cabe ? '' : pct(p.valor, total)); l.firstChild.insertBefore(m, l.firstChild.firstChild);
+    var i = criar('i'), m = criar('i');
+    i.style.flex = p.valor + ' 1 0'; i.style.background = m.style.background = 'var(--luz), ' + p.cor; b.appendChild(i);
+    var l = linhaConta(c, p.nome, p.texto || brl(p.valor), pct(p.valor, total)); l.firstChild.insertBefore(m, l.firstChild.firstChild);
   });
   pai.appendChild(b); pai.appendChild(c);
 }
@@ -2762,7 +2770,7 @@ function legenda(grupos) {
   var l = criar('p', 'legenda');
   grupos.forEach(function (g) {
     var s = criar('span'); s.appendChild(criar('i', g.classe));
-    s.appendChild(criar('b', '', brl(g.valor))); s.appendChild(document.createTextNode(' ' + g.nome)); l.appendChild(s);
+    s.appendChild(criar('b', '', brl(g.valor))); s.appendChild(document.createTextNode(' ' + (g.valor === 1 ? g.nome.replace(/s$/, '') : g.nome))); l.appendChild(s);
   });
   return l;
 }
@@ -2790,10 +2798,7 @@ function trena(pai, dias) {
   rotulo(LIMITE_PARADO, LIMITE_PARADO + ' dias', 'limite');
   pai.appendChild(s);
 }
-var MATERIAL = {
-  'Carbono': ['repeating-linear-gradient(45deg, #171A20 0 2px, #393C41 2px 4px)', '#FFF'], 'Alumínio': ['repeating-linear-gradient(90deg, #B2B2B2 0 1px, #C4C4C4 1px 3px)', '#141414'],
-  'Aço': ['#5D7180', '#FFF']
-};
+var MATERIAL = { 'Carbono': 'var(--carb)', 'Alumínio': 'var(--alu)', 'Aço': 'var(--aco)' };
 function emTabela(c, rotulo, titulo, cabecalho, linhas, soma) {
   var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); c.cab.appendChild(v);
   v.onclick = function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
@@ -2831,6 +2836,7 @@ function colunas(pai, cfg) {
   }
   cfg.itens.forEach(function (x, i) {
     var c = criar('button', 'col'), a = criar('span', 'area'), h = criar('span', 'haste'), cap = criar('span', 'cap', x.cap), alt = x.valor / maior * 100;
+    if (x.corte) { h.className += ' dupla'; h.style.setProperty('--corte', x.corte + '%'); }
     c.type = 'button'; c.setAttribute('aria-label', x.cap + ' ' + x.rotulo + ': ' + cfg.ler(i).join(', '));
     h.style.height = x.valor ? 'max(2px, ' + alt + '%)' : '0'; cap.style.bottom = alt + '%';
     a.appendChild(h); a.appendChild(cap); c.appendChild(a); c.appendChild(document.createTextNode(' '));
@@ -2857,7 +2863,7 @@ function ranking(pai, itens, cfg) {
     var b = criar(cfg.tocar ? 'button' : 'div', 'rk' + (cfg.barra ? ' barra1' : '')), v = criar('b', '', (cfg.fmt || brl)(x.valor));
     b.appendChild(criar('span', '', x.nome));
     if (cfg.barra) {
-      var t = criar('span', 't'), i = criar('i'); i.style.width = 'calc((100% - ' + (cfg.fmt ? 88 : 42) + 'px) * ' + Math.max(0, x.valor / maior) + ')'; t.appendChild(i); t.appendChild(v); b.appendChild(t);
+      var t = criar('span', 't'), i = criar('i', cfg.barra); i.style.width = 'calc((100% - ' + (cfg.fmt ? 88 : 42) + 'px) * ' + Math.max(0, x.valor / maior) + ')'; t.appendChild(i); t.appendChild(v); b.appendChild(t);
     } else { b.appendChild(criar('small', '', cfg.nota ? cfg.nota(x) : '')); b.appendChild(v); }
     if (cfg.tocar) { b.type = 'button'; b.onclick = function () { cfg.tocar(x); }; }
     return b;
@@ -2978,10 +2984,11 @@ function paginaGeral(corpo, animar) {
   var ent = meses.map(function (k) { return REGISTROS.filter(noMes(k, 'entrada')); }), bks = ent.map(function (xs) { return xs.filter(function (r) { return r.tipo === 'Bicicleta'; }).length; });
   var ce = cartaoP(g, 'Entradas por mês', 'pE');
   colunas(ce, { chave: 'entradas',
-    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length) }; }),
+    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length), corte: 100 - bks[i] / (ent[i].length || 1) * 100 }; }),
     ler: function (i) { return [plural(ent[i].length, 'entrada', 'entradas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(bks[i], 'bike', 'bikes') + ' e ' + plural(ent[i].length - bks[i], 'componente', 'componentes')]; } });
+  ce.appendChild(legenda([{ nome: 'bikes', valor: somar(bks, Number), classe: 'carb' }, { nome: 'componentes', valor: mov.length - somar(bks, Number), classe: 'alu' }]));
 
-  ranking(cartaoP(g, 'Consignações por cliente', 'pD'), porDono(mov), { titulo: 'Consignações por cliente', n: LARGA.matches ? 12 : 5, tocar: function (x) { abrirFicha(x.id, x.nome); } });
+  ranking(cartaoP(g, 'Consignações por cliente', 'pD'), porDono(mov), { titulo: 'Consignações por cliente', n: LARGA.matches ? 13 : 5, tocar: function (x) { abrirFicha(x.id, x.nome); } });
 }
 
 function filtroTipo() {
@@ -3013,9 +3020,9 @@ function paginaFinanceiro(corpo) {
   var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); };
   var fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
   repartir(cartaoP(g, 'Comissão por faixa', 'pD'), [
-    { nome: '12% até R$\u00a010 mil', valor: fs[0], cor: 'var(--tinta)', sobre: 'var(--papel)', texto: reais(fs[0]) },
-    { nome: '10% de R$\u00a010 a 30 mil', valor: fs[1], cor: 'var(--prata)', sobre: '#171A20', texto: reais(fs[1]) },
-    { nome: '8% acima de R$\u00a030 mil', valor: fs[2], cor: 'var(--risco)', sobre: 'var(--tinta)', texto: reais(fs[2]) }]);
+    { nome: '12% até R$\u00a010 mil', valor: fs[0], cor: 'var(--vermelho)', texto: reais(fs[0]) },
+    { nome: '10% de R$\u00a010 a 30 mil', valor: fs[1], cor: 'var(--carb)', texto: reais(fs[1]) },
+    { nome: '8% acima de R$\u00a030 mil', valor: fs[2], cor: 'var(--alu)', texto: reais(fs[2]) }]);
   ranking(cartaoP(g, 'Receita por cliente', 'pD'), porDono(vendas, valorDe), { titulo: 'Receita por cliente', fmt: reais, nota: function (x) { return pct(x.valor, receita); }, n: 6, tocar: function (x) { abrirFicha(x.id, x.nome); } });
 }
 
@@ -3045,7 +3052,7 @@ function paginaEstoque(corpo) {
   var g = graduar(corpo, true);
 
   var marca = {}; (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
-  ranking(cartaoP(g, 'Valor das bikes por marca', 'pE'), agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', barra: true, fmt: reais, n: LARGA.matches ? 11 : 5, genero: 'f' });
+  ranking(cartaoP(g, 'Valor das bikes por marca', 'pE'), agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', barra: 'aco', fmt: reais, n: LARGA.matches ? 11 : 5, genero: 'f' });
 
   var ord = est.slice().sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); });
   var parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; });
@@ -3086,7 +3093,7 @@ function paginaProdutos(corpo) {
   var mb = media(vs.filter(function (r) { return r.tipo === 'Bicicleta'; })), mc = media(vs.filter(function (r) { return r.tipo !== 'Bicicleta'; }));
   abertura(corpo, plural(bikes.length, 'bike', 'bikes'), ['e ', plural(comps.length, 'componente', 'componentes'), ' cadastrados. Em média, a bike sai por ', mb, ' e o componente por ', mc, '.']);
   var g = graduar(corpo);
-  ranking(cartaoP(g, 'Bikes por categoria', 'pE'), agrupar(bikes, function (b) { return b.categoria; }), { titulo: 'Bikes por categoria', barra: true, n: 4, genero: 'f' });
+  ranking(cartaoP(g, 'Bikes por categoria', 'pE'), agrupar(bikes, function (b) { return b.categoria; }), { titulo: 'Bikes por categoria', barra: 'carb', n: 4, genero: 'f' });
   ranking(cartaoP(g, 'Bikes por marca', 'pD'), agrupar(bikes, function (b) { return b.marca; }), { titulo: 'Bikes por marca', adesivos: true, n: 10, genero: 'f' });
 
   if (!bikes.some(function (b) { return b.ano; })) return;
@@ -3110,7 +3117,7 @@ function paginaProdutos(corpo) {
 
   var mat = agrupar(bikes, function (b) { return b.material; }).slice(0, 4);
   repartir(cartaoP(g, 'Material do quadro', 'pD'), mat.map(function (x) {
-    var m = MATERIAL[x.nome] || ['var(--prata)', '#171A20']; return { nome: x.nome, valor: x.valor, cor: m[0], sobre: m[1] };
+    return { nome: x.nome, valor: x.valor, cor: MATERIAL[x.nome] || 'var(--risco)' };
   }));
   var tam = agrupar(bikes, function (b) { return letraTamanho(b.tamanho); }), nT = function (t) { var x = tam.filter(function (q) { return q.nome === t; })[0]; return x ? x.valor : 0; };
   var ordem = TAMANHOS.filter(nT), dica = { S: '48 a 51 na speed, 15 e 16 na MTB', M: '52 a 54 na speed, 17 e 18 na MTB', L: '55 a 58 na speed, 19 e 20 na MTB', XL: '59 ou mais na speed, 21 ou mais na MTB', XS: 'menor que 48 na speed' };
