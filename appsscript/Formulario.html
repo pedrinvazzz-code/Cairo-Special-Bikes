@@ -3719,8 +3719,10 @@ function conferirLegenda() {
 }
 
 // ------------------------------------------------------------ agendar
-function guardado(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+// com o armazenamento do navegador bloqueado, a escolha vale até fechar o app
+var NA_MAO = {};
+function guardado(k) { if (k in NA_MAO) return NA_MAO[k]; try { return localStorage.getItem(k); } catch (e) { return null; } }
+function guardar(k, v) { NA_MAO[k] = String(v); try { localStorage.setItem(k, v); } catch (e) {} }
 function guardarHora(h) { if (h) guardar('postHora', h); }
 function guardarSozinho(sim) { guardar('postSozinho', sim ? 'sim' : 'nao'); }
 function diaIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -3967,14 +3969,18 @@ function desenharAnuncios() {
   });
 }
 
+/** Com uma rede só, dizer qual é não ajuda ninguém. */
+function naRede(p) { return POST.agenda.posts.some(function (x) { return x.rede === 'facebook'; }) ? ', no ' + (p.rede === 'facebook' ? 'Facebook' : 'Instagram') : ''; }
 /** Uma bike, todos os lugares, com o preço de cada um. */
 function abrirAnuncio(id) {
   var k = kitDe(id);
   if (!k) { lerAnuncios(function () { if (kitDe(id)) abrirAnuncio(id); }); return; }
   abrirFolha({ titulo: k.nome, alta: true, desenhar: function (corpo) {
     corpo.appendChild(criar('p', 'p-frase', k.status === 'Em estoque' ? 'Na planilha, ' + dinheiro(k.valor) + '. Toque em um lugar para anunciar.' : 'Bike fechada na planilha. Tire os anúncios que sobraram.'));
-    var post = POST.agenda && POST.agenda.posts.filter(function (p) { return p.bike === k.id && p.situacao !== 'Cancelado'; }).sort(function (a, b) { return a.quando < b.quando ? 1 : -1; })[0];
-    if (post) linhaLugar(corpo, 'Instagram', quandoTexto(post.quando), '', post.situacao, post.situacao === 'Publicado' ? 'sim' : post.situacao === 'Falhou' ? 'ruim' : '', function () { abrirPostAgenda(post); });
+    if (POST.agenda) redes().forEach(function (r) {
+      var post = POST.agenda.posts.filter(function (p) { return p.bike === k.id && p.situacao !== 'Cancelado' && (p.rede || 'instagram') === r.id; }).sort(function (a, b) { return a.quando < b.quando ? 1 : -1; })[0];
+      if (post) linhaLugar(corpo, r.nome, quandoTexto(post.quando), '', post.situacao, post.situacao === 'Publicado' ? 'sim' : post.situacao === 'Falhou' ? 'ruim' : '', function () { abrirPostAgenda(post); });
+    });
     k.canais.forEach(function (c) {
       var ruim = problemaDe(c), baixo = ruim || c.falta || (c.taxa ? 'Taxa de ' + String(c.taxa).replace('.', ',') + '%, a loja recebe ' + dinheiro(c.recebe) : 'Sem taxa');
       linhaLugar(corpo, c.nome, baixo, c.preco ? dinheiro(c.preco) : '', c.situacao || 'Não anunciado', ruim || c.falta ? 'ruim' : c.situacao === 'No ar' ? 'sim' : '', function () { abrirLugar(id, c.canal); });
@@ -4244,7 +4250,7 @@ function desenharAgenda() {
       var b = criar('button', 'it post'), i = criar(p.capa ? 'img' : 'i'), nm = criar('span', 'nm', p.nome), ruim = p.situacao === 'Falhou';
       b.type = 'button'; b.onclick = function () { abrirPostAgenda(p); };
       if (p.capa) { i.src = p.capa; i.alt = ''; i.loading = 'lazy'; }
-      nm.appendChild(criar('small', ruim ? 'ruim' : '', ruim ? p.aviso : quandoTexto(p.quando) + (p.rede === 'facebook' ? ', no Facebook' : ''))); b.appendChild(i); b.appendChild(nm);
+      nm.appendChild(criar('small', ruim ? 'ruim' : '', ruim ? p.aviso : quandoTexto(p.quando) + naRede(p))); b.appendChild(i); b.appendChild(nm);
       b.appendChild(criar('span', 'quando' + (ruim ? ' ruim' : ''), ruim ? 'Não saiu' : p.situacao)); s.appendChild(b);
     });
     c.appendChild(s);
@@ -4272,7 +4278,7 @@ function abrirPostAgenda(p) {
   abrirFolha({ titulo: p.nome, alta: true, desenhar: function (corpo) {
     if (p.capa) { var i = criar('img', 'capaAgenda'); i.src = p.capa; i.alt = 'Capa do post'; corpo.appendChild(i); }
     if (p.aviso) corpo.appendChild(criar('p', 'p-frase', p.aviso));
-    if (!mexe) { corpo.appendChild(criar('p', 'p-frase', p.situacao + ', ' + quandoTexto(p.quando) + (p.rede === 'facebook' ? ', no Facebook' : '') + (p.fotos > 1 ? ', com ' + p.fotos + (p.curiosidade ? ' telas' : ' fotos') : ''))); corpo.appendChild(criar('p', 'textoPost', p.legenda)); return; }
+    if (!mexe) { corpo.appendChild(criar('p', 'p-frase', p.situacao + ', ' + quandoTexto(p.quando) + naRede(p) + (p.fotos > 1 ? ', com ' + p.fotos + (p.curiosidade ? ' telas' : ' fotos') : ''))); corpo.appendChild(criar('p', 'textoPost', p.legenda)); return; }
     var d = criar('div', 'dupla'); corpo.appendChild(d);
     dia = campo(d, 'date', 'diaAgenda', 'Dia', p.quando.slice(0, 10)); hora = campo(d, 'time', 'horaAgenda', 'Hora', p.quando.slice(11, 16)); texto = campo(corpo, 'textarea', 'legendaAgenda', 'Descrição', p.legenda);
   }, rodape: mexe || p.link ? function (r) {
@@ -4693,6 +4699,7 @@ var ARTES = {
         c.save(); c.translate(1080 * i + 738, 808); c.scale(1.36, 1.36); bola(c, 0, 0, 212); pinta(c, K.f); PECAS[d.telas[i - 1].desenho || 'roda'](c, { l: K.l, a: K.a, b: K.b, d: K.d, f: K.f, w: 6 }); c.restore();
       }
     },
+    peLarg: 440,   // dali para a direita começa o pneu
     caixa: function (i, n) { return !i ? { x: 84, y: 84, w: 912, h: 410 } : { x: 84, y: 88, w: 912, h: i === n - 1 ? 340 : 400 }; },
     pe: 0, corPe: '#17140F', marca: [84, 928]
   },
@@ -4749,7 +4756,7 @@ function desenharCurio(c, d, i) {
   if ('fontStretch' in c) c.fontStretch = 'normal';
   // logo na capa; de onde veio a informação na última
   if (!i) logoEm(c, A.corPe, A.marca[0], A.marca[1], 206);
-  if (i === n - 1) { x = A.pe || q.y + alt + x.alt + 66; c.font = A.corpo.replace('$', 28); c.fillStyle = A.corPe; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('@cairospecialbikes', 84, x); if (d.fonte) c.fillText('Fonte: ' + d.fonte, 84, x - 38); }
+  if (i === n - 1) { x = A.pe || q.y + alt + x.alt + 92; c.font = A.corpo.replace('$', 28); c.fillStyle = A.corPe; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('@cairospecialbikes', 84, x); if (d.fonte) c.fillText('Fonte: ' + d.fonte, 84, x - 38, A.peLarg || 912); }
   c.restore(); return cabe;
 }
 
