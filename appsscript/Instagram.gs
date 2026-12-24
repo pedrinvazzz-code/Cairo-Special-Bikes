@@ -1,5 +1,5 @@
 /**
- * Cairo Special Bikes — posts do Instagram.
+ * Cairo Special Bikes — posts do Instagram e da Página do Facebook.
  *
  * A pessoa sobe as fotos e cola a descrição da bike. A IA reconhece qual é no
  * estoque, escolhe a capa e tira do texto o que vai escrito na arte; o que não
@@ -11,6 +11,9 @@
  *   INSTAGRAM_TOKEN      gerado no painel da Meta, na conta da loja. Vale 60 dias
  *                        e este arquivo renova sozinho toda semana
  *   ANTHROPIC_API_KEY    a mesma do assistente (ver Agente.gs)
+ *   FACEBOOK_PAGINA      opcional: o número da Página da loja
+ *   FACEBOOK_TOKEN       opcional: o token de acesso da Página, com pages_manage_posts
+ *                        e pages_read_engagement
  *
  * Além disso: rodar sql/posts.sql no Supabase, e criar em Acionadores um para
  * publicarPosts, por tempo, a cada 5 minutos. Depois, rodar testarInstagram.
@@ -26,9 +29,17 @@
  *   sair com preço velho  se o valor mudou na planilha depois de agendado, o post
  *                         para e espera alguém conferir a legenda
  *   sair fora de hora     post atrasado mais de um dia não sai sozinho
+ *   uma rede parar outra  cada rede tem a sua linha na aba, com fotos, tentativas e
+ *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
+var FB_API = 'https://graph.facebook.com/v24.0/';
+/** Onde um post pode sair. fim: o que vai no final do ID da linha. */
+var REDES = {
+  instagram: { nome: 'Instagram', chaves: ['INSTAGRAM_TOKEN'], fim: '' },
+  facebook:  { nome: 'Facebook', chaves: ['FACEBOOK_TOKEN', 'FACEBOOK_PAGINA'], fim: '-fb' }
+};
 var POST_FOTOS_MAX = 10;               // limite da API para carrossel; no aplicativo do Instagram cabem mais
 var FOTO_MAX = 8000000;                // letras em base64, cerca de 6 MB. O Instagram aceita até 8 MB
 var LEGENDA_MAX = 2200;
@@ -38,6 +49,9 @@ var TENTATIVAS_MAX = 4;
 var ABA_POSTS = 'Posts';
 var COLUNAS_POSTS = ['ID', 'Quando', 'ID_Consignação', 'Bike', 'Valor', 'Legenda', 'Fotos', 'Situação',
                      'Contêiner', 'Tentativas', 'Aviso', 'Link', 'Quem', 'Mexido em'];
+/** Vieram depois. Vazias numa aba antiga querem dizer anúncio, no Instagram. */
+var COLUNAS_NOVAS = ['Tipo', 'Onde'];
+var CURIOSIDADE = 'Curiosidade';
 
 
 // ----------------------------------------------------------------- a fila
@@ -57,6 +71,7 @@ function abaPosts_(criar) {
     aba.appendRow(COLUNAS_POSTS);
     aba.setFrozenRows(1);
   }
+  if (criar) COLUNAS_NOVAS.forEach(function (c) { if (!colunas_(aba)[c]) aba.getRange(1, aba.getLastColumn() + 1).setValue(c); });
   return aba;
 }
 
@@ -70,7 +85,7 @@ function postsDaAba_() {
   var cols = colunas_(aba), fuso = Session.getScriptTimeZone();
   return dados_(aba).map(function (l, i) {
     var p = { linha: i + 2 };
-    COLUNAS_POSTS.forEach(function (c) {
+    COLUNAS_POSTS.concat(COLUNAS_NOVAS).forEach(function (c) {
       var v = cols[c] ? l[cols[c] - 1] : '';
       p[c] = v instanceof Date ? Utilities.formatDate(v, fuso, "yyyy-MM-dd'T'HH:mm") : String(v).replace(/^'(?=[=+\-@])/, '');
     });
@@ -109,13 +124,28 @@ function listarPosts() {
   var base = (props.getProperty('SUPABASE_URL') || '').replace(/\/+$/, '');
   return {
     ligado: !!props.getProperty('INSTAGRAM_TOKEN'),
+    redes: Object.keys(REDES).map(function (r) { return { id: r, nome: REDES[r].nome, ligado: ligada_(r) }; }),
     relogio: Date.now() - visto < 30 * 60000,
     posts: postsDaAba_().reverse().slice(0, 40).map(function (p) {
       return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: p.Legenda, situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
+               rede: redeDe_(p), curiosidade: p.Tipo === CURIOSIDADE,
                aviso: p.Aviso, link: /^https:\/\//.test(p.Link) ? p.Link : '',
                capa: p['Situação'] === 'Cancelado' ? '' : base + '/storage/v1/object/public/posts/' + p.ID + '/1.jpg' };
     })
   };
+}
+
+function ligada_(rede) {
+  var props = PropertiesService.getScriptProperties();
+  return REDES[rede].chaves.every(function (c) { return !!props.getProperty(c); });
+}
+function redeDe_(p) { return p.Onde === 'Facebook' ? 'facebook' : 'instagram'; }
+/** Sem dizer onde, é o Instagram: é assim que uma tela antiga, ainda aberta, pede. */
+function conferirOnde_(onde) {
+  if (onde === undefined) return ['instagram'];
+  var certas = Object.keys(REDES).filter(function (r) { return Array.isArray(onde) && onde.indexOf(r) >= 0; });
+  if (!certas.length || certas.length !== onde.length) throw new Error('Escolha onde o post vai sair.');
+  return certas;
 }
 
 function conferirQuando_(quando) {
@@ -152,33 +182,41 @@ function itemDoPost_(id) {
 }
 
 /**
- * f: { chave, id, nome, legenda, quando, fotos }. A chave vem da tela e vira o ID
- * do post: tocar de novo porque a resposta se perdeu não agenda duas vezes.
+ * f: { chave, id, nome, legenda, quando, fotos, onde, curiosidade }. A chave vem da
+ * tela e vira o ID do post: tocar de novo porque a resposta se perdeu não agenda duas
+ * vezes. Cada rede de `onde` ganha uma linha. Curiosidade não tem bike nem preço.
  */
 function agendarPost(f) {
   exigirAcesso_();
-  var chave = String((f && f.chave) || '');
+  var chave = String((f && f.chave) || ''), onde = conferirOnde_(f && f.onde);
   if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
-  if (acharPost_(chave)) return { id: chave, repetido: true };
+  var faltam = onde.filter(function (r) { return !acharPost_(chave + REDES[r].fim); });
+  if (!faltam.length) return { id: chave, repetido: true };
 
-  prop_('INSTAGRAM_TOKEN');
-  var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), fotos = conferirFotos_(f.fotos);
-  var item = itemDoPost_(f.id);
-  if (!item) throw new Error('Escolha a bike do post.');
-  if (item.status !== 'Em estoque') throw new Error('Essa bike não está mais em estoque.');
-
-  guardarFotos_(chave, fotos);
+  faltam.forEach(function (r) { REDES[r].chaves.forEach(prop_); });
+  var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), fotos = conferirFotos_(f.fotos), item = null, nome = limparLinha_(f.nome, 80);
+  if (f.curiosidade) {
+    if (!nome) throw new Error('Falta a pergunta da capa.');
+  } else {
+    item = itemDoPost_(f.id);
+    if (!item) throw new Error('Escolha a bike do post.');
+    if (item.status !== 'Em estoque') throw new Error('Essa bike não está mais em estoque.');
+  }
+  faltam.forEach(function (r) { guardarFotos_(chave + REDES[r].fim, fotos); });
   var trava = travar_();
   try {
-    if (!acharPost_(chave)) {
-      var aba = abaPosts_(true), cols = colunas_(aba), linha = [];
-      exigirColunasPosts_(cols);
-      var v = { 'ID': chave, 'Quando': quando, 'ID_Consignação': item.id, 'Bike': limparLinha_(f.nome || item.item, 80), 'Valor': String(item.valor), 'Legenda': legenda,
-                'Fotos': fotos.length, 'Situação': 'Agendado', 'Tentativas': 0, 'Quem': Session.getActiveUser().getEmail() || '', 'Mexido em': agora_() };
+    var aba = abaPosts_(true), cols = colunas_(aba);
+    exigirColunasPosts_(cols);
+    faltam.forEach(function (r) {
+      var id = chave + REDES[r].fim, linha = [];
+      if (acharPost_(id)) return;
+      var v = { 'ID': id, 'Quando': quando, 'ID_Consignação': item ? item.id : '', 'Bike': nome || limparLinha_(item.item, 80), 'Valor': item ? String(item.valor) : '', 'Legenda': legenda,
+                'Fotos': fotos.length, 'Situação': 'Agendado', 'Tentativas': 0, 'Quem': Session.getActiveUser().getEmail() || '', 'Mexido em': agora_(),
+                'Tipo': item ? 'Anúncio' : CURIOSIDADE, 'Onde': REDES[r].nome };
       for (var c in cols) linha[cols[c] - 1] = v[c] === undefined ? '' : texto_(v[c]);
       for (var i = 0; i < linha.length; i++) if (linha[i] === undefined) linha[i] = '';
       aba.getRange(aba.getLastRow() + 1, 1, 1, linha.length).setNumberFormat('@').setValues([linha]);
-    }
+    });
   } finally {
     soltar_(trava);
   }
@@ -196,10 +234,10 @@ function corrigirPost(id, f) {
   exigirAcesso_();
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), p = acharPost_(id);
   // falhou no meio: pode ter saído sem a resposta chegar. E o contêiner guarda a legenda velha
-  var antes = p && situacaoIg_(p);
+  var antes = p && (redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p));
   if (antes && antes.saiu) {
     saiu_(p, antes.link);
-    throw new Error('Esse post já tinha saído no Instagram.');
+    throw new Error('Esse post já tinha saído no ' + REDES[redeDe_(p)].nome + '.');
   }
   var item = p && itemDoPost_(p['ID_Consignação']);
   mudarPost_(id, { 'Quando': quando, 'Legenda': legenda, 'Valor': String(item ? item.valor : ''), 'Situação': 'Agendado', 'Contêiner': '', 'Tentativas': 0, 'Aviso': '' }, MEXIVEL);
@@ -248,32 +286,34 @@ function apagarFotos_(id, de, ate) {
 }
 
 
-// -------------------------------------------------------------- Instagram
+// ---------------------------------------------------- Instagram e Facebook
 
 /**
  * Uma chamada à API. Não repete sozinha: quem chama decide, porque repetir um
  * "publicar" às cegas é justamente como um post sai duas vezes.
  */
-function ig_(metodo, caminho, dados) {
-  var url = IG_API + caminho, op = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop_('INSTAGRAM_TOKEN') } };
+function ig_(metodo, caminho, dados) { return meta_('Instagram', IG_API, 'INSTAGRAM_TOKEN', metodo, caminho, dados); }
+function fb_(metodo, caminho, dados) { return meta_('Facebook', FB_API, 'FACEBOOK_TOKEN', metodo, caminho, dados); }
+function meta_(rede, base, chave, metodo, caminho, dados) {
+  var url = base + caminho, op = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop_(chave) } };
   if (dados) { op.contentType = 'application/json'; op.payload = JSON.stringify(dados); }
   var r = UrlFetchApp.fetch(url, op), c = r.getResponseCode(), d = {};
   // os números de identificação não cabem em número do JavaScript: viram texto antes de ler
   try { d = JSON.parse(r.getContentText().replace(/"(id|user_id)"\s*:\s*(\d+)/g, '"$1":"$2"')); } catch (e) { /* página de erro em HTML */ }
   if (c < 300 && !d.error) return d;
 
-  var x = d.error || {}, e = new Error(erroIg_(x, c));
+  var x = d.error || {}, e = new Error(erroMeta_(rede, x, c));
   e.naoPronto = x.code === 9007;
   e.sumiu = x.code === 100;
   e.definitivo = !e.naoPronto && c < 500 && c !== 429 && !x.is_transient;
-  console.warn('Instagram: ' + c + ' ' + JSON.stringify(x).slice(0, 400));
+  console.warn(rede + ': ' + c + ' ' + JSON.stringify(x).slice(0, 400));
   throw e;
 }
-function erroIg_(x, codigo) {
-  if (x.code === 190) return 'O acesso ao Instagram venceu ou foi retirado. Gere um token novo no painel da Meta.';
+function erroMeta_(rede, x, codigo) {
+  if (x.code === 190) return 'O acesso ao ' + rede + ' venceu ou foi retirado. Gere um token novo no painel da Meta.';
   if (x.code === 10 || x.code === 200) return 'Falta permissão para publicar. Gere o token de novo, com a permissão de publicar conteúdo.';
-  if (x.code === 9) return 'O Instagram chegou ao limite de posts por dia desta conta.';
-  return 'Instagram: ' + (x.error_user_msg || x.message || 'respondeu ' + codigo);
+  if (x.code === 9) return 'O ' + rede + ' chegou ao limite de posts por dia desta conta.';
+  return rede + ': ' + (x.error_user_msg || x.message || 'respondeu ' + codigo);
 }
 
 function contaIg_() {
@@ -329,6 +369,27 @@ function montarIg_(p, conta) {
   return ig_('post', conta + '/media', { media_type: 'CAROUSEL', children: filhos.join(','), caption: p.Legenda }).id;
 }
 
+/**
+ * Na Página: as fotos sobem escondidas, e um post junta todas. Os números delas ficam
+ * na coluna Contêiner antes de publicar. Se a resposta se perder, quem diz se o post
+ * saiu é a própria Página, pela legenda entre os últimos.
+ */
+function situacaoFb_(p) {
+  if (!p['Contêiner']) return { alvo: '' };
+  var igual = fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message,permalink_url&limit=10').data.filter(function (m) { return liso_(m.message) === liso_(p.Legenda); })[0];
+  return igual ? { saiu: true, link: igual.permalink_url || '' } : { alvo: p['Contêiner'] };
+}
+function publicarFb_(p, alvo) {
+  var pagina = prop_('FACEBOOK_PAGINA'), base = pastaFotos_() + 'public/posts/' + p.ID + '/', fotos = alvo ? alvo.split(',') : [];
+  if (!alvo) {
+    for (var i = 1; i <= Number(p.Fotos); i++) fotos.push(fb_('post', pagina + '/photos', { url: base + i + '.jpg', published: false }).id);
+    mudarPost_(p.ID, { 'Contêiner': fotos.join(',') });
+  }
+  var r = fb_('post', pagina + '/feed', { message: p.Legenda, attached_media: fotos.map(function (f) { return { media_fbid: f }; }) }), link = '';
+  try { link = fb_('get', r.id + '?fields=permalink_url').permalink_url; } catch (e) { /* publicado, só falta o link */ }
+  saiu_(p, link);
+}
+
 
 // ----------------------------------------------------- publicar na hora
 
@@ -340,7 +401,7 @@ function publicarPosts() {
   if (typeof cuidarAnuncios_ === 'function') {   // os anúncios pegam carona no mesmo acionador
     try { cuidarAnuncios_(); } catch (e) { console.warn('Anúncios: ' + e.message); }
   }
-  if (!props.getProperty('INSTAGRAM_TOKEN')) return;
+  if (!Object.keys(REDES).some(ligada_)) return;
   renovarToken_();
   var fim = Date.now() + 150000, p;            // o Apps Script corta em 6 minutos, e um post pode levar 3
   while (Date.now() < fim && (p = pegarPost_())) publicarUm_(p);
@@ -388,16 +449,19 @@ function situacaoIg_(p) {
 
 function publicarUm_(p) {
   try {
-    var antes = situacaoIg_(p), alvo = antes.alvo;
+    var face = redeDe_(p) === 'facebook', antes = face ? situacaoFb_(p) : situacaoIg_(p), alvo = antes.alvo;
     if (antes.saiu) return saiu_(p, antes.link);
 
     if (p.Quando < agora_(-1440)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'Passou mais de um dia da hora marcada. Escolha outra hora.' });
-    var item = itemDoPost_(p['ID_Consignação']);
-    if (!item || item.status !== 'Em estoque') {
-      mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da hora do post.' });
-      return apagarFotos_(p.ID, 1, Number(p.Fotos));
+    if (p.Tipo !== CURIOSIDADE) {
+      var item = itemDoPost_(p['ID_Consignação']);
+      if (!item || item.status !== 'Em estoque') {
+        mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da hora do post.' });
+        return apagarFotos_(p.ID, 1, Number(p.Fotos));
+      }
+      if (p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike mudou na planilha depois de agendado. Confira o preço na legenda.' });
     }
-    if (p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike mudou na planilha depois de agendado. Confira o preço na legenda.' });
+    if (face) return publicarFb_(p, alvo);
 
     var conta = contaIg_().id;
     if (!alvo) {
@@ -424,9 +488,9 @@ function saiu_(p, link) {
   mudarPost_(p.ID, { 'Situação': 'Publicado', 'Aviso': '', 'Link': link || '' });
   apagarFotos_(p.ID, 2, Number(p.Fotos));               // a capa fica: é a miniatura da agenda
 }
+function liso_(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
 function linkRecente_(legenda) {
-  function liso(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
-  var igual = ig_('get', 'me/media?fields=caption,permalink&limit=10').data.filter(function (m) { return liso(m.caption) === liso(legenda); });
+  var igual = ig_('get', 'me/media?fields=caption,permalink&limit=10').data.filter(function (m) { return liso_(m.caption) === liso_(legenda); });
   return igual.length ? igual[0].permalink : '';
 }
 
@@ -563,6 +627,13 @@ function testarInstagram() {
     var q = ig_('get', contaIg_().id + '/content_publishing_limit?fields=quota_usage').data[0];
     diz(true, 'permissão para publicar (' + q.quota_usage + ' posts pela API nas últimas 24 horas)');
   } catch (e) { diz(false, 'permissão para publicar: ' + e.message); }
+  if (props.getProperty('FACEBOOK_TOKEN') || props.getProperty('FACEBOOK_PAGINA')) {
+    try {
+      var pag = fb_('get', prop_('FACEBOOK_PAGINA') + '?fields=name');
+      fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message&limit=1');
+      diz(true, 'Facebook ligado na Página ' + pag.name);
+    } catch (e) { diz(false, 'Facebook: ' + e.message); }
+  } else Logger.log('PULEI Facebook: sem FACEBOOK_PAGINA e FACEBOOK_TOKEN');
   try {
     var teste = 'teste-' + Date.now(), pixel = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
     guardarFotos_(teste, [pixel]);

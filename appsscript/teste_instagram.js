@@ -1,14 +1,14 @@
-// Testes do Instagram.gs com planilha, Instagram, Supabase e IA de mentira. Rodar: node appsscript/teste_instagram.js
+// Testes do Instagram.gs e do Curiosidades.gs com planilha, Instagram, Facebook, Supabase e IA de mentira. Rodar: node appsscript/teste_instagram.js
 const fs = require('fs'), path = require('path');
-// os três arquivos juntos, como no projeto de verdade: nomes repetidos entre eles aparecem aqui
-const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+// os arquivos juntos, como no projeto de verdade: nomes repetidos entre eles aparecem aqui
+const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Curiosidades.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);      // 18:00 em Brasília
 const PROPS = { INSTAGRAM_TOKEN: 'segredo', ANTHROPIC_API_KEY: 'k', SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's' };
 const resposta = (cod, corpo) => ({ getResponseCode: () => cod, getContentText: () => typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
 const erro = (code, message, cod = 400) => [cod, { error: { code, message } }];
 
-function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => null, demora = 0, site = [] } = {}) {
-  const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, conteineres: {}, saidos: [], chamadas: [], pedidos: [], registro: [], abas: {
+function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => null, fb = () => null, demora = 0, site = [] } = {}) {
+  const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, conteineres: {}, saidos: [], face: [], soltas: 0, chamadas: [], pedidos: [], registro: [], abas: {
     'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status'],
       [101, 11, 'Bicicleta', 'Tarmac SL7', 'Beatriz Almeida', 24900, 'Em estoque'], [102, 12, 'Bicicleta', 'Trek Madone', 'Caio Barbosa', 31500, 'Vendido'], [103, '', 'Componente', 'Roda Zipp', 'Caio Barbosa', 5000, 'Em estoque']],
     'Bicicletas': [['ID_Bike', 'Marca', 'Modelo', 'Categoria', 'Tamanho', 'Material', 'Ano'], [11, 'Specialized', 'S-Works', 'Speed', 54, 'Carbono', 2022], [12, 'Trek', '', 'Speed', 56, 'Carbono', 2021]],
@@ -39,6 +39,19 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     const x = k[c.split('?')[0]]; if (!x) return erro(100, 'Unsupported get request');
     return { status_code: x.status || (x.faltam-- > 0 ? 'IN_PROGRESS' : 'FINISHED') };
   };
+  const facebook = (url, op) => {
+    const c = url.replace(/^https:\/\/graph\.facebook\.com\/v[\d.]+\//, ''), d = op.payload ? JSON.parse(op.payload) : null;
+    g.chamadas.push('fb ' + op.method + ' ' + c); if (op.headers.Authorization !== 'Bearer ' + g.props.FACEBOOK_TOKEN || /token/.test(url)) throw new Error('token fora do cabeçalho');
+    const forcado = fb(op.method, c, d, g); if (forcado) return forcado;
+    if (/\/published_posts/.test(c)) return { data: g.face.map(f => ({ message: f.message, permalink_url: f.link })) };
+    if (/\/photos$/.test(c)) { if (d.published !== false) throw new Error('FOTO SOLTA NA PÁGINA'); return { id: 'f' + (++g.soltas) }; }
+    if (/\/feed$/.test(c)) {
+      if (g.face.some(f => f.message === d.message && f.attached_media[0].media_fbid === d.attached_media[0].media_fbid)) throw new Error('PUBLICOU DUAS VEZES');
+      g.face.unshift({ ...d, link: 'https://www.facebook.com/77/posts/' + (g.face.length + 1) }); if (g.perderFace) { g.perderFace = false; throw new Error('Address unavailable'); } return { id: '77_1' };
+    }
+    if (/fields=name/.test(c)) return { name: 'Cairo Special Bikes', id: '77' };
+    return { permalink_url: g.face[0].link };
+  };
   const rede = (url, op = {}) => {
     let r;
     if (/auth\/v1/.test(url)) r = { access_token: 't' };
@@ -47,6 +60,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
       if (op.method === 'post') { if (g.semPasta) r = [400, { error: 'Bucket not found' }]; else if (g.guardadas[nome]) r = [400, { error: 'Duplicate' }]; else { g.guardadas[nome] = 1; r = {}; } }
       else { JSON.parse(op.payload).prefixes.forEach(n => delete g.guardadas[n]); r = []; r = [200, []]; }
     } else if (/suggest\.json/.test(url)) { g.busca = decodeURIComponent(url); if (!site) throw new Error('fora do ar'); r = { resources: { results: { products: site } } }; }
+    else if (/graph\.facebook/.test(url)) r = facebook(url, op);
     else if (/instagram/.test(url)) r = instagram(url, op);
     else { const p = JSON.parse(op.payload); g.pedidos.push(p); r = ia(p, g.pedidos.length); if (!r.stop_reason) r = { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(r) }] }; }
     return Array.isArray(r) && typeof r[0] === 'number' ? resposta(r[0], r[1]) : resposta(200, r);
@@ -61,7 +75,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate: (d, z, f) => { const l = new Date(d.getTime() - 3 * 3600000), dia = l.getUTCFullYear() + '-' + p2(l.getUTCMonth() + 1) + '-' + p2(l.getUTCDate()); return /HH/.test(f) ? dia + 'T' + p2(l.getUTCHours()) + ':' + p2(l.getUTCMinutes()) : dia; } },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) },
   };
-  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram };')(...Object.values(ctx)));
+  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
   g.passar = min => { g.relogio += min * 60000; g.publicarPosts(); };
   g.post = i => { const [c, ...l] = g.abas.Posts; return Object.fromEntries(c.map((k, j) => [k, l[i || 0][j]])); };
   g.mudar = (col, v) => { const m = g.abas['Consignações']; m[1][m[0].indexOf(col)] = v; };
@@ -180,6 +194,78 @@ caso('sem descrição: outras peças e o link do site, só quando nome e preço 
   const p = (title, price, o) => ({ title, price, handle: 'h-' + title.length, available: true, ...o }), le = site => carregar({ site, ia: () => lido({ nome: 'Bicicleta Specialized Tarmac SL7', pecas: [' Pneus  GP ', ''] }) }).lerFotos({ fotos: [FOTO] });
   const r = le([p('Bicicleta seminova Tarmac SL7 Specialized', '24900.00'), p('Bicicleta Tarmac SL6 Specialized', '24900.00')]); igual([r.pecas, r.link], [['Pneus GP'], 'https://cairospecialbikes.com.br/products/h-41']);
   for (const site of [[], null, [p('Specialized Tarmac SL7', '23900.00')], [p('Specialized Tarmac SL7', '24900.00', { available: false })], [p('Specialized Tarmac SL7', '24900.00'), p('Specialized Tarmac SL7 Pro', '24900.00')], [p('Specialized Tarmac SL7', '24900.00', { handle: '"><x' })]]) igual(le(site).link, '');
+});
+
+// ------------------------------------------------------- Facebook e curiosidades
+const DUAS = { ...PROPS, FACEBOOK_TOKEN: 'segredoFb', FACEBOOK_PAGINA: '77' }, CURIOSA = { chave: 'curio-abc-123', curiosidade: true, nome: 'Corrente de bike estica?', legenda: 'Corrente estica?\n\nNão: ela gasta.', quando: '2026-12-24T19:00', fotos: [FOTO, FOTO], onde: ['instagram', 'facebook'] };
+const curiosa = o => { const g = carregar({ props: DUAS, ...o }); g.agendarPost({ ...CURIOSA, ...(o || {}).pedido }); return g; }, linhas = g => { const [c, ...l] = g.abas.Posts; return l.map(x => Object.fromEntries(c.map((k, j) => [k, x[j]]))); };
+caso('duas redes: uma linha e uma pasta de fotos para cada, e as duas saem uma vez', () => {
+  const g = curiosa(), l = linhas(g); igual(l.map(p => [p.ID, p.Onde, p.Tipo, p['ID_Consignação'], p.Valor]), [['curio-abc-123', 'Instagram', 'Curiosidade', '', ''], ['curio-abc-123-fb', 'Facebook', 'Curiosidade', '', '']]);
+  igual(Object.keys(g.guardadas).length, 4); g.passar(30); igual([g.saidos.length, g.face.length], [0, 0]); g.passar(30); g.passar(5);
+  igual([g.saidos.length, g.face.length, g.soltas, g.face[0].attached_media, g.face[0].message], [1, 1, 2, [{ media_fbid: 'f1' }, { media_fbid: 'f2' }], CURIOSA.legenda]); igual(linhas(g).map(p => [p['Situação'], p.Link.slice(0, 24)]), [['Publicado', 'https://www.instagram.co'], ['Publicado', 'https://www.facebook.com']]);
+});
+caso('curiosidade não olha estoque nem preço; anúncio no Facebook olha', () => {
+  const g = curiosa(); g.agendarPost({ ...PEDIDO, onde: ['facebook'] }); g.mudar('Status', 'Vendido'); g.passar(60); g.passar(5); igual([g.saidos.length, g.face.length, linhas(g).map(p => p['Situação'])], [1, 1, ['Publicado', 'Publicado', 'Cancelado']]);
+});
+caso('Facebook recusou: o Instagram sai igual, e o aviso diz o que fazer sem mostrar o token', () => {
+  const g = curiosa({ fb: (m, c) => m === 'post' ? erro(190, 'expired') : null }); g.passar(60); g.passar(5); const l = linhas(g);
+  igual([l[0]['Situação'], l[1]['Situação'], g.saidos.length], ['Publicado', 'Falhou', 1]); igual([/acesso ao Facebook venceu/.test(l[1].Aviso), JSON.stringify([l, g.registro]).includes('segredo')], [true, false]);
+});
+caso('Facebook: resposta perdida ao publicar não publica de novo, e as fotos já mandadas são aproveitadas', () => {
+  const g = curiosa({ pedido: { onde: ['facebook'] } }); g.perderFace = true; g.passar(60); g.passar(30); g.passar(30); igual([g.face.length, g.soltas, linhas(g)[0]['Situação'], linhas(g)[0].Link], [1, 2, 'Publicado', 'https://www.facebook.com/77/posts/1']);
+  let caiu = 0; const h = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => /feed/.test(c) && !caiu++ ? [500, { error: { message: 'x' } }] : null }); h.passar(60); h.passar(30); h.passar(30); igual([h.face.length, h.soltas], [1, 2]);
+});
+caso('Facebook: outro post da Página não é confundido com este ao tentar de novo', () => {
+  let caiu = 0; const g = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => /feed/.test(c) && !caiu++ ? [500, { error: { message: 'x' } }] : null }); g.face.push({ message: 'Promoção de sábado', link: 'https://www.facebook.com/77/posts/0', attached_media: [{ media_fbid: 'z' }] });
+  g.passar(60); g.passar(30); g.passar(30); igual([g.face.length, linhas(g)[0].Link], [2, 'https://www.facebook.com/77/posts/2']);
+});
+caso('Facebook: sem conseguir perguntar se saiu, não publica; reagendar o que já saiu é recusado', () => {
+  let mudo = false; const g = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => mudo && /published_posts/.test(c) ? [500, {}] : null }); g.perderFace = true; g.passar(60); mudo = true; for (let i = 0; i < 6; i++) g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Falhou']);
+  mudo = false; falha(() => g.corrigirPost('curio-abc-123-fb', { quando: '2027-01-10T10:00', legenda: 'outra' }), 'já tinha saído no Facebook'); igual(g.face.length, 1);
+});
+caso('tocar de novo só cria a linha que faltou', () => { const g = curiosa({ pedido: { onde: ['instagram'] } }); g.agendarPost(CURIOSA); g.agendarPost(CURIOSA); igual(linhas(g).map(p => p.Onde), ['Instagram', 'Facebook']); igual(g.agendarPost(CURIOSA).repetido, true); });
+caso('onde sai: rede desconhecida, vazia ou desligada é recusada e não deixa nada para trás; sem dizer, é o Instagram', () => {
+  const g = carregar({ props: DUAS }); [[], ['orkut'], ['instagram', 'x'], 'instagram', null, ['instagram', 'instagram']].forEach(onde => falha(() => g.agendarPost({ ...CURIOSA, onde }), 'onde o post vai sair'));
+  falha(() => g.agendarPost({ ...CURIOSA, nome: ' ' }), 'pergunta da capa'); falha(() => g.agendarPost({ ...CURIOSA, curiosidade: false }), 'Escolha a bike'); falha(() => carregar().agendarPost(CURIOSA), 'FACEBOOK_TOKEN'); igual([Object.keys(g.guardadas).length, !!g.abas.Posts], [0, false]);
+  g.agendarPost(PEDIDO); igual([linhas(g)[0].Onde, linhas(g)[0].Tipo], ['Instagram', 'Anúncio']);
+});
+caso('aba Posts da versão antiga: ganha as colunas novas no fim, e o que já estava agendado sai como antes', () => {
+  const g = agendado({ props: DUAS }), i = g.abas.Posts[0].indexOf('Tipo'); g.abas.Posts.forEach(l => l.splice(i, 2)); igual(g.abas.Posts[0].includes('Onde'), false); igual([g.listarPosts().posts[0].rede, g.listarPosts().posts[0].curiosidade], ['instagram', false]);
+  g.agendarPost(CURIOSA); igual(g.abas.Posts[0].slice(-2), ['Tipo', 'Onde']); g.passar(60); g.passar(5); g.passar(5); igual(linhas(g).map(p => p['Situação']), ['Publicado', 'Publicado', 'Publicado']); igual(g.face.length, 1);
+});
+caso('a tela sabe quais redes estão ligadas; só com o Facebook ligado a fila também anda', () => {
+  igual(curiosa().listarPosts().posts.map(p => p.rede + p.curiosidade).sort(), ['facebooktrue', 'instagramtrue']); igual(carregar({ props: DUAS }).listarPosts().redes.map(r => [r.id, r.ligado]), [['instagram', true], ['facebook', true]]); igual(carregar({ props: { ...PROPS, FACEBOOK_TOKEN: 'x' } }).listarPosts().redes[1].ligado, false);
+  const so = { ...DUAS }; delete so.INSTAGRAM_TOKEN; const g = carregar({ props: so }); g.agendarPost({ ...CURIOSA, onde: ['facebook'] }); g.passar(60); igual(g.face.length, 1);
+});
+caso('conferência diz se o Facebook está ligado, sem publicar', () => {
+  const g = carregar({ props: DUAS }); g.testarInstagram(); igual([g.registro.some(l => /OK.*Página Cairo Special Bikes/.test(l)), g.face.length, g.soltas], [true, 0, 0]); const h = carregar(); h.testarInstagram(); igual(h.registro.some(l => /PULEI Facebook/.test(l)), true);
+});
+caso('textos prontos: com fonte, curtos, e só com desenho que o app sabe fazer', () => {
+  const g = carregar(), html = fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8'), ids = new Set(), sabe = html.match(/var NOME_PECA = \{(.*?)\}/)[1].match(/\w+(?=:)/g); igual([...g.DESENHOS].sort(), [...sabe].sort()); igual(g.CURIOSIDADES.length, 10);
+  g.CURIOSIDADES.forEach(c => { const ruim = []; if (ids.has(c.id)) ruim.push('id'); ids.add(c.id); if (!/^https:\/\/\S+$/.test(c.link) || !c.fonte || c.fonte.length > 40) ruim.push('fonte'); if (!/\?$/.test(c.titulo) || c.titulo.length > 60) ruim.push('titulo'); if (!html.includes('\n  ' + c.arte + ': {')) ruim.push('arte');
+    if (!g.DESENHOS.includes(c.desenho) || c.telas.length < 1 || c.telas.length > 4) ruim.push('telas'); c.telas.forEach(t => { if (!g.DESENHOS.includes(t.desenho) || t.titulo.length > 24 || t.texto.length > 125 || /[!—]/.test(t.titulo + t.texto)) ruim.push(t.titulo); }); if (ruim.length) throw new Error(c.id + ': ' + ruim); });
+});
+caso('lista: marca o que já foi postado, menos o cancelado, e não chama a IA', () => {
+  const g = curiosa(), da = id => g.listarCuriosidades().prontas.find(c => c.id === id); igual([da('corrente').postada, da('chuva').postada, g.listarCuriosidades().ia, g.pedidos.length], ['2026-12-24T19:00', '', true, 0]); g.cancelarPost('curio-abc-123'); g.cancelarPost('curio-abc-123-fb'); igual(da('corrente').postada, ''); g.agendarPost({ ...PEDIDO, nome: 'Corrente de bike estica?' }); igual(da('corrente').postada, ''); falha(() => carregar({ acesso: false }).listarCuriosidades(), 'não tem acesso');
+});
+const escrita = o => ({ achou: true, assunto: 'Tremor', titulo: 'Por que treme?', desenho: 'bike', telas: [{ desenho: 'roda', titulo: 'A', texto: 'Um.' }, { desenho: 'nave', titulo: 'B', texto: 'Dois.' }], fonte_nome: 'Revista', fonte_link: 'http://www.Revista.com/a/?utm=1', ...o });
+const busca = (o, achou = ['https://revista.com/a'], x) => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: achou.map(url => ({ type: 'web_search_result', url })) }, { type: 'text', text: 'Pesquisei e encontrei.' }, { type: 'text', text: JSON.stringify(escrita(o)) }], ...x });
+caso('IA: pesquisa, devolve no formato, usa o endereço que veio da busca e troca desenho que não existe', () => {
+  const g = carregar({ ia: () => busca() }), c = g.escreverCuriosidade('  tremor na   descida '), p = g.pedidos[0]; igual([c.link, c.fonte, c.telas.map(t => t.desenho), c.titulo], ['https://revista.com/a', 'Revista', ['roda', 'bike'], 'Por que treme?']);
+  igual([p.tools[0].name, p.tools[0].max_uses, p.output_config.format.type, /tremor na descida$/.test(p.messages[0].content), g.pedidos.length], ['web_search', 2, 'json_schema', true, 1]);
+});
+caso('IA: fonte que não apareceu na busca, busca vazia ou com erro é recusada', () => {
+  falha(() => carregar({ ia: () => busca({ fonte_link: 'https://revista.com/outra' }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({}, []) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ fonte_link: '' }, ['']) }).escreverCuriosidade('tremor'), 'não estava na busca');
+  falha(() => carregar({ ia: () => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } }, { type: 'text', text: JSON.stringify(escrita()) }] }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ achou: false }) }).escreverCuriosidade('tremor'), 'Não achei fonte');
+  falha(() => carregar({ ia: () => busca({ fonte_link: 'javascript:alert(1)' }, ['javascript:alert(1)']) }).escreverCuriosidade('tremor'), 'não estava na busca');
+});
+caso('IA: pausa no meio continua de onde parou, somando as buscas; formato quebrado tenta mais uma vez', () => {
+  const g = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'pause_turn', content: [{ type: 'web_search_tool_result', content: [{ url: 'https://revista.com/a' }] }] } : busca({}, []) }); igual(g.escreverCuriosidade('tremor').link, 'https://revista.com/a'); igual([g.pedidos.length, g.pedidos[1].messages.length, g.pedidos[1].messages[1].role], [2, 2, 'assistant']);
+  const q = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'schema_enforcement_failed', content: [] } : busca() }); q.escreverCuriosidade('tremor'); igual([q.pedidos.length, q.pedidos[1].messages.length], [2, 1]); const s = carregar({ ia: () => ({ stop_reason: 'schema_enforcement_failed', content: [] }) }); falha(() => s.escreverCuriosidade('tremor'), 'parou no meio'); igual(s.pedidos.length, 2);
+  const e = carregar({ ia: () => ({ stop_reason: 'pause_turn', content: [] }) }); falha(() => e.escreverCuriosidade('tremor'), 'parou no meio'); igual(e.pedidos.length, 4); falha(() => carregar({ ia: () => ({ stop_reason: 'refusal', content: [] }) }).escreverCuriosidade('tremor'), 'não quis escrever');
+});
+caso('IA: assunto vazio e conta sem acesso não gastam crédito; texto vazio não passa', () => {
+  const g = carregar({ ia: () => busca() }), s = carregar({ acesso: false, ia: () => busca() }); falha(() => g.escreverCuriosidade('  '), 'Escreva o assunto'); falha(() => s.escreverCuriosidade('tremor'), 'não tem acesso'); igual([g.pedidos.length, s.pedidos.length], [0, 0]); falha(() => carregar({ ia: () => busca({ telas: [{ desenho: 'roda', titulo: 'A', texto: ' ' }] }) }).escreverCuriosidade('tremor'), 'incompleto');
 });
 
 console.log(falhas ? '\n❌ ' + falhas + ' falha(s)' : '\n✅ todos passaram');
