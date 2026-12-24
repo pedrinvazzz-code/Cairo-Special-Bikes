@@ -252,6 +252,19 @@ node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem
 
 Banco: rodar `sql/views.sql`, `sql/seguranca.sql` e, para os posts, `sql/posts.sql` no SQL Editor do Supabase (os três são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
 
+### Ligar os posts
+
+Rodar `sql/posts.sql` no Supabase, criar um acionador de `publicarPosts` a cada 5 minutos e guardar nas propriedades do script:
+
+| Propriedade | O que é |
+|---|---|
+| `INSTAGRAM_TOKEN` | gerado no painel da Meta, na conta da loja; o app renova sozinho |
+| `ANTHROPIC_API_KEY` | lê as fotos e a descrição do anúncio e escreve curiosidades de outros assuntos |
+| `FACEBOOK_PAGINA` | opcional: o número da Página da loja |
+| `FACEBOOK_TOKEN` | opcional: o token de acesso da Página, com `pages_manage_posts` e `pages_read_engagement` |
+
+Depois, rodar `testarInstagram`: confere as chaves sem publicar nada. As curiosidades prontas e o botão de salvar as imagens funcionam sem nenhuma chave.
+
 ### Ligar os anúncios
 
 As chaves ficam em **Configurações do projeto → Propriedades do script**, nunca no código. O que não tiver chave continua funcionando como texto pronto para copiar.
