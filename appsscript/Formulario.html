@@ -65,7 +65,7 @@ if (window.matchMedia) {
     display: block; margin: 14px 0 6px 2px;
     font-size: 13px; font-weight: 500; color: var(--grafite);
   }
-  .cartao > label:first-child, .cartao > div:first-child > label:first-child { margin-top: 0; }
+  .cartao > label:first-child, .cartao > div:first-child > label:first-child, .cartao > .dupla:first-child label { margin-top: 0; }
   input, select, textarea {
     width: 100%; height: 50px; padding: 0 14px;
     font: inherit; font-size: 16px; color: var(--tinta);
@@ -99,12 +99,6 @@ if (window.matchMedia) {
   .dica .menos, .dica .mais { display: block; font-weight: 500; }
 
   .dica .mais { color: var(--ok); }
-  .item-info {
-    margin-top: 10px; padding: 11px 14px; border-radius: var(--r-campo);
-    background: var(--rosado); font-size: 13px; color: var(--grafite);
-  }
-  .item-info:empty { display: none; }
-  .item-info b { color: var(--tinta); font-weight: 500; }
 
   /* ------------------------------------------------ escolha em blocos */
   .tiles { display: flex; gap: 10px; }
@@ -117,7 +111,7 @@ if (window.matchMedia) {
   /* ----------------------------------------------------------- ações */
   .barra {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    padding: 22px 20px calc(14px + env(safe-area-inset-bottom)) 20px;
+    padding: 22px 16px calc(14px + env(safe-area-inset-bottom)) 16px;
   }
   .enviar {
     width: 100%; font: inherit; font-weight: 500;
@@ -666,7 +660,7 @@ if (window.matchMedia) {
   .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
   .col .area { flex: 1; position: relative; display: block; margin: 18px 0 0 0; border-bottom: 1px solid var(--risco); }
   .col .haste { position: absolute; left: 50%; bottom: 0; width: min(20px, 62%); transform: translateX(-50%); background: var(--luzPe), var(--carb); border-radius: 2px 2px 0 0; }
-  .col .haste.dupla { background: var(--luzPe), linear-gradient(var(--papel), var(--papel)) 0 var(--corte) / 100% 2px no-repeat, var(--alu) 0 0 / 100% var(--corte) no-repeat, var(--carb); }
+  .col .haste.mista { background: var(--luzPe), linear-gradient(var(--papel), var(--papel)) 0 var(--corte) / 100% 2px no-repeat, var(--alu) 0 0 / 100% var(--corte) no-repeat, var(--carb); }
   .col .cap { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 13px; white-space: nowrap; }
   .col .rot { height: 24px; padding-top: 7px; font-size: 13px; line-height: 1; text-align: center; white-space: nowrap; }
   .col[aria-pressed="true"] { color: var(--tinta); }
@@ -891,7 +885,6 @@ if (window.matchMedia) {
       <div class="cartao">
         <label for="item">Em estoque</label>
         <select id="item" onchange="preencherValor()"></select>
-        <div class="item-info" id="dicaItem"></div>
       </div>
     </div>
 
@@ -2402,16 +2395,7 @@ function alternarDono() {
 function preencherValor() {
   limparErro();
   var o = el('item').selectedOptions[0];
-  if (o && o.value) {
-    el('valorSaida').value = o.dataset.valor.replace('.', ',');
-    var info = el('dicaItem');
-    info.textContent = 'De ';
-    var b1 = document.createElement('b'); b1.textContent = o.dataset.dono;
-    var b2 = document.createElement('b'); b2.textContent = 'R$ ' + brl(o.dataset.valor);
-    info.appendChild(b1); info.appendChild(document.createTextNode(' · combinado ')); info.appendChild(b2);
-  } else {
-    el('dicaItem').textContent = ''; el('valorSaida').value = '';
-  }
+  el('valorSaida').value = o && o.value ? o.dataset.valor.replace('.', ',') : '';
   var r = o && o.value ? registro(o.value) : null;
   el('dataSaida').min = r && r.entrada ? r.entrada : '2020-01-01';
   mostrarValor('valorSaida', 'valorSaidaFmt');
@@ -2836,7 +2820,7 @@ function colunas(pai, cfg) {
   }
   cfg.itens.forEach(function (x, i) {
     var c = criar('button', 'col'), a = criar('span', 'area'), h = criar('span', 'haste'), cap = criar('span', 'cap', x.cap), alt = x.valor / maior * 100;
-    if (x.corte) { h.className += ' dupla'; h.style.setProperty('--corte', x.corte + '%'); }
+    if (x.corte) { h.className += ' mista'; h.style.setProperty('--corte', x.corte + '%'); }
     c.type = 'button'; c.setAttribute('aria-label', x.cap + ' ' + x.rotulo + ': ' + cfg.ler(i).join(', '));
     h.style.height = x.valor ? 'max(2px, ' + alt + '%)' : '0'; cap.style.bottom = alt + '%';
     a.appendChild(h); a.appendChild(cap); c.appendChild(a); c.appendChild(document.createTextNode(' '));
