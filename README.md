@@ -140,6 +140,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
 - **Desfazer logo depois de gravar:** o servidor só desfaz se o registro ainda estiver como acabou de ser gravado; depois disso, o caminho é a correção.
 - **Dashboard:** um item só no menu; dentro dele, uma faixa presa no topo troca entre as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
+- **Post do Instagram:** a pessoa escolhe a bike em estoque e a foto, e o app monta a arte no modelo da loja. A IA lê a foto junto com o cadastro e preenche rodas, freios, grupo e suspensões; o que ela deduziu em vez de ler aparece marcado para conferir. **A IA só lê:** a arte é desenhada no próprio aparelho, com a foto como foi tirada, porque gerar a imagem de novo poderia mudar o produto anunciado. Vão para a API a foto e os dados da bike, nunca os do proprietário. Sem chave ou sem conexão com a IA, os textos podem ser digitados e a arte sai igual.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
 - **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que os três riscos escondem para dar a largura toda à página. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
@@ -172,7 +173,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 
 ## O assistente
 
-Uma tela do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. O provedor do modelo (Anthropic ou NVIDIA NIM) é trocável em uma linha. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
+Uma tela do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. Quem responde sai da chave configurada: Claude se existir `ANTHROPIC_API_KEY` nas propriedades do script, NVIDIA NIM enquanto só houver a dela. A mesma chave da Anthropic liga a leitura de fotos do post. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
 
 ## Dashboard (Power BI)
 
@@ -273,6 +274,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v3.9** | dez/2026 | Post do Instagram: a arte da loja montada no app a partir da foto, com os textos lidos pela IA; assistente passa a usar a API da Anthropic quando a chave existe; 90 testes do app |
 | **v3.8** | dez/2026 | Tela de abertura com a marca no lugar do esqueleto do painel; menu com um item "Dashboard" e as quatro páginas numa faixa dentro dele; página do atalho no mesmo visual; 85 testes do app |
 | **v3.7** | dez/2026 | Visual mais fino: uma letra só (Figtree, em dois pesos), linhas no lugar de sombras, menu só com texto. Barras e colunas do painel com textura discreta de carbono, alumínio e aço, e o vermelho como único destaque; entradas do mês separadas em bikes e componentes; 85 testes do app |
 | **v3.6** | dez/2026 | Menu lateral no lugar das duas fileiras de abas; configurações (tema, página inicial, conta, planilha) guardadas na conta de quem usa; histórico de correções na tela; 85 testes do app |

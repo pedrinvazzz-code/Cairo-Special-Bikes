@@ -710,6 +710,16 @@ if (window.matchMedia) {
 
   @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h1 { font-size: 22px; } .p-roda { width: 118px; height: 118px; } .metaLinha { gap: 12px; } .p-meta .valor { font-size: 40px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .p-abre .valor { font-size: 38px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
 
+  /* --------------------------------------------------- post do Instagram */
+  .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-card); } .comFoto #arte { touch-action: none; cursor: grab; } .comFoto #arte:active { cursor: grabbing; }
+  .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #171A20; background: #FFF; border: none; border-radius: 4px; cursor: pointer; } .comFoto .escolherFoto { display: none; }
+  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) label, .ajustesArte:not(.comFoto *) input, .ajustesArte:not(.comFoto *) .bt { display: none; }
+  .ajustesArte .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; }
+  main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
+  .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0 2px; font-size: 14px; color: var(--grafite); } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
+  .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
+  .camposPost .conferir input { border-color: var(--tinta); } #telaPost .titulo .p-frase { margin-top: 4px; }
+  .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-card); -webkit-touch-callout: default; }
   @media (min-width: 1000px) {
     body.painel main .dentro { max-width: 1120px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
@@ -753,6 +763,7 @@ if (window.matchMedia) {
   <button type="button" class="grupo" data-ir="entrada" id="abaEntrada">Registrar entrada</button>
   <button type="button" data-ir="saida" id="abaSaida">Fechar item</button>
   <button type="button" data-ir="estoque" id="abaEstoque">Itens na loja</button>
+  <button type="button" data-ir="post" id="abaPost">Post do Instagram</button>
   <button type="button" class="grupo" data-ir="chat" id="abaChat">Perguntar</button>
   <button type="button" data-ir="historico" id="abaHistorico">Histórico</button>
   <div class="menuPe">
@@ -974,6 +985,28 @@ if (window.matchMedia) {
     <div class="lista" id="lista"></div>
   </div>
 
+  <!-- ================================================= post do Instagram -->
+  <div id="telaPost" class="oculto">
+    <div class="p-topo"><h1>Post do Instagram</h1></div>
+    <label for="postBike">Bike</label>
+    <select id="postBike" onchange="escolherBikePost()"></select>
+    <div class="quadroArte">
+      <canvas id="arte" width="1080" height="1080" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
+      <button type="button" class="escolherFoto" onclick="el('arquivoFoto').click()">Escolher foto da bike</button>
+    </div>
+    <input type="file" id="arquivoFoto" class="oculto" accept="image/*" onchange="escolherFoto(this)">
+    <div class="ajustesArte">
+      <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
+      <button type="button" class="bt" id="botaoFoto" onclick="el('arquivoFoto').click()">Escolher foto</button>
+      <div class="segmento" id="postFormato" role="group" aria-label="Formato"><button type="button" data-alt="1080" aria-pressed="true" onclick="mudarFormato(1080)">Quadrado</button><button type="button" data-alt="1350" aria-pressed="false" onclick="mudarFormato(1350)">Em pé, 4:5</button></div>
+    </div>
+    <p class="estadoPost" id="estadoPost" role="status"></p>
+    <div class="secao">
+      <div class="titulo"><h2>O que vai escrito</h2><p class="p-frase">Campo vazio some da arte.</p></div>
+      <div class="cartao camposPost" id="camposPost"></div>
+    </div>
+  </div>
+
   <!-- ========================================================== perguntar -->
   <div id="telaChat" class="oculto">
     <div class="p-topo"><h1>Pergunte sobre a loja</h1></div>
@@ -1011,7 +1044,7 @@ if (window.matchMedia) {
     </section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 3.8<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 3.9<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -1041,6 +1074,8 @@ if (window.matchMedia) {
     <button type="button" class="enviar" id="botaoAcao" onclick="submeter()">Registrar entrada</button>
   </div>
 </div>
+
+<div class="barra oculto" id="barraPost"><div class="dentro"><button type="button" class="enviar" onclick="salvarPost()">Salvar imagem</button></div></div>
 
 <div class="barra oculto" id="barraChat">
   <div class="dentro linhaChat">
@@ -1205,6 +1240,12 @@ function aplicarOpcoes(d) {
   });
   if (itemEscolhido) item.value = itemEscolhido;
 
+  var post = el('postBike'), postEscolhido = post.value;
+  post.innerHTML = '';
+  post.appendChild(new Option('— escolha —', ''));
+  estoque.forEach(function (i) { if (i.tipo === 'Bicicleta') post.appendChild(new Option(i.item, i.id)); });
+  if (postEscolhido) post.value = postEscolhido;
+
   // só se estiver vazia: a atualização automática apagava a data escolhida
   if (!el('dataEntrada').value) el('dataEntrada').value = d.hoje;
   if (!el('dataSaida').value) el('dataSaida').value = d.hoje;
@@ -1231,7 +1272,7 @@ function recarregarOpcoes() {
 }
 
 // ================================================================ telas
-var TELA = { painel: 'telaPainel', entrada: 'telaEntrada', saida: 'telaSaida', estoque: 'telaEstoque', chat: 'telaChat', historico: 'telaHistorico', config: 'telaConfig' };
+var TELA = { painel: 'telaPainel', entrada: 'telaEntrada', saida: 'telaSaida', estoque: 'telaEstoque', post: 'telaPost', chat: 'telaChat', historico: 'telaHistorico', config: 'telaConfig' };
 
 function marcarAba(b, sim) { b.setAttribute('aria-selected', sim); b.tabIndex = sim ? 0 : -1; }
 
@@ -1255,11 +1296,13 @@ function trocar(qual) {
   document.body.classList.toggle('painel', qual === 'painel');
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', qual !== 'chat');
+  el('barraPost').classList.toggle('oculto', qual !== 'post');
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
   if (qual === 'painel') desenharPainel(true);
   if (qual === 'historico') lerHistorico();
   if (qual === 'config') mostrarConfig();
+  if (qual === 'post') abrirPost();
   entrar(el(TELA[qual]));
   DESFAZER = null;
   el('botaoDesfazer').classList.add('oculto');
@@ -1847,6 +1890,11 @@ function abrirDetalhe(id) {
           el('item').value = r.id; preencherValor();
         };
         acoes.appendChild(fechar);
+        if (r.tipo === 'Bicicleta') {
+          var post = criar('button', 'secundario', 'Fazer post do Instagram'); post.type = 'button';
+          post.onclick = function () { fecharTudo(); ir('post'); el('postBike').value = r.id; atualizarRotulo('postBike'); escolherBikePost(); };
+          acoes.appendChild(post);
+        }
       }
       var corr = criar('button', r.status === 'Em estoque' ? 'secundario' : 'primario', 'Corrigir registro'); corr.type = 'button';
       corr.onclick = function () { abrirCorrecao(r.id); };
@@ -2040,7 +2088,7 @@ function mudarInicio(v) { INICIO = v; preferir('inicio', v); aviso('O app vai ab
 
 var INICIO = '';
 try { INICIO = localStorage.getItem('inicio') || ''; } catch (e) {}
-[].concat([].slice.call(el('paginas').children), itensDoMenu().slice(1, 5)).forEach(function (b) {
+[].concat([].slice.call(el('paginas').children), itensDoMenu().filter(function (b) { return /^(entrada|saida|estoque|chat)$/.test(b.dataset.ir); })).forEach(function (b) {
   var o = criar('option', '', (b.dataset.pag ? 'Dashboard: ' : '') + b.textContent); o.value = b.dataset.ir || 'painel/' + b.dataset.pag; el('cfgInicio').appendChild(o);
 });
 /** Ao abrir, vai para a página escolhida nas configurações. */
@@ -3132,9 +3180,296 @@ function abrirRegras() {
 var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () { if (MENU && LARGA.matches) fecharMenu(); marcarMenu(); if (ABA !== 'painel' || FOLHA || (P.pag !== 'produtos' && eraLarga === LARGA.matches)) return; eraLarga = LARGA.matches; desenharPainel(); }, 200); });
 
 // ------------------------------------------------------------ início
+// ========================================================= post do Instagram
+/** A arte segue o modelo da loja medida por medida. A foto entra como foi tirada: a IA só lê, não redesenha a bike. */
+var BORDO = '#75150C', LETRA = '"Open Sans", sans-serif';
+/** Ícones em 64 x 64. b: traço branco, B: branco cheio, r e R: o mesmo na cor da faixa, para recortar. O número é a espessura. */
+var ICONES = {
+  trena: 'B M23 4a20 20 0 1 0 .01 0z|R M23 16a8 8 0 1 0 .01 0z|r3 M23 42.500h22|B M23 44h35a2 2 0 0 1 2 2v14H23a8 8 0 0 1 0-16z|r2.600 M28 60v-7M35 60v-5M42 60v-7M49 60v-5M56 60v-7',
+  ano: 'B M12 10h40a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z|b5 M19 5v8M45 5v8|R M12 25h40v27H12z|B M17 29h7v7h-7zM28.500 29h7v7h-7zM40 29h7v7h-7zM17 41h7v7h-7zM28.500 41h7v7h-7zM40 41h7v7h-7z',
+  material: 'r22 M22 33 53 43|b17 M22 33 53 43|r22 M10 11 43 24|b17 M10 11 43 24|r22 M10 32 33 43|b17 M10 32 33 43|r2.400 M43 14.500a9.500 9.500 0 1 0 .01 0zM33 33.500a9.500 9.500 0 1 0 .01 0zM53 33.500a9.500 9.500 0 1 0 .01 0z|R M43 19.500a4.500 4.500 0 1 0 .01 0zM33 38.500a4.500 4.500 0 1 0 .01 0zM53 38.500a4.500 4.500 0 1 0 .01 0z',
+  quadro: 'b4.500 M27 52 18 13M20.500 22 53 14M55.500 24 27 52M52 9l5 19|b3 M27 52 4 48 20 23|b4 M12 12h11|B M27 46.500a5.500 5.500 0 1 0 .01 0zM4 45a3 3 0 1 0 .01 0z|R M27 49.500a2.500 2.500 0 1 0 .01 0z',
+  rodas: 'b5 M32 5a27 27 0 1 0 .01 0z|b1.200 M32 11a21 21 0 1 0 .01 0zRAIOS|B M32 27a5 5 0 1 0 .01 0z|R M32 30a2 2 0 1 0 .01 0z',
+  freios: 'B M4 8c9 9 18 8 27 8 8 0 12-6 19-6 8 0 11 7 8 14l-6 13c-2 5-9 6-13 2l-9-10C20 28 9 24 4 8z|b5.500 M48 37c1 9-4 17-14 23|R M46 16a3.500 3.500 0 1 0 .01 0z|r2.200 M31 17c1 5 4 9 8 12',
+  grupo: 'DENTES|R M32 19a13 13 0 1 0 .01 0z|B M32 24a8 8 0 1 0 .01 0z|R M32 28.500a3.500 3.500 0 1 0 .01 0z',
+  garfo: 'g28|b5 M32 0v13|B M19 11h26a3 3 0 0 1 3 3v7H16v-7a3 3 0 0 1 3-3z|b4 M21 20v12M43 20v12|B M17 30h8v28a4 4 0 0 1-8 0zM39 30h8v28a4 4 0 0 1-8 0z|b4 M21 38c2-7 20-7 22 0',
+  amortecedor: 'g-45|B M32-6a7 7 0 1 0 .01 0zM32 56a7 7 0 1 0 .01 0z|R M32-2a3 3 0 1 0 .01 0zM32 60a3 3 0 1 0 .01 0z|b5 M32 7v14|B M22 20h20a2 2 0 0 1 2 2v26a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V22a2 2 0 0 1 2-2z|r2.200 M20 28h24M20 34h24M20 40h24|B M45 24h7a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-7z',
+  extra: 'B M22 2h20l3 9H19zM19 53h26l-3 9H22z|B M16 8h32a7 7 0 0 1 7 7v34a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z|R M17 14h30a2 2 0 0 1 2 2v32a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z|b3 M19 34h6l4-10 6 17 4-7h6'
+};
+(function () {
+  var raios = '', dentes = 'B M', i, a, r;
+  for (i = 0; i < 16; i++) { a = i * Math.PI / 8; raios += 'M32 32L' + (32 + 24 * Math.cos(a)).toFixed(1) + ' ' + (32 + 24 * Math.sin(a)).toFixed(1); }
+  for (i = 0; i < 32; i++) { a = ((i >> 2) * 45 + [-13, -8, 8, 13][i % 4]) * Math.PI / 180; r = i % 4 % 3 ? 30 : 22.5; dentes += (i ? 'L' : '') + (32 + r * Math.cos(a)).toFixed(1) + ' ' + (32 + r * Math.sin(a)).toFixed(1); }
+  ICONES.rodas = ICONES.rodas.replace('RAIOS', raios); ICONES.grupo = ICONES.grupo.replace('DENTES', dentes + 'z');
+})();
+function icone(c, nome, x, y, lado) {
+  c.save(); c.translate(x - lado / 2, y - lado / 2); c.scale(lado / 64, lado / 64); c.lineCap = c.lineJoin = 'round';
+  ICONES[nome].split('|').forEach(function (t) {
+    if (t[0] === 'g') { c.translate(32, 32); c.rotate(t.slice(1) * Math.PI / 180); c.scale(.86, .86); c.translate(-32, -29); return; }
+    var i = t.indexOf(' '), m = t[0], p = new Path2D(t.slice(i + 1)), cor = /b/i.test(m) ? '#FFF' : BORDO;
+    if (m === 'B' || m === 'R') { c.fillStyle = cor; c.fill(p); } else { c.strokeStyle = cor; c.lineWidth = Number(t.slice(1, i)); c.stroke(p); }
+  });
+  c.restore();
+}
+/** Quebra o texto em até n linhas dentro da largura, diminuindo a letra só quando não cabe. */
+function linhas(c, texto, larg, n, corpo, minimo, peso) {
+  var pal = String(texto).trim().split(/\s+/), saem;
+  for (; ; corpo--) {
+    c.font = peso + ' ' + corpo + 'px ' + LETRA; saem = [''];
+    pal.forEach(function (p) {
+      var junto = (saem[saem.length - 1] + ' ' + p).trim();
+      if (c.measureText(junto).width <= larg || !saem[saem.length - 1]) saem[saem.length - 1] = junto; else saem.push(p);
+    });
+    var cabe = saem.length <= n && saem.every(function (l) { return c.measureText(l).width <= larg; });
+    if (cabe || corpo <= minimo) return { linhas: saem.slice(0, n), corpo: corpo, coube: cabe };
+  }
+}
+function escrever(c, l, x, y, passo) { l.linhas.forEach(function (t, i) { c.fillText(t, x, y + i * passo); }); }
+var COLUNAS_POST = ['quadro', 'rodas', 'freios', 'grupo', 'garfo', 'amortecedor', 'extra'];
+/** A faixa cobre as pontas da foto: a foto só precisa preencher daqui até ali. */
+function janela(h) { return { y0: 144, y1: h - 152 }; }
+/** Menor ampliação que não deixa buraco entre as faixas. */
+function minimoFoto(f, h) { var j = janela(h); return Math.max(1080 / f.width, (j.y1 - j.y0) / f.height); }
+function prender(f, h, p) {
+  var j = janela(h), w = f.width * p.k, a = f.height * p.k;
+  p.x = Math.min(0, Math.max(1080 - w, p.x)); p.y = Math.min(j.y0, Math.max(j.y1 - a, p.y));
+  return p;
+}
+/** p: { x, y, k } da foto em medida da arte. */
+function desenharArte(c, h, d, f, p, logo) {
+  var i, g;
+  c.fillStyle = '#2A2C30'; c.fillRect(0, 0, 1080, h); c.imageSmoothingQuality = 'high';
+  if (f) c.drawImage(f, p.x, p.y, f.width * p.k, f.height * p.k);
+  c.fillStyle = BORDO;
+  c.fill(new Path2D('M0 0H1080V146L998 202H82L0 146Z'));
+  c.save(); c.translate(0, h); c.fill(new Path2D('M0 0V-154L74 -172H1006L1080 -154V0Z')); c.restore();
+  // selo: pneu com cravos, faixa bege do pneu e o disco preto com o logo
+  c.save(); c.translate(540, 138); c.fillStyle = '#2B2F34'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 14;
+  c.beginPath(); c.arc(0, 0, 128, 0, 7); c.fill(); c.shadowBlur = 0; c.shadowColor = 'transparent';
+  c.strokeStyle = '#3F454C'; c.lineWidth = 8;
+  for (i = 0; i < 72; i++) { g = i * Math.PI / 36; c.beginPath(); c.arc(0, 0, i % 2 ? 128 : 124, g - .024, g + .024); c.stroke(); }
+  c.fillStyle = '#C8B999'; c.beginPath(); c.arc(0, 0, 119, 0, 7); c.fill();
+  c.fillStyle = '#8F826A'; c.beginPath(); c.arc(0, 0, 111.500, 0, 7); c.fill();
+  g = c.createRadialGradient(0, 60, 10, 0, 0, 112); g.addColorStop(0, '#34363A'); g.addColorStop(.55, '#121315'); g.addColorStop(1, '#000');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 110, 0, 7); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#FFF';
+  if (logo) c.drawImage(logo, -120, -86.400, 240, 172.800);
+  else { c.font = '700 50px ' + LETRA; c.fillText('CAIRO', 0, -8); c.font = '700 19px ' + LETRA; c.fillText('SPECIAL BIKES', 0, 30); }
+  c.restore();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#FFF';
+  var n = linhas(c, String(d.nome || '').toUpperCase(), 362, 3, 37, 20, 700), passo = n.corpo * 1.370, coube = { nome: n.coube };
+  escrever(c, n, 203, 93 - (n.linhas.length - 1) * passo / 2, passo);
+  var lado = [['trena', d.tamanho], ['ano', d.ano], ['material', d.material]].filter(function (l) { return String(l[1] || '').trim(); });
+  lado.forEach(function (l, k) {
+    var y = 93 + (k - (lado.length - 1) / 2) * 58;
+    icone(c, l[0], 728, y, 50); c.fillStyle = '#FFF';
+    escrever(c, linhas(c, l[1], 270, 1, 36, 18, 700), 918, y, 0);
+  });
+  var cols = COLUNAS_POST.filter(function (k) { return String(d[k] || '').trim(); }), larg = Math.min(1056 / (cols.length || 1), 240);
+  // todas as colunas com a mesma letra: a da que mais precisou diminuir
+  var corpo = 22;
+  cols.forEach(function (k) { var t = linhas(c, d[k], larg - 10, 3, corpo, 15, 700); coube[k] = t.coube; corpo = t.corpo; });
+  cols.forEach(function (k, i) {
+    var x = 540 + (i - (cols.length - 1) / 2) * larg;
+    icone(c, k, x, h - 128, 60); c.fillStyle = '#FFF';
+    escrever(c, linhas(c, d[k], larg - 10, 3, corpo, corpo, 700), x, h - 77, corpo * 1.120);
+  });
+  return coube;
+}
+
+var POST = { foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, menor: null, bike: null, logo: null, mexido: {}, pedido: 0, letra: false };
+/** campo da arte, rótulo na tela, exemplo */
+var CAMPOS_POST = [
+  ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
+  ['quadro', 'Quadro', 'Quadro em carbono'], ['rodas', 'Rodas', 'Rodas Shimano Dura-Ace C60'], ['freios', 'Freios', 'Freios a disco hidráulico'], ['grupo', 'Grupo', 'Grupo Shimano 105 2x12v'],
+  ['garfo', 'Suspensão dianteira', 'N/A'], ['amortecedor', 'Suspensão traseira', 'N/A'], ['extra', 'Extra (último ícone)', 'Medidor de potência']
+];
+function campoPost(k) { return el('post_' + k); }
+(function () {
+  CAMPOS_POST.forEach(function (c) {
+    var d = criar('div'), l = criar('label', '', c[1]), i = criar('input');
+    l.htmlFor = i.id = 'post_' + c[0]; i.placeholder = c[2]; i.maxLength = 60; i.autocomplete = 'off';
+    i.oninput = function () { POST.mexido[c[0]] = true; d.classList.remove('conferir'); pintarPost(); };
+    d.appendChild(l); d.appendChild(i); d.appendChild(criar('p', 'dica')); el('camposPost').appendChild(d);
+  });
+})();
+
+/** A letra e o logo da arte só são baixados por quem abre esta tela. */
+function abrirPost() {
+  pintarPost();
+  if (POST.logo !== null) return;
+  lerFoto();
+  POST.logo = false;
+  var i = new Image(); i.crossOrigin = 'anonymous';           // sem isso o navegador não deixa salvar a arte
+  i.onload = function () { POST.logo = i; pintarPost(); };
+  i.src = 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720';
+  var l = criar('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap';
+  l.onload = function () { document.fonts.load('700 36px "Open Sans"', 'Aã').then(pintarPost); };
+  document.head.appendChild(l);
+}
+
+function pintarPost() {
+  if (POST.quadro) return;
+  POST.quadro = requestAnimationFrame(function () {
+    POST.quadro = 0;
+    var d = {}, c = el('arte'), coube;
+    CAMPOS_POST.forEach(function (k) { d[k[0]] = campoPost(k[0]).value; });
+    if (c.height !== POST.alt) c.height = POST.alt;
+    coube = desenharArte(c.getContext('2d'), POST.alt, d, POST.foto, POST.p, POST.logo);
+    CAMPOS_POST.forEach(function (k) {
+      var caixa = campoPost(k[0]).parentNode;
+      caixa.lastChild.textContent = coube[k[0]] === false ? 'Não coube inteiro na arte. Encurte um pouco.' : caixa.classList.contains('conferir') ? 'A IA deduziu pela foto. Confira.' : '';
+    });
+  });
+}
+
+/** Trocar de bike recomeça os textos com o que a planilha sabe. */
+function escolherBikePost() {
+  var r = registro(el('postBike').value), b = {}, v = {};
+  POST.mexido = {}; POST.pedido++;
+  if (r) {
+    (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
+    var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
+    v = { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
+          quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: 'N/A', amortecedor: 'N/A', extra: 'N/A' };
+  }
+  CAMPOS_POST.forEach(function (c) { campoPost(c[0]).value = v[c[0]] || ''; campoPost(c[0]).parentNode.classList.remove('conferir'); });
+  pintarPost(); lerFoto();
+}
+
+function reduzir(img, max, w, h) {
+  var c = criar('canvas'), k = Math.min(1, max / Math.max(w, h)), x = c.getContext('2d');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function escolherFoto(campo) {
+  var arq = campo.files[0], u, i;
+  campo.value = '';
+  if (!arq) return;
+  u = URL.createObjectURL(arq); i = new Image();
+  i.onload = function () {
+    URL.revokeObjectURL(u);
+    POST.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); POST.menor = null; POST.bike = null; POST.ajustou = false; POST.pedido++;
+    el('telaPost').classList.add('comFoto'); el('botaoFoto').textContent = 'Trocar foto';
+    enquadrar(); lerFoto();
+  };
+  i.onerror = function () { URL.revokeObjectURL(u); aviso('Esse arquivo não abriu como foto. Use uma imagem JPG ou PNG.'); };
+  i.src = u;
+}
+
+/** Encaixa a bike entre as faixas. Sem saber onde ela está, encaixa a foto inteira. */
+function enquadrar() {
+  var f = POST.foto, h = POST.alt, p = POST.p, m, b = POST.bike, y0 = 214, y1 = h - 182;
+  if (!f) return pintarPost();
+  m = minimoFoto(f, h); b = b || { x1: 0, y1: 0, x2: f.width, y2: f.height };
+  p.k = Math.min(3 * m, Math.max(m, Math.min(1044 / (b.x2 - b.x1), (y1 - y0) / (b.y2 - b.y1))));
+  p.x = 540 - (b.x1 + b.x2) / 2 * p.k; p.y = (y0 + y1) / 2 - (b.y1 + b.y2) / 2 * p.k;
+  prender(f, h, p); el('postZoom').value = p.k / m; pintarPost();
+}
+/** Aumenta em volta de um ponto da arte; sem ponto, em volta do meio. */
+function ampliar(vezes, x, y) {
+  var m = minimoFoto(POST.foto, POST.alt), p = POST.p, k = m * Math.min(3, Math.max(1, vezes)), r = k / p.k;
+  if (x === undefined) { x = 540; y = POST.alt / 2; }
+  p.x = x - (x - p.x) * r; p.y = y - (y - p.y) * r; p.k = k; POST.ajustou = true;
+  prender(POST.foto, POST.alt, p); el('postZoom').value = k / m; pintarPost();
+}
+function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = true; prender(POST.foto, POST.alt, POST.p); pintarPost(); }
+/** Um dedo arrasta, dois ampliam, a roda do mouse amplia e as setas do teclado movem. */
+(function () {
+  var c = el('arte'), dedos = {};
+  function lista() { return Object.keys(dedos).map(function (k) { return dedos[k]; }); }
+  function onde(ev) { var r = c.getBoundingClientRect(), k = 1080 / r.width; return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k }; }
+  c.onpointerdown = function (ev) { if (!POST.foto) return; dedos[ev.pointerId] = onde(ev); try { c.setPointerCapture(ev.pointerId); } catch (e) {} };
+  c.onpointermove = function (ev) {
+    var a = dedos[ev.pointerId], n = onde(ev), antes, l;
+    if (!a) return;
+    l = lista();
+    if (l.length === 1) mover(n.x - a.x, n.y - a.y);
+    if (l.length > 1) antes = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
+    dedos[ev.pointerId] = n;
+    if (antes) { l = lista(); ampliar(POST.p.k / minimoFoto(POST.foto, POST.alt) * Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) / antes, (l[0].x + l[1].x) / 2, (l[0].y + l[1].y) / 2); }
+  };
+  c.onpointerup = c.onpointercancel = function (ev) { delete dedos[ev.pointerId]; };
+  c.onkeydown = function (ev) {
+    var d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
+    if (d && POST.foto) { ev.preventDefault(); mover(d[0], d[1]); }
+  };
+})();
+function mudarFormato(h) {
+  POST.alt = h;
+  [].forEach.call(el('postFormato').children, function (b) { b.setAttribute('aria-pressed', Number(b.dataset.alt) === h); });
+  enquadrar();
+}
+
+function estadoPost(txt, lendo, denovo) {
+  var s = el('estadoPost'), b;
+  s.textContent = '';
+  if (lendo) s.appendChild(pontos());
+  s.appendChild(criar('span', '', txt));
+  if (denovo) { b = criar('button', '', 'Ler de novo'); b.type = 'button'; b.onclick = lerFoto; s.appendChild(b); }
+}
+/** Manda a foto reduzida e o cadastro da bike. Do proprietário não vai nada. O que a pessoa já digitou fica. */
+function lerFoto() {
+  var r = registro(el('postBike').value), n = ++POST.pedido, b = {}, f = POST.foto;
+  if (!r || !f) { estadoPost(f ? 'Escolha a bike para a IA preencher os textos.' : r ? 'Agora escolha a foto. A IA lê e preenche o resto.' : 'Escolha a bike e a foto. A IA lê e preenche os textos.'); return; }
+  POST.menor = POST.menor || reduzir(f, 1568, f.width, f.height);
+  (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
+  estadoPost('Lendo a foto', true);
+  google.script.run.withSuccessHandler(function (d) {
+    if (n !== POST.pedido) return;                            // já trocou de foto ou de bike
+    CAMPOS_POST.forEach(function (c) {
+      var k = c[0], duvida = (d.conferir || []).indexOf(k) >= 0;
+      if (POST.mexido[k] || !d[k]) return;
+      if (/^(tamanho|ano|material)$/.test(k) && campoPost(k).value) return;     // a planilha vale mais
+      campoPost(k).value = d[k]; campoPost(k).parentNode.classList.toggle('conferir', duvida);
+    });
+    var q = d.bike, z = f.width / POST.menor.width;
+    if (q && q.x2 - q.x1 > POST.menor.width / 4 && q.y2 - q.y1 > POST.menor.height / 8) {
+      POST.bike = { x1: Math.max(0, q.x1 * z), y1: Math.max(0, q.y1 * z), x2: Math.min(f.width, q.x2 * z), y2: Math.min(f.height, q.y2 * z) };
+      if (!POST.ajustou) enquadrar();
+    }
+    estadoPost('Textos preenchidos. Confira antes de postar.'); pintarPost();
+  }).withFailureHandler(function (e) {
+    if (n !== POST.pedido) return;
+    var x = String((e && e.message) || e || ''); console.warn(x);
+    if (/propriedade de script/.test(x)) return estadoPost('A leitura da foto ainda não está ligada. Preencha os textos à mão: a arte sai igual.');
+    estadoPost((/respondeu \d{3}|parou no meio|JSON/.test(x) ? 'A IA não conseguiu ler a foto agora.' : traduzir(e)) + ' Dá para preencher à mão.', false, true);
+  }).lerFotoBike({ foto: POST.menor.toDataURL('image/jpeg', .85).split(',')[1], descricao: r.item, marca: b.marca, categoria: b.categoria, tamanho: b.tamanho, ano: b.ano, material: b.material });
+}
+
+/** No celular abre o compartilhar, com o Instagram na lista. Onde o Google bloquear isso, a imagem abre para salvar com o dedo. */
+function salvarPost() {
+  if (!POST.foto) { aviso('Escolha a foto da bike primeiro.'); document.querySelector('.escolherFoto').focus(); return; }
+  var nome = (sem(campoPost('nome').value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post') + '.jpg';
+  el('arte').toBlob(function (b) {
+    var arq = new File([b], nome, { type: 'image/jpeg' }), dedo = matchMedia('(pointer: coarse)').matches;
+    if (!dedo) { baixar(b, nome); aviso('Imagem salva em Downloads.'); return; }
+    if (!navigator.canShare || !navigator.canShare({ files: [arq] })) return mostrarImagem(b, nome);
+    navigator.share({ files: [arq] }).catch(function (e) { if (e.name !== 'AbortError') mostrarImagem(b, nome); });
+  }, 'image/jpeg', .93);
+}
+function baixar(b, nome) {
+  var a = criar('a'); a.href = URL.createObjectURL(b); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+}
+function mostrarImagem(b, nome) {
+  abrirFolha({ titulo: 'Imagem pronta', alta: true, desenhar: function (corpo) {
+    var i = criar('img', 'pronta'), a = criar('div', 'acoes'), s = criar('button', 'secundario', 'Baixar arquivo');
+    i.src = el('arte').toDataURL('image/jpeg', .93); i.alt = 'Arte do post';
+    s.type = 'button'; s.onclick = function () { baixar(b, nome); };
+    corpo.appendChild(criar('p', 'p-frase', 'Segure o dedo na imagem e toque em salvar. Depois é só postar no Instagram.')); corpo.appendChild(i);
+    a.appendChild(s); corpo.appendChild(a);
+  } });
+}
+
 montarBusca('dono', {
   titulo: 'Proprietário', placeholder: 'Buscar pelo nome', vazio: 'Escolha o proprietário',
   criar: function (termo) { el('donoNovo').value = termo; setTimeout(function () { el('donoNovo').focus(); }, 300); }
+});
+montarBusca('postBike', {
+  titulo: 'Bikes em estoque', placeholder: 'Buscar bike', vazio: 'Escolha a bike',
+  sub: function (o) { var r = registro(o.value); return r ? 'R$ ' + brl(r.valor) : ''; }
 });
 montarBusca('item', {
   titulo: 'Item em estoque', placeholder: 'Buscar item ou proprietário', vazio: 'Escolha o item',
