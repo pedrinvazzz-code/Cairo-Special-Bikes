@@ -264,7 +264,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **v3.5** | dez/2026 | Rodada de qualidade com 200 métricas medidas por teste automático: envio repetido não duplica, rascunho do cadastro, erro ao lado do campo, botão voltar do Android, leitor de tela e teclado, conversa longa no assistente; 84 testes do app |
+| **v3.5** | dez/2026 | Rodada de qualidade com 200 métricas medidas por teste automático: envio repetido não duplica, rascunho do cadastro, erro ao lado do campo, botão voltar do Android, leitor de tela e teclado, conversa longa no assistente. Painel em cards, cada um com um desenho do assunto (roda da meta, uma roda por consignação, trena do tempo parado), e títulos em Barlow; 84 testes do app |
 | **v3.4** | dez/2026 | Painel do Power BI dentro do app, em quatro páginas; app com a identidade visual da loja (Bebas Neue, preto, prata e vermelho); valores digitados como texto lidos como no pipeline; 58 testes do app |
 | **v3.3** | out/2026 | Revisão dos parados com conferência registrada; desfazer entrada e saída; resumo do mês; atualização automática; modo escuro; esqueleto de carregamento; ícone na tela inicial; rodada de QA com 16 bugs corrigidos; 46 testes do app |
 | **v3.2** | set/2026 | App redesenhado; busca nos seletores; aba Estoque; ficha do proprietário; correção de registros com concorrência otimista e trilha de auditoria; conta conectada visível; 14 testes do app |
