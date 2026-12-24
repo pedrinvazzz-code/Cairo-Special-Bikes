@@ -713,12 +713,17 @@ if (window.matchMedia) {
   /* --------------------------------------------------- post do Instagram */
   .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-card); } .comFoto #arte { touch-action: none; cursor: grab; } .comFoto #arte:active { cursor: grabbing; }
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #171A20; background: #FFF; border: none; border-radius: 4px; cursor: pointer; } .comFoto .escolherFoto { display: none; }
-  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) label, .ajustesArte:not(.comFoto *) input, .ajustesArte:not(.comFoto *) .bt { display: none; }
-  .ajustesArte .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; }
+  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) label, .ajustesArte:not(.comFoto *) input { display: none; }
+  .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; overflow: hidden; }
+  .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tinta); } .mini .tirar { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; }
+  #barraPost .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 1px var(--contorno); }
+  #postLegenda, #legendaAgenda { height: 230px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input { flex: none; width: 22px; height: 22px; padding: 0; appearance: auto; accent-color: var(--tinta); } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
+  .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: 4px; } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; font-size: 13px; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: 4px; } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  #telaPost .cartao > .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; }
   main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
   .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0 2px; font-size: 14px; color: var(--grafite); } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
   .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
-  .camposPost .conferir input { border-color: var(--tinta); } #telaPost .titulo .p-frase { margin-top: 4px; }
+  .camposPost .conferir input { border-color: var(--tinta); } .camposPost .falta input { border-color: var(--vermelho); } .camposPost .falta .dica { color: var(--vermelho-tx); } #telaPost .titulo .p-frase { margin-top: 4px; } #telaPost .cartao > .bt { margin-top: 12px; }
   .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-card); -webkit-touch-callout: default; }
   @media (min-width: 1000px) {
     body.painel main .dentro { max-width: 1120px; }
@@ -988,23 +993,55 @@ if (window.matchMedia) {
   <!-- ================================================= post do Instagram -->
   <div id="telaPost" class="oculto">
     <div class="p-topo"><h1>Post do Instagram</h1></div>
-    <label for="postBike">Bike</label>
-    <select id="postBike" onchange="escolherBikePost()"></select>
-    <div class="quadroArte">
-      <canvas id="arte" width="1080" height="1080" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
-      <button type="button" class="escolherFoto" onclick="el('arquivoFoto').click()">Escolher foto da bike</button>
+    <div class="segmento" id="postVista" role="group" aria-label="Post do Instagram"><button type="button" aria-pressed="true" onclick="verAgenda(false)">Novo post</button><button type="button" id="botaoAgenda" aria-pressed="false" onclick="verAgenda(true)">Agenda</button></div>
+    <div id="postNovo">
+      <div class="quadroArte">
+        <canvas id="arte" width="1080" height="1080" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
+        <button type="button" class="escolherFoto" onclick="el('arquivoFoto').click()">Escolher fotos da bike</button>
+      </div>
+      <input type="file" id="arquivoFoto" class="oculto" accept="image/*" multiple onchange="escolherFotos(this)">
+      <div class="minis" id="postFotos"></div>
+      <div class="ajustesArte">
+        <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
+        <div class="segmento" id="postFormato" role="group" aria-label="Formato"><button type="button" data-alt="1080" aria-pressed="true" onclick="mudarFormato(1080)">Quadrado</button><button type="button" data-alt="1350" aria-pressed="false" onclick="mudarFormato(1350)">Em pé, 4:5</button></div>
+      </div>
+      <p class="estadoPost" id="estadoPost" role="status"></p>
+      <div class="secao">
+        <div class="titulo"><h2>Descrição</h2></div>
+        <div class="cartao">
+          <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
+          <p class="dica" id="dicaLegenda" role="status"></p>
+          <button type="button" class="bt oculto" id="lerDescricao" onclick="lerFoto()">Preencher a arte com este texto</button>
+        </div>
+      </div>
+      <div class="secao">
+        <div class="titulo"><h2>Bike e preço</h2></div>
+        <div class="cartao">
+          <label for="postBike">Bike no estoque</label>
+          <select id="postBike" onchange="escolherBikePost()"></select>
+          <div class="dupla">
+            <div><label for="postPreco">Preço no post</label><div class="moeda"><span>R$</span><input id="postPreco" type="text" inputmode="decimal" autocomplete="off" onchange="trocarPreco()"></div></div>
+            <div><label for="postDe">Preço antigo</label><div class="moeda"><span>R$</span><input id="postDe" type="text" inputmode="decimal" autocomplete="off" placeholder="opcional" onchange="trocarPreco()"></div></div>
+          </div>
+          <p class="dica" id="dicaPreco"></p>
+        </div>
+      </div>
+      <div class="secao oculto" id="postQuando">
+        <div class="titulo"><h2>Quando sai</h2></div>
+        <div class="cartao">
+          <div class="dupla">
+            <div><label for="postDia">Dia</label><input type="date" id="postDia" onchange="POST.quandoMexido = true; montarDescricao()"></div>
+            <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value)"></div>
+          </div>
+          <label class="marcar"><input type="checkbox" id="postSozinho" onchange="guardarSozinho(this.checked)"><span>Agendar sozinho<small>Com fotos e descrição, e sem nenhuma dúvida, o post entra na agenda sem você tocar em nada. Dá para mudar ou cancelar até a hora de sair.</small></span></label>
+        </div>
+      </div>
+      <div class="secao">
+        <div class="titulo"><h2>O que vai escrito na arte</h2><p class="p-frase">O que a bike não tem fica como N/A.</p></div>
+        <div class="cartao camposPost" id="camposPost"></div>
+      </div>
     </div>
-    <input type="file" id="arquivoFoto" class="oculto" accept="image/*" onchange="escolherFoto(this)">
-    <div class="ajustesArte">
-      <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
-      <button type="button" class="bt" id="botaoFoto" onclick="el('arquivoFoto').click()">Escolher foto</button>
-      <div class="segmento" id="postFormato" role="group" aria-label="Formato"><button type="button" data-alt="1080" aria-pressed="true" onclick="mudarFormato(1080)">Quadrado</button><button type="button" data-alt="1350" aria-pressed="false" onclick="mudarFormato(1350)">Em pé, 4:5</button></div>
-    </div>
-    <p class="estadoPost" id="estadoPost" role="status"></p>
-    <div class="secao">
-      <div class="titulo"><h2>O que vai escrito</h2><p class="p-frase">Campo vazio some da arte.</p></div>
-      <div class="cartao camposPost" id="camposPost"></div>
-    </div>
+    <div id="postAgenda" class="oculto" aria-live="polite"></div>
   </div>
 
   <!-- ========================================================== perguntar -->
@@ -1044,7 +1081,7 @@ if (window.matchMedia) {
     </section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 3.9<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 4.0<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -1075,7 +1112,7 @@ if (window.matchMedia) {
   </div>
 </div>
 
-<div class="barra oculto" id="barraPost"><div class="dentro"><button type="button" class="enviar" onclick="salvarPost()">Salvar imagem</button></div></div>
+<div class="barra oculto" id="barraPost"><div class="dentro"><button type="button" class="enviar oculto" id="botaoAgendar" onclick="agendar()">Agendar</button><button type="button" class="enviar" id="botaoSalvar" onclick="salvarPost()">Salvar imagem</button></div></div>
 
 <div class="barra oculto" id="barraChat">
   <div class="dentro linhaChat">
@@ -1296,7 +1333,7 @@ function trocar(qual) {
   document.body.classList.toggle('painel', qual === 'painel');
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', qual !== 'chat');
-  el('barraPost').classList.toggle('oculto', qual !== 'post');
+  el('barraPost').classList.toggle('oculto', qual !== 'post' || POST.vendoAgenda);
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
   if (qual === 'painel') desenharPainel(true);
@@ -3183,33 +3220,12 @@ var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', fu
 // ========================================================= post do Instagram
 /** A arte segue o modelo da loja medida por medida. A foto entra como foi tirada: a IA só lê, não redesenha a bike. */
 var BORDO = '#75150C', LETRA = '"Open Sans", sans-serif';
-/** Ícones em 64 x 64. b: traço branco, B: branco cheio, r e R: o mesmo na cor da faixa, para recortar. O número é a espessura. */
-var ICONES = {
-  trena: 'B M23 4a20 20 0 1 0 .01 0z|R M23 16a8 8 0 1 0 .01 0z|r3 M23 42.500h22|B M23 44h35a2 2 0 0 1 2 2v14H23a8 8 0 0 1 0-16z|r2.600 M28 60v-7M35 60v-5M42 60v-7M49 60v-5M56 60v-7',
-  ano: 'B M12 10h40a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z|b5 M19 5v8M45 5v8|R M12 25h40v27H12z|B M17 29h7v7h-7zM28.500 29h7v7h-7zM40 29h7v7h-7zM17 41h7v7h-7zM28.500 41h7v7h-7zM40 41h7v7h-7z',
-  material: 'r22 M22 33 53 43|b17 M22 33 53 43|r22 M10 11 43 24|b17 M10 11 43 24|r22 M10 32 33 43|b17 M10 32 33 43|r2.400 M43 14.500a9.500 9.500 0 1 0 .01 0zM33 33.500a9.500 9.500 0 1 0 .01 0zM53 33.500a9.500 9.500 0 1 0 .01 0z|R M43 19.500a4.500 4.500 0 1 0 .01 0zM33 38.500a4.500 4.500 0 1 0 .01 0zM53 38.500a4.500 4.500 0 1 0 .01 0z',
-  quadro: 'b4.500 M27 52 18 13M20.500 22 53 14M55.500 24 27 52M52 9l5 19|b3 M27 52 4 48 20 23|b4 M12 12h11|B M27 46.500a5.500 5.500 0 1 0 .01 0zM4 45a3 3 0 1 0 .01 0z|R M27 49.500a2.500 2.500 0 1 0 .01 0z',
-  rodas: 'b5 M32 5a27 27 0 1 0 .01 0z|b1.200 M32 11a21 21 0 1 0 .01 0zRAIOS|B M32 27a5 5 0 1 0 .01 0z|R M32 30a2 2 0 1 0 .01 0z',
-  freios: 'B M4 8c9 9 18 8 27 8 8 0 12-6 19-6 8 0 11 7 8 14l-6 13c-2 5-9 6-13 2l-9-10C20 28 9 24 4 8z|b5.500 M48 37c1 9-4 17-14 23|R M46 16a3.500 3.500 0 1 0 .01 0z|r2.200 M31 17c1 5 4 9 8 12',
-  grupo: 'DENTES|R M32 19a13 13 0 1 0 .01 0z|B M32 24a8 8 0 1 0 .01 0z|R M32 28.500a3.500 3.500 0 1 0 .01 0z',
-  garfo: 'g28|b5 M32 0v13|B M19 11h26a3 3 0 0 1 3 3v7H16v-7a3 3 0 0 1 3-3z|b4 M21 20v12M43 20v12|B M17 30h8v28a4 4 0 0 1-8 0zM39 30h8v28a4 4 0 0 1-8 0z|b4 M21 38c2-7 20-7 22 0',
-  amortecedor: 'g-45|B M32-6a7 7 0 1 0 .01 0zM32 56a7 7 0 1 0 .01 0z|R M32-2a3 3 0 1 0 .01 0zM32 60a3 3 0 1 0 .01 0z|b5 M32 7v14|B M22 20h20a2 2 0 0 1 2 2v26a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V22a2 2 0 0 1 2-2z|r2.200 M20 28h24M20 34h24M20 40h24|B M45 24h7a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-7z',
-  extra: 'B M22 2h20l3 9H19zM19 53h26l-3 9H22z|B M16 8h32a7 7 0 0 1 7 7v34a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z|R M17 14h30a2 2 0 0 1 2 2v32a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z|b3 M19 34h6l4-10 6 17 4-7h6'
-};
-(function () {
-  var raios = '', dentes = 'B M', i, a, r;
-  for (i = 0; i < 16; i++) { a = i * Math.PI / 8; raios += 'M32 32L' + (32 + 24 * Math.cos(a)).toFixed(1) + ' ' + (32 + 24 * Math.sin(a)).toFixed(1); }
-  for (i = 0; i < 32; i++) { a = ((i >> 2) * 45 + [-13, -8, 8, 13][i % 4]) * Math.PI / 180; r = i % 4 % 3 ? 30 : 22.5; dentes += (i ? 'L' : '') + (32 + r * Math.cos(a)).toFixed(1) + ' ' + (32 + r * Math.sin(a)).toFixed(1); }
-  ICONES.rodas = ICONES.rodas.replace('RAIOS', raios); ICONES.grupo = ICONES.grupo.replace('DENTES', dentes + 'z');
-})();
-function icone(c, nome, x, y, lado) {
-  c.save(); c.translate(x - lado / 2, y - lado / 2); c.scale(lado / 64, lado / 64); c.lineCap = c.lineJoin = 'round';
-  ICONES[nome].split('|').forEach(function (t) {
-    if (t[0] === 'g') { c.translate(32, 32); c.rotate(t.slice(1) * Math.PI / 180); c.scale(.86, .86); c.translate(-32, -29); return; }
-    var i = t.indexOf(' '), m = t[0], p = new Path2D(t.slice(i + 1)), cor = /b/i.test(m) ? '#FFF' : BORDO;
-    if (m === 'B' || m === 'R') { c.fillStyle = cor; c.fill(p); } else { c.strokeStyle = cor; c.lineWidth = Number(t.slice(1, i)); c.stroke(p); }
-  });
-  c.restore();
+/** Os ícones do modelo original da loja, numa tira só: onde começa cada um, largura e altura. Foram tirados de uma arte de 1284. */
+var ICONES = {trena: [0, 83, 62], ano: [85, 74, 73], material: [161, 108, 46], quadro: [271, 102, 69], rodas: [375, 79, 79], freios: [456, 76, 77], grupo: [534, 70, 68], garfo: [606, 80, 78], amortecedor: [688, 83, 74], extra: [773, 57, 66]};
+var TIRA = 'data:image/webp;base64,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';
+function icone(c, nome, x, y) {
+  var i = ICONES[nome], k = 1080 / 1284, w = i[1] * k, a = i[2] * k;
+  if (POST.icones) c.drawImage(POST.icones, i[0], 0, i[1], i[2], x - w / 2, y - a / 2, w, a);
 }
 /** Quebra o texto em até n linhas dentro da largura, diminuindo a letra só quando não cabe. */
 function linhas(c, texto, larg, n, corpo, minimo, peso) {
@@ -3261,8 +3277,8 @@ function desenharArte(c, h, d, f, p, logo) {
   escrever(c, n, 203, 93 - (n.linhas.length - 1) * passo / 2, passo);
   var lado = [['trena', d.tamanho], ['ano', d.ano], ['material', d.material]].filter(function (l) { return String(l[1] || '').trim(); });
   lado.forEach(function (l, k) {
-    var y = 93 + (k - (lado.length - 1) / 2) * 58;
-    icone(c, l[0], 728, y, 50); c.fillStyle = '#FFF';
+    var y = 95 + (k - (lado.length - 1) / 2) * 62;
+    icone(c, l[0], 724, y); c.fillStyle = '#FFF';
     escrever(c, linhas(c, l[1], 270, 1, 36, 18, 700), 918, y, 0);
   });
   var cols = COLUNAS_POST.filter(function (k) { return String(d[k] || '').trim(); }), larg = Math.min(1056 / (cols.length || 1), 240);
@@ -3271,13 +3287,14 @@ function desenharArte(c, h, d, f, p, logo) {
   cols.forEach(function (k) { var t = linhas(c, d[k], larg - 10, 3, corpo, 15, 700); coube[k] = t.coube; corpo = t.corpo; });
   cols.forEach(function (k, i) {
     var x = 540 + (i - (cols.length - 1) / 2) * larg;
-    icone(c, k, x, h - 128, 60); c.fillStyle = '#FFF';
+    icone(c, k, x, h - 128); c.fillStyle = '#FFF';
     escrever(c, linhas(c, d[k], larg - 10, 3, corpo, corpo, 700), x, h - 77, corpo * 1.120);
   });
   return coube;
 }
 
-var POST = { foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, menor: null, bike: null, logo: null, mexido: {}, pedido: 0, letra: false };
+/** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
+var POST = { fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', agenda: null, vendoAgenda: false };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3285,56 +3302,90 @@ var CAMPOS_POST = [
   ['garfo', 'Suspensão dianteira', 'N/A'], ['amortecedor', 'Suspensão traseira', 'N/A'], ['extra', 'Extra (último ícone)', 'Medidor de potência']
 ];
 function campoPost(k) { return el('post_' + k); }
+/** Recado embaixo do campo. tipo: falta, conferir ou nada. */
+function notaPost(k, tipo, texto) {
+  var d = campoPost(k).parentNode;
+  d.classList.toggle('falta', tipo === 'falta'); d.classList.toggle('conferir', tipo === 'conferir'); d.dataset.nota = texto || '';
+}
+/** O que sai em todo post da loja. O último ícone é o único que pode ficar de fora. */
+function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter(function (k) { return k !== 'extra' && !campoPost(k).value.trim(); }); }
 (function () {
   CAMPOS_POST.forEach(function (c) {
     var d = criar('div'), l = criar('label', '', c[1]), i = criar('input');
     l.htmlFor = i.id = 'post_' + c[0]; i.placeholder = c[2]; i.maxLength = 60; i.autocomplete = 'off';
-    i.oninput = function () { POST.mexido[c[0]] = true; d.classList.remove('conferir'); pintarPost(); };
+    i.oninput = function () { POST.mexido[c[0]] = true; notaPost(c[0]); montarDescricao(); pintarPost(); };
+    i.onchange = function () { if (POST.lido) prontoPost(); };
+    i.onkeydown = function (ev) { var f = faltam(); if (ev.key === 'Enter' && f.length) { ev.preventDefault(); campoPost(f[0]).focus(); } };
     d.appendChild(l); d.appendChild(i); d.appendChild(criar('p', 'dica')); el('camposPost').appendChild(d);
   });
 })();
 
+/** Chama o servidor. Sem o Instagram.gs no projeto, a função nem existe. */
+function pedir(nome, dados, ok, falha) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
+  if (typeof r[nome] === 'function') r[nome].apply(r, dados);
+  else setTimeout(function () { falha(new Error('Falta colar o arquivo Instagram.gs no projeto do Google.')); });
+}
+
+/** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
+function trazer(campo, endereco) {
+  return new Promise(function (ok) {
+    var i = new Image(); i.crossOrigin = 'anonymous';           // sem isso o navegador não deixa salvar a arte
+    i.onload = function () { POST[campo] = i; pintarPost(); ok(); }; i.onerror = ok; setTimeout(ok, 8000);
+    i.src = endereco;
+  });
+}
 /** A letra e o logo da arte só são baixados por quem abre esta tela. */
 function abrirPost() {
-  pintarPost();
-  if (POST.logo !== null) return;
+  pintarPost(); lerAgenda();
+  if (POST.pronta) return;
   lerFoto();
-  POST.logo = false;
-  var i = new Image(); i.crossOrigin = 'anonymous';           // sem isso o navegador não deixa salvar a arte
-  i.onload = function () { POST.logo = i; pintarPost(); };
-  i.src = 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720';
-  var l = criar('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap';
-  l.onload = function () { document.fonts.load('700 36px "Open Sans"', 'Aã').then(pintarPost); };
-  document.head.appendChild(l);
+  POST.pronta = Promise.all([trazer('icones', TIRA), trazer('logo', 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720'), new Promise(function (ok) {
+    var l = criar('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap';
+    l.onload = function () { document.fonts.load('700 36px "Open Sans"', 'Aã').then(function () { pintarPost(); ok(); }, ok); }; l.onerror = ok; setTimeout(ok, 8000);
+    document.head.appendChild(l);
+  })]);
 }
 
 function pintarPost() {
   if (POST.quadro) return;
-  POST.quadro = requestAnimationFrame(function () {
-    POST.quadro = 0;
-    var d = {}, c = el('arte'), coube;
-    CAMPOS_POST.forEach(function (k) { d[k[0]] = campoPost(k[0]).value; });
-    if (c.height !== POST.alt) c.height = POST.alt;
-    coube = desenharArte(c.getContext('2d'), POST.alt, d, POST.foto, POST.p, POST.logo);
-    CAMPOS_POST.forEach(function (k) {
-      var caixa = campoPost(k[0]).parentNode;
-      caixa.lastChild.textContent = coube[k[0]] === false ? 'Não coube inteiro na arte. Encurte um pouco.' : caixa.classList.contains('conferir') ? 'A IA deduziu pela foto. Confira.' : '';
-    });
+  POST.quadro = requestAnimationFrame(function () { POST.quadro = 0; desenharPost(); });
+}
+/** Devolve true se todo texto coube. */
+function desenharPost() {
+  var d = {}, c = el('arte'), coube;
+  CAMPOS_POST.forEach(function (k) { d[k[0]] = campoPost(k[0]).value; });
+  if (c.height !== POST.alt) c.height = POST.alt;
+  coube = desenharArte(c.getContext('2d'), POST.alt, d, POST.foto, POST.p, POST.logo);
+  CAMPOS_POST.forEach(function (k) {
+    var caixa = campoPost(k[0]).parentNode;
+    caixa.lastChild.textContent = coube[k[0]] === false ? 'Não coube inteiro na arte. Encurte um pouco.' : caixa.dataset.nota || '';
   });
+  return Object.keys(coube).every(function (k) { return coube[k]; });
 }
 
-/** Trocar de bike recomeça os textos com o que a planilha sabe. */
+/** O que a planilha sabe da bike escolhida. */
+function daPlanilha() {
+  var r = registro(el('postBike').value), b = {};
+  if (!r) return {};
+  (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
+  var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
+  return { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
+           quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: 'N/A', amortecedor: 'N/A', extra: 'N/A' };
+}
+/** Preenche com a planilha e com a descrição. O que a pessoa digitou no campo fica. */
+function textosDaPlanilha() {
+  var r = registro(el('postBike').value), v = daPlanilha(), t = POST.escrita ? lerTexto(el('postLegenda').value) : {};
+  CAMPOS_POST.forEach(function (c) { if (!POST.mexido[c[0]]) { campoPost(c[0]).value = t[c[0]] || v[c[0]] || ''; notaPost(c[0]); } });
+  POST.link = ''; POST.pecas = []; POST.lido = false;
+  el('postPreco').value = r && r.valor >= VALOR_MIN ? brl(r.valor) : ''; el('postDe').value = '';
+  if (POST.escrita) precosDoTexto();
+  conferirPreco(); montarDescricao(); pintarPost();
+}
+/** Trocar de bike recomeça os textos. */
 function escolherBikePost() {
-  var r = registro(el('postBike').value), b = {}, v = {};
-  POST.mexido = {}; POST.pedido++;
-  if (r) {
-    (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
-    var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
-    v = { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
-          quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: 'N/A', amortecedor: 'N/A', extra: 'N/A' };
-  }
-  CAMPOS_POST.forEach(function (c) { campoPost(c[0]).value = v[c[0]] || ''; campoPost(c[0]).parentNode.classList.remove('conferir'); });
-  pintarPost(); lerFoto();
+  POST.mexido = {}; POST.chave = '';
+  textosDaPlanilha(); lerFoto();
 }
 
 function reduzir(img, max, w, h) {
@@ -3343,19 +3394,69 @@ function reduzir(img, max, w, h) {
   x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
   return c;
 }
-function escolherFoto(campo) {
-  var arq = campo.files[0], u, i;
+function abrirArquivo(arq) {
+  return new Promise(function (ok, falha) {
+    var u = URL.createObjectURL(arq), i = new Image();
+    i.onload = function () { URL.revokeObjectURL(u); ok(i); };
+    i.onerror = function () { URL.revokeObjectURL(u); falha(new Error('Uma das fotos não abriu. Use imagens JPG ou PNG.')); };
+    i.src = u;
+  });
+}
+/** Uma de cada vez: dez fotos de celular abertas juntas derrubam a página. */
+var FOTOS_MAX = 10;
+function escolherFotos(campo) {
+  var arqs = [].slice.call(campo.files), livres = FOTOS_MAX - POST.fotos.length, ruins = 0;
   campo.value = '';
-  if (!arq) return;
-  u = URL.createObjectURL(arq); i = new Image();
-  i.onload = function () {
-    URL.revokeObjectURL(u);
-    POST.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); POST.menor = null; POST.bike = null; POST.ajustou = false; POST.pedido++;
-    el('telaPost').classList.add('comFoto'); el('botaoFoto').textContent = 'Trocar foto';
-    enquadrar(); lerFoto();
-  };
-  i.onerror = function () { URL.revokeObjectURL(u); aviso('Esse arquivo não abriu como foto. Use uma imagem JPG ou PNG.'); };
-  i.src = u;
+  if (!arqs.length) return;
+  if (arqs.length > livres) aviso('O Instagram aceita 10 fotos por post feito por aplicativo. Ficaram as primeiras.');
+  var n = ++POST.pedido, fila = Promise.resolve();
+  estadoPost('Abrindo as fotos', true);
+  arqs.slice(0, livres).forEach(function (arq) {
+    fila = fila.then(function () { return abrirArquivo(arq); }).then(function (i) {
+      var m = reduzir(i, 1280, i.naturalWidth, i.naturalHeight);
+      POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82) });
+      desenharMinis(); if (POST.fotos.length === 1) return usarCapa(0);
+    }).catch(function () { ruins++; });
+  });
+  fila.then(function () {
+    if (ruins) aviso(ruins === 1 ? 'Uma foto não abriu. Use imagens JPG ou PNG.' : ruins + ' fotos não abriram. Use imagens JPG ou PNG.');
+    if (n === POST.pedido) lerFoto();
+  });
+}
+/** bike: onde ela está na foto reduzida, quando a IA já viu. */
+function usarCapa(n, bike) {
+  var f = POST.fotos[n];
+  return abrirArquivo(f.arq).then(function (i) {
+    if (POST.fotos[n] !== f) return;
+    POST.capa = n; POST.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); POST.ajustou = false; ondeEsta(bike, f);
+    el('telaPost').classList.add('comFoto'); desenharMinis(); enquadrar();
+  });
+}
+function ondeEsta(q, f) {
+  var z = POST.foto.width / f.w;
+  POST.bike = q && q.x2 - q.x1 > f.w / 4 && q.y2 - q.y1 > f.h / 8 ? { x1: Math.max(0, q.x1 * z), y1: Math.max(0, q.y1 * z), x2: Math.min(POST.foto.width, q.x2 * z), y2: Math.min(POST.foto.height, q.y2 * z) } : null;
+}
+function tirarFoto(n) {
+  POST.fotos.splice(n, 1); POST.tocou = true;
+  if (!POST.fotos.length) { POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); desenharMinis(); pintarPost(); lerFoto(); return; }
+  if (n === POST.capa) usarCapa(0); else if (n < POST.capa) POST.capa--;
+  desenharMinis();
+}
+function desenharMinis() {
+  var caixa = el('postFotos');
+  mantendoLugar(caixa, function () {
+    caixa.innerHTML = '';
+    POST.fotos.forEach(function (f, n) {
+      var d = criar('div', 'mini'), v = criar('button', 'ver'), i = criar('img'), x = criar('button', 'tirar');
+      v.type = x.type = 'button'; v.id = 'mini' + n; i.src = f.mini; i.alt = '';
+      v.setAttribute('aria-label', 'Foto ' + (n + 1) + ': usar como capa'); v.setAttribute('aria-pressed', n === POST.capa); v.onclick = function () { POST.tocou = true; usarCapa(n); };
+      x.setAttribute('aria-label', 'Tirar foto ' + (n + 1)); x.onclick = function () { tirarFoto(n); };
+      x.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+      v.appendChild(i); d.appendChild(v); d.appendChild(x); caixa.appendChild(d);
+    });
+    if (!POST.fotos.length || POST.fotos.length >= FOTOS_MAX) return;
+    var m = criar('button', 'maisFotos', 'Mais'); m.type = 'button'; m.setAttribute('aria-label', 'Escolher mais fotos'); m.onclick = function () { el('arquivoFoto').click(); }; caixa.appendChild(m);
+  });
 }
 
 /** Encaixa a bike entre as faixas. Sem saber onde ela está, encaixa a foto inteira. */
@@ -3371,10 +3472,10 @@ function enquadrar() {
 function ampliar(vezes, x, y) {
   var m = minimoFoto(POST.foto, POST.alt), p = POST.p, k = m * Math.min(3, Math.max(1, vezes)), r = k / p.k;
   if (x === undefined) { x = 540; y = POST.alt / 2; }
-  p.x = x - (x - p.x) * r; p.y = y - (y - p.y) * r; p.k = k; POST.ajustou = true;
+  p.x = x - (x - p.x) * r; p.y = y - (y - p.y) * r; p.k = k; POST.ajustou = POST.tocou = true;
   prender(POST.foto, POST.alt, p); el('postZoom').value = k / m; pintarPost();
 }
-function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = true; prender(POST.foto, POST.alt, POST.p); pintarPost(); }
+function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = POST.tocou = true; prender(POST.foto, POST.alt, POST.p); pintarPost(); }
 /** Um dedo arrasta, dois ampliam, a roda do mouse amplia e as setas do teclado movem. */
 (function () {
   var c = el('arte'), dedos = {};
@@ -3402,45 +3503,295 @@ function mudarFormato(h) {
   enquadrar();
 }
 
-function estadoPost(txt, lendo, denovo) {
-  var s = el('estadoPost'), b;
+/** falta: o primeiro campo vazio, para ir direto a ele. */
+function estadoPost(txt, lendo, denovo, falta) {
+  var s = el('estadoPost');
+  function botao(t, f) { var b = criar('button', '', t); b.type = 'button'; b.onclick = f; s.appendChild(b); }
   s.textContent = '';
   if (lendo) s.appendChild(pontos());
   s.appendChild(criar('span', '', txt));
-  if (denovo) { b = criar('button', '', 'Ler de novo'); b.type = 'button'; b.onclick = lerFoto; s.appendChild(b); }
+  if (denovo) botao('Ler de novo', lerFoto);
+  if (falta) botao('Digitar', function () { campoPost(falta).focus(); });
 }
-/** Manda a foto reduzida e o cadastro da bike. Do proprietário não vai nada. O que a pessoa já digitou fica. */
+/** Manda a descrição e as fotos reduzidas. A IA diz qual é a bike, qual foto vira capa e o que vai na arte. O que a pessoa já fez fica. */
 function lerFoto() {
-  var r = registro(el('postBike').value), n = ++POST.pedido, b = {}, f = POST.foto;
-  if (!r || !f) { estadoPost(f ? 'Escolha a bike para a IA preencher os textos.' : r ? 'Agora escolha a foto. A IA lê e preenche o resto.' : 'Escolha a bike e a foto. A IA lê e preenche os textos.'); return; }
-  POST.menor = POST.menor || reduzir(f, 1568, f.width, f.height);
-  (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
-  estadoPost('Lendo a foto', true);
-  google.script.run.withSuccessHandler(function (d) {
-    if (n !== POST.pedido) return;                            // já trocou de foto ou de bike
-    CAMPOS_POST.forEach(function (c) {
-      var k = c[0], duvida = (d.conferir || []).indexOf(k) >= 0;
-      if (POST.mexido[k] || !d[k]) return;
-      if (/^(tamanho|ano|material)$/.test(k) && campoPost(k).value) return;     // a planilha vale mais
-      campoPost(k).value = d[k]; campoPost(k).parentNode.classList.toggle('conferir', duvida);
-    });
-    var q = d.bike, z = f.width / POST.menor.width;
-    if (q && q.x2 - q.x1 > POST.menor.width / 4 && q.y2 - q.y1 > POST.menor.height / 8) {
-      POST.bike = { x1: Math.max(0, q.x1 * z), y1: Math.max(0, q.y1 * z), x2: Math.min(f.width, q.x2 * z), y2: Math.min(f.height, q.y2 * z) };
-      if (!POST.ajustou) enquadrar();
-    }
-    estadoPost('Textos preenchidos. Confira antes de postar.'); pintarPost();
-  }).withFailureHandler(function (e) {
+  var n = ++POST.pedido, id = el('postBike').value, texto = POST.escrita ? el('postLegenda').value.trim() : '', fotos = POST.fotos.length;
+  if (!fotos && !texto) return estadoPost(id ? 'Agora escolha as fotos e cole a descrição. A IA preenche a arte.' : 'Escolha as fotos e cole a descrição. A IA reconhece a bike e preenche a arte.');
+  if (texto) textosDaPlanilha();
+  POST.lido = false; estadoPost(!texto ? 'Olhando as fotos' : fotos ? 'Lendo a descrição e as fotos' : 'Lendo a descrição', true);
+  pedir('lerFotos', [{ id: id, texto: texto, fotos: POST.fotos.map(function (f) { return f.mini.split(',')[1]; }) }], function (d) {
+    if (n !== POST.pedido) return;                            // já trocou de foto, de bike ou de texto
+    if (d.item && !id) { el('postBike').value = d.item; atualizarRotulo('postBike'); textosDaPlanilha(); }
+    receberTextos(d, texto);
+    POST.link = d.link || ''; POST.pecas = d.pecas || []; POST.lido = true; montarDescricao();
+    var capa = Math.min(fotos, d.capa || 1) - 1, troca = Promise.resolve();
+    if (fotos && capa !== POST.capa && !POST.tocou) troca = usarCapa(capa, d.bike);
+    else if (fotos && capa === POST.capa) { ondeEsta(d.bike, POST.fotos[capa]); if (!POST.ajustou) enquadrar(); }
+    pintarPost();
+    troca.then(function () { if (n === POST.pedido) prontoPost(texto && texto === el('postLegenda').value.trim()); });
+  }, function (e) {
     if (n !== POST.pedido) return;
     var x = String((e && e.message) || e || ''); console.warn(x);
-    if (/propriedade de script/.test(x)) return estadoPost('A leitura da foto ainda não está ligada. Preencha os textos à mão: a arte sai igual.');
-    estadoPost((/respondeu \d{3}|parou no meio|JSON/.test(x) ? 'A IA não conseguiu ler a foto agora.' : traduzir(e)) + ' Dá para preencher à mão.', false, true);
-  }).lerFotoBike({ foto: POST.menor.toDataURL('image/jpeg', .85).split(',')[1], descricao: r.item, marca: b.marca, categoria: b.categoria, tamanho: b.tamanho, ano: b.ano, material: b.material });
+    POST.lido = true; montarDescricao();
+    faltam().forEach(function (k) { notaPost(k, 'falta', 'Não achei. Digite aqui.'); }); pintarPost();
+    if (/propriedade de script/.test(x)) return estadoPost('A IA ainda não está ligada. ' + (texto ? 'Peguei da descrição o que deu. Complete o resto à mão.' : 'Cole a descrição ou preencha à mão: a arte sai igual.'));
+    estadoPost((/respondeu \d{3}|parou no meio|JSON/.test(x) ? 'A IA não conseguiu ler agora.' : traduzir(e)) + ' Dá para preencher à mão.', false, true);
+  });
 }
+/** Tamanho, ano e material: a descrição vale mais que a planilha, e a planilha mais que a foto. */
+function receberTextos(d, texto) {
+  var plan = daPlanilha(), liso = function (v) { return sem(String(v || '')).replace(/[^a-z0-9]/g, ''); };
+  CAMPOS_POST.forEach(function (c) {
+    var k = c[0], i = campoPost(k), firme = /^(tamanho|ano|material)$/.test(k), escrito = texto && liso(texto).indexOf(liso(d[k])) >= 0;
+    if (POST.mexido[k]) return;
+    if (d[k] && !(firme && i.value && !escrito)) i.value = d[k];
+    else if (!d[k] && /^(garfo|amortecedor)$/.test(k)) i.value = '';
+    if (!i.value.trim() && k !== 'extra') notaPost(k, 'falta', 'Não achei. Digite aqui.');
+    else if (firme && plan[k] && liso(plan[k]) !== liso(i.value)) notaPost(k, 'conferir', 'Na planilha está ' + plan[k] + '.');
+    else if ((d.conferir || []).indexOf(k) >= 0 && !escrito) notaPost(k, 'conferir', 'A IA deduziu pela foto. Confira.');
+    else notaPost(k);
+  });
+}
+/** As linhas da descrição que começam pelo nome da peça. Aparece na hora, e é o que fica se a IA não responder. */
+function lerTexto(t) {
+  var v = {}, comeco = { grupo: /^grupo\b/i, freios: /^freios?\b/i, rodas: /^rodas?\b/i, quadro: /^quadro\b/i, garfo: /^suspensão dianteira\b/i, amortecedor: /^(amortecedor|suspensão traseira)\b/i, extra: /^medidor\b/i };
+  t.split('\n').forEach(function (l) {
+    var m; l = l.trim().slice(0, 60);
+    if (!v.nome && /^(bicicleta|bike)\b/i.test(l)) v.nome = l;
+    if ((m = /^tamanho:?\s+(.+)/i.exec(l))) v.tamanho = v.tamanho || m[1];
+    if ((m = /^ano:?\s+(\d{4})/i.exec(l))) v.ano = v.ano || m[1];
+    if ((m = /^material:?\s+(.+)/i.exec(l))) { v.material = v.material || m[1][0].toUpperCase() + m[1].slice(1); v.quadro = v.quadro || 'Quadro em ' + m[1].toLowerCase(); }
+    for (var k in comeco) if (!v[k] && comeco[k].test(l)) v[k] = l;
+  });
+  return v;
+}
+
+// ------------------------------------------------- descrição e preço
+/** O molde das descrições da loja. Mudou o telefone ou uma frase fixa, é aqui. */
+var RODAPE_POST = 'A Cairo Special Bikes®️ é uma empresa de compra e venda de bikes e afins.\nOs nossos produtos tem procedência verificada;\nRealizamos negociações seguras;\nAtendimento personalizado;\nPreços atrativos;\nServiços de entrega;\nAvaliamos a sua bike na negociação.\nMaiores informações, podem ser obtidas pelo Instagram @cairospecialbikes, WhatsApp (34) 99115-9746 ou pelo site www.cairospecialbikes.com.br';
+function promocao(de, p) {
+  var dia = el('postDia').value.slice(5);
+  return (dia >= '12-01' && dia <= '12-25' ? 'Promoção de Natal! 🎄 💥' : 'Promoção! 💥') + '\n\nDe: R$' + precoCru(de) + '\nPor: R$' + precoCru(p) + '\n\n';
+}
+/** Como a loja escreve: 53900, sem ponto. */
+function precoCru(n) { return n % 1 ? n.toFixed(2).replace('.', ',') : String(n); }
+/** Enquanto ninguém escreve a descrição, ela acompanha os campos. */
+function montarDescricao() {
+  if (POST.escrita) return conferirLegenda();
+  function v(k, antes) { var x = campoPost(k).value.trim(); return !x || x === 'N/A' ? '' : (antes || '') + x; }
+  var p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), tem = p >= VALOR_MIN;
+  el('postLegenda').value = !el('postBike').value && !POST.lido ? '' : (tem && de > p ? promocao(de, p) : '') + [v('nome'),
+    [v('tamanho', 'Tamanho '), v('ano', 'Ano '), v('material', 'Material ').toLowerCase().replace('m', 'M'), v('grupo'), v('freios'), v('rodas'), v('garfo'), v('amortecedor'), v('extra')].concat(POST.pecas).filter(Boolean).join('\n'),
+    tem ? (de > p ? 'Preço: ' : '') + 'R$ ' + precoCru(p) : '', POST.link ? 'Link para parcelamento direto no site da loja:\n' + POST.link : '', RODAPE_POST].filter(Boolean).join('\n\n');
+  conferirLegenda();
+}
+function mudouDescricao() {
+  POST.escrita = !!el('postLegenda').value.trim();
+  if (POST.escrita) precosDoTexto();
+  conferirPreco(); conferirLegenda();
+}
+/** Colar a descrição inteira troca a que o app montou e já preenche a arte. */
+function colarDescricao(ev) {
+  var t = ((ev.clipboardData && ev.clipboardData.getData('text')) || '').trim();
+  if (t.length < 60) return;
+  if (!POST.escrita) { ev.preventDefault(); el('postLegenda').value = t.slice(0, 2200); }
+  setTimeout(function () { mudouDescricao(); lerFoto(); });
+}
+var PRECOS = /R\$\s*\d(?:[\d.,]*\d)?/gi;
+/** Os preços da descrição vão para os campos. Sem nenhum, fica o da planilha. */
+function precosDoTexto() {
+  var t = el('postLegenda').value, n = function (m) { return m ? lerValor(m[1]) : NaN; }, r = '\\s*:?\\s*R\\$\\s*(\\d(?:[\\d.,]*\\d)?)';
+  var de = n(new RegExp('(?:^|\\s)de' + r, 'i').exec(t)), todos = (t.match(PRECOS) || []).map(function (v) { return lerValor(v); }), p = n(new RegExp('(?:^|\\s)(?:por|preço|valor)' + r, 'i').exec(t)) || todos.filter(function (v) { return v !== de; })[0];
+  if (p >= VALOR_MIN) el('postPreco').value = brl(p);
+  el('postDe').value = de >= VALOR_MIN ? brl(de) : '';
+}
+/** Mexer no preço corrige a descrição também. */
+function trocarPreco() {
+  var p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), t = el('postLegenda'), a = POST.precos;
+  if (POST.escrita) {
+    t.value = t.value.replace(PRECOS, function (v) { var x = lerValor(v), novo = x === a[0] ? p : x === a[1] ? de : NaN; return novo >= VALOR_MIN ? v.replace(/\d.*/, precoCru(novo)) : v; });
+    if (de > p && !(a[1] >= VALOR_MIN)) t.value = promocao(de, p) + t.value;
+  }
+  conferirPreco(); montarDescricao();
+}
+/** Devolve true se o preço é o da planilha. */
+function conferirPreco() {
+  var r = registro(el('postBike').value), p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), difere = r && p >= VALOR_MIN && p !== r.valor;
+  POST.precos = [p, de];
+  el('dicaPreco').textContent = de <= p ? 'O preço antigo precisa ser maior que o atual.' : difere ? 'Na planilha está R$ ' + brl(r.valor) + '.' : '';
+  return !difere && !(de <= p);
+}
+/** Devolve o problema da descrição, ou ''. */
+function conferirLegenda() {
+  var t = el('postLegenda').value, vs = t.match(PRECOS) || [], x = '';
+  vs.forEach(function (v) { if (POST.precos.indexOf(lerValor(v)) < 0) x = 'A descrição fala em ' + v + ', que não é o preço do post.'; });
+  if (t && !vs.length) x = 'A descrição está sem o preço.';
+  if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Não achei essa bike no site pelo nome e pelo preço, então foi sem o link do parcelamento.';
+  el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita);
+  return x;
+}
+
+// ------------------------------------------------------------ agendar
+function guardado(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function guardarHora(h) { if (h) guardar('postHora', h); }
+function guardarSozinho(sim) { guardar('postSozinho', sim ? 'sim' : 'nao'); }
+function diaIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/** O primeiro dia sem post, com pelo menos duas horas para alguém olhar antes. */
+function sugerirQuando() {
+  var d = new Date(), hora = guardado('postHora') || '18:00', cheios = {}, limite = new Date(Date.now() + 7200000);
+  if (POST.quandoMexido) return;
+  POST.agenda.posts.forEach(function (p) { if (p.situacao !== 'Cancelado' && p.situacao !== 'Falhou') cheios[p.quando.slice(0, 10)] = true; });
+  while (cheios[diaIso(d)] || new Date(diaIso(d) + 'T' + hora) < limite) d.setDate(d.getDate() + 1);
+  el('postDia').value = diaIso(d); el('postHora').value = hora;
+}
+/** O que impede agendar: [frase, campo]. */
+function faltaPost() {
+  var quando = el('postDia').value + 'T' + el('postHora').value;
+  if (!POST.foto) return ['Escolha as fotos da bike primeiro.', document.querySelector('.escolherFoto')];
+  if (!registro(el('postBike').value)) return ['Escolha a bike do post.', el('postBikeBusca')];
+  if (!(lerValor(el('postPreco').value) >= VALOR_MIN)) return ['Falta o preço no post.', el('postPreco')];
+  if (!el('postLegenda').value.trim()) return ['Falta a descrição.', el('postLegenda')];
+  if (faltam().length) return ['Falta ' + nomesPost(faltam()) + '. Digite, ou escreva N/A se a bike não tem.', campoPost(faltam()[0])];
+  if (quando.length !== 16) return ['Escolha o dia e a hora.', el('postDia')];
+  if (new Date(quando) < Date.now() - 300000) return ['Essa hora já passou. Escolha outra.', el('postHora')];
+}
+/** "tamanho, freios e grupo" */
+function nomesPost(ks) { return ks.map(function (k) { return CAMPOS_POST.filter(function (c) { return c[0] === k; })[0][1].toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' e $1'); }
+/** Terminou de preencher: diz o que falta. sozinho: acabou de ler a descrição da pessoa, então pode agendar sem toque se não houver nenhuma dúvida. */
+function prontoPost(sozinho) {
+  var r = registro(el('postBike').value), f = faltam(), duvidas = el('camposPost').querySelectorAll('.conferir').length, liga = POST.agenda && POST.agenda.ligado, ja;
+  if (f.length) return estadoPost('Não achei ' + nomesPost(f) + '.', false, false, f[0]);
+  if (!r) return estadoPost('Não deu para saber qual bike do estoque é esta. Escolha na lista.');
+  if (!POST.fotos.length) return estadoPost('Textos preenchidos. Agora escolha as fotos.');
+  if (!liga) return estadoPost(duvidas ? 'Tudo preenchido, com ' + (duvidas === 1 ? 'um texto' : duvidas + ' textos') + ' para conferir na arte.' : 'Tudo preenchido. Confira antes de postar.');
+  ja = POST.agenda.posts.filter(function (p) { return p.bike === r.id && /^(Agendado|Publicando|Publicado)$/.test(p.situacao); })[0];
+  if (ja) return estadoPost('Essa bike já tem um post ' + (ja.situacao === 'Publicado' ? 'publicado' : 'agendado') + '. Confira antes de agendar outro.');
+  if (duvidas) return estadoPost((duvidas === 1 ? 'Um texto da arte precisa' : duvidas + ' textos da arte precisam') + ' de conferência. Depois é só tocar em Agendar.');
+  if (sozinho && !POST.tocou && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) return agendar();
+  estadoPost('Tudo preenchido. Confira e toque em Agendar.');
+}
+/** As outras fotos saem cortadas no formato da capa, como o Instagram faria. */
+function montarFotos() {
+  var saem = [], fila = POST.pronta.then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
+  POST.fotos.forEach(function (f, n) {
+    if (n === POST.capa) return;
+    fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
+      var c = criar('canvas'), w = i.naturalWidth, a = i.naturalHeight, x = c.getContext('2d'), k;
+      c.width = 1080; c.height = POST.alt; k = Math.max(1080 / w, POST.alt / a);
+      x.fillStyle = '#FFF'; x.fillRect(0, 0, 1080, POST.alt); x.imageSmoothingQuality = 'high'; x.drawImage(i, (1080 - w * k) / 2, (POST.alt - a * k) / 2, w * k, a * k);
+      saem.push(c.toDataURL('image/jpeg', .88));
+    });
+  });
+  return fila.then(function () { return saem.map(function (u) { return u.split(',')[1]; }); });
+}
+function agendar() {
+  var f = faltaPost(), b = el('botaoAgendar'), d;
+  if (POST.indo) return;
+  if (f) { aviso(f[0]); if (f[1]) f[1].focus(); return; }
+  function fim() { POST.indo = false; b.disabled = false; b.textContent = 'Agendar'; el('postNovo').inert = false; }
+  function falha(e) { fim(); estadoPost(traduzir(e)); aviso(traduzir(e)); }
+  POST.indo = true; b.disabled = true; b.textContent = 'Agendando…'; el('postNovo').inert = true; estadoPost('Mandando as fotos', true);
+  POST.chave = POST.chave || 'post-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  d = { chave: POST.chave, id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, quando: el('postDia').value + 'T' + el('postHora').value };
+  montarFotos().then(function (fotos) {
+    d.fotos = fotos;
+    pedir('agendarPost', [d], function (r) {
+      fim(); limparPost(); verAgenda(true);
+      aviso(r.repetido ? 'Esse post já estava na agenda. Confira se está como você quer.' : 'Agendado para ' + quandoTexto(d.quando) + '.');
+    }, falha);
+  }).catch(falha);
+}
+function limparPost() {
+  POST.fotos = []; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto');
+  textosDaPlanilha(); desenharMinis(); lerFoto();
+}
+
+// ------------------------------------------------------------- agenda
+function verAgenda(sim) {
+  POST.vendoAgenda = sim;
+  [].forEach.call(el('postVista').children, function (b, i) { b.setAttribute('aria-pressed', sim === (i === 1)); });
+  el('postNovo').classList.toggle('oculto', sim); el('postAgenda').classList.toggle('oculto', !sim); el('barraPost').classList.toggle('oculto', sim || ABA !== 'post');
+  window.scrollTo(0, 0);
+  if (sim) lerAgenda();
+}
+/** Também roda na abertura do app: post que não saiu aparece no menu, sem ninguém precisar procurar. */
+function lerAgenda() {
+  desenharAgenda();
+  pedir('listarPosts', [], function (a) {
+    POST.agenda = a;
+    var ruins = a.posts.filter(function (p) { return p.situacao === 'Falhou'; }).length, m = el('abaPost'), velho = m.querySelector('.ruim');
+    if (velho) velho.remove();
+    if (ruins) m.appendChild(criar('span', 'ruim', ruins === 1 ? 'Um post não saiu' : ruins + ' posts não saíram'));
+    el('postQuando').classList.toggle('oculto', !a.ligado); el('botaoAgendar').classList.toggle('oculto', !a.ligado);
+    if (a.ligado) sugerirQuando();
+    desenharAgenda();
+  }, function (e) { POST.erroAgenda = traduzir(e); desenharAgenda(); });
+}
+/** "hoje às 18:00", "sexta, 26/12, às 18:00" */
+function quandoTexto(q) {
+  var d = q.slice(0, 10), h = ' às ' + q.slice(11, 16), hoje = new Date(), am = new Date(hoje.getTime() + 86400000);
+  if (d === diaIso(hoje)) return 'hoje' + h;
+  if (d === diaIso(am)) return 'amanhã' + h;
+  return ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(d + 'T12:00').getDay()] + ', ' + dataBR(d).slice(0, 5) + ',' + h;
+}
+function desenharAgenda() {
+  var c = el('postAgenda'), a = POST.agenda;
+  if (!POST.vendoAgenda) return;
+  function cartao(titulo, posts) {
+    if (!posts.length) return;
+    var s = criar('section', 'p-cartao dia'), cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', titulo)); s.appendChild(cab);
+    posts.forEach(function (p) {
+      var b = criar('button', 'it post'), i = criar(p.capa ? 'img' : 'i'), nm = criar('span', 'nm', p.nome), ruim = p.situacao === 'Falhou';
+      b.type = 'button'; b.onclick = function () { abrirPostAgenda(p); };
+      if (p.capa) { i.src = p.capa; i.alt = ''; i.loading = 'lazy'; }
+      nm.appendChild(criar('small', ruim ? 'ruim' : '', ruim ? p.aviso : quandoTexto(p.quando))); b.appendChild(i); b.appendChild(nm);
+      b.appendChild(criar('span', 'quando' + (ruim ? ' ruim' : ''), ruim ? 'Não saiu' : p.situacao)); s.appendChild(b);
+    });
+    c.appendChild(s);
+  }
+  function de(re) { return a.posts.filter(function (p) { return re.test(p.situacao); }).sort(function (x, y) { return x.quando < y.quando ? -1 : 1; }); }
+  mantendoLugar(c, function () {
+    c.innerHTML = '';
+    if (!a) return c.appendChild(criar('p', 'p-cartao dia', POST.erroAgenda || 'Carregando…'));
+    if (!a.ligado) c.appendChild(criar('p', 'p-cartao dia', 'O Instagram ainda não está ligado ao app. Enquanto isso, use Salvar imagem e poste pelo celular.'));
+    else if (!a.relogio) c.appendChild(criar('p', 'p-cartao dia', 'O publicador está parado, e nenhum post sai enquanto isso. Confira no projeto do Google, em Acionadores, se existe um para publicarPosts a cada 5 minutos.'));
+    cartao('Não saíram', de(/^Falhou$/)); cartao('Próximos', de(/^(Agendado|Publicando)$/)); cartao('Anteriores', de(/^(Publicado|Cancelado)$/).reverse());
+    if (a.ligado && !a.posts.length) c.appendChild(criar('p', 'p-cartao dia', 'Nada agendado ainda. Em Novo post, escolha as fotos e cole a descrição da bike.'));
+  });
+}
+function abrirPostAgenda(p) {
+  var mexe = /^(Agendado|Falhou)$/.test(p.situacao), dia, hora, texto;
+  function manda(nome, dados, dito, b) {
+    b.disabled = true;
+    pedir(nome, dados, function () { fecharTudo(); aviso(dito); lerAgenda(); }, function (e) { b.disabled = false; aviso(traduzir(e)); lerAgenda(); });
+  }
+  function campo(corpo, tipo, id, rotulo, valor) {
+    var d = criar('div'), l = criar('label', '', rotulo), i = criar(tipo === 'textarea' ? tipo : 'input'); l.htmlFor = i.id = id; if (tipo !== 'textarea') i.type = tipo; else i.maxLength = 2200;
+    i.value = valor; d.appendChild(l); d.appendChild(i); corpo.appendChild(d); return i;
+  }
+  abrirFolha({ titulo: p.nome, alta: true, desenhar: function (corpo) {
+    if (p.capa) { var i = criar('img', 'capaAgenda'); i.src = p.capa; i.alt = 'Capa do post'; corpo.appendChild(i); }
+    if (p.aviso) corpo.appendChild(criar('p', 'p-frase', p.aviso));
+    if (!mexe) { corpo.appendChild(criar('p', 'p-frase', p.situacao + ', ' + quandoTexto(p.quando) + (p.fotos > 1 ? ', com ' + p.fotos + ' fotos' : ''))); corpo.appendChild(criar('p', 'textoPost', p.legenda)); return; }
+    var d = criar('div', 'dupla'); corpo.appendChild(d);
+    dia = campo(d, 'date', 'diaAgenda', 'Dia', p.quando.slice(0, 10)); hora = campo(d, 'time', 'horaAgenda', 'Hora', p.quando.slice(11, 16)); texto = campo(corpo, 'textarea', 'legendaAgenda', 'Descrição', p.legenda);
+  }, rodape: mexe || p.link ? function (r) {
+    var a = criar('div', 'acoes'), s, x; r.appendChild(a);
+    if (!mexe) { s = criar('a', 'primario', 'Abrir no Instagram'); s.href = p.link; s.target = '_blank'; s.rel = 'noopener'; a.appendChild(s); return; }
+    s = criar('button', 'primario', p.situacao === 'Falhou' ? 'Agendar de novo' : 'Salvar'); x = criar('button', 'secundario', 'Cancelar post'); s.type = x.type = 'button';
+    s.onclick = function () { manda('corrigirPost', [p.id, { quando: dia.value + 'T' + hora.value, legenda: texto.value }], 'Agendado para ' + quandoTexto(dia.value + 'T' + hora.value) + '.', s); };
+    x.onclick = function () { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Toque de novo para cancelar'; return; } manda('cancelarPost', [p.id], 'Post cancelado.', x); };
+    a.appendChild(s); a.appendChild(x);
+  } : null });
+}
+el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
+el('postSozinho').checked = guardado('postSozinho') !== 'nao';
 
 /** No celular abre o compartilhar, com o Instagram na lista. Onde o Google bloquear isso, a imagem abre para salvar com o dedo. */
 function salvarPost() {
-  if (!POST.foto) { aviso('Escolha a foto da bike primeiro.'); document.querySelector('.escolherFoto').focus(); return; }
+  if (!POST.foto) { aviso('Escolha as fotos da bike primeiro.'); document.querySelector('.escolherFoto').focus(); return; }
   var nome = (sem(campoPost('nome').value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post') + '.jpg';
   el('arte').toBlob(function (b) {
     var arq = new File([b], nome, { type: 'image/jpeg' }), dedo = matchMedia('(pointer: coarse)').matches;
@@ -3495,6 +3846,7 @@ function abrirApp() {
     retomarRascunho();
     irParaInicio();
     document.body.classList.remove('abrindo');
+    if (ABA !== 'post') lerAgenda();
   }, function (e) {
     clearTimeout(tempoDemora);
     naAbertura(false);
