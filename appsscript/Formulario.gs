@@ -355,7 +355,7 @@ function usuario_() {
 /** O que cada pessoa escolhe em Configurações, guardado na conta dela: um aparelho novo já abre do mesmo jeito. */
 var PREFERENCIAS = {
   tema:   ['sistema', 'claro', 'escuro'],
-  inicio: ['painel/geral', 'painel/financeiro', 'painel/estoque', 'painel/produtos', 'entrada', 'saida', 'estoque', 'chat']
+  inicio: ['inicio', 'post', 'post/agenda', 'painel/geral', 'painel/financeiro', 'painel/estoque', 'painel/produtos', 'entrada', 'saida', 'estoque', 'chat']
 };
 function salvarPreferencia(chave, valor) {
   if (!PREFERENCIAS.hasOwnProperty(chave) || PREFERENCIAS[chave].indexOf(valor) < 0) throw new Error('Preferência inválida.');

@@ -75,7 +75,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate: (d, z, f) => { const l = new Date(d.getTime() - 3 * 3600000), dia = l.getUTCFullYear() + '-' + p2(l.getUTCMonth() + 1) + '-' + p2(l.getUTCDate()); return /HH/.test(f) ? dia + 'T' + p2(l.getUTCHours()) + ':' + p2(l.getUTCMinutes()) : dia; } },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) },
   };
-  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
+  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, remarcarPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
   g.passar = min => { g.relogio += min * 60000; g.publicarPosts(); };
   g.post = i => { const [c, ...l] = g.abas.Posts; return Object.fromEntries(c.map((k, j) => [k, l[i || 0][j]])); };
   g.mudar = (col, v) => { const m = g.abas['Consignações']; m[1][m[0].indexOf(col)] = v; };
@@ -206,6 +206,30 @@ caso('duas redes: uma linha e uma pasta de fotos para cada, e as duas saem uma v
 });
 caso('curiosidade não olha estoque nem preço; anúncio no Facebook olha', () => {
   const g = curiosa(); g.agendarPost({ ...PEDIDO, onde: ['facebook'] }); g.mudar('Status', 'Vendido'); g.passar(60); g.passar(5); igual([g.saidos.length, g.face.length, linhas(g).map(p => p['Situação'])], [1, 1, ['Publicado', 'Publicado', 'Cancelado']]);
+});
+caso('arrastar no calendário: muda o dia nas duas redes de uma vez, e só o dia', () => {
+  const g = curiosa(), ids = ['curio-abc-123', 'curio-abc-123-fb'], antes = linhas(g); g.remarcarPost(ids, '2026-12-28T09:30'); const l = linhas(g);
+  igual(l.map(p => p.Quando), ['2026-12-28T09:30', '2026-12-28T09:30']); igual(l.map(p => ({ ...p, Quando: '', 'Mexido em': '' })), antes.map(p => ({ ...p, Quando: '', 'Mexido em': '' })));
+  g.passar(60); g.passar(5); igual([g.saidos.length, g.face.length], [0, 0]);
+});
+caso('arrastar: se uma das redes não pode mais mudar, nenhuma muda', () => {
+  const g = curiosa(), ids = ['curio-abc-123', 'curio-abc-123-fb']; g.cancelarPost(ids[1]); falha(() => g.remarcarPost(ids, '2026-12-28T09:30'), 'já está como cancelado'); igual(linhas(g).map(p => p.Quando), ['2026-12-24T19:00', '2026-12-24T19:00']);
+  falha(() => g.remarcarPost([ids[0], 'sumiu-123'], '2026-12-28T09:30'), 'não está mais'); igual(linhas(g)[0].Quando, '2026-12-24T19:00'); falha(() => carregar({ props: DUAS }).remarcarPost(['x'], '2026-12-28T09:30'), 'não está mais');
+});
+caso('arrastar: dia passado, longe demais, lista estranha ou conta sem acesso são recusados', () => {
+  const g = curiosa(), id = ['curio-abc-123']; falha(() => g.remarcarPost(id, '2026-12-01T09:30'), 'já passou'); falha(() => g.remarcarPost(id, '2027-12-01T09:30'), '90 dias'); falha(() => g.remarcarPost(id, 'amanhã'), 'dia e a hora');
+  [[], 'curio-abc-123', null, ['a', 'b', 'c']].forEach(x => falha(() => g.remarcarPost(x, '2026-12-28T09:30'), 'Escolha o post')); igual(linhas(g)[0].Quando, '2026-12-24T19:00'); falha(() => carregar({ acesso: false }).remarcarPost(id, '2026-12-28T09:30'), 'não tem acesso');
+});
+caso('arrastar não confirma o preço: se a planilha mudou, o post para do mesmo jeito', () => {
+  const g = agendado(); g.mudar('Valor (R$)', 26000); g.remarcarPost(['post-abc-123'], '2026-12-24T19:30'); g.passar(100); igual([g.saidos.length, g.post()['Situação']], [0, 'Falhou']); falha(() => g.remarcarPost(['post-abc-123'], '2026-12-28T09:30'), 'já está como falhou');
+});
+caso('arrastar um post que pode ter saído é recusado, e ele não sai duas vezes', () => {
+  const g = curiosa({ pedido: { onde: ['facebook'] } }), id = ['curio-abc-123-fb']; g.perderFace = true; g.passar(60); igual(linhas(g)[0]['Situação'], 'Publicando');
+  falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'saindo agora'); g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Publicado']); falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'já está como publicado');
+});
+caso('lista do calendário: até 200 posts, tudo o que está agendado, e a descrição só nos recentes', () => {
+  const g = agendado(), cab = g.abas.Posts[0], velha = g.abas.Posts[1]; for (let i = 0; i < 230; i++) { const l = velha.slice(); l[cab.indexOf('ID')] = 'velho-' + i; l[cab.indexOf('Situação')] = 'Publicado'; g.abas.Posts.push(l); }
+  const ps = g.listarPosts().posts; igual([ps.length, ps.filter(p => p.legenda).length, ps[200].id, !!ps[200].legenda], [201, 41, 'post-abc-123', true]);
 });
 caso('Facebook recusou: o Instagram sai igual, e o aviso diz o que fazer sem mostrar o token', () => {
   const g = curiosa({ fb: (m, c) => m === 'post' ? erro(190, 'expired') : null }); g.passar(60); g.passar(5); const l = linhas(g);

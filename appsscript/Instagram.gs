@@ -101,17 +101,23 @@ function acharPost_(id) {
  * ordenado a aba. `so`: as situações em que a mudança ainda vale, conferidas com a
  * planilha travada, porque o acionador pode pegar o post no mesmo segundo.
  */
-function mudarPost_(id, novo, so) {
+function mudarPost_(id, novo, so) { return mudarPosts_([id], novo, so)[0]; }
+/** Vários de uma vez: confere todos antes de gravar o primeiro, então ou mudam juntos ou não muda nenhum. */
+function mudarPosts_(ids, novo, so) {
   var trava = travar_();
   try {
-    var p = acharPost_(id), aba = abaPosts_(), cols = colunas_(aba);
-    if (!p) throw new Error('Esse post não está mais na aba Posts.');
-    if (so && so.indexOf(p['Situação']) < 0) {
-      throw new Error(p['Situação'] === 'Publicando' ? 'O post está saindo agora. Espere um pouco e confira.' : 'Esse post já está como ' + p['Situação'].toLowerCase() + '.');
-    }
+    var todos = postsDaAba_(), aba = abaPosts_(), cols = todos.length ? colunas_(aba) : {};
+    var ps = ids.map(function (id) {
+      var p = todos.filter(function (x) { return x.ID === String(id); })[0];
+      if (!p) throw new Error('Esse post não está mais na aba Posts.');
+      if (so && so.indexOf(p['Situação']) < 0) {
+        throw new Error(p['Situação'] === 'Publicando' ? 'O post está saindo agora. Espere um pouco e confira.' : 'Esse post já está como ' + p['Situação'].toLowerCase() + '.');
+      }
+      return p;
+    });
     novo['Mexido em'] = agora_();
-    for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c]));
-    return p;
+    ps.forEach(function (p) { for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c])); });
+    return ps;
   } finally {
     soltar_(trava);
   }
@@ -126,8 +132,9 @@ function listarPosts() {
     ligado: !!props.getProperty('INSTAGRAM_TOKEN'),
     redes: Object.keys(REDES).map(function (r) { return { id: r, nome: REDES[r].nome, ligado: ligada_(r) }; }),
     relogio: Date.now() - visto < 30 * 60000,
-    posts: postsDaAba_().reverse().slice(0, 40).map(function (p) {
-      return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: p.Legenda, situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
+    // o calendário volta meses; a descrição, que é o que pesa, só vai nos recentes e no que ainda pode mudar
+    posts: postsDaAba_().reverse().filter(function (p, i) { return i < 200 || MEXIVEL.indexOf(p['Situação']) >= 0; }).map(function (p, i) {
+      return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: i < 40 || MEXIVEL.indexOf(p['Situação']) >= 0 ? p.Legenda : '', situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
                rede: redeDe_(p), curiosidade: p.Tipo === CURIOSIDADE,
                aviso: p.Aviso, link: /^https:\/\//.test(p.Link) ? p.Link : '',
                capa: p['Situação'] === 'Cancelado' ? '' : base + '/storage/v1/object/public/posts/' + p.ID + '/1.jpg' };
@@ -241,6 +248,19 @@ function corrigirPost(id, f) {
   }
   var item = p && itemDoPost_(p['ID_Consignação']);
   mudarPost_(id, { 'Quando': quando, 'Legenda': legenda, 'Valor': String(item ? item.valor : ''), 'Situação': 'Agendado', 'Contêiner': '', 'Tentativas': 0, 'Aviso': '' }, MEXIVEL);
+  return true;
+}
+/**
+ * O arrastar do calendário: muda só o dia e a hora, nas redes todas do post. O preço visto
+ * ao agendar fica como estava, porque quem arrasta não está conferindo preço: se ele mudou
+ * na planilha, o post ainda para e espera alguém olhar. Só vale para o que está agendado:
+ * o que pode já ter saído ("Publicando") fica onde está.
+ */
+function remarcarPost(ids, quando) {
+  exigirAcesso_();
+  quando = conferirQuando_(quando);
+  if (!Array.isArray(ids) || !ids.length || ids.length > Object.keys(REDES).length) throw new Error('Escolha o post que vai mudar de dia.');
+  mudarPosts_(ids, { 'Quando': quando }, ['Agendado']);
   return true;
 }
 function cancelarPost(id) {
