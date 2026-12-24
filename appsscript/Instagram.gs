@@ -337,6 +337,9 @@ function publicarPosts() {
   exigirAcesso_();
   var props = PropertiesService.getScriptProperties();
   props.setProperty('POSTS_RELOGIO', String(Date.now()));
+  if (typeof cuidarAnuncios_ === 'function') {   // os anúncios pegam carona no mesmo acionador
+    try { cuidarAnuncios_(); } catch (e) { console.warn('Anúncios: ' + e.message); }
+  }
   if (!props.getProperty('INSTAGRAM_TOKEN')) return;
   renovarToken_();
   var fim = Date.now() + 150000, p;            // o Apps Script corta em 6 minutos, e um post pode levar 3

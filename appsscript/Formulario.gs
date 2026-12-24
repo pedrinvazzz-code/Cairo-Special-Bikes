@@ -45,7 +45,9 @@ var TIPO_COMP = 'Componente/Acessório';
  *
  * Na instalação de 22/09 o arquivo ficou como "Formulário_visual".
  */
-function doGet() {
+function doGet(e) {
+  // de volta do Mercado Livre, com o código que liga a conta da loja (Canais.gs)
+  if (e && e.parameter && e.parameter.code && typeof receberMercadoLivre_ === 'function') return receberMercadoLivre_(e.parameter);
   var candidatos = ['Formulário_visual', 'Formulario_visual',
                     'Formulario', 'Formulário', 'formulario', 'Form'];
   var pagina = null, erros = [];

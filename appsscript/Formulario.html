@@ -719,6 +719,15 @@ if (window.matchMedia) {
   #barraPost .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 1px var(--contorno); }
   #postLegenda, #legendaAgenda { height: 230px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input { flex: none; width: 22px; height: 22px; padding: 0; appearance: auto; accent-color: var(--tinta); } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
   .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: 4px; } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; font-size: 13px; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: 4px; } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .it.lugar { grid-template-columns: 8px minmax(0, 1fr) auto; column-gap: 12px; padding: 13px 0; } .sinal { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--prata); }
+  .sinal.sim { background: var(--ok); box-shadow: none; } .sinal.ruim { background: var(--vermelho); box-shadow: none; } .it.lugar .vl small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--grafite); } .it .ruim, .it.lugar .vl .ruim { color: var(--vermelho-tx); }
+  .precoLugar { display: block; margin: 4px 0 10px; font-size: 36px; font-weight: 500; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .alerta { margin: 0 0 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: var(--vermelho-tx); background: var(--rosado); border-radius: 4px; } .alerta.calmo { color: var(--tinta); background: var(--campo); }
+  .copia { margin-top: 18px; } .copia > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .copia h4 { margin: 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
+  .copia button { min-height: 44px; padding: 0 4px 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .copia p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .copia .longo { max-height: 210px; overflow: auto; padding: 12px 14px; background: var(--campo); border-radius: 4px; }
+  .tiraFotos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; } .tiraFotos img { flex: none; width: 84px; height: 84px; object-fit: cover; background: var(--campo); border-radius: 4px; }
+  .folha .segmento { margin: 0 0 16px; }
   #telaPost .cartao > .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; }
   main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
   .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0 2px; font-size: 14px; color: var(--grafite); } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
@@ -768,7 +777,7 @@ if (window.matchMedia) {
   <button type="button" class="grupo" data-ir="entrada" id="abaEntrada">Registrar entrada</button>
   <button type="button" data-ir="saida" id="abaSaida">Fechar item</button>
   <button type="button" data-ir="estoque" id="abaEstoque">Itens na loja</button>
-  <button type="button" data-ir="post" id="abaPost">Post do Instagram</button>
+  <button type="button" data-ir="post" id="abaPost">Anunciar</button>
   <button type="button" class="grupo" data-ir="chat" id="abaChat">Perguntar</button>
   <button type="button" data-ir="historico" id="abaHistorico">Histórico</button>
   <div class="menuPe">
@@ -992,8 +1001,8 @@ if (window.matchMedia) {
 
   <!-- ================================================= post do Instagram -->
   <div id="telaPost" class="oculto">
-    <div class="p-topo"><h1>Post do Instagram</h1></div>
-    <div class="segmento" id="postVista" role="group" aria-label="Post do Instagram"><button type="button" aria-pressed="true" onclick="verAgenda(false)">Novo post</button><button type="button" id="botaoAgenda" aria-pressed="false" onclick="verAgenda(true)">Agenda</button></div>
+    <div class="p-topo"><h1>Anunciar</h1></div>
+    <div class="segmento" id="postVista" role="group" aria-label="Anunciar"><button type="button" data-v="novo" aria-pressed="true" onclick="verVista('novo')">Novo</button><button type="button" id="botaoAnuncios" data-v="anuncios" aria-pressed="false" onclick="verVista('anuncios')">Anúncios</button><button type="button" id="botaoAgenda" data-v="agenda" aria-pressed="false" onclick="verVista('agenda')">Agenda</button></div>
     <div id="postNovo">
       <div class="quadroArte">
         <canvas id="arte" width="1080" height="1080" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
@@ -1009,7 +1018,7 @@ if (window.matchMedia) {
       <div class="secao">
         <div class="titulo"><h2>Descrição</h2></div>
         <div class="cartao">
-          <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
+          <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post e o texto de cada anúncio, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
           <p class="dica" id="dicaLegenda" role="status"></p>
           <button type="button" class="bt oculto" id="lerDescricao" onclick="lerFoto()">Preencher a arte com este texto</button>
         </div>
@@ -1041,6 +1050,7 @@ if (window.matchMedia) {
         <div class="cartao camposPost" id="camposPost"></div>
       </div>
     </div>
+    <div id="postAnuncios" class="oculto" aria-live="polite"></div>
     <div id="postAgenda" class="oculto" aria-live="polite"></div>
   </div>
 
@@ -1079,9 +1089,11 @@ if (window.matchMedia) {
       <div class="ajuste"><div>Planilha<small id="cfgPlanilha"></small></div><a class="bt" id="cfgLink" target="_blank" rel="noopener" aria-label="Abrir planilha">Abrir</a></div>
       <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
     </section>
+    <section class="p-cartao cfg oculto" id="cfgTaxas"><h2>Taxas de cada lugar</h2><p class="p-frase">O app aumenta o preço o suficiente para a loja receber o valor da planilha depois do desconto.</p><div id="cfgTaxasLista"></div></section>
+    <section class="p-cartao cfg oculto" id="cfgContas"><h2>Contas ligadas</h2><div id="cfgContasLista"></div></section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 4.0<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 4.1<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -1095,6 +1107,7 @@ if (window.matchMedia) {
     <h1 id="tituloOk" tabindex="-1">Registrado</h1>
     <p class="resumo" id="resumoOk"></p>
     <p id="textoOk"></p>
+    <p class="alerta oculto" id="tirarOk" role="status"></p>
     <button type="button" class="desfazer oculto" id="botaoDesfazer" onclick="desfazer()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
       Desfazer
@@ -1333,7 +1346,7 @@ function trocar(qual) {
   document.body.classList.toggle('painel', qual === 'painel');
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', qual !== 'chat');
-  el('barraPost').classList.toggle('oculto', qual !== 'post' || POST.vendoAgenda);
+  el('barraPost').classList.toggle('oculto', qual !== 'post' || POST.vista !== 'novo');
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
   if (qual === 'painel') desenharPainel(true);
@@ -1928,8 +1941,10 @@ function abrirDetalhe(id) {
         };
         acoes.appendChild(fechar);
         if (r.tipo === 'Bicicleta') {
-          var post = criar('button', 'secundario', 'Fazer post do Instagram'); post.type = 'button';
-          post.onclick = function () { fecharTudo(); ir('post'); el('postBike').value = r.id; atualizarRotulo('postBike'); escolherBikePost(); };
+          var post = criar('button', 'secundario', kitDe(r.id) ? 'Ver anúncios' : 'Anunciar'); post.type = 'button';
+          post.onclick = function () {
+            if (kitDe(r.id)) { fecharTudo(); ir('post'); verVista('anuncios'); abrirAnuncio(r.id); return; }
+            verVista('novo'); fecharTudo(); ir('post'); el('postBike').value = r.id; atualizarRotulo('postBike'); escolherBikePost(); };
           acoes.appendChild(post);
         }
       }
@@ -2141,6 +2156,7 @@ function mostrarConfig() {
   el('cfgPlanilha').textContent = u.planilha || '';
   el('cfgLink').classList.toggle('oculto', !u.link);
   if (u.link) el('cfgLink').href = u.link;
+  if (temCanais()) lerTaxas();
 }
 
 // ============================================================ histórico
@@ -2556,7 +2572,7 @@ function retomarRascunho() {
 function sucesso(msg, resumo) {
   el(TELA[ABA]).classList.add('oculto');
   el('barra').classList.add('oculto');
-  el('textoOk').textContent = msg;
+  el('textoOk').textContent = msg; el('tirarOk').classList.add('oculto');
   el('resumoOk').textContent = resumo || '';
   el('tituloOk').textContent = ABA === 'entrada' ? 'Entrada registrada'
                              : STATUS === 'Vendido' ? 'Venda registrada' : 'Retirada registrada';
@@ -2670,6 +2686,8 @@ function enviarSaida() {
   if (pv) { erro('avisoSaida', pv, 'valorSaida'); return; }
   var entrou = antes && antes.entrada, pd = problemaData(el('dataSaida').value, entrou || '2020-01-01', entrou ? 'O item entrou em ' + dataBR(entrou) + ': a saída não pode ser antes.' : 'A data precisa ser de 2020 em diante.');
   if (pd) { erro('avisoSaida', pd, 'dataSaida'); return; }
+  var cheio = status === 'Vendido' && precoDeAnuncio(antes, lerValor(el('valorSaida').value));
+  if (cheio && AVISADO !== cheio) { AVISADO = cheio; erro('avisoSaida', cheio, 'valorSaida'); return; }
   limparErro();
 
   var valor = el('valorSaida').value.trim() ? String(lerValor(el('valorSaida').value)) : '';
@@ -2682,6 +2700,7 @@ function enviarSaida() {
       sucesso(msg, resumo);
       CHAVE.saida = novaChave();
       recarregarOpcoes();   // o item sai da lista de estoque na hora
+      if (antes) tirarDosLugares(antes.id);
     })
     .withFailureHandler(function (e) { falhouGravar('saida', 'avisoSaida', e); })
     .registrarSaida({
@@ -3294,7 +3313,7 @@ function desenharArte(c, h, d, f, p, logo) {
 }
 
 /** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
-var POST = { fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', agenda: null, vendoAgenda: false };
+var POST = { vista: 'novo', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', agenda: null, vendoAgenda: false };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3599,8 +3618,10 @@ function colarDescricao(ev) {
 }
 var PRECOS = /R\$\s*\d(?:[\d.,]*\d)?/gi;
 /** Os preços da descrição vão para os campos. Sem nenhum, fica o da planilha. */
+/** "12x de R$ 5.120" é parcela, não é o preço nem o "De:" de uma promoção. */
+function semParcela(t) { return t.replace(/\d{1,2}\s*x\s*(?:de\s*)?R\$\s*\d[\d.,]*/gi, ''); }
 function precosDoTexto() {
-  var t = el('postLegenda').value, n = function (m) { return m ? lerValor(m[1]) : NaN; }, r = '\\s*:?\\s*R\\$\\s*(\\d(?:[\\d.,]*\\d)?)';
+  var t = semParcela(el('postLegenda').value), n = function (m) { return m ? lerValor(m[1]) : NaN; }, r = '\\s*:?\\s*R\\$\\s*(\\d(?:[\\d.,]*\\d)?)';
   var de = n(new RegExp('(?:^|\\s)de' + r, 'i').exec(t)), todos = (t.match(PRECOS) || []).map(function (v) { return lerValor(v); }), p = n(new RegExp('(?:^|\\s)(?:por|preço|valor)' + r, 'i').exec(t)) || todos.filter(function (v) { return v !== de; })[0];
   if (p >= VALOR_MIN) el('postPreco').value = brl(p);
   el('postDe').value = de >= VALOR_MIN ? brl(de) : '';
@@ -3623,7 +3644,7 @@ function conferirPreco() {
 }
 /** Devolve o problema da descrição, ou ''. */
 function conferirLegenda() {
-  var t = el('postLegenda').value, vs = t.match(PRECOS) || [], x = '';
+  var t = semParcela(el('postLegenda').value), vs = t.match(PRECOS) || [], x = '';
   vs.forEach(function (v) { if (POST.precos.indexOf(lerValor(v)) < 0) x = 'A descrição fala em ' + v + ', que não é o preço do post.'; });
   if (t && !vs.length) x = 'A descrição está sem o preço.';
   if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Não achei essa bike no site pelo nome e pelo preço, então foi sem o link do parcelamento.';
@@ -3653,6 +3674,7 @@ function faltaPost() {
   if (!(lerValor(el('postPreco').value) >= VALOR_MIN)) return ['Falta o preço no post.', el('postPreco')];
   if (!el('postLegenda').value.trim()) return ['Falta a descrição.', el('postLegenda')];
   if (faltam().length) return ['Falta ' + nomesPost(faltam()) + '. Digite, ou escreva N/A se a bike não tem.', campoPost(faltam()[0])];
+  if (!noInstagram()) return;
   if (quando.length !== 16) return ['Escolha o dia e a hora.', el('postDia')];
   if (new Date(quando) < Date.now() - 300000) return ['Essa hora já passou. Escolha outra.', el('postHora')];
 }
@@ -3685,23 +3707,338 @@ function montarFotos() {
   });
   return fila.then(function () { return saem.map(function (u) { return u.split(',')[1]; }); });
 }
+function noInstagram() { return !!(POST.agenda && POST.agenda.ligado); }
+function rotuloAgendar() {
+  var b = el('botaoAgendar');
+  b.classList.toggle('oculto', !noInstagram() && !temCanais());
+  if (!POST.indo) b.textContent = noInstagram() ? 'Agendar' : 'Anunciar';
+}
+/** Agenda o post no Instagram, se estiver ligado, e guarda fotos e texto para os outros lugares. */
 function agendar() {
-  var f = faltaPost(), b = el('botaoAgendar'), d;
+  var f = faltaPost(), b = el('botaoAgendar'), insta = noInstagram(), d, dito = '';
   if (POST.indo) return;
   if (f) { aviso(f[0]); if (f[1]) f[1].focus(); return; }
-  function fim() { POST.indo = false; b.disabled = false; b.textContent = 'Agendar'; el('postNovo').inert = false; }
-  function falha(e) { fim(); estadoPost(traduzir(e)); aviso(traduzir(e)); }
-  POST.indo = true; b.disabled = true; b.textContent = 'Agendando…'; el('postNovo').inert = true; estadoPost('Mandando as fotos', true);
+  function fim() { POST.indo = false; b.disabled = false; rotuloAgendar(); el('postNovo').inert = false; }
+  function falha(e) { var t = (dito ? dito + ' Falta guardar para os outros lugares: ' : '') + traduzir(e); fim(); estadoPost(t); aviso(t); }
+  POST.indo = true; b.disabled = true; b.textContent = insta ? 'Agendando…' : 'Guardando…'; el('postNovo').inert = true; estadoPost('Mandando as fotos', true);
   POST.chave = POST.chave || 'post-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   d = { chave: POST.chave, id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, quando: el('postDia').value + 'T' + el('postHora').value };
+  function pronto() {
+    var id = d.id; fim(); limparPost(); verVista(temCanais() ? 'anuncios' : 'agenda');
+    if (dito) aviso(dito);
+    // a agenda é relida antes, para o post novo aparecer junto dos outros lugares
+    if (temCanais()) lerAgenda(function () { if (ABA === 'post' && POST.vista === 'anuncios' && !FOLHA) abrirAnuncio(id); });
+  }
+  function guardarTudo(arte) {
+    if (!temCanais()) return pronto();
+    b.textContent = 'Guardando…';
+    fotosLimpas().then(function (limpas) {
+      pedir('salvarKit', [{ chave: d.chave, id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: d.legenda, preco: lerValor(el('postPreco').value), fotos: limpas, arte: arte }],
+            function (r) { ANUN.dados = r; pronto(); }, falha);
+    }).catch(falha);
+  }
   montarFotos().then(function (fotos) {
     d.fotos = fotos;
+    if (!insta) return guardarTudo(fotos[0]);
     pedir('agendarPost', [d], function (r) {
-      fim(); limparPost(); verAgenda(true);
-      aviso(r.repetido ? 'Esse post já estava na agenda. Confira se está como você quer.' : 'Agendado para ' + quandoTexto(d.quando) + '.');
+      dito = r.repetido ? 'Esse post já estava na agenda. Confira se está como você quer.' : 'Agendado para ' + quandoTexto(d.quando) + '.';
+      guardarTudo(fotos[0]);
     }, falha);
   }).catch(falha);
 }
+/** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. */
+function fotosLimpas() {
+  var saem = [], ordem = POST.fotos.slice(), fila = Promise.resolve();
+  if (POST.capa) ordem.unshift(ordem.splice(POST.capa, 1)[0]);
+  ordem.forEach(function (f) {
+    fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
+      var c = criar('canvas'), k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), x = c.getContext('2d');
+      c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+      x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
+      saem.push(c.toDataURL('image/jpeg', .86).split(',')[1]);
+    });
+  });
+  return fila.then(function () { return saem; });
+}
+// ------------------------------------------------------------- anúncios
+//
+// O servidor faz toda a conta (Canais.gs). Aqui só se mostra o que ele devolveu, e
+// o preço mostrado volta junto com cada pedido: se não for mais o certo, ele recusa.
+
+var ANUN = { dados: null, erro: '' }, AVISADO = '';
+var ONDE = { mercadolivre: 'https://www.mercadolivre.com.br/', semexe: 'https://www.semexe.com/quero-vender/', olx: 'https://www.olx.com.br/', marketplace: 'https://www.facebook.com/marketplace/create/item' };
+
+function temCanais() { return typeof google.script.run.listarAnuncios === 'function'; }
+function dinheiro(n) { return 'R$\u00a0' + brl(n); }
+function kitDe(id) { return ((ANUN.dados && ANUN.dados.kits) || []).filter(function (k) { return k.id === String(id); })[0]; }
+function lugarDe(k, canal) { return k && k.canais.filter(function (c) { return c.canal === canal; })[0]; }
+function estaNoAr(c) { return /^(No ar|Rascunho|Criando)$/.test(c.situacao); }
+
+function lerAnuncios(depois) {
+  if (!temCanais()) { ANUN.erro = 'Falta colar o arquivo Canais.gs no projeto do Google.'; desenharAnuncios(); return; }
+  pedir('listarAnuncios', [], function (d) { ANUN.dados = d; ANUN.erro = ''; desenharAnuncios(); avisarNoMenu(); if (depois) depois(); },
+        function (e) { ANUN.erro = traduzir(e); desenharAnuncios(); if (depois) depois(); });
+}
+
+/** O que precisa de alguém neste lugar, em uma frase, ou ''. */
+function problemaDe(c) {
+  if (c.tirar) return 'A bike já foi fechada: tire o anúncio.';
+  if (c.situacao === 'Falhou' || /^(VENDEU|PREÇO)/.test(c.aviso)) return c.aviso.replace(/^PREÇO: /, '').replace(/^./, function (l) { return l.toUpperCase(); });
+  if (c.problema === 'baixo') return 'No preço anunciado, a loja recebe menos que o valor da planilha.';
+  if (c.problema === 'mudou') return 'O preço da planilha mudou.';
+  if (c.problema) return 'Não deu para ler o preço anunciado na planilha.';
+  return estaNoAr(c) ? c.aviso : '';
+}
+function avisarNoMenu() {
+  var m = el('abaPost'), velho = m.querySelector('.ruim'), posts = POST.agenda ? POST.agenda.posts.filter(function (p) { return p.situacao === 'Falhou'; }).length : 0, n = 0;
+  ((ANUN.dados && ANUN.dados.kits) || []).forEach(function (k) { k.canais.forEach(function (c) { if (problemaDe(c)) n++; }); });
+  if (velho) velho.remove();
+  if (posts || n) m.appendChild(criar('span', 'ruim', [posts ? (posts === 1 ? 'Um post não saiu' : posts + ' posts não saíram') : '', n ? (n === 1 ? 'Um anúncio pede atenção' : n + ' anúncios pedem atenção') : ''].filter(Boolean).join('. ')));
+}
+
+function desenharAnuncios() {
+  var c = el('postAnuncios'), d = ANUN.dados;
+  if (POST.vista !== 'anuncios') return;
+  function grupo(titulo, kits) {
+    if (!kits.length) return;
+    var s = criar('section', 'p-cartao dia'), cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', titulo)); s.appendChild(cab);
+    kits.forEach(function (k) {
+      var b = criar('button', 'it post'), i = criar(k.capa ? 'img' : 'i'), nm = criar('span', 'nm', k.nome), ruins = k.canais.filter(problemaDe), no = k.canais.filter(estaNoAr).length;
+      b.type = 'button'; b.onclick = function () { abrirAnuncio(k.id); };
+      if (k.capa) { i.src = k.capa; i.alt = ''; i.loading = 'lazy'; }
+      nm.appendChild(criar('small', ruins.length ? 'ruim' : '', ruins.length ? ruins[0].nome + ': ' + problemaDe(ruins[0]) : dinheiro(k.valor)));
+      b.appendChild(i); b.appendChild(nm); b.appendChild(criar('span', 'quando', no ? 'Em ' + no + ' de ' + k.canais.length : 'Nenhum')); s.appendChild(b);
+    });
+    c.appendChild(s);
+  }
+  mantendoLugar(c, function () {
+    c.innerHTML = '';
+    if (!d) return c.appendChild(criar('p', 'p-cartao dia', ANUN.erro || 'Carregando…'));
+    var ruins = d.kits.filter(function (k) { return k.canais.some(problemaDe); });
+    grupo('Precisam de você', ruins); grupo('Na loja', d.kits.filter(function (k) { return ruins.indexOf(k) < 0; }));
+    if (!d.kits.length) c.appendChild(criar('p', 'p-cartao dia', 'Nenhuma bike por aqui ainda. Em Novo, escolha as fotos e cole a descrição: o app prepara o anúncio de cada lugar.'));
+  });
+}
+
+/** Uma bike, todos os lugares, com o preço de cada um. */
+function abrirAnuncio(id) {
+  var k = kitDe(id);
+  if (!k) { lerAnuncios(function () { if (kitDe(id)) abrirAnuncio(id); }); return; }
+  abrirFolha({ titulo: k.nome, alta: true, desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', k.status === 'Em estoque' ? 'Na planilha, ' + dinheiro(k.valor) + '. Toque em um lugar para anunciar.' : 'Bike fechada na planilha. Tire os anúncios que sobraram.'));
+    var post = POST.agenda && POST.agenda.posts.filter(function (p) { return p.bike === k.id && p.situacao !== 'Cancelado'; }).sort(function (a, b) { return a.quando < b.quando ? 1 : -1; })[0];
+    if (post) linhaLugar(corpo, 'Instagram', quandoTexto(post.quando), '', post.situacao, post.situacao === 'Publicado' ? 'sim' : post.situacao === 'Falhou' ? 'ruim' : '', function () { abrirPostAgenda(post); });
+    k.canais.forEach(function (c) {
+      var ruim = problemaDe(c), baixo = ruim || c.falta || (c.taxa ? 'Taxa de ' + String(c.taxa).replace('.', ',') + '%, a loja recebe ' + dinheiro(c.recebe) : 'Sem taxa');
+      linhaLugar(corpo, c.nome, baixo, c.preco ? dinheiro(c.preco) : '', c.situacao || 'Não anunciado', ruim || c.falta ? 'ruim' : c.situacao === 'No ar' ? 'sim' : '', function () { abrirLugar(id, c.canal); });
+    });
+  } });
+}
+function linhaLugar(corpo, nome, baixo, preco, situacao, sinal, abre) {
+  var b = criar('button', 'it lugar'), nm = criar('span', 'nm', nome), v = criar('span', 'vl', preco);
+  b.type = 'button'; b.onclick = abre; nm.appendChild(criar('small', sinal === 'ruim' ? 'ruim' : '', baixo)); v.appendChild(criar('small', '', situacao));
+  b.appendChild(criar('span', 'sinal ' + sinal)); b.appendChild(nm); b.appendChild(v); corpo.appendChild(b);
+}
+
+/** O preço grande e de onde ele vem. */
+function mostrarPreco(corpo, c, base) {
+  var d = criar('div', 'detalhe');
+  function linha(k, v) { var l = criar('div', 'linha'); l.appendChild(criar('span', '', k)); l.appendChild(criar('b', '', v)); d.appendChild(l); }
+  corpo.appendChild(criar('b', 'precoLugar', dinheiro(c.preco)));
+  if (!c.cobra) { corpo.appendChild(criar('p', 'p-frase', 'O mesmo preço da planilha.')); return; }
+  linha('Valor na planilha', dinheiro(base)); linha('Desconto' + (c.taxa ? ' de ' + String(c.taxa).replace('.', ',') + '%' : '') + (c.fixo ? (c.taxa ? ' mais ' : ' de ') + dinheiro(c.fixo) : ''), dinheiro(c.cobra)); linha('A loja recebe', dinheiro(c.recebe));
+  corpo.appendChild(d);
+}
+function acoesDe(r, xs) {
+  var a = criar('div', 'acoes');
+  xs.forEach(function (x, i) { var b = criar(typeof x[1] === 'string' ? 'a' : 'button', i ? 'secundario' : 'primario', x[0]); if (typeof x[1] === 'string') { b.href = x[1]; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = function () { x[1](b); }; } a.appendChild(b); });
+  r.appendChild(a);
+}
+/** Um pedido ao servidor a partir de uma folha: trava o botão, e volta para a bike com o resultado. */
+function mandarLugar(b, indo, nome, dados, id, canal, dito, outro) {
+  var era = b.textContent;
+  [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo;
+  pedir(nome, dados, function (r) {
+    if (outro && outro(r)) return;
+    ANUN.dados = r; fecharTudo(); desenharAnuncios(); avisarNoMenu(); if (kitDe(id)) abrirAnuncio(id); aviso(dito);
+  }, function (e) {
+    var t = traduzir(e); b.textContent = era;
+    lerAnuncios(function () { fecharTudo(); if (kitDe(id)) { abrirAnuncio(id); abrirLugar(id, canal, t); } else aviso(t); });
+  });
+}
+function duasVezes(b, texto, faz) { if (b.dataset.sim) return faz(b); b.dataset.sim = 1; b.textContent = texto; }
+
+/** Um lugar: a conta, o que falta e os botões que fazem sentido agora. */
+function abrirLugar(id, canal, erroDito) {
+  var k = kitDe(id), c = lugarDe(k, canal), lig = ANUN.dados.ligados, ruim = problemaDe(c), xs = [], campo, f = { id: id, canal: canal, preco: c.preco }, corpoKit = false;
+  var tirar = ['Tirar do ar', function (b) { duasVezes(b, 'Toque de novo para tirar', function () { mandarLugar(b, 'Tirando…', 'tirarDoAr', [id, canal], id, canal, 'Fora do ar em ' + c.nome + '.'); }); }];
+  function acertar(b) { mandarLugar(b, 'Mudando…', 'acertarPreco', [f], id, canal, 'Preço mudado para ' + dinheiro(c.preco) + '.'); }
+  if (c.cuidado) {
+    if (c.link) xs.push(['Abrir o anúncio', c.link]);
+    if (estaNoAr(c)) {
+      if (c.problema && c.preco) xs.unshift(['Mudar para ' + dinheiro(c.preco), acertar]);
+      if (c.situacao === 'Rascunho' && c.preco) xs.unshift(['Pôr no ar', function (b) { mandarLugar(b, 'Publicando…', 'porNoAr', [f], id, canal, 'No ar em ' + c.nome + '.'); }]);
+      if (c.situacao !== 'Rascunho') xs.push(tirar);
+    } else if (c.situacao === 'Fora do ar' && c.preco) xs.unshift(['Pôr no ar de novo', function (b) { mandarLugar(b, 'Publicando…', 'porNoAr', [f], id, canal, 'No ar em ' + c.nome + '.'); }]);
+    else if (c.preco) xs.unshift(['Tentar de novo', function (b) { cotar(b); }]);
+  } else if (estaNoAr(c) && c.situacao !== 'Criando') {
+    if (c.link) xs.push(['Abrir o anúncio', c.link]);
+    if (c.problema && c.preco) xs.unshift(['Já mudei para ' + dinheiro(c.preco), acertar]);
+    xs.push([c.tirar ? 'Já tirei do ar' : 'Tirei do ar', function (b) { mandarLugar(b, 'Anotando…', 'marcarAnuncio', [{ id: id, canal: canal, noAr: false }], id, canal, 'Anotado: fora do ar em ' + c.nome + '.'); }]);
+  } else if (canal === 'mercadolivre' && lig.mercadolivre) xs.push(['Ver tarifa e publicar', function (b) { cotar(b); }]);
+  else if (canal === 'site' && lig.site) xs.push(['Criar rascunho no site', function (b) { criarSite(b, false); }]);
+  else if (c.preco) {
+    corpoKit = true;
+    xs.push(['Já anunciei', function (b) { mandarLugar(b, 'Anotando…', 'marcarAnuncio', [{ id: id, canal: canal, noAr: true, preco: c.preco, link: campo ? campo.value.trim() : '' }], id, canal, 'Anotado: no ar em ' + c.nome + '.'); }]);
+    if (ONDE[canal]) xs.push(['Abrir ' + (canal === 'marketplace' ? 'o Marketplace' : c.nome), ONDE[canal]]);
+  }
+  if (c.falta && /Cadastre a taxa|^Taxa de/.test(c.falta)) xs = [['Cadastrar a taxa', function () { fecharTudo(); ir('config'); editarTaxa(canal); }]];
+
+  function cotar(b) { b.disabled = true; b.textContent = 'Consultando a tarifa…'; pedir('cotarMercadoLivre', [id], function (q) { fecharFolha(); abrirMl(k, q); }, function (e) { b.disabled = false; b.textContent = 'Tentar de novo'; aviso(traduzir(e)); }); }
+  function criarSite(b, mesmo) {
+    mandarLugar(b, 'Criando…', 'criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: mesmo }], id, canal, 'Rascunho criado. Confira e toque em Pôr no ar.', function (r) {
+      if (!r.jaTem) return false;
+      fecharFolha();
+      abrirFolha({ titulo: 'Essa bike já está no site', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Achei um produto com o mesmo nome e o mesmo preço. Se for ela, o app só anota o link, sem criar outro.')); }, rodape: function (r2) {
+        acoesDe(r2, [['É ela, usar esse', function (b2) { mandarLugar(b2, 'Anotando…', 'adotarDoSite', [id, r.jaTem], id, canal, 'Anotado: no ar no site.'); }], ['Ver no site', r.jaTem], ['É outra, criar mesmo assim', function (b2) { criarSite(b2, true); }]]);
+      } });
+      return true;
+    });
+  }
+
+  abrirFolha({ titulo: c.nome, alta: true, desenhar: function (corpo) {
+    if (erroDito || ruim) { var a = criar('p', 'alerta', erroDito || ruim); a.setAttribute('role', 'alert'); corpo.appendChild(a); }
+    if (c.falta) corpo.appendChild(criar('p', 'alerta calmo', c.falta));
+    if (c.preco) mostrarPreco(corpo, c, k.valor);
+    if (estaNoAr(c) && c.anunciado && c.anunciado !== c.preco) corpo.appendChild(criar('p', 'p-frase', 'Anunciado hoje por ' + dinheiro(c.anunciado) + '.'));
+    if (c.situacao === 'Rascunho') corpo.appendChild(criar('p', 'p-frase', 'Está pronto na Shopify, mas os clientes ainda não veem.'));
+    if (c.situacao === 'Criando') corpo.appendChild(criar('p', 'alerta calmo', c.aviso || 'O anúncio está sendo criado. Confira de novo em alguns minutos.'));
+    if (c.api && corpoKit) corpo.appendChild(criar('p', 'alerta calmo', 'A conta ' + (canal === 'site' ? 'do site' : 'do Mercado Livre') + ' ainda não está ligada ao app. Enquanto isso, dá para copiar daqui e anunciar por lá.'));
+    if (corpoKit) campo = mostrarKit(corpo, id, canal);
+  }, rodape: xs.length ? function (r) { acoesDe(r, xs); } : null });
+}
+
+function copiar(texto, b) {
+  function feito(sim) { var era = 'Copiar'; b.textContent = sim ? 'Copiado' : 'Segure e copie'; setTimeout(function () { b.textContent = era; }, 1800); }
+  function velho() { var t = criar('textarea'); t.value = texto; t.style.cssText = 'position:fixed;opacity:0'; el('folha').appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); b.focus(); feito(ok); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { feito(true); }, velho); else velho();
+}
+/** Título, preço, texto e fotos, cada um com o seu botão. Devolve o campo do link. */
+function mostrarKit(corpo, id, canal) {
+  var caixa = criar('div'), l = criar('label', '', 'Link do anúncio, se quiser guardar'), i = criar('input'); caixa.appendChild(criar('p', 'p-frase', 'Preparando título, texto e fotos…')); corpo.appendChild(caixa);
+  l.htmlFor = i.id = 'linkLugar'; i.type = 'url'; i.placeholder = 'https://'; i.autocomplete = 'off';
+  pedir('kitDoCanal', [id, canal], function (q) {
+    caixa.innerHTML = '';
+    function bloco(titulo, texto, classe, copia) {
+      var d = criar('div', 'copia'), t = criar('div'); t.appendChild(criar('h4', '', titulo));
+      if (copia) { var b = criar('button', '', 'Copiar'); b.type = 'button'; b.setAttribute('aria-label', 'Copiar ' + titulo.toLowerCase()); b.onclick = function () { copiar(copia, b); }; t.appendChild(b); }
+      d.appendChild(t); if (texto) d.appendChild(criar('p', classe || '', texto)); caixa.appendChild(d); return d;
+    }
+    if (canal !== 'whatsapp') { bloco('Título', q.titulo, '', q.titulo); bloco('Preço', dinheiro(q.preco), '', String(q.preco).replace('.', ',')); }
+    var d = bloco(canal === 'whatsapp' ? 'Mensagem' : 'Descrição', q.texto, 'longo', q.texto); d.querySelector('p').tabIndex = 0;
+    var urls = canal === 'whatsapp' && q.arte ? [q.arte].concat(q.fotos) : q.fotos, blobs = Promise.all(urls.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('A foto não abriu.'); return r.blob(); }); })); blobs.catch(function () {});
+    var fs = bloco(urls.length === 1 ? 'Uma foto' : urls.length + ' fotos'), tira = criar('div', 'tiraFotos'), s = criar('button', '', 'Salvar fotos'); s.type = 'button'; fs.firstChild.appendChild(s); fs.appendChild(tira);
+    urls.forEach(function (u) { var im = criar('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; tira.appendChild(im); });
+    s.onclick = function () {
+      s.disabled = true; s.textContent = 'Abrindo…';
+      blobs.then(function (bs) {
+        var arqs = bs.map(function (b, n) { return new File([b], 'bike-' + id + '-' + (n + 1) + '.jpg', { type: 'image/jpeg' }); });
+        function descer() { arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); }); aviso('Fotos salvas em Downloads.'); }
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: arqs })) navigator.share({ files: arqs }).catch(function (e) { if (e.name !== 'AbortError') descer(); }); else descer();
+      }).catch(function () { aviso('Não deu para baixar as fotos. Confira o sinal e tente de novo.'); }).then(function () { s.disabled = false; s.textContent = 'Salvar fotos'; });
+    };
+    if (canal !== 'whatsapp') { caixa.appendChild(l); caixa.appendChild(i); }
+  }, function (e) { caixa.innerHTML = ''; var p = criar('p', 'alerta', traduzir(e)); p.setAttribute('role', 'alert'); caixa.appendChild(p); });
+  return i;
+}
+
+/** Última conferência antes de publicar no Mercado Livre: tipo, conta e o que a categoria pede. */
+function abrirMl(k, q) {
+  var tipo = q.tipos[0], campos = {}, conta, botao;
+  function pintar() { conta.innerHTML = ''; mostrarPreco(conta, tipo, k.valor); if (botao) botao.textContent = 'Publicar por ' + dinheiro(tipo.preco); }
+  abrirFolha({ titulo: 'Publicar no Mercado Livre', alta: true, desenhar: function (corpo) {
+    var s = criar('div', 'segmento'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Tipo de anúncio');
+    q.tipos.forEach(function (t) { var b = criar('button', '', t.nome); b.type = 'button'; b.setAttribute('aria-pressed', t === tipo); b.onclick = function () { tipo = t; [].forEach.call(s.children, function (x) { x.setAttribute('aria-pressed', x === b); }); pintar(); }; s.appendChild(b); });
+    conta = criar('div'); corpo.appendChild(s); corpo.appendChild(conta); pintar();
+    corpo.appendChild(criar('p', 'p-frase', 'Tarifa consultada agora no Mercado Livre' + (q.categoria ? ', na categoria ' + q.categoria : '') + '. Sai como usada, uma unidade, sem frete grátis.'));
+    q.pedidos.forEach(function (p, n) {
+      var l = criar('label', '', p.nome), i = criar(p.valores.length ? 'select' : 'input'); l.htmlFor = i.id = 'pedidoMl' + n; campos[p.id] = i;
+      if (p.valores.length) { i.appendChild(criar('option', '', 'Escolha')).value = ''; p.valores.forEach(function (v) { i.appendChild(criar('option', '', v)); }); }
+      corpo.appendChild(l); corpo.appendChild(i);
+    });
+  }, rodape: function (r) {
+    acoesDe(r, [['Publicar por ' + dinheiro(tipo.preco), function (b) {
+      var at = {}, falta = '';
+      for (var a in campos) { at[a] = campos[a].value.trim(); if (!at[a] && !falta) falta = a; }
+      if (falta) { aviso('Falta responder o que o Mercado Livre pede.'); campos[falta].focus(); return; }
+      mandarLugar(b, 'Publicando…', 'publicarNoMercadoLivre', [{ id: k.id, tipo: tipo.tipo, preco: tipo.preco, atributos: at }], k.id, 'mercadolivre', 'No ar no Mercado Livre por ' + dinheiro(tipo.preco) + '.');
+    }]]);
+    botao = r.querySelector('.primario');
+  } });
+}
+
+/** Venda registrada pelo preço do anúncio, que tem a taxa dentro: a comissão sairia errada. */
+function precoDeAnuncio(antes, valor) {
+  var k = antes && kitDe(antes.id), c = k && k.canais.filter(function (x) { return estaNoAr(x) && x.anunciado === valor && valor > antes.valor; })[0];
+  return c ? dinheiro(valor) + ' é o preço de ' + c.nome + ', com a taxa dentro. A loja recebe ' + dinheiro(c.recebe) + '. Para a comissão sair certa, registre o que a loja recebe, ou toque de novo para gravar assim.' : '';
+}
+/** Fechou a bike: sai sozinha de onde o app cuida, e o resto vira lista. */
+function tirarDosLugares(id) {
+  if (!temCanais()) return;
+  pedir('tirarDoAr', [id], function (d) {
+    ANUN.dados = d; avisarNoMenu();
+    var k = kitDe(id), nomes = k ? k.canais.filter(function (c) { return c.tirar; }).map(function (c) { return c.nome; }) : [];
+    if (!nomes.length || el('telaOk').classList.contains('oculto')) return;
+    var p = el('tirarOk'), b = criar('button', '', 'Ver anúncios'); p.textContent = 'Tire também de: ' + nomes.join(', ') + '. '; b.type = 'button'; b.onclick = function () { ir('post'); verVista('anuncios'); abrirAnuncio(id); }; p.appendChild(b); p.classList.remove('oculto');
+  }, function () { /* o acionador tenta de novo a cada 5 minutos */ });
+}
+
+// ---------------------------------------------- taxas e contas, em Configurações
+function lerTaxas(depois) {
+  pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; desenharTaxas(); if (depois) depois(); }, function (e) { el('cfgTaxas').classList.remove('oculto'); el('cfgTaxasLista').textContent = traduzir(e); });
+  if (!ANUN.dados) lerAnuncios(desenharContas); else desenharContas();
+}
+function linhaAjuste(caixa, nome, baixo, botao, faz, ruim) {
+  var d = criar('div', 'ajuste'), t = criar('div', '', nome), sm = criar('small', '', baixo); if (ruim) sm.style.color = 'var(--vermelho-tx)'; t.appendChild(sm); d.appendChild(t);
+  if (botao) { var b = criar('button', 'bt', botao); b.type = 'button'; b.setAttribute('aria-label', botao + ' ' + nome); b.onclick = function () { faz(b); }; d.appendChild(b); }
+  caixa.appendChild(d);
+}
+function desenharTaxas() {
+  var c = el('cfgTaxasLista'); el('cfgTaxas').classList.remove('oculto'); c.innerHTML = '';
+  ANUN.taxas.forEach(function (t) {
+    if (t.canal === 'site') return;
+    var x = t.exemplo, nada = t.taxa === '';
+    linhaAjuste(c, t.nome, t.erro || (nada ? 'Falta cadastrar. Sem ela, o app não calcula preço.' : x ? String(t.taxa).replace('.', ',') + '%' + (t.fixo ? ' mais ' + dinheiro(t.fixo) : '') + '. Uma bike de R$ 10.000 sai por ' + dinheiro(x.preco) + ' e a loja recebe ' + dinheiro(x.recebe) + '.' : 'Sem taxa: sai pelo preço da planilha.'),
+                nada ? 'Cadastrar' : 'Mudar', function () { editarTaxa(t.canal); }, t.erro || nada);
+  });
+}
+function editarTaxa(canal) {
+  var t = (ANUN.taxas || []).filter(function (x) { return x.canal === canal; })[0], i, j, er;
+  if (!t) { pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; editarTaxa(canal); }, function (e) { aviso(traduzir(e)); }); return; }
+  function campo(corpo, id, rotulo, valor, dica) { var l = criar('label', '', rotulo), x = criar('input'); l.htmlFor = x.id = id; x.type = 'text'; x.inputMode = 'decimal'; x.autocomplete = 'off'; x.value = valor; x.placeholder = dica; corpo.appendChild(l); corpo.appendChild(x); return x; }
+  abrirFolha({ titulo: 'Taxa de ' + t.nome, desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', canal === 'mercadolivre' ? 'Vale enquanto a conta não está ligada. Ligada, o app pergunta a tarifa ao próprio Mercado Livre antes de publicar.' : 'Olhe no extrato da última venda quanto foi descontado. Quinze por cento se escreve 15.'));
+    i = campo(corpo, 'taxaPct', 'Taxa, em %', t.taxa === '' ? '' : String(t.taxa).replace('.', ','), 'Exemplo: 15'); j = campo(corpo, 'taxaFixo', 'Valor fixo por venda, em R$', t.fixo ? String(t.fixo).replace('.', ',') : '', 'Se não tem, deixe em branco');
+    er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
+  }, rodape: function (r) {
+    acoesDe(r, [['Salvar', function (b) {
+      b.disabled = true; b.textContent = 'Salvando…';
+      pedir('salvarTaxa', [{ canal: canal, taxa: i.value, fixo: j.value }], function (ts) { ANUN.taxas = ts; fecharTudo(); desenharTaxas(); lerAnuncios(); aviso('Taxa de ' + t.nome + ' salva. Os preços já mudaram.'); },
+            function (e) { b.disabled = false; b.textContent = 'Salvar'; er.textContent = traduzir(e); er.classList.remove('oculto'); i.focus(); });
+    }]]);
+  } });
+}
+function desenharContas() {
+  var c = el('cfgContasLista'), l = ANUN.dados && ANUN.dados.ligados; if (!l) return;
+  el('cfgContas').classList.remove('oculto'); c.innerHTML = '';
+  linhaAjuste(c, 'Site da loja', l.site ? 'Ligado. O app cria o produto na Shopify como rascunho.' : 'Faltam as chaves da Shopify no projeto do Google. O passo a passo está no manual.');
+  linhaAjuste(c, 'Mercado Livre', l.mercadolivre ? 'Ligado. O app consulta a tarifa, publica e pausa.' : l.mlPronto ? 'Pronto para ligar. Quem entra é o dono da conta.' : 'Faltam as chaves do Mercado Livre no projeto do Google.', l.mlPronto ? (l.mercadolivre ? 'Ligar de novo' : 'Ligar') : '', function (b) {
+    b.disabled = true;
+    pedir('linkMercadoLivre', [], function (u) { b.disabled = false; abrirFolha({ titulo: 'Ligar o Mercado Livre', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Entre com a conta da loja e autorize. O link vale por 30 minutos. Depois volte aqui e toque em Atualizar.')); }, rodape: function (r) { acoesDe(r, [['Abrir o Mercado Livre', u]]); } }); }, function (e) { b.disabled = false; aviso(traduzir(e)); });
+  });
+  linhaAjuste(c, 'OLX, Semexe, Marketplace e WhatsApp', 'Não deixam a loja publicar por aplicativo. O app entrega título, preço, texto e fotos prontos para colar.');
+}
+
 function limparPost() {
   POST.fotos = []; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto');
@@ -3709,25 +4046,27 @@ function limparPost() {
 }
 
 // ------------------------------------------------------------- agenda
-function verAgenda(sim) {
-  POST.vendoAgenda = sim;
-  [].forEach.call(el('postVista').children, function (b, i) { b.setAttribute('aria-pressed', sim === (i === 1)); });
-  el('postNovo').classList.toggle('oculto', sim); el('postAgenda').classList.toggle('oculto', !sim); el('barraPost').classList.toggle('oculto', sim || ABA !== 'post');
+function verVista(v) {
+  POST.vista = v; POST.vendoAgenda = v === 'agenda';
+  [].forEach.call(el('postVista').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
+  el('postNovo').classList.toggle('oculto', v !== 'novo'); el('postAnuncios').classList.toggle('oculto', v !== 'anuncios'); el('postAgenda').classList.toggle('oculto', v !== 'agenda');
+  el('barraPost').classList.toggle('oculto', v !== 'novo' || ABA !== 'post');
   window.scrollTo(0, 0);
-  if (sim) lerAgenda();
+  if (v === 'agenda') lerAgenda();
+  if (v === 'anuncios') { desenharAnuncios(); lerAnuncios(); }
 }
+function verAgenda(sim) { verVista(sim ? 'agenda' : 'novo'); }
 /** Também roda na abertura do app: post que não saiu aparece no menu, sem ninguém precisar procurar. */
-function lerAgenda() {
+function lerAgenda(depois) {
   desenharAgenda();
   pedir('listarPosts', [], function (a) {
     POST.agenda = a;
-    var ruins = a.posts.filter(function (p) { return p.situacao === 'Falhou'; }).length, m = el('abaPost'), velho = m.querySelector('.ruim');
-    if (velho) velho.remove();
-    if (ruins) m.appendChild(criar('span', 'ruim', ruins === 1 ? 'Um post não saiu' : ruins + ' posts não saíram'));
-    el('postQuando').classList.toggle('oculto', !a.ligado); el('botaoAgendar').classList.toggle('oculto', !a.ligado);
+    avisarNoMenu();
+    el('postQuando').classList.toggle('oculto', !a.ligado); rotuloAgendar();
     if (a.ligado) sugerirQuando();
     desenharAgenda();
-  }, function (e) { POST.erroAgenda = traduzir(e); desenharAgenda(); });
+    if (depois) depois();
+  }, function (e) { POST.erroAgenda = traduzir(e); desenharAgenda(); if (depois) depois(); });
 }
 /** "hoje às 18:00", "sexta, 26/12, às 18:00" */
 function quandoTexto(q) {
@@ -3847,6 +4186,7 @@ function abrirApp() {
     irParaInicio();
     document.body.classList.remove('abrindo');
     if (ABA !== 'post') lerAgenda();
+    if (temCanais()) lerAnuncios();
   }, function (e) {
     clearTimeout(tempoDemora);
     naAbertura(false);
