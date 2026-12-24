@@ -887,11 +887,11 @@ function cuidarAnuncios_() {
 
 /** Rodar pelo editor depois de colar as chaves. Não publica nem muda nada. */
 function testarCanais() {
-  function diz(nome, f) { try { console.log('ok   ' + nome + ': ' + f()); return true; } catch (e) { console.warn('ERRO ' + nome + ': ' + e.message); return false; } }
+  function diz(nome, f) { try { Logger.log('ok   ' + nome + ': ' + f()); return true; } catch (e) { Logger.log('ERRO ' + nome + ': ' + e.message); return false; } }
   var bom = diz('conta', function () { var c = conta_(5390000, 1500, 0); if (c.preco !== 6350000 || c.recebe !== 5397500) throw new Error('a conta de exemplo não bateu'); return 'R$ 53.900 com 15% sai por R$ 63.500 e a loja recebe R$ 53.975'; });
   CANAIS.forEach(function (c) { if (c.taxa) bom = diz('taxa de ' + c.nome, function () { var t = lerTaxas_()[c.id]; if (t.erro || t.bp === null) throw new Error(t.erro || 'não cadastrada'); return porcento_(t.bp); }) && bom; });
   bom = diz('Shopify', function () { var l = shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes; if (!l.length) throw new Error('sem local de estoque'); return 'acesso e estoque'; }) && bom;
   bom = diz('Mercado Livre', function () { var t = tarifaMl_(1000000, categoriaMl_('Bicicleta Speed').id, 'gold_pro'); return 'tarifa Premium de ' + porcento_(t.bp) + ' em R$ 10.000'; }) && bom;
-  console.log(bom ? 'Tudo certo.' : 'Falta resolver o que está como ERRO.');
+  Logger.log(bom ? 'Tudo certo.' : 'Falta resolver o que está como ERRO.');
   return bom;
 }

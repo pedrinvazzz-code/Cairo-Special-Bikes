@@ -4055,7 +4055,6 @@ function verVista(v) {
   if (v === 'agenda') lerAgenda();
   if (v === 'anuncios') { desenharAnuncios(); lerAnuncios(); }
 }
-function verAgenda(sim) { verVista(sim ? 'agenda' : 'novo'); }
 /** Também roda na abertura do app: post que não saiu aparece no menu, sem ninguém precisar procurar. */
 function lerAgenda(depois) {
   desenharAgenda();

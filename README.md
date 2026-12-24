@@ -142,6 +142,8 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Dashboard:** um item só no menu; dentro dele, uma faixa presa no topo troca entre as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
 - **Post do Instagram:** a pessoa sobe as fotos e cola a descrição da bike, a mesma que vai na legenda. A IA reconhece qual é no estoque, escolhe a capa e tira do texto o que vai escrito em cada ícone da arte. O que sempre sai no post e não está nem na descrição, nem na planilha, nem nas fotos (freios, por exemplo), o app aponta e pede para digitar. Sem nenhuma dúvida, o post entra na agenda no próximo dia livre, e um acionador do Google publica pela API oficial do Instagram, com o app fechado. Sem descrição, o app monta uma no molde da loja e espera alguém conferir. **A IA só lê:** a legenda é o texto da pessoa, sem retoque, e a arte é desenhada no aparelho com a foto como foi tirada, porque gerar a imagem de novo poderia mudar o produto anunciado. O nome do proprietário não é enviado.
 - **O que o publicador não deixa acontecer:** preço da descrição diferente do da planilha não agenda sozinho; bike vendida ou com valor alterado depois de agendada não é anunciada; e um post não sai duas vezes, porque o identificador dele é gravado antes de publicar e, se a resposta se perder, a rodada seguinte pergunta ao Instagram se ele já saiu.
+- **Anunciar em todos os lugares:** as fotos e a descrição entram uma vez só. O app mostra, para cada lugar (site, Mercado Livre, Semexe, OLX, Marketplace e grupos de WhatsApp), o preço que faz a loja receber o valor da planilha depois da taxa, e o texto pronto, sem preço nem contato onde eles não podem ir. No site ele cria o produto como rascunho pela API da Shopify; no Mercado Livre consulta a tarifa na hora e publica; nos que não têm API utilizável entrega título, preço, texto e fotos para copiar. Quando a bike é fechada, o site e o Mercado Livre saem do ar sozinhos e o app lista de onde tirar à mão.
+- **A conta do preço não usa número quebrado:** tudo em centavos inteiros, taxa em centésimos de por cento, `teto((valor + fixo) × 10000 / (10000 − taxa))`, arredondado sempre para cima. O desconto é conferido no preço final, e, se a loja fosse receber um centavo a menos do que o valor da planilha, o app recusa. Sem taxa cadastrada não há preço: ele pede a taxa em vez de supor uma. O preço que vai para o anúncio tem de ser o mesmo que a pessoa viu na tela.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
 - **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que os três riscos escondem para dar a largura toda à página. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
@@ -218,6 +220,8 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | App (`appsscript/teste_formulario.js`) | 72 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
 | Assistente (`appsscript/teste_agente.js`) | 16 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Posts (`appsscript/teste_instagram.js`) | 27 casos contra um Instagram de mentira: resposta perdida depois de publicar, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
+| Anúncios (`appsscript/teste_canais.js`) | 337 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
+| Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
 
@@ -241,9 +245,25 @@ python test_load.py                  # testes da carga (sem rede)
 node ../appsscript/teste_formulario.js   # testes do servidor do app (sem rede)
 node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
+node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
 ```
 
 Banco: rodar `sql/views.sql`, `sql/seguranca.sql` e, para os posts, `sql/posts.sql` no SQL Editor do Supabase (os três são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
+
+### Ligar os anúncios
+
+As chaves ficam em **Configurações do projeto → Propriedades do script**, nunca no código. O que não tiver chave continua funcionando como texto pronto para copiar.
+
+| Propriedade | De onde vem |
+|---|---|
+| `SHOPIFY_LOJA` | o começo do endereço `<loja>.myshopify.com` |
+| `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | aplicativo criado no Dev Dashboard da Shopify e instalado na loja, com `write_products`, `write_inventory`, `read_locations` e `write_publications` |
+| `ML_APP_ID`, `ML_SECRET` | aplicativo criado em *Minhas aplicações*, no Mercado Livre Developers |
+| `ML_RETORNO` | o endereço `/exec` do app; tem de ser igual à URL de redirecionamento cadastrada no aplicativo do Mercado Livre |
+
+Depois: rodar `testarCanais` no editor, tocar em **Ligar** no Mercado Livre (Configurações do app, com a conta da loja) e cadastrar a taxa de cada lugar. O acionador de `publicarPosts`, a cada 5 minutos, também cuida dos anúncios. As abas `Taxas`, `Kits` e `Anúncios` são criadas sozinhas na planilha.
+
+O que ainda não foi conferido contra os serviços de verdade: a publicação na Shopify e no Mercado Livre foi testada só com servidores de mentira. O frete não entra na conta do preço.
 
 ## Estrutura
 
@@ -265,10 +285,12 @@ appsscript/
 ├── Formulario.gs / .html   → o app de campo
 ├── Agente.gs               → o assistente e suas ferramentas
 ├── Instagram.gs            → descrição, fotos, agenda e publicação dos posts
+├── Canais.gs               → preço por lugar, anúncios, Shopify e Mercado Livre
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
 ├── teste_formulario.js     → testes do servidor do app
 ├── teste_agente.js         → testes do assistente
-└── teste_instagram.js      → testes dos posts
+├── teste_instagram.js      → testes dos posts
+└── teste_canais.js         → testes dos anúncios e do preço
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
 .github/workflows/sync.yml  → testes + pipeline a cada 2h
@@ -281,6 +303,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 | Versão | Data | Destaques |
 |---|---|---|
 | **v3.9** | dez/2026 | Post do Instagram: a arte da loja montada no app a partir da foto, com os textos lidos pela IA; assistente passa a usar a API da Anthropic quando a chave existe; 90 testes do app |
+| **v4.1** | dez/2026 | Anunciar em todos os lugares: preço por lugar já com a taxa, textos prontos, rascunho no site e publicação no Mercado Livre, retirada do ar ao fechar a bike, aviso quando o preço ou a tarifa muda; parcela na descrição não é mais lida como preço; 452 testes do app |
 | **v4.0** | dez/2026 | Post automático no Instagram: várias fotos, bike reconhecida pela IA, arte preenchida a partir da descrição colada, aviso do que falta, agenda e publicação pela API oficial; ícones originais do modelo da loja; 115 testes do app |
 | **v3.8** | dez/2026 | Tela de abertura com a marca no lugar do esqueleto do painel; menu com um item "Dashboard" e as quatro páginas numa faixa dentro dele; página do atalho no mesmo visual; 85 testes do app |
 | **v3.7** | dez/2026 | Visual mais fino: uma letra só (Figtree, em dois pesos), linhas no lugar de sombras, menu só com texto. Barras e colunas do painel com textura discreta de carbono, alumínio e aço, e o vermelho como único destaque; entradas do mês separadas em bikes e componentes; 85 testes do app |

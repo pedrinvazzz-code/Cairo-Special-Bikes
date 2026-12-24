@@ -93,7 +93,7 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
   const p2 = x => String(x).padStart(2, '0'), trava = nome => ({ tryLock: () => { if (g[nome]) throw new Error('trava dentro de trava'); g[nome] = true; g.travas = (g.travas || 0) + 1; return !g.ocupada; }, releaseLock() { g[nome] = false; } });
   const doc = trava('t1'), scr = trava('t2');
   const ctx = {
-    Date: Relogio, console: { warn: t => g.registro.push(String(t)), log: t => g.registro.push(String(t)) }, Logger: { log() {} },
+    Date: Relogio, console: { warn: t => g.registro.push(String(t)), log: t => g.registro.push(String(t)) }, Logger: { log: t => g.registro.push(String(t)) },
     HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile: n => ({ h: 'app', addMetaTag() {}, setTitle() {}, setFaviconUrl() {} }) },
     SpreadsheetApp: { getActive: () => ss, flush() {} }, LockService: { getDocumentLock: () => doc, getScriptLock: () => scr },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
