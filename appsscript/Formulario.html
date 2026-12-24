@@ -369,10 +369,6 @@ if (window.matchMedia) {
   .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
 
   .oculto { display: none !important; }
-  /* carregando = uma roda girando */
-  .roda { color: var(--carbono); animation: girar 1.1s linear infinite; }
-  .roda .aro { color: var(--vermelho); }
-
   /* ------------------------------------------------------------ ficha */
   .ficha-topo { padding: 4px 0 20px 0; }
   .ficha-topo h3 { position: relative; margin: 0; }
@@ -409,17 +405,6 @@ if (window.matchMedia) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     .selo path { stroke-dashoffset: 0; }
   }
-
-  /* --------------------------------------------- esqueleto de carregamento */
-  /* o formato do que vai aparecer, para a tela não pular ao chegar */
-  .esq { background: var(--papel); border-radius: 4px; position: relative; overflow: hidden; }
-  .esq::after {
-    content: ''; position: absolute; inset: 0; transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(20,20,20,.05), transparent);
-    animation: brilho 1.3s infinite;
-  }
-  @keyframes brilho { to { transform: translateX(100%); } }
-  .roda { width: 20px; height: 20px; flex-shrink: 0; }
 
   /* ------------------------------------------------- transição de telas */
   .entrar { animation: aparecer .22s ease-out both; }
@@ -489,7 +474,6 @@ if (window.matchMedia) {
   html.escuro .selo-dias.atencao { color: #F5C46B; }
 
   html.escuro .selo-dias.vendido { color: #6FD6A0; }
-  html.escuro .esq::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); }
   html.escuro .veu { background: rgba(0,0,0,.55); }
 
   @media (prefers-reduced-motion: reduce) { .entrar, .rev-cartao { animation: none; } }
@@ -507,7 +491,7 @@ if (window.matchMedia) {
     --vermelho: #DC303A; --vermelho-tx: #FF7A80; --rosado: #2C1B1E;
     --topo: #171A20; --barra: rgba(12,13,16,.97); --barra0: rgba(12,13,16,0);
   }
-  html { scroll-padding: 72px 0 110px 0; }
+  html { scroll-padding: 118px 0 110px 0; }
   body { font-family: Figtree, system-ui, -apple-system, sans-serif; background: var(--fundo); }
 
   main { padding-left: 16px; padding-right: 16px; }
@@ -574,15 +558,15 @@ if (window.matchMedia) {
   .menu { position: fixed; top: 0; bottom: 0; left: 0; z-index: 45; display: flex; flex-direction: column; width: min(300px, 86vw); padding: 0 12px calc(12px + env(safe-area-inset-bottom)) 12px; color: var(--tinta); background: var(--topo); overflow-y: auto; overscroll-behavior: contain; transform: translateX(-100%); visibility: hidden; transition: transform .25s cubic-bezier(.5,0,.7,.4), visibility 0s .25s; }
   .menuAberto .menu { transform: none; visibility: visible; transition: transform .33s cubic-bezier(.2,.7,.2,1); }
   .menuTopo { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 56px; margin-left: -8px; }
-  .menu p { margin: 20px 12px 4px 12px; font-size: 13px; color: var(--grafite); } .menuTopo + p { margin-top: 10px; }
-  .menu button:not(.riscos) { flex-shrink: 0; width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 500; text-align: left; white-space: nowrap; color: inherit; background: none; border: none; border-radius: 4px; cursor: pointer; transition: background-color .33s; }
+  .menu button:not(.riscos) { flex-shrink: 0; width: 100%; min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 500; text-align: left; white-space: nowrap; color: inherit; background: none; border: none; border-radius: 4px; cursor: pointer; transition: background-color .33s; }
   .menu [data-ir][aria-current] { background: var(--linha); }
   .menu [data-ir]:disabled, .nova:disabled { opacity: .45; cursor: default; }
+  .menuTopo + button { margin-top: 12px; } .menu .grupo { margin-top: 20px; }
   .menuPe { margin-top: auto; padding-top: 24px; }
   #botaoConta { padding: 8px 12px; } #botaoConta b, #botaoConta small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 400; line-height: 1.45; } #botaoConta small { color: var(--grafite); }
   #veuMenu { z-index: 44; }
   @media (hover: hover) { .menu button:not([aria-current]):hover, .riscos:hover { background: var(--campo); } }
-  @media (prefers-reduced-motion: reduce) { .menu, .menuAberto .menu { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .menu, .menuAberto .menu, body:not(.abrindo) .abertura { transition: none; } .marca g, .abas { animation: none; } }
 
   .cfg { margin-top: 12px; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
   .ajuste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; border-top: 1px solid var(--linha); } .cfg h2 + .ajuste { border-top: none; } .ajuste:last-child { padding-bottom: 0; }
@@ -592,9 +576,15 @@ if (window.matchMedia) {
   .dia { margin-top: 12px; } .it:disabled { cursor: default; opacity: 1; }
 
   /* =============================================================== painel */
-  .pag { display: flex; justify-content: space-between; gap: 4px; min-height: 47px; margin: -4px 0 0 0; border-bottom: 1px solid var(--contorno); }
-  .pag button { position: relative; padding: 12px 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
-  .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
+  .painel .topo { border-bottom-color: transparent; }
+  .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
+  @supports (overflow: clip) { .abas { position: sticky; top: 56px; z-index: 9; } }
+  body:not(.painel) .abas { display: none; }
+  @media (max-height: 500px) { .abas { position: static; } }
+  @keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
+  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: 1120px; margin: 0 auto; }
+  .pag button { position: relative; height: 46px; padding: 0 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
+  .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
 
   /* três materiais em textura baixa e um vermelho: nada de cor por enfeite */
@@ -707,16 +697,24 @@ if (window.matchMedia) {
   .regra { padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14px; line-height: 1.5; color: var(--grafite); } .regra:last-child { border-bottom: none; } .regra b { display: block; color: var(--tinta); font-weight: 500; }
 
   /* abrindo e sem conseguir abrir */
-  .esq-linha { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; font-size: 14px; color: var(--grafite); }
-  .p-grade .esq { height: 420px; border: 1px solid var(--contorno); border-radius: var(--r-card); } .p-grade .esq-meta { height: 312px; }
-  .falha { margin-top: 24px; } .falha p { margin: 8px 0 18px 0; color: var(--grafite); } .falha h1 { margin: 0; font-size: 22px; font-weight: 500; }
+  .abertura { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 12vh 24px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--grafite); background: var(--topo); }
+  body:not(.abrindo) .abertura { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s, visibility 0s .35s; }
+  .abrindo .topo, .abrindo .menu, .abrindo main { visibility: hidden; }
+  .marca { position: relative; width: min(300px, 80vw); min-height: 0; aspect-ratio: 600 / 250; }
+  .marca img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45) saturate(3); } html.escuro .marca img { filter: none; }
+  .marca svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--grafite); stroke-width: 1.5; }
+  .marca g { transform-origin: 500.5px 125.5px; animation: girar 2.4s linear infinite; } .marca .valvula { stroke: var(--vermelho); stroke-width: 4; }
+  body:not(.abrindo) .marca g, .parou .marca g { animation-play-state: paused; }
+  .abertura p { max-width: 34ch; margin: 18px 0 0 0; text-wrap: balance; }
+  .falha h1 { margin: 26px 0 0 0; font-size: 20px; font-weight: 500; color: var(--tinta); } .abertura .falha p { margin: 6px auto 22px auto; }
 
   @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h1 { font-size: 22px; } .p-roda { width: 118px; height: 118px; } .metaLinha { gap: 12px; } .p-meta .valor { font-size: 40px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .p-abre .valor { font-size: 38px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
 
   @media (min-width: 1000px) {
     body.painel main .dentro { max-width: 1120px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
-    :root:not(.recolhido) .topo, :root:not(.recolhido) .pag, .recolhido .menu, #veuMenu { display: none; } main { padding: 12px 32px 120px 32px; } main .dentro { max-width: 600px; } .pag { justify-content: flex-start; gap: 32px; }
+    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
+    .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid var(--contorno); }
     .p-topo h1 { font-size: 30px; }
     .p-cartao { padding: 22px 24px; } .p-meta { padding: 26px 28px; }
@@ -728,11 +726,20 @@ if (window.matchMedia) {
     /* o gráfico no fim da coluna cresce até a altura da outra */
     .p-lado > :last-child:has(.cols) { flex: 1; display: flex; flex-direction: column; } .p-lado > :last-child .cols { flex: 1 0 auto; }
     .p-filtro.segmento { flex: 0 0 380px; } .p-dono { width: 380px; }
-    .p-grade .esq { height: 392px; } .p-grade .esq-meta { height: 392px; }
   }
 </style>
 </head>
-<body class="painel">
+<body class="painel abrindo">
+
+<div class="abertura" id="carregando">
+  <div class="marca"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes"><svg viewBox="0 0 600 250" aria-hidden="true"><g><circle cx="500.5" cy="125.5" r="55"></circle><path d="M505.0 120.1L555.5 125.5M502.6 132.2L551.3 146.5M507.5 124.9L539.4 164.4M497.3 131.7L521.5 176.3M505.9 130.0L500.5 180.5M493.8 127.6L479.5 176.3M501.1 132.5L461.6 164.4M494.3 122.3L449.7 146.5M496.0 130.9L445.5 125.5M498.4 118.8L449.7 104.5M493.5 126.1L461.6 86.6M503.7 119.3L479.5 74.7M495.1 121.0L500.5 70.5M507.2 123.4L521.5 74.7M499.9 118.5L539.4 86.6M506.7 128.7L551.3 104.5"></path><path class="valvula" d="M500.5 70.5v13"></path></g></svg></div>
+  <p id="textoCarregando" role="status">Abrindo a planilha…</p>
+  <div class="falha oculto" id="falha" role="alert">
+    <h1>O app não abriu</h1>
+    <p id="textoFalha"></p>
+    <button type="button" class="enviar" onclick="abrirApp()">Tentar de novo</button>
+  </div>
+</div>
 
 <header class="topo">
   <button type="button" class="riscos" id="botaoMenu" onclick="alternarMenu()" aria-label="Abrir o menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
@@ -742,16 +749,11 @@ if (window.matchMedia) {
 
 <nav class="menu" id="menu" aria-label="Menu" onclick="var b = event.target.closest('[data-ir]'); if (b) ir(b.dataset.ir)">
   <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt=""></div>
-  <p>Painel</p>
-  <button type="button" data-ir="painel/geral" id="abaPainel">Visão geral</button>
-  <button type="button" data-ir="painel/financeiro">Financeiro</button>
-  <button type="button" data-ir="painel/estoque">Estoque</button>
-  <button type="button" data-ir="painel/produtos">Produtos</button>
-  <p>Loja</p>
-  <button type="button" data-ir="entrada" id="abaEntrada">Registrar entrada</button>
+  <button type="button" data-ir="painel" id="abaPainel">Dashboard</button>
+  <button type="button" class="grupo" data-ir="entrada" id="abaEntrada">Registrar entrada</button>
   <button type="button" data-ir="saida" id="abaSaida">Fechar item</button>
   <button type="button" data-ir="estoque" id="abaEstoque">Itens na loja</button>
-  <button type="button" data-ir="chat" id="abaChat">Perguntar</button>
+  <button type="button" class="grupo" data-ir="chat" id="abaChat">Perguntar</button>
   <button type="button" data-ir="historico" id="abaHistorico">Histórico</button>
   <div class="menuPe">
     <button type="button" data-ir="config" id="abaConfig">Configurações</button>
@@ -761,29 +763,18 @@ if (window.matchMedia) {
 <div class="veu" id="veuMenu" onclick="fecharMenu()"></div>
 
 <main>
+<div class="abas">
+<div class="pag" id="paginas" role="tablist" aria-label="Páginas do Dashboard" onkeydown="setas(event)">
+  <button type="button" role="tab" id="pag_geral" aria-controls="corpoPainel" data-pag="geral" onclick="abrirPagina('geral')">Visão geral</button>
+  <button type="button" role="tab" id="pag_financeiro" aria-controls="corpoPainel" data-pag="financeiro" onclick="abrirPagina('financeiro')">Financeiro</button>
+  <button type="button" role="tab" id="pag_estoque" aria-controls="corpoPainel" data-pag="estoque" onclick="abrirPagina('estoque')">Estoque</button>
+  <button type="button" role="tab" id="pag_produtos" aria-controls="corpoPainel" data-pag="produtos" onclick="abrirPagina('produtos')">Produtos</button>
+</div>
+</div>
 <div class="dentro">
-
-  <div id="carregando" aria-busy="true">
-    <div id="esqueleto">
-      <div class="pag"></div>
-      <div class="esq-linha" role="status"><svg class="roda" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle class="aro" cx="20" cy="20" r="17" stroke-width="2.5" stroke-dasharray="80 27"></circle><circle cx="20" cy="20" r="2.5" stroke-width="2"></circle><path d="M20 4.5v13M20 22.5v13M4.5 20h13M22.5 20h13M9 9l9.2 9.2M21.8 21.8 31 31M31 9l-9.2 9.2M18.2 21.8 9 31" stroke-width="1.2" opacity=".55"></path></svg><span id="textoCarregando">Carregando a planilha…</span></div>
-      <div class="p-grade"><div class="esq esq-meta"></div><div class="esq"></div></div>
-    </div>
-    <div class="p-cartao falha oculto" id="falha" role="alert">
-      <h1>O app não abriu</h1>
-      <p id="textoFalha"></p>
-      <button type="button" class="enviar" onclick="abrirApp()">Tentar de novo</button>
-    </div>
-  </div>
 
   <!-- ============================================================= painel -->
   <div id="telaPainel" class="oculto">
-    <div class="pag" id="paginas" role="tablist" aria-label="Páginas do painel" onkeydown="setas(event)">
-      <button type="button" role="tab" id="pag_geral" aria-controls="corpoPainel" data-pag="geral" onclick="abrirPagina('geral')">Visão geral</button>
-      <button type="button" role="tab" id="pag_financeiro" aria-controls="corpoPainel" data-pag="financeiro" onclick="abrirPagina('financeiro')">Financeiro</button>
-      <button type="button" role="tab" id="pag_estoque" aria-controls="corpoPainel" data-pag="estoque" onclick="abrirPagina('estoque')">Estoque</button>
-      <button type="button" role="tab" id="pag_produtos" aria-controls="corpoPainel" data-pag="produtos" onclick="abrirPagina('produtos')">Produtos</button>
-    </div>
     <div id="corpoPainel" role="tabpanel"></div>
   </div>
 
@@ -1020,7 +1011,7 @@ if (window.matchMedia) {
     </section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 3.7<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 3.8<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -1236,7 +1227,7 @@ function lerPlanilha(ok, falhou) {
 
 /** Relê depois de gravar, para o item novo já aparecer nas listas. */
 function recarregarOpcoes() {
-  lerPlanilha(null, function () { aviso('Gravado, mas a lista não atualizou. Toque em Atualizar no Painel.'); });
+  lerPlanilha(null, function () { aviso('Gravado, mas a lista não atualizou. Toque em Atualizar no Dashboard.'); });
 }
 
 // ================================================================ telas
@@ -1279,21 +1270,19 @@ function trocar(qual) {
 function entrar(e) { e.classList.remove('entrar'); void e.offsetWidth; e.classList.add('entrar'); }
 
 // ================================================================= menu
-var MENU = false, MEXEU = false;
+var MENU = false;
 
-/** destino: a tela, ou "painel/página". */
+/** destino: a tela, ou "painel/página". Dashboard de novo, já estando nele, volta à primeira página. */
 function ir(destino) {
   var d = destino.split('/');
-  MEXEU = true;
   if (MENU) fecharMenu();
-  if (d[1]) P.pag = d[1];
+  if (d[1]) P.pag = d[1]; else if (destino === 'painel' && ABA === 'painel') P.pag = 'geral';
   trocar(d[0]);
 }
 function itensDoMenu() { return [].slice.call(el('menu').querySelectorAll('[data-ir]')); }
 function marcarMenu() {
-  var aqui = ABA === 'painel' ? 'painel/' + P.pag : ABA;
   itensDoMenu().forEach(function (b) {
-    if (b.dataset.ir === aqui) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (b.dataset.ir === ABA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   el('botaoNova').classList.toggle('some', ABA === 'entrada');
 }
@@ -1331,7 +1320,7 @@ function menuNaTela(sim) {
 })();
 
 // ===================================================== voltar do celular
-/** O voltar do Android fecha a folha ou o menu, ou vai ao Painel, em vez de sair do app. Uma entrada só no histórico, reposta enquanto houver para onde voltar. */
+/** O voltar do Android fecha a folha ou o menu, ou vai ao Dashboard, em vez de sair do app. Uma entrada só no histórico, reposta enquanto houver para onde voltar. */
 var ARMADO = false;
 function armarVoltar() {
   if (ARMADO || (!FOLHA && !MENU && ABA === 'painel')) return;
@@ -1664,7 +1653,7 @@ function desenharMes(animar) {
   var hoje = OPCOES.hoje, mes = hoje.slice(0, 7);
   var d = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 2, 1);
   var anterior = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-  // as mesmas vendas do Painel: duas telas não podem dizer números diferentes
+  // as mesmas vendas do Dashboard: duas telas não podem dizer números diferentes
   var vendidos = itensVendidos();
   function vendasDe(m) { return vendidos.filter(noMes(m, 'saida')); }
   var xs = vendasDe(mes), ant = vendasDe(anterior);
@@ -2033,7 +2022,7 @@ function desfazer() {
     trocar(ABA);
     lerPlanilha(function () {
       if (d.tipo === 'saida' && !el('item').value) { el('item').value = d.dados.id; atualizarRotulos(); }
-    }, function () { aviso('Desfeito, mas a lista não atualizou. Toque em Atualizar no Painel.'); });
+    }, function () { aviso('Desfeito, mas a lista não atualizou. Toque em Atualizar no Dashboard.'); });
   };
   var falhou = function (e) { b.disabled = false; aviso(traduzir(e)); };
   if (d.tipo === 'entrada') google.script.run.withSuccessHandler(ok).withFailureHandler(falhou).desfazerEntrada(d.dados);
@@ -2051,13 +2040,13 @@ function mudarInicio(v) { INICIO = v; preferir('inicio', v); aviso('O app vai ab
 
 var INICIO = '';
 try { INICIO = localStorage.getItem('inicio') || ''; } catch (e) {}
-itensDoMenu().slice(0, 8).forEach(function (b, i) {
-  var o = criar('option', '', (i < 4 ? 'Painel: ' : '') + b.textContent); o.value = b.dataset.ir; el('cfgInicio').appendChild(o);
+[].concat([].slice.call(el('paginas').children), itensDoMenu().slice(1, 5)).forEach(function (b) {
+  var o = criar('option', '', (b.dataset.pag ? 'Dashboard: ' : '') + b.textContent); o.value = b.dataset.ir || 'painel/' + b.dataset.pag; el('cfgInicio').appendChild(o);
 });
-/** Ao abrir, vai para a página escolhida, a não ser que a pessoa já tenha tocado no menu. */
+/** Ao abrir, vai para a página escolhida nas configurações. */
 function irParaInicio() {
   var existe = [].some.call(el('cfgInicio').options, function (o) { return o.value === INICIO; });
-  if (MEXEU || !existe) trocar(ABA); else ir(INICIO);
+  if (existe) ir(INICIO); else trocar(ABA);
 }
 function mostrarConfig() {
   var u = (OPCOES && OPCOES.usuario) || {}, tema = TEMA_SALVO || 'sistema';
@@ -2905,7 +2894,7 @@ function graduar(corpo, estreitaEsq) {
 }
 
 // -------------------------------------------------------------- páginas
-function abrirPagina(p) { P.pag = p; marcarMenu(); desenharPainel(true); window.scrollTo(0, 0); }
+function abrirPagina(p) { P.pag = p; desenharPainel(true); window.scrollTo(0, 0); }
 
 function desenharPainel(animar) {
   if (!OPCOES) return;
@@ -3158,19 +3147,22 @@ montarBusca('item', {
 
 /** Primeira leitura. Sem resposta em 8 segundos, avisa; se falhar, diz por quê e deixa tentar de novo. */
 var tempoDemora;
+function naAbertura(lendo) {
+  el('carregando').classList.toggle('parou', !lendo); el('textoCarregando').classList.toggle('oculto', !lendo); el('falha').classList.toggle('oculto', lendo);
+}
 function abrirApp() {
-  el('falha').classList.add('oculto'); el('esqueleto').classList.remove('oculto');
-  el('textoCarregando').textContent = 'Carregando a planilha…';
+  naAbertura(true);
+  el('textoCarregando').textContent = 'Abrindo a planilha…';
   clearTimeout(tempoDemora);
   tempoDemora = setTimeout(function () { el('textoCarregando').textContent = 'Está demorando mais que o normal. Se a internet estiver boa, é só esperar.'; }, 8000);
   lerPlanilha(function () {
     clearTimeout(tempoDemora);
-    el('carregando').classList.add('oculto');
     retomarRascunho();
     irParaInicio();
+    document.body.classList.remove('abrindo');
   }, function (e) {
     clearTimeout(tempoDemora);
-    el('esqueleto').classList.add('oculto'); el('falha').classList.remove('oculto');
+    naAbertura(false);
     el('textoFalha').textContent = traduzir(e);
   });
 }

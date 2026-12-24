@@ -19,48 +19,61 @@
   /abrir/            -> vai direto para o app
   /abrir/?instalar   -> mostra como adicionar à Tela de Início
 -->
-<meta name="theme-color" content="#141416">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171A20" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Cairo">
 <meta name="application-name" content="Cairo">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root { color-scheme: dark; }
+  /* a mesma tela de abertura do app: do toque no ícone ao Dashboard, parece uma só */
+  :root { color-scheme: light dark; --fundo: #FFFFFF; --tinta: #171A20; --cinza: #5C5E62; --fio: #D9DADC; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #171A20; --tinta: #F2F3F5; --cinza: #A9ADB5; --fio: #2F333B; } }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-    padding: 24px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
-    background: radial-gradient(120% 60% at 50% 110%, rgba(255,140,95,.18), transparent 60%), #141416;
-    color: #F2F2F4; font: 16px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; text-align: center;
+    padding: 24px 24px 12vh 24px; background: var(--fundo); color: var(--tinta);
+    font: 14px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; text-align: center;
   }
   main { width: 100%; max-width: 380px; }
-  .icone { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 18px auto; display: block; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-  h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-  p { margin: 0; color: #A3A3AA; font-size: 15px; }
+  .marca { position: relative; width: min(300px, 80vw); min-height: 0; aspect-ratio: 600 / 250; margin: 0 auto; }
+  .marca img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45) saturate(3); }
+  .marca svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--cinza); stroke-width: 1.5; }
+  .marca g { transform-origin: 500.5px 125.5px; animation: girar 2.4s linear infinite; }
+  .marca .valvula { stroke: #D22630; stroke-width: 4; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-color-scheme: dark) { .marca img { filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .marca g { animation: none; } }
+  h1 { margin: 26px 0 4px 0; font-size: 20px; font-weight: 500; }
+  p { margin: 18px 0 0 0; color: var(--cinza); }
+  h1 + p { margin: 0; }
+  .link { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px; white-space: nowrap; color: var(--cinza); text-underline-offset: 3px; }
   .botao {
-    display: flex; align-items: center; justify-content: center; height: 52px; margin-top: 24px; border-radius: 999px;
-    background: #F2F2F4; color: #141416; font-weight: 600; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 24px; border-radius: 4px;
+    background: #D22630; color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;
   }
-  .passos { margin: 26px 0 0 0; padding: 0; list-style: none; text-align: left; display: grid; gap: 10px; }
-  .passos li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #1F1F23; font-size: 15px; }
-  .passos b { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #D22630; color: #FFF; font-size: 13px;
-              display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .passos { margin: 22px 0 0 0; padding: 0; list-style: none; text-align: left; border-top: 1px solid var(--fio); }
+  .passos li { display: flex; gap: 14px; padding: 14px 2px; border-bottom: 1px solid var(--fio); font-size: 15px; }
+  .passos b { flex-shrink: 0; width: 12px; font-weight: 500; color: var(--cinza); }
+  .passos strong { font-weight: 600; }
   .passos svg { vertical-align: -3px; }
   .so-android, .instalar { display: none; }
-  .android .so-android { display: grid; } .android .so-iphone { display: none; }
+  .android .so-android { display: block; } .android .so-iphone { display: none; }
   .modo-instalar .instalar { display: block; } .modo-instalar .abrindo { display: none; }
-  .nota { margin-top: 18px; font-size: 13px; color: #7E7E86; }
+  .nota { font-size: 13px; }
 </style>
 </head>
 <body>
 <main>
-  <img class="icone" src="apple-touch-icon.png" alt="">
+  <div class="marca">
+    <img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&amp;width=600" width="600" height="432" alt="Cairo Special Bikes">
+    <svg viewBox="0 0 600 250" aria-hidden="true"><g><circle cx="500.5" cy="125.5" r="55"></circle><path d="M505.0 120.1L555.5 125.5M502.6 132.2L551.3 146.5M507.5 124.9L539.4 164.4M497.3 131.7L521.5 176.3M505.9 130.0L500.5 180.5M493.8 127.6L479.5 176.3M501.1 132.5L461.6 164.4M494.3 122.3L449.7 146.5M496.0 130.9L445.5 125.5M498.4 118.8L449.7 104.5M493.5 126.1L461.6 86.6M503.7 119.3L479.5 74.7M495.1 121.0L500.5 70.5M507.2 123.4L521.5 74.7M499.9 118.5L539.4 86.6M506.7 128.7L551.3 104.5"></path><path class="valvula" d="M500.5 70.5v13"></path></g></svg>
+  </div>
 
   <div class="abrindo">
-    <h1>Cairo Special Bikes</h1>
     <p>Abrindo o app…</p>
-    <a class="botao" id="ir" href="#">Abrir o app</a>
+    <a class="link" id="ir" href="#">Não abriu? Toque aqui.</a>
   </div>
 
   <div class="instalar">
