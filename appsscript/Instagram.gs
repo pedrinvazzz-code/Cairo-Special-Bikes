@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '4.8';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '4.9';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';

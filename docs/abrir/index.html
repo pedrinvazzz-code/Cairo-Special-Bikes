@@ -19,8 +19,8 @@
   /abrir/            -> vai direto para o app
   /abrir/?instalar   -> mostra como adicionar à Tela de Início
 -->
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171A20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111112" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Cairo">
 <meta name="application-name" content="Cairo">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,8 +28,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   /* a mesma tela de abertura do app: do toque no ícone ao Dashboard, parece uma só */
-  :root { color-scheme: light dark; --fundo: #FFFFFF; --tinta: #171A20; --cinza: #5C5E62; --fio: #D9DADC; }
-  @media (prefers-color-scheme: dark) { :root { --fundo: #171A20; --tinta: #F2F3F5; --cinza: #A9ADB5; --fio: #2F333B; } }
+  :root { color-scheme: light dark; --fundo: #F2F2F3; --tinta: #161618; --cinza: #5D5D62; --fio: #DEDEE1; --espessura: 1px; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #111112; --tinta: #F2F2F3; --cinza: #A4A4A9; --fio: #353538; } }
+  @media (min-resolution: 2dppx) { :root { --espessura: .5px; } }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
@@ -50,18 +51,20 @@
   h1 + p { margin: 0; }
   .link { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px; white-space: nowrap; color: var(--cinza); text-underline-offset: 3px; }
   .botao {
-    display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 24px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; height: 50px; margin-top: 24px; border-radius: 12px;
     background: #D22630; color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;
   }
-  .passos { margin: 22px 0 0 0; padding: 0; list-style: none; text-align: left; border-top: 1px solid var(--fio); }
-  .passos li { display: flex; gap: 14px; padding: 14px 2px; border-bottom: 1px solid var(--fio); font-size: 15px; }
+  .botao:active { transform: scale(.98); }
+  .passos { margin: 18px 0 0 0; padding: 0; list-style: none; text-align: left; }
+  .passos li { display: flex; gap: 14px; padding: 14px 0; font-size: 15px; }
+  .passos li + li { border-top: var(--espessura) solid var(--fio); }
   .passos b { flex-shrink: 0; width: 12px; font-weight: 500; color: var(--cinza); }
-  .passos strong { font-weight: 600; }
+  .passos strong { font-weight: 500; }
   .passos svg { vertical-align: -3px; }
   .so-android, .instalar { display: none; }
   .android .so-android { display: block; } .android .so-iphone { display: none; }
   .modo-instalar .instalar { display: block; } .modo-instalar .abrindo { display: none; }
-  .nota { font-size: 13px; }
+  .nota { font-size: 13px; text-wrap: balance; }
 </style>
 </head>
 <body>

@@ -306,6 +306,10 @@ caso('IA: pesquisa, devolve no formato, usa o endereço que veio da busca e troc
   const g = carregar({ ia: () => busca() }), c = g.escreverCuriosidade('  tremor na   descida '), p = g.pedidos[0]; igual([c.link, c.fonte, c.telas.map(t => t.desenho), c.titulo], ['https://revista.com/a', 'Revista', ['roda', 'bike'], 'Por que treme?']);
   igual([p.tools[0].name, p.tools[0].max_uses, p.output_config.format.type, /tremor na descida$/.test(p.messages[0].content), g.pedidos.length], ['web_search', 2, 'json_schema', true, 1]);
 });
+caso('IA: o texto da curiosidade chega sem travessão', () => {
+  const c = carregar({ ia: () => busca({ titulo: 'Corrente — por que estica?', telas: [{ desenho: 'corrente', titulo: 'Os elos — e os pinos', texto: 'O pino gasta de 0,5–0,75% — e o passo cresce.' }] }) }).escreverCuriosidade('corrente');
+  igual([c.titulo, c.telas[0].titulo, c.telas[0].texto], ['Corrente, por que estica?', 'Os elos, e os pinos', 'O pino gasta de 0,5 a 0,75%, e o passo cresce.']);
+});
 caso('IA: fonte que não apareceu na busca, busca vazia ou com erro é recusada', () => {
   falha(() => carregar({ ia: () => busca({ fonte_link: 'https://revista.com/outra' }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({}, []) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ fonte_link: '' }, ['']) }).escreverCuriosidade('tremor'), 'não estava na busca');
   falha(() => carregar({ ia: () => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } }, { type: 'text', text: JSON.stringify(escrita()) }] }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ achou: false }) }).escreverCuriosidade('tremor'), 'Não achei fonte');

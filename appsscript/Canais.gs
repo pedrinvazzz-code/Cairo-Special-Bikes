@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '4.8';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '4.9';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },

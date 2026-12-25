@@ -15,7 +15,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '4.8';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '4.9';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];
@@ -118,7 +118,7 @@ var INSTRUCOES_CURIOSIDADE = [
   '- Português do Brasil, do jeito que um mecânico experiente explica para um cliente: frases curtas, palavras comuns, unidades do Brasil.',
   '- titulo: uma pergunta que dá vontade de passar a tela, até 50 letras.',
   '- telas: exatamente três. titulo até 22 letras; texto até 110 letras, uma ou duas frases. A primeira já responde a pergunta.',
-  '- Sem emoji, sem hashtag, sem ponto de exclamação, sem propaganda da loja, sem falar mal de marca nem citar pessoa.',
+  '- Sem travessão, sem emoji, sem hashtag, sem ponto de exclamação, sem propaganda da loja, sem falar mal de marca nem citar pessoa.',
   '- assunto: duas ou três palavras. desenho: a peça que mais combina com a tela, da lista permitida.'
 ].join('\n');
 
@@ -165,10 +165,10 @@ function escreverCuriosidade(assunto) {
   if (!d.achou) throw new Error('Não achei fonte boa sobre isso. Tente outro assunto ou seja mais específico.');
 
   var link = r.achados[endereco_(d.fonte_link)], telas = (d.telas || []).map(function (t) {
-    return { desenho: DESENHOS.indexOf(t.desenho) >= 0 ? t.desenho : 'bike', titulo: limparLinha_(t.titulo, 60), texto: limparLinha_(t.texto, 220) };
+    return { desenho: DESENHOS.indexOf(t.desenho) >= 0 ? t.desenho : 'bike', titulo: limparLinha_(semTravessao_(t.titulo), 60), texto: limparLinha_(semTravessao_(t.texto), 220) };
   }).filter(function (t) { return t.texto; }).slice(0, 4);
   if (!link || !/^https?:\/\//.test(link)) throw new Error('A IA citou uma fonte que não estava na busca dela, então recusei o texto. Tente de novo.');
-  var c = { assunto: limparLinha_(d.assunto, 40), desenho: DESENHOS.indexOf(d.desenho) >= 0 ? d.desenho : 'bike', titulo: limparLinha_(d.titulo, 90), telas: telas,
+  var c = { assunto: limparLinha_(d.assunto, 40), desenho: DESENHOS.indexOf(d.desenho) >= 0 ? d.desenho : 'bike', titulo: limparLinha_(semTravessao_(d.titulo), 90), telas: telas,
             fonte: limparLinha_(d.fonte_nome, 40) || endereco_(link).split('/')[0], link: link };
   if (!c.titulo || !telas.length) throw new Error('A IA devolveu um texto incompleto. Tente de novo.');
   return c;

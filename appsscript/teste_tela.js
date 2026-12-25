@@ -89,5 +89,13 @@ artes.replace(/letra: '[^"]*"([^"]+)"/g, function (t, n) { letras[n] = 1; return
 Object.keys(letras).forEach(function (n) { confere('letra da arte é baixada', pedidas.indexOf('family=' + n) > 0 && js.indexOf('40px "' + n + '"') > 0, n); });
 confere('há pelo menos seis artes', Object.keys(letras).length >= 6, Object.keys(letras).length);
 
+// o desenho segue uma regra só: cantos pelos quatro nomes, letras numa escala, uma família, e nada de travessão no que se lê
+var estilo = (html.match(/<style>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''), ESCALA = [12, 13, 14, 15, 16, 17, 20, 24, 28, 32, 40, 44, 52];
+estilo.replace(/border-radius:\s*([^;}]+)/g, function (t, v) { confere('canto só pelos nomes da regra', /^((0|50%|inherit|var\(--r-(card|campo|mini|dado)\)|calc\(var\(--r-(campo|mini)\) [+-] \dpx\))\s*)+$/.test(v.trim()), v); return t; });
+estilo.replace(/font-size:\s*([\d.]+)px/g, function (t, v) { confere('tamanho de letra na escala', ESCALA.indexOf(+v) >= 0, v); return t; });
+estilo.replace(/font-family:\s*([^;}]+)/g, function (t, v) { confere('uma letra só no app', /^Figtree,/.test(v.trim()), v); return t; });
+confere('marcação sem travessão', !/[–—]/.test(marcacao.replace(/<!--[\s\S]*?-->/g, '')));
+blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'texto') confere('texto sem travessão nem ponto do meio', !/[–—]|\S · \S/.test(p[1].slice(1, -1)), p[1].slice(0, 80)); }); });
+
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

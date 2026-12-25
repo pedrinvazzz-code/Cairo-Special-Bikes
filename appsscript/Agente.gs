@@ -41,7 +41,7 @@
  * permite àquele papel.
  */
 
-var VERSAO_AGENTE = '4.8';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_AGENTE = '4.9';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /**
  * Qual modelo responde. Vazio escolhe sozinho: Claude se a ANTHROPIC_API_KEY
@@ -83,7 +83,7 @@ var FERRAMENTAS = [
       'Receita, comissão, número de vendas e ticket por mês. Use para qualquer ' +
       'pergunta sobre faturamento, comissão ou desempenho de um período. ' +
       'Cada mês vem com o campo "confiavel": quando for false, os dados daquele ' +
-      'mês vêm da migração das planilhas antigas e NÃO descrevem venda real — ' +
+      'mês vêm da migração das planilhas antigas e NÃO descrevem venda real: ' +
       'avise isso antes de citar o número. Quando for true, não comente: é o normal.',
     input_schema: {
       type: 'object',
@@ -102,7 +102,7 @@ var FERRAMENTAS = [
       'A resposta traz "contagens" com os totais JÁ CALCULADOS: quantidade, valor, ' +
       'itens parados há 90 dias ou mais, e a quebra por faixa de idade. ' +
       'SEMPRE use esses números. Nunca conte as linhas de "itens" por conta ' +
-      'própria — a lista vem cortada e o limite de 90 dias é "90 ou mais", então ' +
+      'própria: a lista vem cortada e o limite de 90 dias é "90 ou mais", então ' +
       'contar na mão dá resultado errado.\n' +
       'dias_em_loja nulo significa que a data de entrada nunca foi registrada: ' +
       'diga que não se sabe, não estime.',
@@ -129,7 +129,7 @@ var FERRAMENTAS = [
     name: 'giro',
     description:
       'Quantos dias cada item levou entre entrar e vender. IMPORTANTE: resuma ' +
-      'sempre pela MEDIANA, nunca pela média — a ferramenta devolve as duas, e a ' +
+      'sempre pela MEDIANA, nunca pela média. A ferramenta devolve as duas, e a ' +
       'média está lá só para você saber que ela engana. Metade dos itens vende em ' +
       'até 14 dias, mas um punhado de peças encalhadas puxa a média para cima. ' +
       'Só entram itens que entraram E saíram dentro da janela confiável, que é o ' +
@@ -199,11 +199,13 @@ var INSTRUCOES =
   '- Valores como R$ 12.345. Datas como 22/09/2026.\n' +
   '- Curto. Duas ou três frases resolvem quase tudo.\n' +
   '- Texto simples: sem asteriscos, sem cerquilha e sem tabela. Vários itens, um por linha.\n' +
-  '- Diga o período que usou quando a pergunta não disser.\n\n' +
+  '- Diga o período que usou quando a pergunta não disser.\n' +
+  '- Comece pela resposta e pare nela: sem saudação, sem "claro", sem repetir a ' +
+  'pergunta e sem oferecer mais ajuda no fim. Sem emoji e sem travessão.\n\n' +
 
   'A REGRA QUE NÃO PODE SER QUEBRADA\n' +
   'Todo número da sua resposta tem que ter vindo pronto de uma ferramenta nesta ' +
-  'conversa. Se não veio, você não sabe — e dizer "não tenho esse dado" é a ' +
+  'conversa. Se não veio, você não sabe, e dizer "não tenho esse dado" é a ' +
   'resposta certa. Nunca estime, nunca arredonde por conta própria.\n' +
   'E não faça a conta você mesmo: não some valores, não conte linhas de uma lista, ' +
   'não calcule média nem porcentagem. Quando uma ferramenta devolve um campo ' +
@@ -515,6 +517,22 @@ function anthropic_(corpo) {
   }, 'API da Anthropic');
 }
 
+/**
+ * O travessão é a marca mais conhecida de texto escrito por IA. A instrução pede para não
+ * usar; o que escapar vira vírgula, e num intervalo vira "a", como a loja escreve.
+ * O sinal de menos não pode sumir: "–12%" continua negativo.
+ */
+function semTravessao_(t) {
+  return String(t || '')
+    .replace(/(^|[\s(])–(?=\d)/gm, '$1-')
+    .replace(/(\d)[–—](?=\d)/g, '$1 a ')
+    .replace(/(\d{2}\/\d{2}(?:\/\d{4})?) [–—] (?=\d{2}\/\d{2})/g, '$1 a ')
+    .replace(/(R\$\s?[\d.,]+(?: mil)?) ?[–—] ?(?=R\$)/g, '$1 a ')
+    .replace(/^([ \t]*)[–—][ \t]+/gm, '$1- ')
+    .replace(/[ \t]*[–—][ \t]*$/gm, ':')
+    .replace(/[ \t]*[–—][ \t]*/g, ', ');
+}
+
 /** O texto da resposta, sem o raciocínio, que vem em blocos separados. */
 function textoAnthropic_(d) {
   return d.content.filter(function (b) { return b.type === 'text'; })
@@ -717,7 +735,7 @@ function perguntar(texto, historico) {
   for (var i = 0; i < MAX_VOLTAS; i++) {
     var r = umaVolta(mensagens);
     if (r.pronto) {
-      return { resposta: r.texto || 'Não consegui responder isso.', historico: mensagens };
+      return { resposta: semTravessao_(r.texto) || 'Não consegui responder isso.', historico: mensagens };
     }
   }
 

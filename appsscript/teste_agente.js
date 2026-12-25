@@ -22,7 +22,7 @@ function carregar({ banco = () => [], modelo = () => texto('ok'), acesso = true,
       const p = JSON.parse(op.payload); pedidos.push(p); cabecalhos.push(op.headers); return montar(modelo(p, pedidos.length));
     } },
   };
-  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { perguntar, executarFerramenta_, limparResposta_, provedor_ };')(...Object.values(ctx));
+  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { perguntar, executarFerramenta_, limparResposta_, provedor_, semTravessao_, INSTRUCOES, FERRAMENTAS };')(...Object.values(ctx));
   return Object.assign(f, { urls, pedidos, dormiu, cache, cabecalhos });
 }
 const texto = t => ({ choices: [{ message: { role: 'assistant', content: t } }] });
@@ -42,6 +42,16 @@ caso('12 perguntas seguidas: nenhum pedido com ferramenta órfã, e a memória n
   } });
   let h = []; for (let i = 0; i < 12; i++) h = JSON.parse(JSON.stringify(g.perguntar('pergunta ' + i, h).historico));
   igual(Math.max(...g.pedidos.map(p => p.messages.length)) <= 16, true);
+});
+
+caso('a resposta chega sem travessão, e o sinal de menos e os intervalos não mudam de sentido', () => {
+  const g = carregar();
+  [['Scott Spark 960 — R$ 17.550', 'Scott Spark 960, R$ 17.550'], ['Vendas caíram –12% no mês', 'Vendas caíram -12% no mês'], ['Saldo de R$ –500', 'Saldo de R$ -500'], ['(–3 dias)', '(-3 dias)'],
+   ['entre 10–15 dias', 'entre 10 a 15 dias'], ['01/12/2026 – 25/12/2026', '01/12/2026 a 25/12/2026'], ['R$ 10.000–R$ 30.000', 'R$ 10.000 a R$ 30.000'], ['R$ 10 mil — R$ 30 mil', 'R$ 10 mil a R$ 30 mil'],
+   ['Groove Riff 70 — 150 dias', 'Groove Riff 70, 150 dias'], ['Parados —\n— Scott\n  – Groove', 'Parados:\n- Scott\n  - Groove'], ['A meta—a média dos meses—subiu', 'A meta, a média dos meses, subiu'],
+   ['quadro-a-quadro, -5% e 12-14', 'quadro-a-quadro, -5% e 12-14'], ['', '']].forEach(([a, b]) => igual(g.semTravessao_(a), b));
+  igual(carregar({ modelo: () => texto('São 4 itens — R$ 41.200.') }).perguntar('parados?', []).resposta, 'São 4 itens, R$ 41.200.');
+  igual(/[–—]/.test(g.INSTRUCOES + JSON.stringify(g.FERRAMENTAS)), false);
 });
 
 caso('instrução enviada pelo navegador é descartada', () => {
