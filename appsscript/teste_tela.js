@@ -51,6 +51,9 @@ var marcacao = html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<style>[
 confere('marcação sem barra com asterisco', !/\/\*|\*\//.test(marcacao), (marcacao.match(/.{30}\/\*.{20}/) || [''])[0]);
 (html.match(/<style>[\s\S]*?<\/style>/g) || []).forEach(function (css) { confere('comentários do estilo abrem e fecham', css.split('/*').length === css.split('*/').length); });
 
+// a barra de botões também tem um .dentro, e fica dentro do main: a regra da tela fixa já empilhou os botões e cobriu o fim dos textos
+confere('a tela fixa não mexe na barra de botões', html.indexOf('.fixa main > .dentro {') > 0 && html.indexOf('.fixa main .dentro') < 0);
+
 // a última linha do código diz que a tela chegou inteira, e a primeira parte confere
 confere('a última linha marca a tela inteira', /window\.TELA_INTEIRA = true;[^\n]*\n$/.test(blocos[1] || ''));
 confere('a abertura confere a marca', (blocos[0] || '').indexOf('if (window.TELA_INTEIRA) return;') > 0);

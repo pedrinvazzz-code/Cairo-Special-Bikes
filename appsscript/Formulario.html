@@ -810,7 +810,14 @@ window.addEventListener('load', function () {
   .redesDoPost { display: flex; flex-wrap: wrap; gap: 0 20px; } .redesDoPost .marcar { align-items: center; min-height: 44px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .relogio #rSeg { transition: none; } .hjFazer button { transition: none; } }
   @media (min-width: 1000px) {
-    body.largo main .dentro { max-width: var(--largura); } #postVista { max-width: 320px; }
+    body.largo main .dentro, #barraChat .dentro { max-width: var(--largura); } #barraChat { padding-left: 32px; padding-right: 32px; } #postVista { max-width: 320px; }
+    .duasColunas main .dentro, .duasColunas #barra .dentro { max-width: var(--largura); } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .campoBusca { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
+    .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
+    /* configurações em duas colunas; --metade é onde a primeira acaba */
+    #cfgGeral, .cfgLista { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--metade, 3), auto); column-gap: 56px; } #cfgGeral .ajuste:nth-child(4) { padding-top: 0; border-top: none; } #cfgGeral .ajuste:nth-child(3) { padding-bottom: 0; }
+    .cfg .cfgLista .it.prim { padding-top: 0; } .cfg .cfgLista .it.ult { padding-bottom: 0; border-bottom: none; }
+    /* perguntar: as sugestões lado a lado, a conversa de uma margem à outra e o texto numa largura boa de ler */
+    .sugestoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; } .fala .texto { max-width: 640px; }
     /* início: uma grade só. Três cartões iguais e a semana embaixo, tudo com o mesmo vão */
     .hj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0 20px; padding-top: 0; }
     .hjTopo, .hjTopo > div:first-child, .hjHoje { display: contents; } .hj h1 { grid-area: 1 / 1; margin: 0; } .hj h1, .hjHora { align-self: end; font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; } #hjOla { color: var(--grafite); }
@@ -827,7 +834,7 @@ window.addEventListener('load', function () {
     #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
-    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; } #abasPost .pag { max-width: none; margin: 0 var(--fora); } #abasPost .pag button { flex: none; }
+    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; } #abasPost .pag, #abasCfg .pag { max-width: none; margin: 0 var(--fora); } #abasPost .pag button, #abasCfg .pag button { flex: none; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid var(--contorno); }
     .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
@@ -848,7 +855,7 @@ window.addEventListener('load', function () {
   @media (min-height: 540px) and (min-width: 340px) {
     body.fixa { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
     .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; }
-    .fixa main .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .fixa main > .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .fixa .hj { flex: 1; min-height: 0; } .fixa .hjFazer { flex: 1 1 0; min-height: 118px; max-height: max(260px, 36dvh); } .fixa .hjFazer canvas, .fixa .hjFazer img { height: 0; flex: 1 1 0; } .fixa .hjDias { flex: none; }
     .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo, .fixa .p-meta { flex: none; } .fixa .p-cols { flex: 1 0 0; min-height: 168px; grid-auto-rows: minmax(0, 1fr); }
     .fixa .linhas { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: hidden; } .fixa .linhas.cheia > * { flex: 1 1 auto; align-content: center; } .fixa .adesivos { display: flex; flex-direction: row; align-content: space-evenly; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 92px; } .fixa .miolo .partes, .fixa .miolo .rodinhas, .fixa .miolo .adesivos { flex: 1 1 0; min-height: 0; overflow: hidden; }
@@ -876,8 +883,6 @@ window.addEventListener('load', function () {
   }
   /* com espaço, a arte fica parada à vista enquanto os textos passam ao lado */
   @media (min-width: 1180px) {
-    .duasColunas main .dentro, .duasColunas #barra .dentro { max-width: var(--largura); } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .campoBusca { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
-    .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
     #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
     /* a coluna da prévia tem a largura da arte, que tem a altura que sobra: tudo nela começa e termina na mesma linha */
     #ofAnuncio, #barraPost { --lado: clamp(280px, calc(100dvh - 400px), 454px); } #postVista { max-width: var(--lado); } #curioNova, #barraCurio { --lado: clamp(300px, calc((100dvh - 256px) / 1.28), 454px); }
@@ -1282,7 +1287,7 @@ window.addEventListener('load', function () {
       <div class="vazio">
         <p>Em português, do seu jeito. O assistente vê os dados da última sincronização, que roda a cada 2 horas.</p>
         <div class="sugestoes">
-          <button type="button" onclick="sugerir(this)">Quanto vendi em agosto?</button>
+          <button type="button" onclick="sugerir(this)">Quanto vendi no mês passado?</button>
           <button type="button" onclick="sugerir(this)">O que está parado há 90 dias?</button>
           <button type="button" onclick="sugerir(this)">Qual o giro das bikes?</button>
           <button type="button" onclick="sugerir(this)">Quanto vale o estoque hoje?</button>
@@ -1309,8 +1314,8 @@ window.addEventListener('load', function () {
       <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
       <div class="ajuste"><div>Regras dos números<small>Meta, comissão, giro e período</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
     </section>
-    <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista"></div></section>
-    <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista"></div></section>
+    <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
+    <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
     <p class="versao">Versão 4.8, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
@@ -1585,7 +1590,7 @@ function trocar(qual) {
 /** A largura da página e as abas da oficina. A agenda junta anúncio e curiosidade, então não fica dentro de nenhuma das duas. */
 function larguras() {
   document.body.classList.toggle('oficina', ABA === 'post' && POST.vista !== 'agenda');
-  document.body.classList.toggle('largo', /^(inicio|estoque|post)$/.test(ABA)); document.body.classList.toggle('ajustes', ABA === 'config');
+  document.body.classList.toggle('largo', !/^(entrada|saida|painel)$/.test(ABA)); document.body.classList.toggle('ajustes', ABA === 'config');
   document.body.classList.toggle('duasColunas', /^(entrada|saida)$/.test(ABA));
   document.body.classList.toggle('fixa', /^(inicio|painel|estoque|config)$/.test(ABA) || (ABA === 'post' && (POST.vista === 'agenda' || (MAIOR.matches && POST.vista !== 'anuncios'))));
 }
@@ -4491,6 +4496,7 @@ function desenharTaxas() {
       linhaLugar(c, t.nome, t.erro || (nada ? 'Sem a taxa, o app não calcula o preço.' : x ? 'Bike de R$ 10.000 sai por ' + dinheiro(x.preco) : 'Sai pelo preço da planilha'), nada ? 'Cadastrar' : x ? (t.taxa ? porCento(t.taxa) : '') + (t.taxa && t.fixo ? ' + ' : '') + (t.fixo ? dinheiro(t.fixo) : '') : 'Sem taxa',
                  t.modo === 'arte' ? 'arte na frente' : 'fotos cruas', t.erro || nada ? 'ruim' : 'sim', function () { editarTaxa(t.canal); });
     });
+    duasListas(c);
   });
 }
 /** Um lugar de venda: que fotos ele recebe e quanto cobra. */
@@ -4515,6 +4521,13 @@ function editarTaxa(canal) {
   } });
 }
 
+/** No computador a lista de Configurações vai em duas colunas: aqui se marca onde a primeira acaba. */
+function duasListas(c) {
+  var m = Math.ceil(c.children.length / 2);
+  c.style.setProperty('--metade', m);
+  [].forEach.call(c.children, function (x, i) { x.classList.toggle('prim', i === m); x.classList.toggle('ult', i === m - 1); });
+}
+
 /** Contas.gs diz o que está ligado. Chave nunca volta para cá: a tela só sabe que existe. */
 var CONTAS = null, SINAIS = { ligada: ['Ligado', 'sim'], indo: ['Começando', 'sim'], entrar: ['Falta entrar', 'ruim'], erro: ['Caiu', 'ruim'], falta: ['Ligar', ''] };
 function contaDe(id) { return (CONTAS || []).filter(function (c) { return c.id === id; })[0]; }
@@ -4524,7 +4537,7 @@ function lerContas(depois) {
 }
 function desenharContas() {
   var c = el('cfgContasLista');
-  mantendoLugar(c, function () { c.innerHTML = ''; CONTAS.forEach(function (x) { linhaLugar(c, x.nome, x.texto, '', SINAIS[x.estado][0], SINAIS[x.estado][1], function () { abrirLigacao(x.id); }); }); });
+  mantendoLugar(c, function () { c.innerHTML = ''; CONTAS.forEach(function (x) { linhaLugar(c, x.nome, x.texto, '', SINAIS[x.estado][0], SINAIS[x.estado][1], function () { abrirLigacao(x.id); }); }); duasListas(c); });
 }
 /** Mudou uma conta: agenda, anúncios e avisos do menu dependem dela. */
 function contasMudaram(cs) { CONTAS = cs; desenharContas(); lerAgenda(); if (temCanais()) lerAnuncios(); }
