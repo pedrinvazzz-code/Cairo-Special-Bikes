@@ -482,13 +482,13 @@ if (window.matchMedia) {
     --carbono: #171A20; --tinta: #171A20; --grafite: #5C5E62; --fraco: #5C5E62; --prata: #8E9094;
     --fundo: #F4F4F4; --papel: #FFF; --folha: #FFF; --campo: #F4F4F4; --campo2: #E6E7E9; --trilha: #E6E7E9; --linha: #E9EAEB; --contorno: #D9DADC; --risco: #C6C7CA;
     --vermelho: #D22630; --vermelho-tx: #BE1E28; --rosado: #FBEEEE;
-    --topo: #FFF; --barra: rgba(244,244,244,.97); --barra0: rgba(244,244,244,0); --r-card: 8px; --r-campo: 4px;
+    --topo: #FFF; --barra: rgb(244,244,244); --barra0: rgba(244,244,244,0); --r-card: 8px; --r-campo: 4px;
   }
   html.escuro {
     --carbono: #EEE; --sobre-carbono: #171A20; --tinta: #EEE; --grafite: #ABADB2; --fraco: #ABADB2; --prata: #7F8288;
     --fundo: #0C0D10; --papel: #171A20; --folha: #171A20; --campo: #22262D; --campo2: #2C3038; --trilha: #2C3038; --linha: #262A31; --contorno: #2F333B; --risco: #434851;
     --vermelho: #DC303A; --vermelho-tx: #FF7A80; --rosado: #2C1B1E;
-    --topo: #171A20; --barra: rgba(12,13,16,.97); --barra0: rgba(12,13,16,0);
+    --topo: #171A20; --barra: rgb(12,13,16); --barra0: rgba(12,13,16,0);
   }
   html { scroll-padding: 118px 0 110px 0; }
   body { font-family: Figtree, system-ui, -apple-system, sans-serif; background: var(--fundo); }
@@ -1131,7 +1131,7 @@ if (window.matchMedia) {
         </div>
       </div>
       <div class="dobras">
-        <details id="dobraArte"><summary><h2>Textos da arte</h2><span class="res" id="resArte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao camposPost" id="camposPost"></div></details>
+        <details id="dobraArte"><summary onclick="POST.abriu = false"><h2>Textos da arte</h2><span class="res" id="resArte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao camposPost" id="camposPost"></div></details>
         <details id="dobraOnde"><summary><h2>Onde sai</h2><span class="res" id="resOnde"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao" id="ondeAnuncio"></div></details>
         <details id="postQuando" class="oculto"><summary><h2>Quando sai</h2><span class="res" id="resQuando"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
@@ -3468,7 +3468,7 @@ function desenharArte(c, h, d, f, p, logo) {
 }
 
 /** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
-var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, agenda: null, vendoAgenda: false };
+var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, abriu: false, agenda: null, vendoAgenda: false };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3680,15 +3680,15 @@ function mudarFormato(h) {
   enquadrar();
 }
 
-/** falta: o primeiro campo vazio, para ir direto a ele. */
-function estadoPost(txt, lendo, denovo, falta) {
+/** falta: o primeiro campo vazio, para ir direto a ele. calado: sem abrir os textos. */
+function estadoPost(txt, lendo, denovo, falta, calado) {
   var s = el('estadoPost');
   function botao(t, f) { var b = criar('button', '', t); b.type = 'button'; b.onclick = f; s.appendChild(b); }
   s.textContent = ''; resumir();
   if (lendo) s.appendChild(pontos());
   s.appendChild(criar('span', '', txt));
   if (denovo) botao('Ler de novo', lerFoto);
-  if (falta) { botao('Digitar', function () { irAoCampo(campoPost(falta)); }); el('dobraArte').open = true; }
+  if (falta) { botao('Digitar', function () { irAoCampo(campoPost(falta)); }); if (!calado && !el('dobraArte').open) el('dobraArte').open = POST.abriu = true; }
 }
 /** Manda a descrição e as fotos reduzidas. A IA diz qual é a bike, qual foto vira capa e o que vai na arte. O que a pessoa já fez fica. */
 function lerFoto() {
@@ -3846,7 +3846,9 @@ function nomesPost(ks) { return ks.map(function (k) { return CAMPOS_POST.filter(
 /** Terminou de preencher: diz o que falta. sozinho: acabou de ler a descrição da pessoa, então pode agendar sem toque se não houver nenhuma dúvida. */
 function prontoPost(sozinho) {
   var r = registro(el('postBike').value), f = faltam(), duvidas = el('camposPost').querySelectorAll('.conferir').length, onde = marcadas('Anuncio'), botao = comHora('Anuncio').length ? 'Agendar' : 'Anunciar', ja;
+  if (f.length > 2 && !POST.escrita) return estadoPost('Só as fotos não dizem tudo. Cole a descrição ou digite o que falta.', false, false, f[0], true);
   if (f.length) return estadoPost('Não achei ' + nomesPost(f) + '.', false, false, f[0]);
+  if (POST.abriu && !duvidas && !el('dobraArte').contains(document.activeElement)) el('dobraArte').open = POST.abriu = false;   // o app abriu, o app fecha
   if (!r) return estadoPost('Não deu para saber qual bike do estoque é esta. Escolha na lista.');
   if (!POST.fotos.length) return estadoPost('Textos preenchidos. Agora escolha as fotos.');
   if (!onde.length) return estadoPost(duvidas ? 'Tudo preenchido, com ' + (duvidas === 1 ? 'um texto' : duvidas + ' textos') + ' para conferir na arte.' : 'Tudo preenchido. Confira antes de postar.');
@@ -4318,7 +4320,7 @@ function desenharContas() {
 }
 
 function limparPost() {
-  POST.fotos = []; POST.abrindo = 0; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
   textosDaPlanilha(); desenharMinis(); lerFoto();
 }
