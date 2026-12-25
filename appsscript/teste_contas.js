@@ -1,7 +1,7 @@
 // Testes do Contas.gs: ligar, trocar, conferir e desligar cada serviço pelo app, e o publicador.
 // Nada sai para a internet: todos os serviços são de mentira. Rodar: node appsscript/teste_contas.js
-const fs = require('fs'), path = require('path');
-const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Contas.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+const fs = require('fs'), path = require('path'), { PLANILHA, PROJETO, formatDate, parseDate } = require('./teste_fuso.js');
+const ler = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs'].map(ler).join('\n');
 const INICIO = Date.UTC(2026, 11, 25, 12, 0), T = 'x'.repeat(50);
 // as chaves que cada serviço de mentira aceita
 const BOAS = {
@@ -13,12 +13,12 @@ const BOAS = {
 const IG_FACE = 'EAA' + T;
 const SEGREDOS = [IG_FACE].concat(Object.values(BOAS).flatMap(o => Object.entries(o)).filter(([k]) => /KEY|SENHA|TOKEN|SECRET/.test(k)).map(([, v]) => v), 'REFRESH-1', 'ACESSO-1');
 
-function carregar({ props = {}, leitura = false, acesso = true, url = 'https://script.google.com/macros/s/x/exec', semGatilho = false } = {}) {
+function carregar({ props = {}, leitura = false, acesso = true, url = 'https://script.google.com/macros/s/x/exec', semGatilho = false, mexer = c => c, tela = ler('Formulario.html') } = {}) {
   const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, log: [], idas: [], gatilhos: [], fora: '', contasIg: [{ id: '178', username: 'cairobikes' }], abas: { 'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status', 'Data Entrada', 'Data Saída']], 'Bicicletas': [['ID_Bike']], 'Componentes': [['ID_Componente']], 'Proprietários': [['ID_Cliente', 'Nome']] } };
   class Relogio extends Date { constructor(...a) { a.length ? super(...a) : super(g.relogio); } static now() { return g.relogio; } }
   const aba = n => { const m = g.abas[n]; return { getLastRow: () => m.length, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {},
     getRange(r, c, nr = 1, nc = 1) { const o = { getValue: () => (m[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')), setValue(v) { while (m.length < r) m.push([]); m[r - 1][c - 1] = v; return o; }, setNumberFormat: () => o }; return o; } }; };
-  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => 'America/Sao_Paulo', setSpreadsheetTimeZone() { if (leitura) throw new Error('You do not have permission'); }, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
+  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => PLANILHA, setSpreadsheetTimeZone() { if (leitura) throw new Error('You do not have permission'); }, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
   const R = (c, d) => ({ getResponseCode: () => c, getContentText: () => typeof d === 'string' ? d : JSON.stringify(d) });
   const rede = (u, op = {}) => {
     const h = op.headers || {}, quem = /supabase/.test(u) ? 'fotos' : /anthropic/.test(u) ? 'ia' : /graph\.instagram/.test(u) ? 'instagram' : /graph\.facebook/.test(u) ? 'facebook' : /myshopify/.test(u) ? 'site' : 'mercadolivre', b = BOAS[quem];
@@ -40,17 +40,17 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
   const p2 = x => String(x).padStart(2, '0');
   const ctx = {
     Date: Relogio, console: { warn: t => g.log.push(String(t)), log() {} }, Logger: { log: (f, ...a) => g.log.push(String(f).replace(/%s/g, () => a.shift())) },
-    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }) }, SpreadsheetApp: { getActive: () => ss, flush() {} },
+    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile(n) { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { getContent: () => tela }; } }, SpreadsheetApp: { getActive: () => ss, flush() {} },
     LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }), getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
-    Session: { getScriptTimeZone: () => 'America/Sao_Paulo', getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
+    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
     ScriptApp: { getService: () => ({ getUrl: () => url }), getProjectTriggers: () => g.gatilhos.slice(), deleteTrigger: t => { g.gatilhos = g.gatilhos.filter(x => x !== t); },
       newTrigger: f => ({ timeBased: () => ({ everyMinutes: m => ({ create() { if (semGatilho) throw new Error('Authorization is required'); g.gatilhos.push({ getHandlerFunction: () => f, m }); } }) }) }) },
-    Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'uuid-1', base64Decode: x => x, formatDate: (d, z, f) => { const l = new Date(d.getTime() - 3 * 3600000); return l.getUTCFullYear() + '-' + p2(l.getUTCMonth() + 1) + '-' + p2(l.getUTCDate()) + (/H/.test(f) ? 'T' + p2(l.getUTCHours()) + ':' + p2(l.getUTCMinutes()) : ''); } },
+    Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'uuid-1', base64Decode: x => x, formatDate, parseDate },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) }
   };
-  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { estadoContas, conferirConta, salvarConta, desligarConta, ligarPublicador, prepararTudo, publicarPosts, listarPosts, linkMercadoLivre, receberMercadoLivre_, prop_, CONTAS, contasRuins_, vigiarContas_ };')(...Object.values(ctx)));
+  Object.assign(g, new Function(...Object.keys(ctx), mexer(codigo) + '\nreturn { partesVelhas_, estadoContas, conferirConta, salvarConta, desligarConta, ligarPublicador, prepararTudo, publicarPosts, listarPosts, linkMercadoLivre, receberMercadoLivre_, prop_, CONTAS, contasRuins_, vigiarContas_ };')(...Object.values(ctx)));
   g.conta = id => g.estadoContas().find(c => c.id === id);
   g.salvar = (id, o) => g.salvarConta({ id, valores: { ...BOAS[id], ...o } });
   return g;
@@ -160,6 +160,13 @@ caso('conta quebrada não para o publicador', () => { const g = carregar({ props
 caso('prepararTudo cria as abas, liga o publicador e diz o que falta', () => {
   const g = carregar({ props: { ...BOAS.fotos } }); igual(g.prepararTudo(), false); igual(['Posts', 'Taxas', 'Kits', 'Anúncios'].filter(a => !g.abas[a]), []); igual(g.gatilhos.length, 1);
   const t = g.log.join('\n'); ['OK    Pasta das fotos', 'FALTA Instagram', 'FALTA taxa do Mercado Livre'].forEach(x => { if (!t.includes(x)) throw new Error('faltou "' + x + '" em ' + t); });
+});
+caso('arquivo que ficou numa versão antiga é apontado pelo nome', () => {
+  const v = /^var VERSAO = '([\d.]+)'/m.exec(codigo)[1], velhos = g => { const bom = g.prepararTudo(); return [bom, g.log.filter(l => /colar de novo/.test(l)).map(l => /arquivo (\S+):/.exec(l)[1])]; };
+  igual(carregar().partesVelhas_(), []);
+  igual(velhos(carregar({ props: { ...TODAS }, mexer: c => c.replace("VERSAO_INSTAGRAM = '" + v, "VERSAO_INSTAGRAM = '4.0").replace(/^var VERSAO_CANAIS.*$/m, '') })), [false, ['Canais.gs', 'Instagram.gs']]);
+  igual(velhos(carregar({ props: { ...TODAS }, tela: ler('Formulario.html').replace("VERSAO_TELA = '" + v, "VERSAO_TELA = '4.0") })), [false, ['Formulário_visual']]);
+  igual(velhos(carregar({ props: { ...TODAS } }))[1], []);
 });
 caso('prepararTudo de novo não repete aba nem acionador', () => { const g = carregar({ props: { ...TODAS } }); g.prepararTudo(); const n = g.abas.Posts.length; g.prepararTudo(); igual([g.abas.Posts.length, g.gatilhos.length], [n, 1]); });
 

@@ -1,6 +1,6 @@
 // Testes do Instagram.gs e do Curiosidades.gs com planilha, Instagram, Facebook, Supabase e IA de mentira. Rodar: node appsscript/teste_instagram.js
 // Tudo roda duas vezes: com o token do login do Instagram e com o do login do Facebook, que falam com endereços diferentes.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { PLANILHA, PROJETO, formatDate, parseDate } = require('./teste_fuso.js');
 // os arquivos juntos, como no projeto de verdade: nomes repetidos entre eles aparecem aqui
 const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Curiosidades.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);      // 18:00 em Brasília
@@ -21,7 +21,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     getRange(r, c, nr = 1, nc = 1) { const o = {
       getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')),
       setValue(v) { m[r - 1][c - 1] = v; return o; }, setValues(vs) { vs.forEach((l, i) => l.forEach((v, j) => { while (m.length < r + i) m.push([]); m[r - 1 + i][c - 1 + j] = v; })); return o; }, setNumberFormat: () => o }; return o; } }; };
-  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
+  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => PLANILHA, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
   const instagram = (url, op) => {
     const c = url.replace(/^https:\/\/graph\.(instagram|facebook)\.com\/(v[\d.]+\/)?/, ''), d = op.payload ? JSON.parse(op.payload) : null, k = g.conteineres;
     g.chamadas.push(op.method + ' ' + c);
@@ -78,8 +78,8 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     SpreadsheetApp: { getActive: () => ss, flush() {} }, LockService: { getDocumentLock: () => ({ tryLock: () => { if (g.presa) throw new Error('trava dentro de trava'); g.presa = true; return true; }, releaseLock() { g.presa = false; } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
-    Session: { getScriptTimeZone: () => 'America/Sao_Paulo', getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
-    Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate: (d, z, f) => { const l = new Date(d.getTime() - 3 * 3600000), dia = l.getUTCFullYear() + '-' + p2(l.getUTCMonth() + 1) + '-' + p2(l.getUTCDate()); return /HH/.test(f) ? dia + 'T' + p2(l.getUTCHours()) + ':' + p2(l.getUTCMinutes()) : dia; } },
+    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
+    Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate, parseDate },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) },
   };
   Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, remarcarPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
@@ -117,7 +117,8 @@ caso('pedido errado é recusado e não deixa nada para trás', () => {
 });
 caso('legenda que começa com @ ou = volta igual, e data que virou data também', () => {
   const g = agendado({ pedido: { legenda: '@cairo olha essa' } }); igual(g.listarPosts().posts[0].legenda, '@cairo olha essa');
-  g.abas.Posts[1][1] = new Date(Date.UTC(2026, 11, 24, 22, 0)); igual(g.listarPosts().posts[0].quando, '2026-12-24T19:00'); g.passar(60); igual(g.saidos[0].legenda, '@cairo olha essa');
+  g.abas.Posts[1][1] = new Date(Date.UTC(2026, 11, 25, 3, 0));        // 24/12 às 19:00 para quem olha a planilha
+  igual(g.listarPosts().posts[0].quando, '2026-12-24T19:00'); g.passar(60); igual(g.saidos[0].legenda, '@cairo olha essa');
 });
 
 // ----------------------------------------------------- nunca sair duas vezes

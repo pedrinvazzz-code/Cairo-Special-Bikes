@@ -36,6 +36,22 @@ var ABAS = {
 var TIPO_BIKE = 'Bicicleta';
 var TIPO_COMP = 'Componente/Acessório';
 
+/**
+ * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
+ * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
+ */
+var VERSAO = '4.8';
+function partesVelhas_() {
+  var v = {
+    'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
+    'Canais.gs':       typeof VERSAO_CANAIS === 'string' ? VERSAO_CANAIS : '',
+    'Contas.gs':       typeof VERSAO_CONTAS === 'string' ? VERSAO_CONTAS : '',
+    'Curiosidades.gs': typeof VERSAO_CURIOSIDADES === 'string' ? VERSAO_CURIOSIDADES : '',
+    'Instagram.gs':    typeof VERSAO_INSTAGRAM === 'string' ? VERSAO_INSTAGRAM : ''
+  };
+  return Object.keys(v).filter(function (nome) { return v[nome] !== VERSAO; });
+}
+
 
 /**
  * O nome do arquivo HTML é digitado à mão na criação do projeto, e o Apps Script
@@ -45,16 +61,20 @@ var TIPO_COMP = 'Componente/Acessório';
  *
  * Na instalação de 22/09 o arquivo ficou como "Formulário_visual".
  */
+function paginaDoApp_(erros) {
+  var candidatos = ['Formulário_visual', 'Formulario_visual',
+                    'Formulario', 'Formulário', 'formulario', 'Form'];
+  for (var i = 0; i < candidatos.length; i++) {
+    try { return HtmlService.createHtmlOutputFromFile(candidatos[i]); }
+    catch (e) { erros.push(candidatos[i] + ': ' + e.message); }
+  }
+  return null;
+}
+
 function doGet(e) {
   // de volta do Mercado Livre, com o código que liga a conta da loja (Canais.gs)
   if (e && e.parameter && e.parameter.code && typeof receberMercadoLivre_ === 'function') return receberMercadoLivre_(e.parameter);
-  var candidatos = ['Formulário_visual', 'Formulario_visual',
-                    'Formulario', 'Formulário', 'formulario', 'Form'];
-  var pagina = null, erros = [];
-  for (var i = 0; i < candidatos.length && !pagina; i++) {
-    try { pagina = HtmlService.createHtmlOutputFromFile(candidatos[i]); }
-    catch (e) { erros.push(candidatos[i] + ': ' + e.message); }
-  }
+  var erros = [], pagina = paginaDoApp_(erros);
   if (!pagina) {
     return HtmlService.createHtmlOutput(
       '<div style="font-family:system-ui;padding:24px;line-height:1.6">' +
@@ -171,13 +191,20 @@ function exigir_(chaveAba, cols, nomes) {
   });
 }
 
+/**
+ * O fuso da loja, para saber que horas são. O do projeto não serve: um projeto pode nascer no
+ * de outro país, e aí o post sairia em outra hora e o dia viraria antes ou depois da meia-noite.
+ */
+var FUSO = 'America/Sao_Paulo';
+/** Data escrita numa célula vale no fuso da planilha: é a que a pessoa vê ali. Guardado, porque a leitura pergunta em cada linha. */
+var FUSO_PLANILHA = '';
+function fusoPlanilha_() { return FUSO_PLANILHA || (FUSO_PLANILHA = SpreadsheetApp.getActive().getSpreadsheetTimeZone() || FUSO); }
+
 /** Data como data de verdade, exibida no formato que a planilha já usa. */
 function gravarData_(aba, linha, col, texto) {
   if (!texto) return;
-  var p = texto.split('-');               // o input date do navegador manda yyyy-mm-dd
-  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
   var c = aba.getRange(linha, col);
-  c.setValue(d);
+  c.setValue(Utilities.parseDate(texto, fusoPlanilha_(), 'yyyy-MM-dd'));       // o input date do navegador manda yyyy-mm-dd
   c.setNumberFormat('dd/MM/yyyy');
 }
 
@@ -190,7 +217,7 @@ function gravarValor_(aba, linha, col, valor) {
 /** Data da planilha como yyyy-mm-dd, ou '' se vazia ou ilegível. */
 function dataIso_(v) {
   if (v instanceof Date && !isNaN(v)) {
-    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    return Utilities.formatDate(v, fusoPlanilha_(), 'yyyy-MM-dd');
   }
   var s = String(v).trim(), m;
   if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[0];
@@ -264,7 +291,7 @@ function valorValido_(v, rotulo) {
 }
 
 function hojeIso_() {
-  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
 }
 
 /** yyyy-mm-dd válida, entre 2020 e hoje (o pipeline descarta fora de 2020–2030). */
@@ -397,8 +424,10 @@ function carregarOpcoes() {
   var comId = function (x) { return x.id; };
 
   return {
+    versao: VERSAO,
+    velhos: partesVelhas_(),
     usuario: usuario_(),
-    agora: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"),
+    agora: Utilities.formatDate(new Date(), FUSO, "yyyy-MM-dd'T'HH:mm"),
     conferencias: conferencias_(),
     donos: donos,
     registros: registros,
@@ -409,7 +438,7 @@ function carregarOpcoes() {
     materiais:      unicos_(bikes, 'material'),
     tamanhos:       unicos_(bikes, 'tamanho'),
     categoriasComp: unicos_(comps, 'categoria'),
-    hoje: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')
+    hoje: hojeIso_()
   };
 }
 
@@ -907,11 +936,10 @@ function listarHistorico() {
   var aba = SpreadsheetApp.getActive().getSheetByName('Histórico de correções');
   var ultima = aba ? aba.getLastRow() : 0, n = Math.min(HISTORICO_MAX, ultima - 1);
   if (n < 1) return [];
-  var fuso = Session.getScriptTimeZone();
   // a planilha transforma "2026-09-01" em data: volta como texto
   var t = function (v) { return v instanceof Date ? dataIso_(v) : String(v); };
   return aba.getRange(ultima - n + 1, 1, n, 6).getValues().reverse().map(function (l) {
-    return { quando: l[0] instanceof Date ? Utilities.formatDate(l[0], fuso, 'yyyy-MM-dd HH:mm') : String(l[0]),
+    return { quando: l[0] instanceof Date ? Utilities.formatDate(l[0], FUSO, 'yyyy-MM-dd HH:mm') : String(l[0]),
              quem: String(l[1]), id: t(l[2]), campo: t(l[3]), antes: t(l[4]), depois: t(l[5]) };
   });
 }
@@ -924,7 +952,7 @@ function conferencias_() {
   var linhas = aba.getRange(2, 1, aba.getLastRow() - 1, 4).getValues();
   for (var i = 0; i < linhas.length; i++) {
     if (String(linhas[i][3]).trim() !== 'conferência') continue;
-    var id = String(linhas[i][2]).trim(), quando = dataIso_(linhas[i][0]);
+    var id = String(linhas[i][2]).trim(), t = linhas[i][0], quando = t instanceof Date ? Utilities.formatDate(t, FUSO, 'yyyy-MM-dd') : dataIso_(t);
     if (quando && (!mapa[id] || quando > mapa[id])) mapa[id] = quando;
   }
   return mapa;

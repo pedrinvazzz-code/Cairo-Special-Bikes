@@ -230,11 +230,11 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
-| App (`appsscript/teste_formulario.js`) | 75 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
+| App (`appsscript/teste_formulario.js`) | 78 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação. O projeto, a planilha e a loja ficam em três fusos diferentes de propósito, e todos os arquivos precisam dizer a mesma versão | `node appsscript/teste_formulario.js` |
 | Assistente (`appsscript/teste_agente.js`) | 16 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Posts (`appsscript/teste_instagram.js`) | 109 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
 | Anúncios (`appsscript/teste_canais.js`) | 348 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
-| Contas (`appsscript/teste_contas.js`) | 70 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, acionador que não pode duplicar | `node appsscript/teste_contas.js` |
+| Contas (`appsscript/teste_contas.js`) | 71 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
 | Tela (`appsscript/teste_tela.js`) | 22 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhum resto de teste | `node appsscript/teste_tela.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
@@ -316,6 +316,7 @@ appsscript/
 ├── teste_instagram.js      → testes dos posts e das curiosidades
 ├── teste_canais.js         → testes dos anúncios e do preço
 ├── teste_contas.js         → testes das contas ligadas ao app
+├── teste_fuso.js           → o relógio dos testes, com fusos de verdade
 └── teste_tela.js           → regras da tela que nenhum outro teste enxerga
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
@@ -328,6 +329,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v4.8** | dez/2026 | Mesma margem e mesma altura de título em todas as telas; posts e datas sempre no horário da loja, mesmo que o projeto ou a planilha estejam no fuso de outro país; aviso com o nome do arquivo que ficou numa versão antiga; carrossel de curiosidades que não perde mais o campo de quem começa a digitar; 644 testes do app |
 | **v4.7** | dez/2026 | Curiosidades com nove artes na paleta da loja, pintadas aos poucos para não travar aparelho simples; relógio legível e pergunta, hora e próximo post numa linha só no Início; "Rodas" passa a se chamar Consignações no Dashboard; Instagram aceita o token dos dois logins da Meta; página à prova de corte ao ser servida pelo Google, com aviso se chegar incompleta; 640 testes do app |
 | **v4.6** | dez/2026 | Tela inicial do computador refeita numa grade única: três cartões iguais, com fotos de estúdio modeladas em 3D, e a semana na largura toda; "Itens na loja" passa a se chamar Estoque |
 | **v4.5** | dez/2026 | Telas que cabem na janela, sem rolar a página; logo que volta ao início; dashboard em tela fixa; contas ligadas, conferidas e desligadas pelo próprio app; fotos cruas ou com a arte por lugar, sempre cruas no Mercado Livre; post só com a foto; 556 testes do app |

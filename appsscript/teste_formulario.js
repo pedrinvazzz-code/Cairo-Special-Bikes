@@ -1,13 +1,13 @@
 // Testes do Formulario.gs contra uma planilha falsa em memória. Rodar: node appsscript/teste_formulario.js
-const fs = require('fs');
+const fs = require('fs'), { LOJA, PLANILHA, PROJETO, formatDate, parseDate, dia, naCelula } = require('./teste_fuso.js');
 const codigo = fs.readFileSync(require('path').join(__dirname, 'Formulario.gs'), 'utf8');
 
 function novaPlanilha() {
   const abas = {
     'Consignações': [
       ['ID_Consignação','ID_Bike','ID_Componente','ID_Cliente','Tipo','Item / Produto','Proprietário','Valor (R$)','Loja','Status','Data Entrada','Data Saída','Observações'],
-      [101, 11, '', 1, 'Bicicleta', 'Tarmac SL7', 'Beatriz Almeida', 24900, 'Física', 'Vendido', new Date(2026,6,1), new Date(2026,8,10), ''],
-      [102, 12, '', 2, 'Bicicleta', 'Trek Madone', 'Caio Barbosa', 31500, '', 'Em estoque', new Date(2026,7,5), '', 'risco no quadro'],
+      [101, 11, '', 1, 'Bicicleta', 'Tarmac SL7', 'Beatriz Almeida', 24900, 'Física', 'Vendido', dia(2026, 6, 1), dia(2026, 8, 10), ''],
+      [102, 12, '', 2, 'Bicicleta', 'Trek Madone', 'Caio Barbosa', 31500, '', 'Em estoque', dia(2026, 7, 5), '', 'risco no quadro'],
     ],
     'Bicicletas': [['ID_Bike','Nome/Descrição','Status','Marca','Categoria','Tamanho','Material','Ano'], [11,'Tarmac SL7','Vendido','Specialized','Speed',54,'Carbono',2022], [12,'Trek Madone','Em estoque','Trek ','Speed','M','Carbono','20023']],
     'Componentes': [['ID_Componente','Nome/Descrição','Status','Marca','Categoria']],
@@ -37,23 +37,26 @@ function novaPlanilha() {
     abas,
     ss: {
       getName: () => 'Cairo Bikes (teste)',
+      getSpreadsheetTimeZone: () => PLANILHA,
       getSheetByName: n => abas[n] ? aba(n) : null,
       insertSheet: n => { abas[n] = []; return aba(n); },
     },
   };
 }
 
-function carregar() {
+function carregar(agora) {
   const p = novaPlanilha(), guardado = {}, passos = [], props = {};
+  class Parado extends Date { constructor(...a) { if (a.length) super(...a); else super(agora); } static now() { return agora; } }
   const trava = { tryLock: () => { passos.push('trava'); return !p.ocupada; }, releaseLock() { passos.push('solta'); } };
   const ctx = {
+    Date: agora ? Parado : Date,
     SpreadsheetApp: { getActive: () => p.ss, flush: () => passos.push('flush') },
     // em app da Web o Google pode devolver null na trava do documento
     LockService: { getDocumentLock: () => p.semTravaDoDocumento ? null : trava, getScriptLock: () => trava },
     CacheService: { getScriptCache: () => { if (p.semCache) throw new Error('cache fora do ar'); return { get: k => guardado[k] || null, put: (k, v) => { guardado[k] = v; } }; } },
     PropertiesService: { getUserProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
-    Session: { getScriptTimeZone: () => 'America/Sao_Paulo', getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
-    Utilities: { formatDate: (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') },
+    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
+    Utilities: { formatDate, parseDate },
     HtmlService: {},
   };
   const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarPreferencia, listarHistorico };');
@@ -243,7 +246,7 @@ caso('desfazer saída recusa se o status já é outro', () => {
 caso('conferência fica no histórico e volta no carregarOpcoes', () => {
   const g = carregar();
   g.registrarConferencia('102');
-  const hoje = new Date(), iso = hoje.getFullYear() + '-' + String(hoje.getMonth()+1).padStart(2,'0') + '-' + String(hoje.getDate()).padStart(2,'0');
+  const iso = formatDate(new Date(), LOJA, 'yyyy-MM-dd');
   igual(g.carregarOpcoes().conferencias, { '102': iso });
   igual(g.abas['Consignações'][2][9], 'Em estoque');
 });
@@ -251,6 +254,27 @@ caso('conferência fica no histórico e volta no carregarOpcoes', () => {
 caso('conferência só vale para item em estoque', () => {
   const g = carregar();
   falha(() => g.registrarConferencia('101'), 'não está em estoque');
+});
+
+// ---- o projeto do Google pode nascer no fuso de outro país, e a planilha ter o seu (ver teste_fuso.js)
+caso('data digitada no app entra na planilha no dia certo, à meia-noite de lá, e volta igual', () => {
+  const g = carregar(), coluna = c => g.abas['Consignações'][0].indexOf(c);
+  g.registrarEntrada({ tipo: 'Bicicleta', descricao: 'Aethos', valor: '30000', dataEntrada: '2026-09-30', donoId: '1' });
+  const linha = g.abas['Consignações'][3];
+  igual([naCelula(linha[coluna('Data Entrada')]), reg(g, linha[0]).entrada], ['2026-09-30 00:00', '2026-09-30']);
+  g.registrarSaida({ idCons: '102', status: 'Vendido', canal: 'Física', valor: '31500', dataSaida: '2026-09-30' });
+  igual([naCelula(g.abas['Consignações'][2][coluna('Data Saída')]), reg(g, 102).saida], ['2026-09-30 00:00', '2026-09-30']);
+});
+
+caso('"hoje" e "agora" são os da loja, perto da meia-noite também', () => {
+  const de = t => { const o = carregar(t).carregarOpcoes(); return [o.hoje, o.agora]; };
+  igual(de(Date.UTC(2026, 11, 25, 1, 30)), ['2026-12-24', '2026-12-24T22:30']);       // em Tóquio já é 25
+  igual(de(Date.UTC(2026, 11, 25, 4, 0)), ['2026-12-25', '2026-12-25T01:00']);        // em Los Angeles ainda é 24
+  const g = carregar(Date.UTC(2026, 11, 25, 1, 30)), entra = d => g.registrarEntrada({ tipo: 'Bicicleta', descricao: 'Aethos', valor: '30000', dataEntrada: d, donoId: '1' });
+  falha(() => entra('2026-12-25'), 'futuro');
+  entra('2026-12-24');
+  g.registrarConferencia('102');
+  igual([g.carregarOpcoes().conferencias['102'], g.listarHistorico()[0].quando], ['2026-12-24', '2026-12-24 22:30']);
 });
 
 // ---- QA: entradas malformadas que o servidor aceitava (cada uma era um bug)
@@ -395,7 +419,7 @@ caso('venda sem valor na tela nem na planilha é recusada', () => {
 });
 
 caso('corrigir a passagem antiga não muda o status da bike que voltou', () => {
-  const g = carregar(); g.abas['Consignações'].push([103, 11, '', 3, 'Bicicleta', 'Tarmac SL7', 'Daniela Carvalho', 20000, '', 'Em estoque', new Date(2026,8,12), '', '']);
+  const g = carregar(); g.abas['Consignações'].push([103, 11, '', 3, 'Bicicleta', 'Tarmac SL7', 'Daniela Carvalho', 20000, '', 'Em estoque', dia(2026, 8, 12), '', '']);
   g.abas['Bicicletas'][1][2] = 'Em estoque';
   const a = reg(g, 101); g.corrigirRegistro({ id: '101', antes: a, depois: Object.assign({}, a, { status: 'Retirado', loja: '' }) });
   igual(g.abas['Bicicletas'][1][2], 'Em estoque');
@@ -431,9 +455,9 @@ caso('histórico vem da mudança mais nova para a mais antiga, com data em texto
   const h = g.listarHistorico();
   igual(h.map(m => [m.id, m.campo, m.antes, m.depois]), [['102', 'conferência', '', 'ainda na loja'], ['102', 'valor', '31500', '30000']]);
   igual(h[0].quem, 'cairo@loja.com');
-  g.abas['Histórico de correções'].push([new Date(2026, 8, 2), 'x', 101, 'saida', new Date(2026, 8, 1), new Date(2026, 8, 2)]);
+  g.abas['Histórico de correções'].push([dia(2026, 8, 2), 'x', 101, 'saida', dia(2026, 8, 1), dia(2026, 8, 2)]);
   igual([g.listarHistorico()[0].antes, g.listarHistorico()[0].depois], ['2026-09-01', '2026-09-02']);
-  for (let i = 0; i < 300; i++) g.abas['Histórico de correções'].push([new Date(2026, 8, 3), 'x', 101, 'obs', '', 'n' + i]);
+  for (let i = 0; i < 300; i++) g.abas['Histórico de correções'].push([dia(2026, 8, 3), 'x', 101, 'obs', '', 'n' + i]);
   igual([g.listarHistorico().length, g.listarHistorico()[0].depois], [150, 'n299']);
 });
 
@@ -480,8 +504,15 @@ const tela = ler('Formulario.html');
 const repetidos = xs => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
 const globais = t => [...t.matchAll(/^(?:async )?(?:function\s+([\wÀ-ú$]+)|var\s+([\wÀ-ú$]+)\s*=)/gm)].map(m => m[1] || m[2]);
 
+const GS = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs'];
+
+caso('todos os arquivos dizem a mesma versão, e é a que aparece em Configurações', () => {
+  const v = GS.map(f => /^var VERSAO(?:_[A-Z]+)? = '([\d.]+)'/m.exec(ler(f))[1]).concat(/^var VERSAO_TELA = '([\d.]+)'/m.exec(tela)[1], /class="versao">Versão ([\d.]+),/.exec(tela)[1]);
+  igual([v.length, new Set(v).size], [8, 1]);
+});
+
 caso('nenhum nome global repetido, na tela e nos arquivos do Apps Script', () => {
-  const gs = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs'].map(ler).join('\n');
+  const gs = GS.map(ler).join('\n');
   igual([globais(tela).length > 300, repetidos(globais(tela)), repetidos(globais(gs))], [true, [], []]);
 });
 

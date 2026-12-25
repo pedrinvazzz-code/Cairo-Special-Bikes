@@ -178,8 +178,7 @@ window.addEventListener('load', function () {
   .sucesso .denovo + .denovo { margin-top: 10px; color: var(--tinta); }
 
   /* ------------------------------------------------------- perguntar */
-  .vazio { padding: 28px 0 8px 0; }
-  .vazio p { margin: 0 auto 22px auto; color: var(--grafite); font-size: 15px; }
+  .conversa .vazio p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: var(--grafite); text-wrap: pretty; }
   .sugestoes { display: flex; flex-direction: column; gap: 8px; text-align: left; }
   .sugestoes button {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -532,7 +531,6 @@ window.addEventListener('load', function () {
   .selo-dias.critico, html.escuro .selo-dias.critico { color: var(--vermelho-tx); }
   .sugestoes button { box-shadow: none; }
 
-  .vazio { padding-top: 12px; text-align: left; } .vazio p { margin-left: 0; max-width: 34ch; }
   .ficha-stats b { font-size: 22px; margin-bottom: 4px; }
   .stat.alerta b, .stat .revisar, .opcao.criar, .mudou label::after, .dica .menos { color: var(--vermelho-tx); }
   .linhaChat { border-color: transparent; } main .linhaChat input { background: transparent; }
@@ -590,13 +588,13 @@ window.addEventListener('load', function () {
 
   /* =============================================================== painel */
   .painel .topo { border-bottom-color: transparent; }
-  :root { --largura: 1320px; }   /* a largura das telas do computador: todas começam e terminam no mesmo lugar */
-  body.painel main .dentro { max-width: var(--largura); } .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
+  :root { --largura: 1320px; --fora: max(-3px, (100% - var(--largura)) / 2 - 3px); }   /* a largura das telas do computador: todas começam e terminam no mesmo lugar. --fora: a margem de quem tem 3px de folga por dentro */
+  body.painel main .dentro { max-width: var(--largura); } .abas { margin: 0 -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
   @supports (overflow: clip) { .abas { position: sticky; top: 56px; z-index: 9; } }
-  body:not(.painel) #abasPainel, body:not(.oficina) #abasPost, body:not(.ajustes) #abasCfg { display: none; } #abasPost .pag, #abasCfg .pag { max-width: 600px; } #abasPost .pag button, #abasCfg .pag button { flex: 1; } #postVista { margin-top: 6px; }
+  body:not(.painel) #abasPainel, body:not(.oficina) #abasPost, body:not(.ajustes) #abasCfg { display: none; } #abasPost .pag, #abasCfg .pag { max-width: 600px; margin: 0 auto; } #abasPost .pag button, #abasCfg .pag button { flex: 1; } #postVista { margin-top: 6px; }
   @media (max-height: 500px) { .abas { position: static; } }
   @keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
-  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: var(--largura); margin: 0 auto; }
+  .pag { display: flex; justify-content: space-between; gap: 4px; margin: 0 var(--fora); }
   .pag button { position: relative; height: 46px; padding: 0 3px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
   .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
@@ -608,7 +606,7 @@ window.addEventListener('load', function () {
   }
   html.escuro { --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%23535963' d='M0 0h6v6H0z'/%3E%3Cpath fill='%23737a86' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); }
 
-  .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 8px 0; }
+  .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 6px 0; }
   .p-topo h1 { flex: 1; min-width: 0; margin: 0; font-size: 24px; font-weight: 500; line-height: 1.1; }
   .p-atualizar, .p-info { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0; font: inherit; font-size: 13px; color: var(--grafite); background: none; border: none; cursor: pointer; } .p-info { justify-content: center; width: 44px; margin-right: -8px; } .p-info svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; }
   .p-atualizar.girando svg { animation: girar .8s linear infinite; }
@@ -631,8 +629,8 @@ window.addEventListener('load', function () {
   #corpoPainel { display: flex; flex-direction: column; } .p-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .quadro { display: flex; flex-direction: column; min-height: 0; padding: 14px 16px; } .quadro .p-cab { flex: none; margin-bottom: 10px; } .quadro .p-cab h2 { min-width: 0; }
   .miolo { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; } .miolo > * { flex: none; }
-  .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -10px 0 2px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
-  .quadro .pe { flex: none; display: flex; justify-content: flex-end; margin: 6px 0 -6px; } .quadro .pe .verTodos { min-height: 44px; margin: -2px 0; }
+  .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -10px 0 2px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button:first-child { text-align: left; } .abinhas button:last-child { text-align: right; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
+  .verTodos svg { margin: 0 -4px 0 -2px; } .quadro .pe { flex: none; display: flex; justify-content: flex-end; margin: 6px 0 -6px; } .quadro .pe .verTodos { min-height: 44px; margin: -2px 0; }
   @media (hover: hover) { .fatos button:hover small, .abinhas button:hover { color: var(--tinta); } .fatos button:hover b, .verTodos:hover { text-decoration: underline; text-underline-offset: 3px; } .logo:hover { opacity: .72; } }
   .p-roda circle, .p-roda line { fill: none; stroke: var(--prata); stroke-width: 1; }
   .p-roda .pneu { stroke: #2B2E33; stroke-width: 8; } html.escuro .p-roda .pneu { stroke: #4B515B; } .p-roda .cheio { stroke: var(--vermelho); stroke-width: 8; }
@@ -807,6 +805,7 @@ window.addEventListener('load', function () {
   .aviso2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 8px 8px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 1.4; background: var(--campo); border-radius: 4px; } .aviso2 b { font-weight: 500; } .aviso2 button, .mover { flex: none; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .doDia .aviso2 { margin: 0 0 12px; }
   button.aviso2 { width: 100%; min-height: 44px; margin: 0; padding: 4px 14px; font: inherit; font-size: 14px; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; cursor: pointer; } button.aviso2 span { text-decoration: underline; text-underline-offset: 3px; }
   .linhaDia { display: flex; align-items: center; border-bottom: 1px solid var(--linha); } .linhaDia .it { flex: 1; min-width: 0; border: none; padding: 10px 0; } .linhaDia .it.post { grid-template-columns: 56px minmax(0, 1fr); } .linhaDia .mover { padding-right: 0; } .linhaDia:last-child { border-bottom: none; } .doDia .p-cab { margin-bottom: 8px; } .doDia .doisBt { flex-wrap: nowrap; } .doDia .doisBt button { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
+  .junto { white-space: nowrap; }
   .fantasma { position: fixed; z-index: 90; top: 0; left: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: var(--campo) center / cover; border: 2px solid var(--papel); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.28); pointer-events: none; } .arrastando, .arrastando * { cursor: grabbing !important; }
   .redesDoPost { display: flex; flex-wrap: wrap; gap: 0 20px; } .redesDoPost .marcar { align-items: center; min-height: 44px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .relogio #rSeg { transition: none; } .hjFazer button { transition: none; } }
@@ -828,10 +827,10 @@ window.addEventListener('load', function () {
     #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
-    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
+    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; } #abasPost .pag { max-width: none; margin: 0 var(--fora); } #abasPost .pag button { flex: none; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid var(--contorno); }
-    .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
+    .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
     .p-cartao { padding: 20px 22px; } .quadro { padding: 18px 20px; } .p-frase { font-size: 15px; } .leitura span, .quadro .p-frase { font-size: 14px; }
     .cols { height: 220px; } .col .haste { width: min(30px, 62%); }
     .rk.barra1 { grid-template-columns: 112px minmax(0, 1fr); padding: 8px 0; }
@@ -848,8 +847,8 @@ window.addEventListener('load', function () {
   html { scrollbar-width: thin; scrollbar-color: var(--risco) transparent; }
   @media (min-height: 540px) and (min-width: 340px) {
     body.fixa { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-    .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; margin-bottom: 0; }
-    .fixa main .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: auto; margin-right: auto; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; }
+    .fixa main .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .fixa .hj { flex: 1; min-height: 0; } .fixa .hjFazer { flex: 1 1 0; min-height: 118px; max-height: max(260px, 36dvh); } .fixa .hjFazer canvas, .fixa .hjFazer img { height: 0; flex: 1 1 0; } .fixa .hjDias { flex: none; }
     .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo, .fixa .p-meta { flex: none; } .fixa .p-cols { flex: 1 0 0; min-height: 168px; grid-auto-rows: minmax(0, 1fr); }
     .fixa .linhas { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: hidden; } .fixa .linhas.cheia > * { flex: 1 1 auto; align-content: center; } .fixa .adesivos { display: flex; flex-direction: row; align-content: space-evenly; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 92px; } .fixa .miolo .partes, .fixa .miolo .rodinhas, .fixa .miolo .adesivos { flex: 1 1 0; min-height: 0; overflow: hidden; }
@@ -867,7 +866,7 @@ window.addEventListener('load', function () {
     .fixa .cfg { flex: none; } #cfgTemaTx + .segmento button { min-height: 36px; padding: 0 6px; }
   }
   @media (max-height: 700px) and (max-width: 999px) { .cfg .ajuste { gap: 4px 14px; padding: 9px 0; } .ajustes .versao { margin-top: 8px; } }
-  @media (max-height: 640px) and (max-width: 999px) { .fixa .hj { gap: 8px; } .fixa .hjFazer { min-height: 96px; } .fixa .hjHora { font-size: 46px; } .fixa .p-roda.relogio { width: 80px; height: 80px; } .fixa #hjProximo { margin-top: 6px; } .fixa #hjProximo .p-frase { margin-top: 8px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 2px 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } .fixa .estNums .dobras { display: none; } }
+  @media (max-height: 640px) and (max-width: 999px) { .fixa .hj { gap: 8px; } .fixa .hjFazer { min-height: 96px; } .fixa .hjHora { font-size: 46px; } .fixa .p-roda.relogio { width: 80px; height: 80px; } .fixa #hjProximo { margin-top: 6px; } .fixa #hjProximo .p-frase { margin-top: 8px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } .fixa .estNums .dobras { display: none; } }
   @media (min-width: 1260px) { #hjOla { display: inline; } } @media (min-width: 1000px) and (max-width: 1259px) { #hjAgora:has(+ #hjRecados .recado) { display: none; } }   /* faltou largura: primeiro o que pede atenção */
   @media (min-height: 540px) and (min-width: 1000px) {
     .fixa main { padding-bottom: 24px; } .fixa .hj { max-height: clamp(620px, 420px + 20vw, 800px); margin: auto 0; width: 100%; } .fixa .hjFazer { max-height: none; min-height: 0; } @supports (grid-template-rows: subgrid) { .fixa .hjFazer img { height: 100%; } }
@@ -877,15 +876,14 @@ window.addEventListener('load', function () {
   }
   /* com espaço, a arte fica parada à vista enquanto os textos passam ao lado */
   @media (min-width: 1180px) {
-    .duasColunas main .dentro, .duasColunas #barra .dentro { box-sizing: content-box; width: 100%; max-width: var(--largura); padding: 0 3px; } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
+    .duasColunas main .dentro, .duasColunas #barra .dentro { max-width: var(--largura); } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .campoBusca { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
     .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
-    #abasPost .pag { max-width: var(--largura); } #abasPost .pag button { flex: none; }
     #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
     /* a coluna da prévia tem a largura da arte, que tem a altura que sobra: tudo nela começa e termina na mesma linha */
     #ofAnuncio, #barraPost { --lado: clamp(280px, calc(100dvh - 400px), 454px); } #postVista { max-width: var(--lado); } #curioNova, #barraCurio { --lado: clamp(300px, calc((100dvh - 256px) / 1.28), 454px); }
     .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-columns: var(--lado) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
     .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; margin: 0 -3px; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .artes button { font-size: 13px; }
-    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: calc(100% + 6px); max-width: calc(var(--largura) + 6px); padding: 22px 3px 20px calc(var(--lado) + 43px); } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 calc(var(--lado) + 39px); background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
+    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: auto; max-width: none; margin: 0 var(--fora); padding: 22px 3px 20px calc(var(--lado) + 43px); } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 calc(var(--lado) + 39px); background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
 </head>
@@ -1235,7 +1233,7 @@ window.addEventListener('load', function () {
     <div id="ofCuriosidade" class="oculto" role="tabpanel" aria-labelledby="of_curiosidade">
     <div id="curioNova">
       <div class="duas"><div class="ladoArte">
-      <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()"></div>
+      <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()" onpointerdown="CURIO.pulando = 0" onwheel="CURIO.pulando = 0" onkeydown="CURIO.pulando = 0"></div>
       <div class="passos"><button type="button" id="telaAntes" aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="telaQual" role="status"></span><button type="button" id="telaDepois" aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
       <div class="artes" id="curioArtes" role="group" aria-label="Arte"></div>
       <p class="estadoPost" id="estadoCurio" role="status"></p>
@@ -1313,7 +1311,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista"></div></section>
-    <p class="versao">Versão 4.7, dezembro de 2026</p>
+    <p class="versao">Versão 4.8, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2396,6 +2394,8 @@ function mostrarConfig() {
   var u = (OPCOES && OPCOES.usuario) || {}, tema = TEMA_SALVO || 'sistema';
   [].forEach.call(el('cfgTema').children, function (b) { b.setAttribute('aria-pressed', b.dataset.tema === tema); });
   el('cfgInicio').value = INICIO || 'inicio';
+  var velhos = arquivosVelhos();
+  el('cfgVelhos').textContent = velhos.length ? '. Faltou colar no Apps Script: ' + velhos.join(' e ') + '.' : '';
   el('cfgConta').textContent = u.email || 'Não identificada';
   el('cfgPlanilha').textContent = u.planilha || '';
   el('cfgLink').classList.toggle('oculto', !u.link);
@@ -3515,7 +3515,10 @@ function linhaPreco(pai, ys) {
   return { marcar: function (i) {
     var v = ys[i]; p.style.display = t.style.display = v === null ? 'none' : ''; if (v === null) return;
     p.setAttribute('cx', x(i)); p.setAttribute('cy', y(v)); t.textContent = curto(v);
-    t.setAttribute('x', x(i) < 24 ? 0 : x(i) > larg - 24 ? larg : x(i)); t.setAttribute('text-anchor', x(i) < 24 ? 'start' : x(i) > larg - 24 ? 'end' : 'middle'); t.setAttribute('y', y(v) - 11);
+    t.setAttribute('x', x(i) < 24 ? 0 : x(i) > larg - 24 ? larg : x(i)); t.setAttribute('text-anchor', x(i) < 24 ? 'start' : x(i) > larg - 24 ? 'end' : 'middle');
+    // o rótulo fica em cima do ponto; se a linha subir por ali e embaixo estiver livre, ele desce
+    var lados = [ys[i - 1], ys[i + 1]].map(function (w) { return w === null || w === undefined ? 0 : (y(w) - y(v)) * Math.min(1, 22 * ys.length / larg); });
+    t.setAttribute('y', y(v) + (Math.min.apply(null, lados) < -7 && Math.max.apply(null, lados) < 7 && y(v) + 24 < A ? 20 : -11));
   } };
 }
 
@@ -4220,6 +4223,13 @@ function problemaDe(c) {
   return estaNoAr(c) ? c.aviso : '';
 }
 /** O que está esperando alguém: [item do menu, frase]. O menu e a tela inicial dizem a mesma coisa. */
+/** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
+var VERSAO_TELA = '4.8';
+function arquivosVelhos() {
+  var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
+  if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
+  return [(a[0] - b[0] || a[1] - b[1]) > 0 ? 'Formulário_visual' : 'Formulário.gs'];
+}
 function recados() {
   var a = POST.agenda, ruins = grupos().filter(function (g) { return g.situacao === 'Falhou'; }).length, n = 0, r = [];
   ((ANUN.dados && ANUN.dados.kits) || []).forEach(function (k) { k.canais.forEach(function (c) { if (problemaDe(c)) n++; }); });
@@ -4227,6 +4237,7 @@ function recados() {
   if (a && !a.relogio && a.posts.some(function (p) { return p.situacao === 'Agendado'; })) r.push(['abaAgenda', 'O publicador está parado']);
   if (n) r.push(['abaPost', n === 1 ? 'Um anúncio pede atenção' : n + ' anúncios pedem atenção']);
   if (a && a.contasRuins && a.contasRuins.length) r.push(['abaConfig', a.contasRuins.length === 1 ? 'A conta ' + a.contasRuins[0] + ' caiu' : a.contasRuins.length + ' contas caíram']);
+  if (arquivosVelhos().length) r.push(['abaConfig', 'Atualização pela metade', 'config']);
   return r;
 }
 function avisarNoMenu() {
@@ -4780,7 +4791,8 @@ function linhaPost(g, comDia) {
   var d = criar('div', 'linhaDia'), b = criar('button', 'it post'), i = criar(g.capa ? 'img' : 'i'), nm = criar('span', 'nm', g.nome), ruim = g.situacao === 'Falhou', m;
   b.type = 'button'; b.onclick = function () { abrirPostAgenda(g); };
   if (g.capa) { i.src = g.capa; i.alt = ''; i.loading = 'lazy'; i.draggable = false; }
-  nm.appendChild(criar('small', ruim ? 'ruim' : '', ruim ? avisosDe(g) : (comDia ? quandoTexto(g.quando) : g.quando.slice(11, 16)) + ', ' + ondeSai(g.posts) + ({ Agendado: '', Publicando: '. Saindo agora', Publicado: '. Já saiu', Cancelado: '. Cancelado' }[g.situacao] || '')));
+  m = criar('small', ruim ? 'ruim' : '', ruim ? avisosDe(g) : (comDia ? quandoTexto(g.quando) : g.quando.slice(11, 16)) + ', '); nm.appendChild(m);
+  if (!ruim) { m.appendChild(criar('span', 'junto', ondeSai(g.posts))); m.appendChild(document.createTextNode({ Agendado: '', Publicando: '. Saindo agora', Publicado: '. Já saiu', Cancelado: '. Cancelado' }[g.situacao] || '')); }
   b.appendChild(i); b.appendChild(nm); d.appendChild(b);
   if (g.solto) {
     b.dataset.post = g.chave;
@@ -4966,7 +4978,7 @@ function desenharInicio() {
   acertarRelogio(); pintarInicio();
   mantendoLugar(r, function () {
     r.innerHTML = '';
-    recados().forEach(function (x) { var b = criar('button', 'recado', x[1]); b.type = 'button'; b.onclick = function () { if (x[0] === 'abaAgenda') ir('post/agenda'); else if (x[0] === 'abaConfig') ir('config/contas'); else { ir('post'); verVista('anuncios'); } }; r.appendChild(b); });
+    recados().forEach(function (x) { var b = criar('button', 'recado', x[1]); b.type = 'button'; b.onclick = function () { if (x[0] === 'abaAgenda') ir('post/agenda'); else if (x[0] === 'abaConfig') ir(x[2] || 'config/contas'); else { ir('post'); verVista('anuncios'); } }; r.appendChild(b); });
   });
   mantendoLugar(s, function () {
     s.innerHTML = '';
@@ -5976,7 +5988,7 @@ function desenharAssuntos() {
   });
 }
 function usarCurio(c) {
-  CURIO.atual = c; CURIO.legendaMexida = false; CURIO.chave = ''; CURIO.tela = 0; if (c.id === 'branco') el('dobraTextos').open = true;
+  CURIO.atual = c; CURIO.legendaMexida = false; CURIO.chave = ''; CURIO.tela = 0; CURIO.pulando = Date.now() + 1500; if (c.id === 'branco') el('dobraTextos').open = true;
   estadoCurio(''); desenharAssuntos(); montarLegenda(); pintarCurio(); el('palco').scrollLeft = 0; desenharEditor();
 }
 function estadoCurio(txt, lendo, ruim) {
@@ -6042,12 +6054,14 @@ function rolouPalco() {
     var p = el('palco'), n = p.children.length, i;
     if (!n || !p.offsetWidth) return;
     i = p.scrollLeft >= p.scrollWidth - p.offsetWidth - 4 ? n - 1 : Math.min(n - 1, Math.round(p.scrollLeft / p.children[0].offsetWidth));
-    if (i !== CURIO.tela) { CURIO.tela = i; desenharEditor(); }
+    if (i === CURIO.tela) return;
+    if (Date.now() < CURIO.pulando) return rolouPalco();   // o app ainda está indo para a tela pedida: trocar no caminho tiraria o campo de quem vai digitar
+    CURIO.tela = i; desenharEditor();
   }, 90);
 }
 function irTela(i) {
   var p = el('palco'); i = Math.max(0, Math.min(CURIO.atual.telas.length, i));
-  CURIO.tela = i; desenharEditor();
+  CURIO.tela = i; CURIO.pulando = Date.now() + 1500; desenharEditor();
   if (p.children[i]) p.scrollTo({ left: p.children[i].offsetLeft - p.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 /** Os campos são sempre os da tela que está à vista. */

@@ -18,6 +18,8 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
+var VERSAO_CONTAS = '4.8';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
   { id: 'fotos', nome: 'Pasta das fotos', site: ['Abrir o Supabase', 'https://supabase.com/dashboard'], serve: 'Guarda as fotos dos posts e dos anúncios.', certo: 'As fotos dos posts são guardadas aqui.',
@@ -224,7 +226,9 @@ function prepararTudo() {
   Logger.log('OK    abas da planilha');
   ligarPublicador();
   CONTAS.forEach(function (c) { conferirConta(c.id); });
-  var bom = true;
+  var bom = true, velhas = typeof partesVelhas_ === 'function' ? partesVelhas_() : ['Formulário.gs'], tela = typeof paginaDoApp_ === 'function' && paginaDoApp_([]);
+  if (tela && tela.getContent().indexOf("VERSAO_TELA = '" + VERSAO + "'") < 0) velhas.push('Formulário_visual');
+  velhas.forEach(function (n) { bom = false; Logger.log('FALTA colar de novo o arquivo %s: ele ficou numa versão antiga', n); });
   estadoContas().forEach(function (c) {
     var ok = c.estado === 'ligada' || c.estado === 'indo'; if (!ok) bom = false;
     Logger.log('%s %s: %s', ok ? 'OK   ' : c.estado === 'erro' ? 'ERRO ' : 'FALTA', c.nome, c.texto);
@@ -232,6 +236,6 @@ function prepararTudo() {
   if (typeof lerTaxas_ === 'function') {
     var ts = lerTaxas_(); CANAIS.forEach(function (c) { if (c.taxa && (ts[c.id].erro || ts[c.id].bp === null)) { bom = false; Logger.log('FALTA taxa do %s: cadastre em Configurações, Lugares', c.nome); } });
   }
-  Logger.log(bom ? 'Tudo pronto.' : 'O que está em FALTA se resolve no app, em Configurações, Contas.');
+  Logger.log(bom ? 'Tudo pronto.' : velhas.length ? 'Cole primeiro os arquivos que ficaram para trás e rode de novo.' : 'O que está em FALTA se resolve no app, em Configurações, Contas.');
   return bom;
 }

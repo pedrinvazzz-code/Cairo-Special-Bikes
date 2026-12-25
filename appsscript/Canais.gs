@@ -39,6 +39,8 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
+var VERSAO_CANAIS = '4.8';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
   { id: 'mercadolivre', nome: 'Mercado Livre',           api: true, taxa: true, titulo: 60, simples: true, cruas: true },
@@ -152,7 +154,7 @@ function abaCanais_(nome, criar) {
 function lerAba_(nome) {
   var aba = abaCanais_(nome);
   if (!aba) return [];
-  var cols = colunas_(aba), fuso = Session.getScriptTimeZone();
+  var cols = colunas_(aba), fuso = fusoPlanilha_();
   return dados_(aba).map(function (l, i) {
     var p = { linha: i + 2 };
     COLUNAS_CANAIS[nome].forEach(function (c) {

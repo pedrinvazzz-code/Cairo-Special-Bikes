@@ -1,6 +1,6 @@
 // Testes do Canais.gs: a conta do preço, o texto, a Shopify, o Mercado Livre e o registro do que está no ar.
 // Nada sai para a internet: as duas lojas são de mentira e erram de propósito. Rodar: node appsscript/teste_canais.js
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { PLANILHA, PROJETO, formatDate, parseDate } = require('./teste_fuso.js');
 const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);
 const CHAVES = { SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's', SHOPIFY_LOJA: 'cairo', SHOPIFY_CLIENT_ID: 'i', SHOPIFY_CLIENT_SECRET: 's',
@@ -23,7 +23,7 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
     getRange(r, c, nr = 1, nc = 1) { const o = {
       getValue: () => (m[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')),
       setValue(v) { while (m.length < r) m.push([]); m[r - 1][c - 1] = typeof v === 'string' ? v.replace(/^'/, '') : v; return o; }, setNumberFormat: () => o }; return o; } }; };
-  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
+  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => PLANILHA, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
 
   // ---- Shopify de mentira: produtos por endereço, como a de verdade
   const sh = g.sh = { produtos: {}, tokens: 0, canais: [{ id: 'P1', name: 'Online Store' }], publicados: [], n: 0 };
@@ -98,8 +98,8 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
     SpreadsheetApp: { getActive: () => ss, flush() {} }, LockService: { getDocumentLock: () => doc, getScriptLock: () => scr },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
-    Session: { getScriptTimeZone: () => 'America/Sao_Paulo', getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
-    Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'u-' + (g.uuid = (g.uuid || 0) + 1), base64Decode: x => x, formatDate: (d, z, f) => { const l = new Date(d.getTime() - 3 * 3600000), dia = l.getUTCFullYear() + '-' + p2(l.getUTCMonth() + 1) + '-' + p2(l.getUTCDate()); return /HH/.test(f) ? dia + 'T' + p2(l.getUTCHours()) + ':' + p2(l.getUTCMinutes()) : dia; } },
+    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
+    Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'u-' + (g.uuid = (g.uuid || 0) + 1), base64Decode: x => x, formatDate, parseDate },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) },
   };
   Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { ' + PUBLICAS.concat(INTERNAS).join(', ') + ' };')(...Object.values(ctx)));

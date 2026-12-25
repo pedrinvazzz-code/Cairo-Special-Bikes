@@ -37,6 +37,8 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
+var VERSAO_INSTAGRAM = '4.8';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
 /** Onde um post pode sair. fim: o que vai no final do ID da linha. */
@@ -65,7 +67,7 @@ function exigirAcesso_() {
 }
 
 function agora_(minutos) {
-  return Utilities.formatDate(new Date(Date.now() + (minutos || 0) * 60000), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
+  return Utilities.formatDate(new Date(Date.now() + (minutos || 0) * 60000), FUSO, "yyyy-MM-dd'T'HH:mm");
 }
 
 function abaPosts_(criar) {
@@ -86,7 +88,7 @@ function abaPosts_(criar) {
 function postsDaAba_() {
   var aba = abaPosts_();
   if (!aba) return [];
-  var cols = colunas_(aba), fuso = Session.getScriptTimeZone();
+  var cols = colunas_(aba), fuso = fusoPlanilha_();
   return dados_(aba).map(function (l, i) {
     var p = { linha: i + 2 };
     COLUNAS_POSTS.concat(COLUNAS_NOVAS).forEach(function (c) {
