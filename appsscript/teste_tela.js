@@ -1,0 +1,76 @@
+/**
+ * Testes da tela (Formulario.html) sem navegador e sem rede.
+ *
+ *   node appsscript/teste_tela.js
+ *
+ * O Google mexe na página antes de entregar: tira os comentários do JavaScript. Há relato
+ * de página cortada no meio porque um texto tinha barra com asterisco. Aqui a página passa
+ * por uma limpeza igual e tem de continuar inteira.
+ */
+var fs = require('fs'), path = require('path'), vm = require('vm');
+var html = fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8');
+var regras = {}, erros = [];
+function confere(nome, ok, detalhe) { regras[nome] = 1; if (!ok) erros.push(nome + (detalhe ? ': ' + detalhe : '')); }
+
+/** Separa o JavaScript em código, texto, expressão e comentário. */
+function partes(js) {
+  var saida = [], i = 0, ini = 0, ultimo = '';
+  function guarda(tipo, fim) { if (fim > ini) saida.push([tipo, js.slice(ini, fim)]); ini = i = fim; }
+  while (i < js.length) {
+    var c = js[i], k;
+    if (c === '\'' || c === '"' || c === '`') {
+      guarda('codigo', i); k = i + 1; while (k < js.length && js[k] !== c) k += js[k] === '\\' ? 2 : 1; guarda('texto', k + 1); ultimo = 'x';
+    } else if (js.substr(i, 2) === '//') { guarda('codigo', i); k = js.indexOf('\n', i); guarda('comentario', k < 0 ? js.length : k); }
+    else if (js.substr(i, 2) === '/*') { guarda('codigo', i); k = js.indexOf('*/', i + 2); guarda('comentario', k < 0 ? js.length : k + 2); }
+    else if (c === '/' && (!ultimo || '(,=:[!&|?{};+-*%<>~^'.indexOf(ultimo) >= 0 || /(^|[^\w$])(return|typeof|case|in|of)\s*$/.test(js.slice(Math.max(0, i - 10), i)))) {
+      guarda('codigo', i); k = i + 1; for (var classe = false; k < js.length && (classe || js[k] !== '/'); k++) { if (js[k] === '\\') k++; else if (js[k] === '[') classe = true; else if (js[k] === ']') classe = false; }
+      k++; while (/[a-z]/.test(js[k] || '')) k++; guarda('expressao', k); ultimo = 'x';
+    } else { if (!/\s/.test(c)) ultimo = c; i++; }
+  }
+  guarda('codigo', js.length); return saida;
+}
+
+var blocos = []; html.replace(/<script>([\s\S]*?)<\/script>/g, function (t, js) { blocos.push(js); return t; });
+confere('dois blocos de código', blocos.length === 2, blocos.length);
+var limpos = blocos.map(function (js, n) {
+  var ps = partes(js);
+  confere('bloco ' + n + ': nada se perde na leitura', ps.map(function (p) { return p[1]; }).join('') === js);
+  ps.forEach(function (p) {
+    if (p[0] === 'texto') confere('texto sem marca de comentário', !/\/\*|\*\//.test(p[1]), p[1].slice(0, 80));
+    if (p[0] === 'expressao') confere('expressão sem marca de comentário', !/\/\*|\/\//.test(p[1]), p[1].slice(0, 80));
+    if (p[0] !== 'comentario') confere('sem crase', p[1].indexOf('`') < 0, p[1].slice(0, 80));
+  });
+  try { new vm.Script(js); confere('bloco ' + n + ' abre', true); } catch (e) { confere('bloco ' + n + ' abre', false, e.message); }
+  var limpo = ps.map(function (p) { return p[0] === 'comentario' ? '' : p[1]; }).join('');
+  try { new vm.Script(limpo); confere('bloco ' + n + ' abre sem os comentários', true); } catch (e) { confere('bloco ' + n + ' abre sem os comentários', false, e.message); }
+  return limpo;
+});
+
+// fora do código: nenhum atributo com barra e asterisco
+var marcacao = html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+confere('marcação sem barra com asterisco', !/\/\*|\*\//.test(marcacao), (marcacao.match(/.{30}\/\*.{20}/) || [''])[0]);
+(html.match(/<style>[\s\S]*?<\/style>/g) || []).forEach(function (css) { confere('comentários do estilo abrem e fecham', css.split('/*').length === css.split('*/').length); });
+
+// a última linha do código diz que a tela chegou inteira, e a primeira parte confere
+confere('a última linha marca a tela inteira', /window\.TELA_INTEIRA = true;[^\n]*\n$/.test(blocos[1] || ''));
+confere('a abertura confere a marca', (blocos[0] || '').indexOf('if (window.TELA_INTEIRA) return;') > 0);
+
+// tudo o que a marcação chama existe no código; tudo o que o código procura existe na tela
+var js = limpos.join('\n'), nomes = {}, ids = {};
+js.replace(/function ([\w$]+)\s*\(/g, function (t, n) { nomes[n] = 1; return t; }); js.replace(/var ([\w$]+) = function/g, function (t, n) { nomes[n] = 1; return t; });
+html.replace(/\sid="([^"]+)"/g, function (t, n) { confere('id sem repetição', !ids[n] || n.indexOf("'") >= 0, n); ids[n] = 1; return t; });
+marcacao.replace(/\son\w+="([^"]+)"/g, function (t, cod) {
+  cod.replace(/(^|[^.\w$])([a-zA-Z_$][\w$]*)\(/g, function (u, a, n) { if (['if', 'for', 'while', 'return', 'function'].indexOf(n) < 0) confere('função do botão existe', nomes[n] === 1, n); return u; }); return t;
+});
+// uns poucos nascem no código: por nome direto, na lista de busca e nos ponteiros do relógio
+function nasceNoCodigo(n) { return [".id = '" + n + "'", "id: '" + n + "'", "['" + n + "', "].some(function (q) { return js.indexOf(q) >= 0; }) || (/Busca$/.test(n) && ids[n.replace(/Busca$/, '')] === 1); }
+js.replace(/[^\w$.]el\('([^']+)'\)/g, function (t, n) { confere('id procurado existe', ids[n] === 1 || nasceNoCodigo(n), n); return t; });
+
+// as artes: todas na paleta e com as letras pedidas ao Google
+var artes = js.slice(js.indexOf('var ARTES = {'), js.indexOf('function desenharCurio')), letras = {}, pedidas = decodeURIComponent((js.match(/LETRAS_ARTE = \{ url: '([^']+)'/) || ['', ''])[1]).replace(/\+/g, ' ');
+artes.replace(/letra: '[^"]*"([^"]+)"/g, function (t, n) { letras[n] = 1; return t; });
+Object.keys(letras).forEach(function (n) { confere('letra da arte é baixada', pedidas.indexOf('family=' + n) > 0 && js.indexOf('40px "' + n + '"') > 0, n); });
+confere('há pelo menos seis artes', Object.keys(letras).length >= 6, Object.keys(letras).length);
+
+if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
+console.log(Object.keys(regras).length + ' regras da tela passaram');
