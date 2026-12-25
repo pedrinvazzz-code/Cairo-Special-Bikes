@@ -473,5 +473,29 @@ caso('se o HTML não abrir, a tela mostra o motivo que o Google deu', () => {
   igual([pagina.html.includes('Malformed HTML &lt;x>'), pagina.html.includes('No HTML file named Formulario was found')], [true, true]);
 });
 
+// ---------------------------------------------------------------- a tela
+// No navegador e no Apps Script, a segunda função com o mesmo nome toma o lugar da primeira sem avisar.
+const ler = f => fs.readFileSync(require('path').join(__dirname, f), 'utf8');
+const tela = ler('Formulario.html');
+const repetidos = xs => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
+const globais = t => [...t.matchAll(/^(?:async )?(?:function\s+([\wÀ-ú$]+)|var\s+([\wÀ-ú$]+)\s*=)/gm)].map(m => m[1] || m[2]);
+
+caso('nenhum nome global repetido, na tela e nos arquivos do Apps Script', () => {
+  const gs = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs'].map(ler).join('\n');
+  igual([globais(tela).length > 300, repetidos(globais(tela)), repetidos(globais(gs))], [true, [], []]);
+});
+
+caso('nenhum id repetido na tela', () => {
+  igual(repetidos([...tela.slice(tela.indexOf('</style>')).matchAll(/<[a-z][^>]*?\sid="([^"]+)"/g)].map(m => m[1])), []);
+});
+
+caso('todo botão da tela chama uma função que existe, e todo el() acha o seu elemento', () => {
+  const nomes = new Set(globais(tela)), ids = new Set([...tela.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const criado = i => tela.includes("id = '" + i + "'") || tela.includes("id: '" + i + "'") || tela.includes("[['" + i + "'") || tela.includes("], ['" + i + "'") || ids.has(i.replace(/Busca$/, ''));   // os que o programa cria
+  const chama = [...tela.matchAll(/\son(?:click|change|input|keydown|scroll)="([^"]+)"/g)].flatMap(m => [...m[1].matchAll(/(?<![.\w])([a-zA-Z]\w*)\(/g)].map(x => x[1])).filter(n => !/^(if|el|function|Number)$/.test(n));
+  igual([chama.length > 60, chama.filter(n => !nomes.has(n))], [true, []]);
+  igual([...new Set([...tela.matchAll(/\bel\('([^']+)'\)/g)].map(m => m[1]))].filter(i => !ids.has(i) && !criado(i)), []);
+});
+
 console.log(falhas ? '\n❌ ' + falhas + ' falha(s)' : '\n✅ todos passaram');
 process.exit(falhas ? 1 : 0);

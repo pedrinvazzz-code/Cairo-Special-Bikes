@@ -272,7 +272,6 @@ if (window.matchMedia) {
   .heroi { margin: 26px 0 20px 0; }
   .heroi span, .heroi small { font-size: 14px; color: var(--grafite); }
   .heroi b { display: block; }
-  .stats { display: flex; gap: 10px; margin-top: 10px; }
   .stat {
     flex: 1; min-width: 0; padding: 14px 14px 12px 14px; font: inherit; text-align: left; color: inherit;
     background: var(--papel);
@@ -568,7 +567,7 @@ if (window.matchMedia) {
   @media (hover: hover) { .menu button:not([aria-current]):hover, .riscos:hover { background: var(--campo); } }
   @media (prefers-reduced-motion: reduce) { .menu, .menuAberto .menu, body:not(.abrindo) .abertura { transition: none; } .marca g, .abas { animation: none; } }
 
-  .cfg { margin-top: 12px; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
+  .cfg { margin-top: 12px; } .cfg > .p-frase { margin-bottom: 12px; } .cfg h2 + div > .ajuste:first-child { border-top: none; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
   .ajuste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; border-top: 1px solid var(--linha); } .cfg h2 + .ajuste { border-top: none; } .ajuste:last-child { padding-bottom: 0; }
   .ajuste > :first-child { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; } .ajuste small { display: block; font-size: 13px; font-weight: 400; color: var(--grafite); }
   .ajuste .segmento { flex: 1 1 250px; box-shadow: none; } .ajuste select { flex: 1 1 190px; width: 0; height: 46px; }
@@ -579,7 +578,7 @@ if (window.matchMedia) {
   .painel .topo { border-bottom-color: transparent; }
   .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
   @supports (overflow: clip) { .abas { position: sticky; top: 56px; z-index: 9; } }
-  body:not(.painel) .abas:not(#abasPost), body:not(.oficina) #abasPost { display: none; } #abasPost .pag { max-width: 600px; } #abasPost .pag button { flex: 1; } #telaPost .p-topo + div > .segmento, #ofCuriosidade > .segmento { margin-top: 6px; }
+  body:not(.painel) .abas:not(#abasPost), body:not(.oficina) #abasPost { display: none; } #abasPost .pag { max-width: 600px; } #abasPost .pag button { flex: 1; } #postVista { margin-top: 6px; }
   @media (max-height: 500px) { .abas { position: static; } }
   @keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
   .pag { display: flex; justify-content: space-between; gap: 4px; max-width: 1120px; margin: 0 auto; }
@@ -713,11 +712,11 @@ if (window.matchMedia) {
   /* --------------------------------------------------- post do Instagram */
   .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-card); } .comFoto #arte { touch-action: none; cursor: grab; } .comFoto #arte:active { cursor: grabbing; }
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #171A20; background: #FFF; border: none; border-radius: 4px; cursor: pointer; } .comFoto .escolherFoto { display: none; }
-  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) label, .ajustesArte:not(.comFoto *) input { display: none; }
+  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) { display: none; }
   .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; overflow: hidden; }
   .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tinta); } .mini .tirar { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; }
   #barraPost .dentro, #barraCurio .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar, #curioAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 1px var(--contorno); }
-  #postLegenda, #legendaAgenda { height: 230px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input { flex: none; width: 22px; height: 22px; padding: 0; appearance: auto; accent-color: var(--tinta); } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
+  #postLegenda, #legendaAgenda { height: 230px; } #postLegenda:placeholder-shown { height: 136px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input { flex: none; width: 22px; height: 22px; padding: 0; appearance: auto; accent-color: var(--tinta); } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
   .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: 4px; } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; margin: -2px 0 9px; font-size: 13px; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: 4px; } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   .rede + .rede { border-top: 1px solid var(--linha); } .rede { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px 0; } .rede .marcar { flex: 1 1 200px; align-items: center; min-height: 48px; margin: 0; padding: 6px 0; } .rede .marcar small { margin-top: 1px; } .rede input:disabled { opacity: .5; } .rede:has(input:disabled) .marcar { color: var(--grafite); cursor: default; }
   .rede .segmento { flex: 1 1 100%; margin: 0 0 10px 34px; } .rede > button:not(.segmento *) { min-height: 44px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; } .cartao > .dica:last-child { margin-bottom: 0; }
@@ -738,10 +737,24 @@ if (window.matchMedia) {
   .folha .segmento { margin: 0 0 16px; }
   #telaPost .cartao > .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; }
   main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
-  .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0 2px; font-size: 14px; color: var(--grafite); } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
+  .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0 2px; font-size: 14px; color: var(--grafite); } .estadoPost:empty { min-height: 0; margin: 0; } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
   .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
   .camposPost .conferir input { border-color: var(--tinta); } .camposPost .falta input { border-color: var(--vermelho); } .camposPost .falta .dica { color: var(--vermelho-tx); } #telaPost .titulo .p-frase { margin-top: 4px; } #telaPost .cartao > .bt { margin-top: 12px; }
   .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-card); -webkit-touch-callout: default; }
+  /* ================================================================ dobras: o que já vem resolvido cabe numa linha */
+  .dobras { margin-top: 28px; padding: 0 16px; background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); } .dobras details:not(.oculto) ~ details { border-top: 1px solid var(--linha); }
+  .dobras summary { display: flex; align-items: center; gap: 10px; min-height: 56px; list-style: none; cursor: pointer; } .dobras summary::-webkit-details-marker { display: none; } .dobras summary h2 { flex: none; margin: 0; font-size: 15px; font-weight: 500; }
+  .dobras .res { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; text-align: right; white-space: nowrap; text-overflow: ellipsis; color: var(--grafite); } .dobras .res.ruim { color: var(--vermelho-tx); }
+  .dobras summary svg { flex: none; width: 18px; height: 18px; margin-right: -3px; fill: none; stroke: var(--grafite); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .dobras [open] > summary svg { transform: rotate(180deg); }
+  .dobras .cartao { padding-bottom: 18px; }
+  @media (hover: hover) { .dobras summary:hover h2 { text-decoration: underline; text-underline-offset: 3px; } }
+
+  /* ======================================================= itens na loja */
+  .estNums .heroi { margin: 10px 0 14px; } .estNums .heroi span { display: none; } .estNums .heroi b { font-size: 34px; line-height: 1.15; }
+  .estNums .stat.alerta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; width: 100%; padding: 10px 14px; text-align: left; } .estNums .stat.alerta b { grid-row: 1 / 3; grid-column: 1; margin: 0; font-size: 28px; } .estNums .stat.alerta > span:first-child { grid-column: 2; font-size: 14px; color: var(--vermelho-tx); } .estNums .stat.alerta small { grid-column: 2; } .estNums .stat .revisar { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+  .estNums .dobras { margin-top: 10px; } .dobras .mes, .dobras .idades, .dobras .stat { margin: 0; padding: 4px 0 16px; background: none; border: none; border-radius: 0; box-shadow: none; } .dobras .idades, .dobras .stat { padding-top: 16px; border-top: 1px solid var(--linha); }
+  .estLista .chips { margin-top: 16px; }
+
   /* =============================================================== início */
   .hjTopo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; }
   .hjHora { display: block; font-size: 68px; font-weight: 400; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .hjData { margin: 8px 0 0 3px; font-size: 16px; color: var(--grafite); }
@@ -752,10 +765,10 @@ if (window.matchMedia) {
   .recado { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0 0 10px; padding: 8px 14px; font: inherit; font-size: 15px; font-weight: 500; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; border-radius: 4px; cursor: pointer; } .recado::after { content: 'Ver'; margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
   .hjFazer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .hjFazer { --beira: 14px; } .hjFazer button { display: flex; flex-direction: column; align-items: flex-start; padding: var(--beira); font: inherit; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); cursor: pointer; transition: border-color .2s, transform .12s; } .hjFazer button:active { transform: scale(.985); }
-  .hjFazer .forte { color: #F4F4F4; background: #171A20; border-color: #171A20; } html.escuro .hjFazer .forte { background: #262A32; border-color: #3A3F48; } .hjFazer canvas { display: block; width: 100%; height: auto; margin-bottom: 14px; } #hjCurio canvas { width: calc(100% + 2 * var(--beira)); margin: calc(-1 * var(--beira)) calc(-1 * var(--beira)) 14px; border-radius: 7px 7px 0 0; } .hjLado { min-width: 0; }
+  .hjFazer .forte { color: #F4F4F4; background: #171A20; border-color: #171A20; } html.escuro .hjFazer .forte { background: #262A32; border-color: #3A3F48; } .hjFazer canvas { display: block; width: calc(100% + 2 * var(--beira)); height: auto; margin: calc(-1 * var(--beira)) calc(-1 * var(--beira)) 14px; border-radius: 7px 7px 0 0; } 
   .hjFazer b { font-size: 16px; font-weight: 500; line-height: 1.25; } .hjFazer small { margin-top: 4px; font-size: 13px; line-height: 1.4; opacity: .78; }
   .linkBt { min-height: 44px; margin: -14px 0; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; } .semana button small { font-size: 13px; line-height: 1; color: var(--grafite); } #hjProximo { margin-top: 12px; } #hjProximo:empty { display: none; }
+  .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; } .cal td small { font-size: 12px; } .semana button small { font-size: 13px; line-height: 1; color: var(--grafite); } #hjProximo { margin-top: 10px; border-top: 1px solid var(--linha); } #hjProximo .linhaDia:last-child .it { padding-bottom: 0; } #hjProximo .p-frase { margin: 12px 0 0; }
   #hjLoja button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 13px 0; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.4; text-align: left; color: var(--tinta); background: none; border: none; border-top: 1px solid var(--linha); cursor: pointer; } #hjLoja button:first-child { margin-top: -8px; border-top: none; } #hjLoja button:last-child { margin-bottom: -12px; } #hjLoja span { font-size: 14px; font-weight: 400; color: var(--grafite); white-space: nowrap; }
   @media (hover: hover) { .hjFazer button:hover { border-color: var(--tinta); } #hjLoja button:hover { text-decoration: underline; text-underline-offset: 3px; } #hjLoja button:hover span { text-decoration: none; } .diaBt:not(:disabled):hover { background: var(--campo); } }
   @media (max-width: 370px) { .hjHora { font-size: 56px; } .p-roda.relogio { width: 104px; height: 104px; } .hj h1 { font-size: 24px; } .hjFazer { --beira: 12px; } .hjData { font-size: 14px; } }
@@ -776,10 +789,13 @@ if (window.matchMedia) {
   .redesDoPost { display: flex; flex-wrap: wrap; gap: 0 20px; } .redesDoPost .marcar { align-items: center; min-height: 44px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .relogio #rSeg { transition: none; } .hjFazer button { transition: none; } }
   @media (min-width: 1000px) {
-    body.painel main .dentro { max-width: 1120px; } body.largo main .dentro { max-width: 1000px; } .largo #telaPost .p-topo, .largo #telaPost .segmento { max-width: 600px; margin-left: auto; margin-right: auto; }
+    body.painel main .dentro { max-width: 1120px; } body.largo main .dentro { max-width: 1000px; } #postVista { max-width: 320px; }
     .hj { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 20px; align-items: start; padding-top: 8px; } .hjTopo, .hj h1, #hjRecados { grid-column: 1 / -1; }
-    .hjHora { font-size: 96px; } .hjData { font-size: 19px; } .p-roda.relogio { width: 188px; height: 188px; } .hj h1 { margin: 22px 0 20px; font-size: 34px; } .hjFazer { --beira: 20px; gap: 16px; } #hjCurio canvas { margin-bottom: 20px; } #hjAnuncio canvas { margin: -6px 0 26px; } .hjFazer b { font-size: 18px; } .hjFazer small { font-size: 14px; }
-    .hjLado .dia:first-child { margin-top: 0; }
+    .hjHora { font-size: 96px; } .hjData { font-size: 19px; } .p-roda.relogio { width: 188px; height: 188px; } .hj h1 { margin: 22px 0 20px; font-size: 34px; } .hjFazer { --beira: 20px; gap: 16px; } .hjFazer canvas { margin-bottom: 18px; } .hjFazer b { font-size: 18px; } .hjFazer small { font-size: 14px; }
+    .hjFazer { grid-area: 4 / 1; } .hjDias { grid-area: 4 / 2 / 6 / 3; } .hjLoja { grid-area: 5 / 1; } .hj { grid-template-rows: auto auto auto auto 1fr; } .hj .hjDias { margin-top: 0; } .hj .hjLoja { margin-top: 16px; }
+    #hjLoja { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } #hjLoja button:nth-child(2) { margin-top: -8px; border-top: none; } #hjLoja button:nth-child(3) { margin-bottom: -12px; }
+    .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 18px; } .estNums .mes-nums span { font-size: 14px; }
+    #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
     :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
@@ -795,6 +811,12 @@ if (window.matchMedia) {
     /* o gráfico no fim da coluna cresce até a altura da outra */
     .p-lado > :last-child:has(.cols) { flex: 1; display: flex; flex-direction: column; } .p-lado > :last-child .cols { flex: 1 0 auto; }
     .p-filtro.segmento { flex: 0 0 380px; } .p-dono { width: 380px; }
+  }
+  /* com espaço, a arte fica parada à vista enquanto os textos passam ao lado */
+  @media (min-width: 1180px) {
+    #abasPost .pag { max-width: 1000px; margin: 0 auto; } #abasPost .pag button { flex: none; }
+    #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
+    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; max-width: 1000px; padding: 22px 0 20px 500px; } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px 0 496px; background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
 </head>
@@ -1007,6 +1029,20 @@ if (window.matchMedia) {
     <div class="p-topo"><h1>Itens na loja</h1>
       <button type="button" class="p-atualizar" id="botaoAtualizar" onclick="atualizarAgora()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg><span></span></button>
     </div>
+    <div class="estDuas"><div class="estNums">
+    <div class="heroi">
+      <span>Valor em estoque</span>
+      <b id="stValor">—</b>
+      <small id="stItens"></small>
+    </div>
+      <button type="button" class="stat alerta" onclick="abrirRevisao()">
+        <span>Parados 90+ dias</span>
+        <b id="stParados">—</b><small id="stParadosValor"></small>
+        <span class="revisar" id="linkRevisar">Revisar
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+        </span>
+      </button>
+    <div class="dobras"><details id="dobraNumeros"><summary><h2>Vendas do mês e tempo em loja</h2><span class="res" id="resNumeros"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
     <div class="mes" id="cartaoMes">
       <h2><span id="tituloMes">Vendas do mês</span><small id="subMes"></small></h2>
       <div class="mes-nums">
@@ -1016,29 +1052,16 @@ if (window.matchMedia) {
       </div>
       <div class="mes-comp" id="mesComp"></div>
     </div>
-    <div class="heroi">
-      <span>Valor em estoque</span>
-      <b id="stValor">—</b>
-      <small id="stItens"></small>
-    </div>
-    <div class="stats">
-      <button type="button" class="stat alerta" onclick="abrirRevisao()">
-        <span>Parados 90+ dias</span>
-        <b id="stParados">—</b><small id="stParadosValor"></small>
-        <span class="revisar" id="linkRevisar">Revisar
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
-        </span>
-      </button>
-      <div class="stat">
-        <span>Idade mediana, em dias</span>
-        <b id="stMediana">—</b><small id="stMedianaObs"></small>
-      </div>
-    </div>
     <div class="idades" role="group" aria-label="Itens por tempo em loja">
       <h2>Tempo em loja</h2>
       <div id="faixas"></div>
     </div>
-
+      <div class="stat">
+        <span>Idade mediana, em dias</span>
+        <b id="stMediana">—</b><small id="stMedianaObs"></small>
+      </div>
+    </details></div>
+    </div><div class="estLista">
     <div class="chips" id="chips" role="group" aria-label="Filtrar">
       <button type="button" data-filtro="estoque" aria-pressed="true" onclick="filtrar('estoque')">Em estoque <span class="n" id="nEstoque"></span></button>
       <button type="button" data-filtro="parados" aria-pressed="false" onclick="filtrar('parados')">Parados 90+ <span class="n" id="nParados"></span></button>
@@ -1050,6 +1073,7 @@ if (window.matchMedia) {
       <input id="buscaEstoque" type="search" aria-label="Buscar item ou proprietário" enterkeyhint="search" placeholder="Buscar item ou proprietário" autocomplete="off" oninput="desenharLista()">
     </div>
     <div class="lista" id="lista"></div>
+    </div></div>
   </div>
 
   <!-- ============================================================ início -->
@@ -1059,22 +1083,21 @@ if (window.matchMedia) {
       <h1>O que vamos fazer hoje?</h1>
       <div id="hjRecados"></div>
       <div class="hjFazer">
-        <button type="button" class="forte" id="hjAnuncio" onclick="comecarPost('novo')"><canvas width="480" height="300" aria-hidden="true"></canvas><b>Anunciar uma bike</b><small>Suba as fotos. A arte e o texto saem prontos.</small></button>
-        <button type="button" id="hjCurio" onclick="comecarPost('curio')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Postar uma curiosidade</b><small>Escolha o assunto e a arte do carrossel.</small></button>
+        <button type="button" class="forte" id="hjAnuncio" onclick="comecarPost('novo')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Anunciar uma bike</b><small>Suba as fotos. A arte e o texto saem prontos.</small></button>
+        <button type="button" id="hjCurio" onclick="comecarPost('curio')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Postar curiosidade</b><small>Escolha o assunto e a arte do carrossel.</small></button>
       </div>
-      <div class="hjLado">
-      <section class="p-cartao dia hjDias"><div class="p-cab"><h2>Próximos dias</h2><button type="button" class="linkBt" onclick="ir('post/agenda')">Abrir agenda</button></div><div class="semana" id="hjSemana"></div><p class="p-frase" id="hjProximo"></p></section>
+      <section class="p-cartao dia hjDias"><div class="p-cab"><h2>Próximos dias</h2><button type="button" class="linkBt" onclick="ir('post/agenda')">Abrir agenda</button></div><div class="semana" id="hjSemana"></div><div id="hjProximo"></div></section>
       <section class="p-cartao dia hjLoja"><div class="p-cab"><h2>Na loja</h2></div><div id="hjLoja"></div></section>
-      </div>
     </div>
   </div>
 
   <!-- ================================================= post do Instagram -->
   <div id="telaPost" class="oculto">
-    <div class="p-topo"><h1>Oficina de posts</h1></div>
+    <div class="p-topo"><h1 id="ofTitulo">Oficina de posts</h1><button type="button" class="linkBt" id="ofAgenda" onclick="ir('post/agenda')">Ver agenda</button></div>
     <div id="ofAnuncio" role="tabpanel" aria-labelledby="of_anuncio">
-    <div class="segmento" id="postVista" role="group" aria-label="Anúncio"><button type="button" data-v="novo" aria-pressed="true" onclick="verVista('novo')">Novo</button><button type="button" id="botaoAnuncios" data-v="anuncios" aria-pressed="false" onclick="verVista('anuncios')">Anúncios</button><button type="button" id="botaoAgenda" data-v="agenda" aria-pressed="false" onclick="verVista('agenda')">Agenda</button></div>
+    <div class="segmento" id="postVista" role="group" aria-label="Anúncio"><button type="button" data-v="novo" aria-pressed="true" onclick="verVista('novo')">Novo</button><button type="button" id="botaoAnuncios" data-v="anuncios" aria-pressed="false" onclick="verVista('anuncios')">Anúncios</button></div>
     <div id="postNovo">
+      <div class="duas"><div class="ladoArte">
       <div class="quadroArte">
         <canvas id="arte" width="1080" height="1080" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
         <button type="button" class="escolherFoto" onclick="el('arquivoFoto').click()">Escolher fotos da bike</button>
@@ -1086,6 +1109,7 @@ if (window.matchMedia) {
         <div class="segmento" id="postFormato" role="group" aria-label="Formato"><button type="button" data-alt="1080" aria-pressed="true" onclick="mudarFormato(1080)">Quadrado</button><button type="button" data-alt="1350" aria-pressed="false" onclick="mudarFormato(1350)">Em pé, 4:5</button></div>
       </div>
       <p class="estadoPost" id="estadoPost" role="status"></p>
+      </div><div class="ladoTexto">
       <div class="secao">
         <div class="titulo"><h2>Descrição</h2></div>
         <div class="cartao">
@@ -1106,34 +1130,31 @@ if (window.matchMedia) {
           <p class="dica" id="dicaPreco"></p>
         </div>
       </div>
-      <div class="secao">
-        <div class="titulo"><h2>Onde sai</h2></div>
-        <div class="cartao" id="ondeAnuncio"></div>
-      </div>
-      <div class="secao oculto" id="postQuando">
-        <div class="titulo"><h2>Quando sai</h2></div>
+      <div class="dobras">
+        <details id="dobraArte"><summary><h2>Textos da arte</h2><span class="res" id="resArte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao camposPost" id="camposPost"></div></details>
+        <details id="dobraOnde"><summary><h2>Onde sai</h2><span class="res" id="resOnde"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao" id="ondeAnuncio"></div></details>
+        <details id="postQuando" class="oculto"><summary><h2>Quando sai</h2><span class="res" id="resQuando"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
           <div class="dupla">
             <div><label for="postDia">Dia</label><input type="date" id="postDia" onchange="POST.quandoMexido = true; rotuloAgendar(); montarDescricao()"></div>
-            <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value)"></div>
+            <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value); resumir()"></div>
           </div>
           <label class="marcar"><input type="checkbox" id="postSozinho" onchange="guardarSozinho(this.checked)"><span>Agendar sozinho<small>Com fotos e descrição, e sem nenhuma dúvida, o post entra na agenda sem você tocar em nada. Dá para mudar ou cancelar até a hora de sair. Com site ou Mercado Livre marcados, sempre espera o seu toque.</small></span></label>
         </div>
+        </details>
       </div>
-      <div class="secao">
-        <div class="titulo"><h2>O que vai escrito na arte</h2><p class="p-frase">O que a bike não tem fica como N/A.</p></div>
-        <div class="cartao camposPost" id="camposPost"></div>
-      </div>
+      </div></div>
     </div>
     <div id="postAnuncios" class="oculto" aria-live="polite"></div>
     </div>
     <div id="ofCuriosidade" class="oculto" role="tabpanel" aria-labelledby="of_curiosidade">
-    <div class="segmento" id="curioVista" role="group" aria-label="Curiosidades"><button type="button" data-v="curio" aria-pressed="true" onclick="verVista('curio')">Nova</button><button type="button" data-v="agenda" aria-pressed="false" onclick="verVista('agenda')">Agenda</button></div>
     <div id="curioNova">
+      <div class="duas"><div class="ladoArte">
       <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()"></div>
       <div class="passos"><button type="button" id="telaAntes" aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="telaQual" role="status"></span><button type="button" id="telaDepois" aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
       <div class="artes" id="curioArtes" role="group" aria-label="Arte"></div>
       <p class="estadoPost" id="estadoCurio" role="status"></p>
+      </div><div class="ladoTexto">
       <div class="secao">
         <div class="titulo"><h2>Assunto</h2></div>
         <div class="cartao">
@@ -1141,34 +1162,31 @@ if (window.matchMedia) {
           <div id="curioIa" class="oculto"><label for="curioAssunto">Outro assunto</label><div class="escrever"><input id="curioAssunto" type="text" maxlength="200" autocomplete="off" placeholder="Por que a bike treme na descida" onkeydown="if (event.key === 'Enter') { event.preventDefault(); escreverCurio(); }"><button type="button" id="curioEscrever" onclick="escreverCurio()">Escrever com IA</button></div><p class="dica">A IA pesquisa na internet e só aceita o que tem fonte.</p></div>
         </div>
       </div>
-      <div class="secao">
-        <div class="titulo"><h2 id="curioTelaTitulo">Capa</h2></div>
+      <div class="dobras">
+        <details id="dobraTextos"><summary><h2>Textos da arte</h2><span class="res" id="curioTelaTitulo"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
           <label for="curioTitulo" id="curioTituloRotulo">Pergunta da capa</label><input id="curioTitulo" type="text" maxlength="90" autocomplete="off" oninput="mudouCurio()">
           <div id="curioCampoTexto"><label for="curioTexto">Texto</label><textarea id="curioTexto" maxlength="220" oninput="mudouCurio()"></textarea></div>
           <label for="curioDesenho">Desenho</label><select id="curioDesenho" onchange="mudouCurio()"></select>
           <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" onclick="tirarTela()">Tirar esta tela</button></div>
         </div>
-      </div>
-      <div class="secao">
-        <div class="titulo"><h2>Fonte e descrição</h2></div>
+        </details>
+        <details id="dobraFonte"><summary><h2>Fonte e descrição</h2><span class="res" id="resFonte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
           <label for="curioFonte">De onde veio a informação</label><input id="curioFonte" type="text" maxlength="40" autocomplete="off" placeholder="Vai na última tela" oninput="mudouCurio()">
           <a id="curioLink" class="oculto" target="_blank" rel="noopener">Abrir a fonte</a>
           <label for="curioLegenda">Descrição do post</label><textarea id="curioLegenda" maxlength="2200" oninput="CURIO.legendaMexida = true"></textarea>
         </div>
-      </div>
-      <div class="secao">
-        <div class="titulo"><h2>Onde sai</h2></div>
-        <div class="cartao" id="ondeCurio"></div>
-      </div>
-      <div class="secao oculto" id="curioQuando">
-        <div class="titulo"><h2>Quando sai</h2></div>
+        </details>
+        <details id="dobraOndeCurio"><summary><h2>Onde sai</h2><span class="res" id="resOndeCurio"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao" id="ondeCurio"></div></details>
+        <details id="curioQuando" class="oculto"><summary><h2>Quando sai</h2><span class="res" id="resQuandoCurio"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao"><div class="dupla">
           <div><label for="curioDia">Dia</label><input type="date" id="curioDia" onchange="CURIO.quandoMexido = true; rotuloCurio()"></div>
-          <div><label for="curioHora">Hora</label><input type="time" id="curioHora" onchange="CURIO.quandoMexido = true; guardarHora(this.value)"></div>
+          <div><label for="curioHora">Hora</label><input type="time" id="curioHora" onchange="CURIO.quandoMexido = true; guardarHora(this.value); resumir()"></div>
         </div></div>
+        </details>
       </div>
+      </div></div>
     </div>
     </div>
     <div id="postAgenda" class="oculto"></div>
@@ -1213,7 +1231,7 @@ if (window.matchMedia) {
     <section class="p-cartao cfg oculto" id="cfgContas"><h2>Contas ligadas</h2><div id="cfgContasLista"></div></section>
     <section class="p-cartao cfg"><h2>Sobre</h2>
       <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 4.3<small>Dezembro de 2026</small></div></div>
+      <div class="ajuste"><div>Versão 4.4<small>Dezembro de 2026</small></div></div>
     </section>
   </div>
 
@@ -1468,8 +1486,7 @@ function trocar(qual) {
   document.body.classList.toggle('painel', qual === 'painel');
   el('barra').classList.toggle('oculto', !form);
   el('barraChat').classList.toggle('oculto', qual !== 'chat');
-  document.body.classList.toggle('oficina', qual === 'post');
-  document.body.classList.toggle('largo', qual === 'inicio' || (qual === 'post' && POST.vista === 'agenda'));
+  larguras();
   barrasPost();
   if (form) el('botaoAcao').textContent = qual === 'entrada' ? 'Registrar entrada' : 'Registrar';
   if (qual === 'estoque') desenharEstoque(true);
@@ -1483,6 +1500,11 @@ function trocar(qual) {
   el('botaoDesfazer').classList.add('oculto');
   window.scrollTo(0, 0);
   armarVoltar();
+}
+/** A largura da página e as abas da oficina. A agenda junta anúncio e curiosidade, então não fica dentro de nenhuma das duas. */
+function larguras() {
+  document.body.classList.toggle('oficina', ABA === 'post' && POST.vista !== 'agenda');
+  document.body.classList.toggle('largo', /^(inicio|estoque|post)$/.test(ABA));
 }
 /** Entrada suave da tela nova. */
 function entrar(e) { e.classList.remove('entrar'); void e.offsetWidth; e.classList.add('entrar'); }
@@ -1508,7 +1530,7 @@ function marcarMenu() {
   itensDoMenu().forEach(function (b) {
     if (b.dataset.ir === (ABA === 'post' && POST.vista === 'agenda' ? 'post/agenda' : ABA)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  el('botaoNova').classList.toggle('some', ABA === 'entrada' || ABA === 'inicio');
+  el('botaoNova').classList.toggle('some', /^(entrada|inicio|post)$/.test(ABA));
 }
 /** No celular abrem a gaveta; no computador escondem e mostram a coluna. */
 function alternarMenu() {
@@ -1893,6 +1915,8 @@ function desenharMes(animar) {
     ' inteiro: ' + ant.length + (ant.length === 1 ? ' venda' : ' vendas') + ' · R$ ' + brl(soma(ant));
 }
 
+/** No computador os números ficam abertos ao lado da lista; no celular, numa linha que abre. */
+function dobrarNumeros() { el('dobraNumeros').open = LARGA.matches; }
 function desenharEstoque(animar) { mantendoLugar(el('telaEstoque'), function () { montarEstoque(animar); }); }
 function montarEstoque(animar) {
   var est = REGISTROS.filter(function (r) { return r.status === 'Em estoque'; });
@@ -1906,7 +1930,7 @@ function montarEstoque(animar) {
   contar(el('stParados'), parados.length, String, animar);
   var pend = pendentesRevisao().length;
   el('linkRevisar').firstChild.textContent = pend ? 'Revisar ' + pend + (pend === 1 ? ' item ' : ' itens ') : 'Tudo conferido ';
-  el('stParadosValor').textContent = 'R$ ' + brl(soma(parados)) + ' parados';
+  el('stParadosValor').textContent = 'R$ ' + brl(soma(parados));
   var comData = est.filter(function (r) { return r.dias !== null; }).map(function (r) { return r.dias; });
   var med = mediana(comData);
   if (med === null) el('stMediana').textContent = '—';
@@ -3444,7 +3468,7 @@ function desenharArte(c, h, d, f, p, logo) {
 }
 
 /** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
-var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', agenda: null, vendoAgenda: false };
+var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, agenda: null, vendoAgenda: false };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3464,8 +3488,8 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
     var d = criar('div'), l = criar('label', '', c[1]), i = criar('input');
     l.htmlFor = i.id = 'post_' + c[0]; i.placeholder = c[2]; i.maxLength = 60; i.autocomplete = 'off';
     i.oninput = function () { POST.mexido[c[0]] = true; notaPost(c[0]); montarDescricao(); pintarPost(); };
-    i.onchange = function () { if (POST.lido) prontoPost(); };
-    i.onkeydown = function (ev) { var f = faltam(); if (ev.key === 'Enter' && f.length) { ev.preventDefault(); campoPost(f[0]).focus(); } };
+    i.onchange = function () { if (POST.lido) prontoPost(); }; i.onblur = resumir;
+    i.onkeydown = function (ev) { var f = faltam(); if (ev.key === 'Enter' && f.length) { ev.preventDefault(); irAoCampo(campoPost(f[0])); } };
     d.appendChild(l); d.appendChild(i); d.appendChild(criar('p', 'dica')); el('camposPost').appendChild(d);
   });
 })();
@@ -3559,18 +3583,20 @@ function escolherFotos(campo) {
   campo.value = '';
   if (!arqs.length) return;
   if (arqs.length > livres) aviso('O Instagram aceita 10 fotos por post feito por aplicativo. Ficaram as primeiras.');
-  var n = ++POST.pedido, fila = Promise.resolve();
-  estadoPost('Abrindo as fotos', true);
+  var destino = POST.fotos, fila = Promise.resolve();       // formulário limpo no meio: o que ainda ia abrir é descartado
+  POST.abrindo++; lerFoto();
   arqs.slice(0, livres).forEach(function (arq) {
-    fila = fila.then(function () { return abrirArquivo(arq); }).then(function (i) {
+    fila = fila.then(function () { return POST.fotos === destino && abrirArquivo(arq); }).then(function (i) {
+      if (!i || POST.fotos !== destino) return;
       var m = reduzir(i, 1280, i.naturalWidth, i.naturalHeight);
       POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82) });
       desenharMinis(); if (POST.fotos.length === 1) return usarCapa(0);
     }).catch(function () { ruins++; });
   });
   fila.then(function () {
+    if (POST.fotos !== destino) return;
     if (ruins) aviso(ruins === 1 ? 'Uma foto não abriu. Use imagens JPG ou PNG.' : ruins + ' fotos não abriram. Use imagens JPG ou PNG.');
-    if (n === POST.pedido) lerFoto();
+    if (!--POST.abrindo) lerFoto();
   });
 }
 /** bike: onde ela está na foto reduzida, quando a IA já viu. */
@@ -3579,16 +3605,17 @@ function usarCapa(n, bike) {
   return abrirArquivo(f.arq).then(function (i) {
     if (POST.fotos[n] !== f) return;
     POST.capa = n; POST.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); POST.ajustou = false; ondeEsta(bike, f);
-    el('telaPost').classList.add('comFoto'); desenharMinis(); enquadrar();
+    el('telaPost').classList.add('comFoto'); barrasPost(); desenharMinis(); enquadrar();
   });
 }
 function ondeEsta(q, f) {
+  if (!POST.foto) { POST.bike = null; return; }
   var z = POST.foto.width / f.w;
   POST.bike = q && q.x2 - q.x1 > f.w / 4 && q.y2 - q.y1 > f.h / 8 ? { x1: Math.max(0, q.x1 * z), y1: Math.max(0, q.y1 * z), x2: Math.min(POST.foto.width, q.x2 * z), y2: Math.min(POST.foto.height, q.y2 * z) } : null;
 }
 function tirarFoto(n) {
   POST.fotos.splice(n, 1); POST.tocou = true;
-  if (!POST.fotos.length) { POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); desenharMinis(); pintarPost(); lerFoto(); return; }
+  if (!POST.fotos.length) { POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); lerFoto(); return; }
   if (n === POST.capa) usarCapa(0); else if (n < POST.capa) POST.capa--;
   desenharMinis();
 }
@@ -3657,23 +3684,25 @@ function mudarFormato(h) {
 function estadoPost(txt, lendo, denovo, falta) {
   var s = el('estadoPost');
   function botao(t, f) { var b = criar('button', '', t); b.type = 'button'; b.onclick = f; s.appendChild(b); }
-  s.textContent = '';
+  s.textContent = ''; resumir();
   if (lendo) s.appendChild(pontos());
   s.appendChild(criar('span', '', txt));
   if (denovo) botao('Ler de novo', lerFoto);
-  if (falta) botao('Digitar', function () { campoPost(falta).focus(); });
+  if (falta) { botao('Digitar', function () { irAoCampo(campoPost(falta)); }); el('dobraArte').open = true; }
 }
 /** Manda a descrição e as fotos reduzidas. A IA diz qual é a bike, qual foto vira capa e o que vai na arte. O que a pessoa já fez fica. */
 function lerFoto() {
   var n = ++POST.pedido, id = el('postBike').value, texto = POST.escrita ? el('postLegenda').value.trim() : '', fotos = POST.fotos.length;
-  if (!fotos && !texto) return estadoPost(id ? 'Agora escolha as fotos e cole a descrição. A IA preenche a arte.' : 'Escolha as fotos e cole a descrição. A IA reconhece a bike e preenche a arte.');
+  if (!fotos && !texto && !POST.abrindo) return estadoPost(id ? 'Agora escolha as fotos e cole a descrição. A IA preenche a arte.' : 'Escolha as fotos e cole a descrição. A IA reconhece a bike e preenche a arte.');
   if (texto) textosDaPlanilha();
-  POST.lido = false; estadoPost(!texto ? 'Olhando as fotos' : fotos ? 'Lendo a descrição e as fotos' : 'Lendo a descrição', true);
+  POST.lido = false; POST.leu = '';
+  if (POST.abrindo) return estadoPost('Abrindo as fotos', true);   // lê uma vez só, com todas
+  estadoPost(!texto ? 'Olhando as fotos' : fotos ? 'Lendo a descrição e as fotos' : 'Lendo a descrição', true);
   pedir('lerFotos', [{ id: id, texto: texto, fotos: POST.fotos.map(function (f) { return f.mini.split(',')[1]; }) }], function (d) {
     if (n !== POST.pedido) return;                            // já trocou de foto, de bike ou de texto
     if (d.item && !id) { el('postBike').value = d.item; atualizarRotulo('postBike'); textosDaPlanilha(); }
     receberTextos(d, texto);
-    POST.link = d.link || ''; POST.pecas = d.pecas || []; POST.lido = true; montarDescricao();
+    POST.link = d.link || ''; POST.pecas = d.pecas || []; POST.lido = true; POST.leu = texto; montarDescricao();
     var capa = Math.min(fotos, d.capa || 1) - 1, troca = Promise.resolve();
     if (fotos && capa !== POST.capa && !POST.tocou) troca = usarCapa(capa, d.bike);
     else if (fotos && capa === POST.capa) { ondeEsta(d.bike, POST.fotos[capa]); if (!POST.ajustou) enquadrar(); }
@@ -3779,7 +3808,7 @@ function conferirLegenda() {
   vs.forEach(function (v) { if (POST.precos.indexOf(lerValor(v)) < 0) x = 'A descrição fala em ' + v + ', que não é o preço do post.'; });
   if (t && !vs.length) x = 'A descrição está sem o preço.';
   if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Não achei essa bike no site pelo nome e pelo preço, então foi sem o link do parcelamento.';
-  el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita);
+  el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita || el('postLegenda').value.trim() === POST.leu);
   return x;
 }
 
@@ -3888,12 +3917,26 @@ function desenharOnde() {
   el('postQuando').classList.toggle('oculto', !comHora('Anuncio').length); el('curioQuando').classList.toggle('oculto', !comHora('Curio').length);
   rotuloAgendar(); rotuloCurio();
 }
+/** Abre a dobra em que o campo está antes de ir até ele. */
+function irAoCampo(e, opc) { var d = e.closest('details'); if (d) d.open = true; e.focus(opc); }
+/** O que cada linha fechada conta: dá para conferir o post inteiro sem abrir nada. */
+function resumir() {
+  function por(id, texto, ruim) { el(id).textContent = texto; el(id).classList.toggle('ruim', !!ruim); }
+  function lugares(qual) { var l = marcadas(qual).map(function (r) { return r.nome; }), n = redes().filter(function (r) { return r.ligado && !(r.direto && qual === 'Curio'); }).length; return !POST.agenda ? '' : !l.length ? 'Nenhum lugar' : l.length === n && n > 2 ? 'Todos os lugares' : l.length > 2 ? l.length + ' lugares' : l.join(' e '); }
+  function quando(c) { var d = el(c + 'Dia').value, h = el(c + 'Hora').value; return d && h ? quandoTexto(d + 'T' + h) : 'Escolha o dia'; }
+  var f = POST.lido ? faltam() : [], n = el('camposPost').querySelectorAll('.conferir').length;
+  por('resOnde', lugares('Anuncio'), POST.agenda && !marcadas('Anuncio').length); por('resOndeCurio', lugares('Curio'), POST.agenda && !marcadas('Curio').length);
+  por('resQuando', quando('post')); por('resQuandoCurio', quando('curio'));
+  por('resArte', f.length ? (f.length > 2 ? 'Faltam ' + f.length + ' textos' : 'Falta ' + nomesPost(f)) : n ? n + ' para conferir' : !faltam().length ? 'Preenchidos' : 'A IA preenche', f.length);
+  por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
+}
 function rotuloAgendar() {
+  resumir();
   var b = el('botaoAgendar');
   b.classList.toggle('oculto', !marcadas('Anuncio').length && !temCanais());
   if (!POST.indo) b.textContent = comHora('Anuncio').length ? agendarPara('postDia') : 'Anunciar';
 }
-function agendarPara(campo) { var d = el(campo).value; return 'Agendar' + (d ? ' para ' + dataBR(d).slice(0, 5) : ''); }
+function agendarPara(campo) { var d = el(campo).value; return 'Agendar' + (d ? ' para ' + (d === hojeIso() ? 'hoje' : d === somarDias(hojeIso(), 1) ? 'amanhã' : dataBR(d).slice(0, 5)) : ''); }
 /**
  * Põe no site e no Mercado Livre, um depois do outro. O que der errado num não segura o
  * outro: fim recebe o que entrou no ar e o que ainda precisa de alguém.
@@ -3924,7 +3967,7 @@ function porNosLugares(id, canais, andando, fim) {
 function agendar() {
   var f = faltaPost(), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), d, dito = '', faltas = [];
   if (POST.indo) return;
-  if (f) { aviso(f[0]); if (f[1]) f[1].focus(); return; }
+  if (f) { aviso(f[0]); if (f[1]) irAoCampo(f[1]); return; }
   function fim() { POST.indo = false; b.disabled = false; rotuloAgendar(); el('postNovo').inert = false; }
   function falha(e) { var t = (dito ? dito + ' Falta guardar para os outros lugares: ' : '') + traduzir(e); fim(); estadoPost(t); aviso(t); }
   POST.indo = true; b.disabled = true; b.textContent = onde.length ? 'Agendando…' : 'Guardando…'; el('postNovo').inert = true; estadoPost('Mandando as fotos', true);
@@ -4275,23 +4318,24 @@ function desenharContas() {
 }
 
 function limparPost() {
-  POST.fotos = []; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
-  el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto');
+  POST.fotos = []; POST.abrindo = 0; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
   textosDaPlanilha(); desenharMinis(); lerFoto();
 }
 
 // ------------------------------------------------------------- agenda
-/** As telas da oficina: novo e anuncios ficam na aba Anúncio, curio na aba Curiosidades, e agenda nas duas. */
+/** As telas de posts: novo e anuncios ficam na aba Anúncio, curio na aba Curiosidades, e a agenda é uma tela só dela. */
 /** lida: a agenda acabou de ser pedida por quem chamou. */
 function verVista(v, lida) {
   var curioso;
   POST.vista = v; POST.vendoAgenda = v === 'agenda'; if (!POST.vendoAgenda) CAL.mover = CAL.feito = '';
-  document.body.classList.toggle('largo', ABA === 'inicio' || (ABA === 'post' && POST.vendoAgenda)); marcarMenu();
+  larguras(); marcarMenu();
   if (v !== 'agenda') POST.aba = v === 'curio' ? 'curiosidade' : 'anuncio';
   curioso = POST.aba === 'curiosidade';
   marcarAba(el('of_anuncio'), !curioso); marcarAba(el('of_curiosidade'), curioso);
-  el('ofAnuncio').classList.toggle('oculto', curioso); el('ofCuriosidade').classList.toggle('oculto', !curioso);
-  ['postVista', 'curioVista'].forEach(function (s) { [].forEach.call(el(s).children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); }); });
+  el('ofTitulo').textContent = v === 'agenda' ? 'Agenda de posts' : 'Oficina de posts'; el('ofAgenda').classList.toggle('oculto', v === 'agenda');
+  el('ofAnuncio').classList.toggle('oculto', curioso || v === 'agenda'); el('ofCuriosidade').classList.toggle('oculto', !curioso || v === 'agenda');
+  [].forEach.call(el('postVista').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
   el('postNovo').classList.toggle('oculto', v !== 'novo'); el('postAnuncios').classList.toggle('oculto', v !== 'anuncios'); el('postAgenda').classList.toggle('oculto', v !== 'agenda'); el('curioNova').classList.toggle('oculto', v !== 'curio');
   barrasPost();
   window.scrollTo(0, 0);
@@ -4300,7 +4344,7 @@ function verVista(v, lida) {
   if (v === 'curio') abrirCurio();
 }
 function barrasPost() {
-  el('barraPost').classList.toggle('oculto', ABA !== 'post' || POST.vista !== 'novo'); el('barraCurio').classList.toggle('oculto', ABA !== 'post' || POST.vista !== 'curio');
+  el('barraPost').classList.toggle('oculto', ABA !== 'post' || POST.vista !== 'novo' || !POST.foto); el('barraCurio').classList.toggle('oculto', ABA !== 'post' || POST.vista !== 'curio');
 }
 /** Também roda na abertura do app: post que não saiu aparece no menu, sem ninguém precisar procurar. */
 function lerAgenda(depois) {
@@ -4324,8 +4368,8 @@ function quandoTexto(q) {
   return ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(d + 'T12:00').getDay()] + ', ' + dataBR(d).slice(0, 5) + ',' + h;
 }
 // --------------------------------------------------------- o calendário
-/** mes: o que está à vista. dia: o escolhido. mover: o post esperando um dia novo. feito: a última mudança, para desfazer. */
-var CAL = { mes: '', dia: '', mover: null, feito: null, indo: 0, leitura: 0, pulou: false };
+/** mes: o que está à vista. inteiro: o mês do dia 1 ao fim; sem isso, o mês atual começa nesta semana. dia: o escolhido. mover: o post esperando um dia novo. feito: a última mudança, para desfazer. */
+var CAL = { mes: '', inteiro: false, dia: '', mover: null, feito: null, indo: 0, leitura: 0, pulou: false };
 var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 function meioDia(iso) { return new Date(iso + 'T12:00'); }
 function somarDias(iso, n) { var d = meioDia(iso); d.setDate(d.getDate() + n); return diaIso(d); }
@@ -4385,22 +4429,38 @@ function seta(id, rotulo, d, para) {
   var b = criar('button'), s = svgNo('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); svgNo('path', { d: d }, s);
   b.type = 'button'; b.id = id; b.setAttribute('aria-label', rotulo); b.appendChild(s); b.onclick = function () { mudarMes(para); }; return b;
 }
+/** O primeiro e o último dia à vista. No mês atual são cinco semanas a partir desta: o que já passou quase nunca interessa. */
+function aVista() {
+  var h = hojeIso(), de, n = CAL.mes + '-01';
+  if (CAL.mes === h.slice(0, 7) && !CAL.inteiro) { de = somarDias(h, -meioDia(h).getDay()); return { de: de, ate: somarDias(de, 34) }; }
+  return { de: n, ate: somarDias(somarMes(CAL.mes, 1) + '-01', -1) };
+}
+function mostrarDia(dia) {
+  var j;
+  if (CAL.mes) { j = aVista(); if (dia >= j.de && dia <= j.ate) return; }
+  CAL.mes = hojeIso().slice(0, 7); CAL.inteiro = false; j = aVista();
+  if (dia < j.de || dia > j.ate) { CAL.mes = dia.slice(0, 7); CAL.inteiro = true; }
+}
+/** Voltar, a partir desta semana, abre o começo do mês. Chegar no mês atual cai sempre nesta semana. */
+function temAntes() { return aVista().de > CAL.primeiro; }
 function mudarMes(n) {
-  var m = somarMes(CAL.mes, n), hoje = hojeIso();
+  var hoje = hojeIso(), agora = hoje.slice(0, 7), m = somarMes(CAL.mes, n);
+  if (n < 0 && !temAntes()) return false;
+  if (n < 0 && CAL.mes === agora && !CAL.inteiro && aVista().de.slice(0, 7) === agora && aVista().de.slice(8) !== '01') { CAL.inteiro = true; desenharAgenda(); return true; }
   if (m < CAL.de || m > CAL.ate) return false;
-  CAL.mes = m; if (!CAL.mover) CAL.dia = m === hoje.slice(0, 7) ? hoje : m + '-01';
+  CAL.mes = m; CAL.inteiro = m !== agora; if (!CAL.mover) CAL.dia = m === agora ? hoje : m + '-01';
   desenharAgenda(); return true;
 }
 /** O dia que a agenda mostra quando abrir. Depois de agendar, é o do post novo. */
-function irAoDia(dia) { CAL.dia = dia; CAL.mes = dia.slice(0, 7); CAL.feito = null; }
+function irAoDia(dia) { CAL.dia = dia; CAL.feito = null; mostrarDia(dia); }
 function escolherDia(dia) { irAoDia(dia); desenharAgenda(); }
 
 function desenharAgenda() {
   var c = el('postAgenda'), a = POST.agenda, liga = redes().some(function (r) { return r.ligado && !r.direto; }), hoje = hojeIso(), todos, dias, ruins;
   if (!POST.vendoAgenda) return;
-  CAL.dia = CAL.dia || hoje; CAL.mes = CAL.mes || CAL.dia.slice(0, 7);
+  CAL.dia = CAL.dia || hoje; if (!CAL.mes) mostrarDia(CAL.dia);
   todos = grupos(); dias = porDia(); ruins = todos.filter(function (g) { return g.situacao === 'Falhou'; });
-  CAL.de = todos[0] && todos[0].dia < hoje ? todos[0].dia.slice(0, 7) : hoje.slice(0, 7); CAL.ate = ultimoDia().slice(0, 7);
+  CAL.primeiro = todos[0] && todos[0].dia < hoje ? todos[0].dia : hoje; CAL.de = CAL.primeiro.slice(0, 7); CAL.ate = ultimoDia().slice(0, 7);
   mantendoLugar(c, function () {
     var foco = document.activeElement && document.activeElement.dataset.dia, x;
     c.innerHTML = '';
@@ -4416,10 +4476,11 @@ function desenharAgenda() {
   });
 }
 function calendario(dias, hoje) {
-  var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), h = criar('h2', '', MESES_LONGOS[Number(CAL.mes.slice(5)) - 1].replace(/^./, function (l) { return l.toUpperCase(); }) + ' '), tb = criar('table'), tr = criar('tr'), i, dia, td, b, vazios = meioDia(CAL.mes + '-01').getDay(), n = new Date(Number(CAL.mes.slice(0, 4)), Number(CAL.mes.slice(5)), 0).getDate(), cabem = LARGA.matches ? 2 : 1, foco;
-  h.id = 'calMes'; h.setAttribute('aria-live', 'polite'); h.appendChild(criar('span', '', CAL.mes.slice(0, 4))); topo.appendChild(h);
-  if (CAL.dia !== hoje || CAL.mes !== hoje.slice(0, 7)) { b = criar('button', '', 'Hoje'); b.type = 'button'; b.id = 'calHoje'; b.onclick = function () { if (CAL.mover) { CAL.mes = hoje.slice(0, 7); desenharAgenda(); } else escolherDia(hoje); }; topo.appendChild(b); }
-  b = seta('calAntes', 'Mês anterior', 'M15 5l-7 7 7 7', -1); b.disabled = CAL.mes <= CAL.de; topo.appendChild(b);
+  var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), j = aVista(), aqui = CAL.mes === hoje.slice(0, 7) && !CAL.inteiro, tb = criar('table'), tr = criar('tr'), i, dia, td, b, foco, cabem = LARGA.matches ? 2 : 1,
+      nome = function (iso) { return MESES_LONGOS[Number(iso.slice(5, 7)) - 1]; }, vira = nome(CAL.mes) !== nome(j.ate), h = criar('h2', '', nome(CAL.mes).replace(/^./, function (l) { return l.toUpperCase(); }) + (vira ? (nome(somarMes(CAL.mes, 1)) === nome(j.ate) ? ' e ' : ' a ') + nome(j.ate) : ' '));
+  h.id = 'calMes'; h.setAttribute('aria-live', 'polite'); if (!vira) h.appendChild(criar('span', '', CAL.mes.slice(0, 4))); topo.appendChild(h);
+  if (CAL.dia !== hoje || !aqui) { b = criar('button', '', 'Hoje'); b.type = 'button'; b.id = 'calHoje'; b.onclick = function () { CAL.mes = ''; if (CAL.mover) mostrarDia(hoje); else irAoDia(hoje); desenharAgenda(); }; topo.appendChild(b); }
+  b = seta('calAntes', aqui ? 'Dias anteriores' : 'Mês anterior', 'M15 5l-7 7 7 7', -1); b.disabled = !temAntes(); topo.appendChild(b);
   b = seta('calDepois', 'Próximo mês', 'M9 5l7 7-7 7', 1); b.disabled = CAL.mes >= CAL.ate; topo.appendChild(b);
   s.appendChild(topo);
   if (CAL.mover) {
@@ -4429,14 +4490,15 @@ function calendario(dias, hoje) {
   tb.setAttribute('role', 'grid'); tb.setAttribute('aria-labelledby', 'calMes');
   SEMANA.forEach(function (d) { var th = criar('th', '', d.slice(0, 3)); th.scope = 'col'; th.setAttribute('aria-label', d); tr.appendChild(th); });
   tb.appendChild(criar('thead')).appendChild(tr); tb.appendChild(criar('tbody')); tr = criar('tr');
-  foco = CAL.dia.slice(0, 7) === CAL.mes ? CAL.dia : CAL.mes === hoje.slice(0, 7) ? hoje : CAL.mes + '-01';
-  for (i = 0; i < vazios; i++) tr.appendChild(criar('td'));
-  for (i = 1; i <= n; i++) {
-    dia = CAL.mes + '-' + ('0' + i).slice(-2); td = criar('td'); b = botaoDia(dia, dias[dia], cabem); b.tabIndex = dia === foco ? 0 : -1;
+  foco = CAL.dia >= j.de && CAL.dia <= j.ate ? CAL.dia : hoje >= j.de && hoje <= j.ate ? hoje : j.de;
+  for (i = meioDia(j.de).getDay(); i > 0; i--) tr.appendChild(criar('td'));
+  for (dia = j.de; dia <= j.ate; dia = somarDias(dia, 1)) {
+    td = criar('td'); b = botaoDia(dia, dias[dia], cabem); b.tabIndex = dia === foco ? 0 : -1;
+    if (vira && dia.slice(8) === '01') b.firstChild.appendChild(criar('small', '', ' ' + nome(dia).slice(0, 3)));
     if (CAL.mover) b.disabled = !podeAgendar(dia) || dia === CAL.mover.dia; else { b.setAttribute('aria-pressed', dia === CAL.dia); td.setAttribute('aria-selected', dia === CAL.dia); }
     b.onclick = function () { var d = this.dataset.dia; if (CAL.mover) moverPara(CAL.mover, d); else escolherDia(d); };
     td.appendChild(b); tr.appendChild(td);
-    if (tr.children.length === 7 || i === n) { tb.lastChild.appendChild(tr); tr = criar('tr'); }
+    if (tr.children.length === 7 || dia === j.ate) { tb.lastChild.appendChild(tr); tr = criar('tr'); }
   }
   if (CAL.mover) { b = tb.querySelector('[tabindex="0"]'); if (b.disabled) { b.tabIndex = -1; b = tb.querySelector('button:not(:disabled)'); if (b) b.tabIndex = 0; } }
   tb.onkeydown = teclasDoCalendario; s.appendChild(tb);
@@ -4445,14 +4507,14 @@ function calendario(dias, hoje) {
 }
 /** Setas andam nos dias, Home e End vão às pontas da semana, Page Up e Page Down trocam o mês. */
 function teclasDoCalendario(ev) {
-  var d = ev.target.dataset.dia, para, b;
+  var d = ev.target.dataset.dia, para, b, j;
   if (!d) return;
   para = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -meioDia(d).getDay(), End: 6 - meioDia(d).getDay() }[ev.key];
-  para = ev.key === 'PageUp' || ev.key === 'PageDown' ? somarMes(d.slice(0, 7), ev.key === 'PageUp' ? -1 : 1) + '-01' : para === undefined ? '' : somarDias(d, para);
-  if (!para) return;
-  ev.preventDefault();
-  if (para.slice(0, 7) < CAL.de || para.slice(0, 7) > CAL.ate) return;
-  if (para.slice(0, 7) !== CAL.mes) { CAL.mes = para.slice(0, 7); desenharAgenda(); }
+  if (ev.key === 'PageUp' || ev.key === 'PageDown') { ev.preventDefault(); if (mudarMes(ev.key === 'PageUp' ? -1 : 1)) el('postAgenda').querySelector('td [tabindex="0"]').focus(); return; }
+  if (para === undefined) return;
+  ev.preventDefault(); para = somarDias(d, para);
+  if (para < CAL.primeiro.slice(0, 8) + '01' || para.slice(0, 7) > CAL.ate) return;
+  j = CAL.mes + CAL.inteiro; mostrarDia(para); if (j !== CAL.mes + CAL.inteiro) desenharAgenda();
   b = el('postAgenda').querySelector('td [data-dia="' + para + '"]');
   if (b.disabled) return;
   el('postAgenda').querySelectorAll('td [tabindex="0"]').forEach(function (x) { x.tabIndex = -1; });
@@ -4502,20 +4564,20 @@ function comecarPost(v, dia) {
 
 // ------------------------------------------------------- mudar de dia
 function comecarMover(g) {
-  CAL.mover = g; CAL.feito = null; CAL.mes = g.dia.slice(0, 7); desenharAgenda();
+  CAL.mover = g; CAL.feito = null; mostrarDia(g.dia); desenharAgenda();
   var b = el('postAgenda').querySelector('td [tabindex="0"]'); if (b) b.focus({ preventScroll: true });
   if (!LARGA.matches) el('calMes').parentNode.parentNode.scrollIntoView({ block: 'center' });
 }
-function pararMover() { var d = CAL.mover && CAL.mover.dia; CAL.mover = null; if (d) CAL.mes = d.slice(0, 7); desenharAgenda(); }
+function pararMover() { var d = CAL.mover && CAL.mover.dia; CAL.mover = null; if (d) mostrarDia(d); desenharAgenda(); }
 /** Muda na tela na hora e grava em seguida. Se a planilha recusar, o post volta para onde estava. */
 function moverPara(g, dia, voltando) {
   var antes = g.quando, quando = dia + antes.slice(10), ids = g.posts.map(function (p) { return p.id; });
   if (quando < hojeIso() + 'T' + horaIso(new Date())) { aviso('Hoje já passou das ' + antes.slice(11, 16) + '. Toque no post para escolher outra hora.'); return; }
   function por(q) { POST.agenda.posts.forEach(function (p) { if (ids.indexOf(p.id) >= 0) p.quando = q; }); }
-  por(quando); CAL.mover = null; CAL.dia = dia; CAL.mes = dia.slice(0, 7); CAL.feito = voltando ? null : { chave: g.chave, antes: antes }; CAL.indo++; CAL.leitura++;
+  por(quando); CAL.mover = null; CAL.dia = dia; mostrarDia(dia); CAL.feito = voltando ? null : { chave: g.chave, antes: antes }; CAL.indo++; CAL.leitura++;
   desenharAgenda();
   pedir('remarcarPost', [ids, quando], function () { CAL.indo--; aviso((voltando ? 'Voltou para ' : 'Mudou para ') + quandoTexto(quando) + '.'); sugerirQuando(); if (!CAL.indo) lerAgenda(); },
-        function (e) { CAL.indo--; por(antes); CAL.feito = null; CAL.dia = antes.slice(0, 10); CAL.mes = CAL.dia.slice(0, 7); aviso(traduzir(e)); lerAgenda(); });
+        function (e) { CAL.indo--; por(antes); CAL.feito = null; CAL.dia = antes.slice(0, 10); mostrarDia(CAL.dia); aviso(traduzir(e)); lerAgenda(); });
 }
 /** No computador, arrastar a capa de um dia para outro. Parar em cima da seta troca o mês. */
 (function () {
@@ -4618,12 +4680,12 @@ function acertarRelogio() {
   h = diaPorExtenso(diaIso(d));
   if (el('hjData').textContent !== h) { el('hjData').textContent = h; desenharInicio(); }      // virou o dia com o app aberto
 }
-LARGA.addEventListener('change', desenharAgenda); setInterval(acertarRelogio, 1000); document.addEventListener('visibilitychange', acertarRelogio);
+LARGA.addEventListener('change', function () { desenharAgenda(); dobrarNumeros(); if (ABA === 'inicio') desenharInicio(); }); dobrarNumeros(); setInterval(acertarRelogio, 1000); document.addEventListener('visibilitychange', acertarRelogio);
 /** A bike é a das artes da loja. Ao lado, um pedaço de uma arte de curiosidade, outra a cada dia. */
 function pintarInicio() {
   var b = el('hjAnuncio'), x = b.querySelector('canvas').getContext('2d'), e = getComputedStyle(b), artes = Object.keys(ARTES), chave = hojeIso() + e.backgroundColor, a;
   if (b.dataset.pronto === chave) return; b.dataset.pronto = chave;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 300); x.lineJoin = x.lineCap = 'round'; x.translate(240, 150);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 675); x.lineJoin = x.lineCap = 'round'; x.translate(540, 350); x.scale(1.85, 1.85);
   PECAS.bike(x, { l: e.color, a: '#3F454F', b: '#5F6672', d: '#D22630', f: e.backgroundColor, w: 3.5 });
   x = el('hjCurio').querySelector('canvas').getContext('2d'); a = ARTES[artes[Math.floor(Date.parse(hojeIso()) / 864e5) % artes.length]];
   x.save(); x.translate(0, -405); x.lineJoin = x.lineCap = 'round'; a.fundo(x, 4, { titulo: '', desenho: 'roda', arte: '', telas: [{ desenho: 'roda' }, { desenho: 'disco' }, { desenho: 'pedal' }] }); x.restore();
@@ -4644,8 +4706,12 @@ function desenharInicio() {
       b.onclick = function () { ir('post/agenda'); escolherDia(dia); }; s.appendChild(b);
     })(somarDias(hoje, i));
   });
-  prox = grupos().filter(function (g) { return g.situacao === 'Agendado'; })[0]; liga = redes().some(function (x) { return x.ligado && !x.direto; });
-  el('hjProximo').textContent = !POST.agenda ? POST.erroAgenda || 'Lendo a agenda…' : prox ? 'Próximo: ' + prox.nome + ', ' + quandoTexto(prox.quando) + '.' : !liga ? 'Nenhuma rede está ligada ao app ainda. Dá para ver como em Configurações.' : 'Nada agendado. Toque num dia para marcar um post.';
+  prox = grupos().filter(function (g) { return g.situacao === 'Agendado'; }).slice(0, LARGA.matches ? 3 : 1); liga = redes().some(function (x) { return x.ligado && !x.direto; });
+  mantendoLugar(el('hjProximo'), function () {
+    var c = el('hjProximo'); c.innerHTML = '';
+    prox.forEach(function (g) { var d = linhaPost(g, true), m = d.querySelector('.mover'); if (m) m.remove(); d.firstChild.onclick = function () { ir('post/agenda'); escolherDia(g.dia); }; c.appendChild(d); });
+    if (!prox.length) c.appendChild(criar('p', 'p-frase', !POST.agenda ? POST.erroAgenda || 'Lendo a agenda…' : !liga ? 'Nenhuma rede está ligada ao app ainda. Dá para ver como em Configurações.' : 'Nada agendado. Toque num dia para marcar um post.'));
+  });
   est = REGISTROS.filter(function (x) { return x.status === 'Em estoque'; }).length; vend = REGISTROS.filter(function (x) { return x.status === 'Vendido' && String(x.saida).slice(0, 7) === mes; }).length;
   mantendoLugar(l, function () {
     l.innerHTML = '';
@@ -5163,12 +5229,12 @@ function desenharAssuntos() {
     if (CURIO.erro) c.appendChild(criar('p', 'dica', CURIO.erro));
     CURIO.prontas.forEach(function (x) {
       var b = criar('button', '', x.assunto); b.type = 'button'; b.setAttribute('aria-pressed', x === CURIO.atual); b.onclick = function () { usarCurio(x); };
-      if (x.postada) b.appendChild(criar('small', '', (x.postada > diaIso(new Date()) + 'T99' ? 'agendada para ' : 'saiu em ') + dataBR(x.postada.slice(0, 10)).slice(0, 5))); c.appendChild(b);
+      if (x.postada) b.appendChild(criar('small', '', (x.postada > diaIso(new Date()) + 'T' + horaIso(new Date()) ? 'agendada para ' : 'saiu em ') + dataBR(x.postada.slice(0, 10)).slice(0, 5))); c.appendChild(b);
     });
   });
 }
 function usarCurio(c) {
-  CURIO.atual = c; CURIO.legendaMexida = false; CURIO.chave = ''; CURIO.tela = 0;
+  CURIO.atual = c; CURIO.legendaMexida = false; CURIO.chave = ''; CURIO.tela = 0; if (c.id === 'branco') el('dobraTextos').open = true;
   estadoCurio(''); desenharAssuntos(); montarLegenda(); pintarCurio(); el('palco').scrollLeft = 0; desenharEditor();
 }
 function estadoCurio(txt, lendo, ruim) {
@@ -5225,7 +5291,7 @@ function irTela(i) {
 function desenharEditor() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d, n = d.telas.length + 1, link = /^https?:\/\//.test(d.link || '');
   el('telaQual').textContent = 'Tela ' + (i + 1) + ' de ' + n; el('telaAntes').disabled = !i; el('telaDepois').disabled = i === n - 1;
-  el('curioTelaTitulo').textContent = i ? 'Tela ' + (i + 1) : 'Capa'; el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
+  el('curioTelaTitulo').textContent = i ? 'Tela ' + (i + 1) + ' de ' + n : 'Capa'; resumir(); el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
   el('curioTitulo').value = t.titulo; el('curioTitulo').maxLength = i ? 60 : 90; el('curioTexto').value = i ? t.texto : ''; el('curioDesenho').value = t.desenho;
   el('curioCampoTexto').classList.toggle('oculto', !i); el('curioMais').classList.toggle('oculto', n > 4); el('curioTirar').classList.toggle('oculto', !i || n < 3);
   el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = d.link;
@@ -5233,9 +5299,9 @@ function desenharEditor() {
 function mudouCurio() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d; if (!d) return;
   t.titulo = el('curioTitulo').value; if (i) t.texto = el('curioTexto').value; t.desenho = el('curioDesenho').value; d.fonte = el('curioFonte').value.trim();
-  montarLegenda(); pintarCurio(i); pintarCurio(d.telas.length);
+  montarLegenda(); pintarCurio(i); pintarCurio(d.telas.length); resumir();
 }
-function maisTela() { CURIO.atual.telas.splice(CURIO.tela, 0, { desenho: 'roda', titulo: '', texto: '' }); desenharTelas(); irTela(CURIO.tela + 1); el('curioTitulo').focus({ preventScroll: true }); }
+function maisTela() { CURIO.atual.telas.splice(CURIO.tela, 0, { desenho: 'roda', titulo: '', texto: '' }); desenharTelas(); irTela(CURIO.tela + 1); irAoCampo(el('curioTitulo'), { preventScroll: true }); }
 function tirarTela() { CURIO.atual.telas.splice(CURIO.tela - 1, 1); montarLegenda(); desenharTelas(); irTela(CURIO.tela - 1); }
 
 function escreverCurio() {
@@ -5264,8 +5330,8 @@ function faltaCurio(agendando) {
   if (quando.length !== 16) return ['Escolha o dia e a hora.', 'curioDia'];
   if (new Date(quando) < Date.now() - 300000) return ['Essa hora já passou. Escolha outra.', 'curioHora'];
 }
-function acusarCurio(f) { aviso(f[0]); if (f[2] !== undefined && f[2] !== CURIO.tela) irTela(f[2]); if (f[1]) el(f[1]).focus(); }
-function rotuloCurio() { el('curioAgendar').classList.toggle('oculto', !comHora('Curio').length); if (!CURIO.indo) el('curioAgendar').textContent = agendarPara('curioDia'); }
+function acusarCurio(f) { aviso(f[0]); if (f[2] !== undefined && f[2] !== CURIO.tela) irTela(f[2]); if (f[1]) irAoCampo(el(f[1])); }
+function rotuloCurio() { resumir(); el('curioAgendar').classList.toggle('oculto', !comHora('Curio').length); if (!CURIO.indo) el('curioAgendar').textContent = agendarPara('curioDia'); }
 /** Espera letra e logo: sem eles a imagem sairia com outra cara. */
 function montarCurio() {
   return Promise.all([CURIO.letras, POST.pronta]).then(function () { desenharTelas(); return [].slice.call(el('palco').children); });
