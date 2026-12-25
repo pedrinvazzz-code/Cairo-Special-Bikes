@@ -134,12 +134,12 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 
 - **Entrada e fechamento** com IDs automáticos, trava contra preenchimento simultâneo (`LockService`) e recusa de fechar um item que já saiu.
 - **Busca que ignora acento** nos seletores de proprietário e de item. "Cadastrar novo" só aparece *depois* dos resultados, para não duplicar quem já existe.
-- **Itens na loja:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. No celular a lista vem logo depois do valor, com os números numa linha que abre; no computador, os dois ficam lado a lado. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Estoque:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. No celular a lista vem logo depois do valor, com os números numa linha que abre; no computador, os dois ficam lado a lado. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
 - **Ficha do proprietário:** tudo de um dono numa tela, que responde ao dono que liga perguntando "vendeu minha bike?".
 - **Correção de registros com concorrência otimista:** a tela envia o registro como o viu e como quer que fique, e o servidor só grava se a planilha ainda estiver como a pessoa viu. Toda alteração vai para uma aba de histórico, com quem, quando, o valor antes e o depois.
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
 - **Desfazer logo depois de gravar:** o servidor só desfaz se o registro ainda estiver como acabou de ser gravado; depois disso, o caminho é a correção.
-- **Início:** a tela em que o app abre. Um relógio desenhado como roda de bike, a pergunta "O que vamos fazer hoje?", os dois caminhos para criar um post, os próximos sete dias com o que já está marcado e os atalhos da loja. O que precisa de alguém (post que não saiu, publicador parado, anúncio com problema) aparece ali antes de tudo. Quem prefere abrir em outra tela escolhe em Configurações
+- **Início:** a tela em que o app abre. Um relógio desenhado como roda de bike, a pergunta "O que vamos fazer hoje?", os dois caminhos para criar um post, os próximos sete dias com o que já está marcado e os atalhos da loja. No computador é uma grade só: três cartões iguais (anunciar, curiosidade e estoque) e a semana embaixo, com a hora e o nome do que sai em cada dia. O que precisa de alguém (post que não saiu, publicador parado, anúncio com problema) aparece ali antes de tudo. Quem prefere abrir em outra tela escolhe em Configurações
 - **Dashboard:** um item só no menu; dentro dele, uma faixa presa no topo troca entre as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
 - **Post do Instagram:** a pessoa sobe as fotos e cola a descrição da bike, a mesma que vai na legenda. A IA reconhece qual é no estoque, escolhe a capa e tira do texto o que vai escrito em cada ícone da arte. O que sempre sai no post e não está nem na descrição, nem na planilha, nem nas fotos (freios, por exemplo), o app aponta e pede para digitar. Sem nenhuma dúvida, o post entra na agenda no próximo dia livre, e um acionador do Google publica pela API oficial do Instagram, com o app fechado. Sem descrição, o app monta uma no molde da loja e espera alguém conferir. **A IA só lê:** a legenda é o texto da pessoa, sem retoque, e a arte é desenhada no aparelho com a foto como foi tirada, porque gerar a imagem de novo poderia mudar o produto anunciado. O nome do proprietário não é enviado.
 - **O que o publicador não deixa acontecer:** preço da descrição diferente do da planilha não agenda sozinho; bike vendida ou com valor alterado depois de agendada não é anunciada; e um post não sai duas vezes, porque o identificador dele é gravado antes de publicar e, se a resposta se perder, a rodada seguinte pergunta ao Instagram se ele já saiu.
@@ -151,7 +151,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
 - **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que os três riscos escondem para dar a largura toda à página. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
-- **Cada tela cabe na janela:** início, agenda, dashboard, itens e configurações não rolam a página, do celular pequeno ao monitor grande; quando a lista é longa, só ela rola. Os formulários rolam no celular, porque são de preencher. O logo no topo volta ao início de qualquer tela.
+- **Cada tela cabe na janela:** início, agenda, dashboard, estoque e configurações não rolam a página, do celular pequeno ao monitor grande; quando a lista é longa, só ela rola. Os formulários rolam no celular, porque são de preencher. O logo no topo volta ao início de qualquer tela.
 - **Foto crua ou com a arte:** o Mercado Livre recusa foto com texto, logo ou moldura, então para lá vão sempre as fotos cruas. Nos outros lugares, a escolha é por lugar e fica guardada. O post também pode sair só com a foto.
 - **Contas ligadas pelo próprio app:** em Configurações, Contas, quem edita a planilha cola a chave de cada serviço. O app faz uma chamada de verdade, que não publica nem gasta nada, e só guarda a chave se ela funcionar. A chave não volta para a tela. Uma vez por dia o publicador confere todas, e a que caiu aparece no início antes de um post falhar.
 - **Histórico na tela:** quem corrigiu, conferiu ou desfez o quê, por dia, com o valor antes e o depois.
@@ -161,6 +161,9 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 > **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os itens, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais.
 
 <p align="center">
+  <img src="docs/app/inicio_computador.png" width="820" alt="Tela inicial no computador (dados fictícios)">
+</p>
+<p align="center">
   <img src="docs/app/computador.png" width="820" alt="Painel no computador, com o menu lateral (dados fictícios)">
 </p>
 <p align="center">
@@ -168,7 +171,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/agenda.png" width="200" alt="Agenda de posts (dados fictícios)">
   <img src="docs/app/painel.png" width="200" alt="Dashboard, visão geral (dados fictícios)">
   <img src="docs/app/menu.png" width="200" alt="Menu lateral no celular (dados fictícios)">
-  <img src="docs/app/estoque.png" width="200" alt="Itens na loja (dados fictícios)">
+  <img src="docs/app/estoque.png" width="200" alt="Estoque (dados fictícios)">
   <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
 </p>
 <p align="center">
@@ -182,7 +185,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/contas.png" width="200" alt="Contas ligadas ao app (dados fictícios)">
   <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Dashboard no computador · Início · Agenda · Dashboard · Menu · Itens na loja · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Contas · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Contas · Modo escuro</sub></p>
 
 ## O assistente
 
@@ -322,6 +325,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v4.6** | dez/2026 | Tela inicial do computador refeita numa grade única: três cartões iguais, com o mesmo traço, e a semana na largura toda; "Itens na loja" passa a se chamar Estoque |
 | **v4.5** | dez/2026 | Telas que cabem na janela, sem rolar a página; logo que volta ao início; dashboard em tela fixa; contas ligadas, conferidas e desligadas pelo próprio app; fotos cruas ou com a arte por lugar, sempre cruas no Mercado Livre; post só com a foto; 556 testes do app |
 | **v4.4** | dez/2026 | Refino de design e uso: agenda como tela própria, abrindo na semana de hoje; post novo com as partes resolvidas em linhas que abrem; arte e campos lado a lado no computador; lista antes dos números em Itens na loja; a IA espera todas as fotos abrirem antes de ler; 478 testes do app |
 | **v4.3** | dez/2026 | Tela inicial com relógio e "O que vamos fazer hoje?" no lugar do Dashboard como abertura; agenda em calendário, com agendar pelo dia, arrastar para remarcar e as redes do mesmo post juntas; 475 testes do app |

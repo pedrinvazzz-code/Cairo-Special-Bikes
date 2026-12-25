@@ -583,12 +583,13 @@ if (window.matchMedia) {
 
   /* =============================================================== painel */
   .painel .topo { border-bottom-color: transparent; }
-  body.painel main .dentro { max-width: 1320px; } .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
+  :root { --largura: 1320px; }   /* a largura das telas do computador: todas começam e terminam no mesmo lugar */
+  body.painel main .dentro { max-width: var(--largura); } .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
   @supports (overflow: clip) { .abas { position: sticky; top: 56px; z-index: 9; } }
   body:not(.painel) #abasPainel, body:not(.oficina) #abasPost, body:not(.ajustes) #abasCfg { display: none; } #abasPost .pag, #abasCfg .pag { max-width: 600px; } #abasPost .pag button, #abasCfg .pag button { flex: 1; } #postVista { margin-top: 6px; }
   @media (max-height: 500px) { .abas { position: static; } }
   @keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
-  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: 1320px; margin: 0 auto; }
+  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: var(--largura); margin: 0 auto; }
   .pag button { position: relative; height: 46px; padding: 0 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
   .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
@@ -721,7 +722,7 @@ if (window.matchMedia) {
   .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tinta); } .mini .tirar { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; }
   #barraPost .dentro, #barraCurio .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar, #curioAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 1px var(--contorno); }
   #postLegenda, #legendaAgenda { height: 230px; } #postLegenda:placeholder-shown { height: 136px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input { flex: none; width: 22px; height: 22px; padding: 0; appearance: auto; accent-color: var(--tinta); } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
-  .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: 4px; } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; margin: -2px 0 9px; font-size: 13px; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: 4px; } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: 4px; } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; margin: -2px 0 9px; font-size: 13px; white-space: normal; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: 4px; } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   .rede + .rede { border-top: 1px solid var(--linha); } .rede { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px 0; } .rede .marcar { flex: 1 1 200px; align-items: center; min-height: 48px; margin: 0; padding: 6px 0; } .rede .marcar small { margin-top: 1px; } .rede input:disabled { opacity: .5; } .rede:has(input:disabled) .marcar { color: var(--grafite); cursor: default; }
   .rede .segmento { flex: 1 1 100%; margin: 0 0 10px 34px; } .rede > button:not(.segmento *) { min-height: 44px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; } .cartao > .dica:last-child { margin-bottom: 0; }
   .palco { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--campo); border-radius: var(--r-card); -webkit-overflow-scrolling: touch; } .palco::-webkit-scrollbar { display: none; } .palco canvas { flex: none; display: block; width: 88%; aspect-ratio: 1; scroll-snap-align: start; } .palco:empty::before { content: ''; width: 100%; aspect-ratio: 1; }
@@ -773,6 +774,7 @@ if (window.matchMedia) {
   .hjFazer .forte { color: #F4F4F4; background: #171A20; border-color: #171A20; } html.escuro .hjFazer .forte { background: #262A32; border-color: #3A3F48; } .hjFazer canvas { display: block; flex: 1 1 auto; width: calc(100% + 2 * var(--beira)); height: 110px; min-height: 0; margin: 0 calc(-1 * var(--beira)) 10px; object-fit: cover; } .hjFazer .forte canvas { object-fit: contain; }
   .hjFazer b { flex: none; font-size: 16px; font-weight: 500; line-height: 1.25; } .hjFazer small { flex: none; margin-top: 3px; font-size: 13px; line-height: 1.35; opacity: .78; }
   .linkBt { min-height: 44px; margin: -14px 0; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #hjEstoque { display: none; }
   .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; } .cal td small { font-size: 12px; } .semana button small { font-size: 13px; line-height: 1; color: var(--grafite); } #hjProximo { margin-top: 10px; border-top: 1px solid var(--linha); } #hjProximo .linhaDia:last-child .it { padding-bottom: 0; } #hjProximo .p-frase { margin: 12px 0 0; }
   .hjLado { display: contents; } .hjLoja { padding: 0; background: none; border: none; } .hjLoja h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); font-size: 17px; font-weight: 500; line-height: 1.2; }
   #hjLoja { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -800,13 +802,18 @@ if (window.matchMedia) {
   .redesDoPost { display: flex; flex-wrap: wrap; gap: 0 20px; } .redesDoPost .marcar { align-items: center; min-height: 44px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .relogio #rSeg { transition: none; } .hjFazer button { transition: none; } }
   @media (min-width: 1000px) {
-    body.largo main .dentro { max-width: 1000px; } #postVista { max-width: 320px; }
-    .hj { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 14px 20px; padding-top: 0; }
-    .hjLado { grid-area: 1 / 2 / 4 / 3; display: flex; flex-direction: column; gap: 14px; min-height: 0; } .hjTopo, .hj h1, .hjFazer { grid-column: 1; }
-    .hjHora { font-size: 84px; } .hjData { font-size: 17px; } .p-roda.relogio { width: 150px; height: 150px; } .hj h1 { margin-top: 6px; font-size: 30px; } .hjFazer { --beira: 18px; gap: 14px; } .hjFazer button { padding-bottom: 16px; } .hjFazer canvas { height: 200px; margin-bottom: 14px; } .hjFazer b { font-size: 17px; } .hjFazer small { display: block; font-size: 14px; }
-    .hjDias { padding: 18px 20px 12px; } .hjDias .p-cab { margin-bottom: 10px; } #hjProximo { display: block !important; } #hjProximo .linhaDia { display: flex !important; }
-    .hjLoja { padding: 18px 20px 6px; background: var(--papel); border: 1px solid var(--contorno); } .hjLoja h2 { position: static; width: auto; height: auto; margin-bottom: 6px; clip-path: none; }
-    #hjLoja { display: block; } #hjLoja button { width: 100%; min-height: 44px; padding: 0; font-size: 15px; background: none; border: none; border-top: 1px solid var(--linha); border-radius: 0; } #hjLoja button:first-child { border-top: none; } #hjLoja span { font-size: 14px; }
+    body.largo main .dentro { max-width: var(--largura); } #postVista { max-width: 320px; }
+    /* início: uma grade só. Três cartões iguais e a semana embaixo, tudo com o mesmo vão */
+    .hj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0 20px; padding-top: 0; }
+    .hjTopo, .hjTopo > div:first-child { display: contents; } .hj h1 { grid-area: 1 / 1; align-self: end; margin: 0; font-size: 32px; } .hjHoje { grid-area: 2 / 1; display: flex; align-items: baseline; gap: 20px; } .hjData { margin: 6px 0 0; font-size: 16px; } #hjRecados { display: flex; flex-wrap: wrap; gap: 20px 18px; } .recado { margin: -10px 0; padding: 0; }
+    .hjHoje .hjData { flex: none; } .hjHora { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: 56px; } #hjRoda { grid-area: 1 / 3 / 3 / 4; } .p-roda.relogio { width: 92px; height: 92px; }
+    .hjFazer { --beira: 20px; grid-area: 3 / 1 / 4 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; } #hjEstoque { display: flex; } .hjFazer button, .hjFazer .forte, html.escuro .hjFazer .forte { padding-bottom: 18px; color: var(--tinta); background: var(--papel); border-color: var(--contorno); }
+    .hjFazer canvas, .hjFazer .forte canvas { height: 220px; margin-bottom: 0; object-fit: contain; background: #171A20; } .hjFazer b { margin-top: 16px; font-size: 18px; }
+    @supports (grid-template-rows: subgrid) { .hjFazer { grid-template-rows: minmax(0, 1fr) auto auto; gap: 0 20px; } .hjFazer #hjAnuncio, .hjFazer #hjCurio, .hjFazer #hjEstoque { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; } }   /* título na linha do título, mesmo que um texto quebre */ .hjFazer small { display: block; margin-top: 4px; font-size: 14px; color: var(--grafite); opacity: 1; }
+    .hjDias { grid-area: 4 / 1 / 5 / -1; margin-top: 20px; padding: 16px 20px 18px; } .hjDias .p-cab { margin-bottom: 12px; } .hjLoja { display: none; }
+    .semana { gap: 0; margin: 0 -12px; } .hjDias .semana .diaBt { flex-flow: row wrap; align-content: flex-start; align-items: baseline; justify-content: flex-start; gap: 0; height: auto; min-height: 44px; padding: 4px 11px 6px; text-align: left; } #hjProximo:empty { display: none; } .semana .diaBt + .diaBt::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: -2px; width: 1px; background: var(--linha); }
+    .semana .diaBt small { font-size: 14px; } .semana .diaBt .num { margin-left: 6px; font-size: 15px; } .semana .diaBt[aria-current] .num { text-align: center; }
+    .postDia { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px 10px; width: 100%; margin-top: 10px; font-size: 14px; line-height: 1.3; } .postDia .capinha { width: 44px; height: 44px; } .postDia b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; } .postDia i { font-style: normal; color: var(--grafite); } .postDia .nome { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .postDia.ruim b { color: var(--vermelho-tx); }
     .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 18px; } .estNums .mes-nums span { font-size: 14px; }
     #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
@@ -819,6 +826,7 @@ if (window.matchMedia) {
     .cols { height: 220px; } .col .haste { width: min(30px, 62%); }
     .rk.barra1 { grid-template-columns: 112px minmax(0, 1fr); padding: 8px 0; }
   }
+  @media (min-width: 1000px) and (max-width: 1239px) { .semana { margin: 0 -9px; } .hjDias .semana .diaBt { padding: 4px 7.5px 6px; } .postDia { grid-template-columns: 34px minmax(0, 1fr); gap: 5px 6px; font-size: 13px; } .postDia .capinha { width: 34px; height: 34px; } .postDia > span:not([class]) { display: contents; } .postDia .nome { order: 1; } .postDia i { order: 2; grid-column: 1 / -1; } }
   /* com largura, a faixa fica numa linha só e os quadros vão lado a lado */
   .espacoso .p-meta { display: flex; align-items: center; gap: 28px; padding: 14px 24px; } .espacoso .p-meta .valor { font-size: 52px; } .espacoso .p-meta .p-frase { font-size: 15px; } .espacoso .p-roda { width: 132px; height: 132px; margin: 0 0 0 -4px; } .espacoso .lede { flex: 0 1 auto; } .espacoso .dados { flex: 0 1 230px; margin: 0; } .espacoso .dados .pcMeta b { font-size: 30px; }
   .espacoso .fatos { flex: 0 1 auto; margin: 0 0 0 auto; border: none; } .espacoso .fatos > * { flex: none; justify-content: center; padding: 6px 20px; } .espacoso .fatos > * + * { padding-left: 22px; } .espacoso .fatos > :last-child { padding-right: 0; } .espacoso .fatos b { font-size: 22px; font-weight: 400; } .amplo .fatos .soLargo { display: flex; }
@@ -851,20 +859,20 @@ if (window.matchMedia) {
   @media (max-height: 700px) and (max-width: 999px) { .cfg .ajuste { gap: 4px 14px; padding: 9px 0; } .ajustes .versao { margin-top: 8px; } }
   @media (max-height: 640px) and (max-width: 999px) { .fixa .hj { gap: 8px; } .fixa .hjFazer { min-height: 96px; } .fixa .hjHora { font-size: 46px; } .fixa .p-roda.relogio { width: 80px; height: 80px; } .fixa #hjProximo { margin-top: 6px; } .fixa #hjProximo .p-frase { margin-top: 8px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 2px 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } .fixa .estNums .dobras { display: none; } }
   @media (min-height: 540px) and (min-width: 1000px) {
-    .fixa main { padding-bottom: 24px; } body.fixa.largo main .dentro { max-width: 1180px; } .fixa .hj { max-height: 800px; margin: auto 0; width: 100%; } .fixa .hjFazer { flex: none; max-height: none; min-height: 0; } .fixa .hjDias { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; } .fixa #hjProximo { flex: 1 1 0; min-height: 0; overflow: hidden; } .fixa .hjLoja { flex: none; }
+    .fixa main { padding-bottom: 24px; } .fixa .hj { max-height: clamp(620px, 420px + 20vw, 800px); margin: auto 0; width: 100%; } .fixa .hjFazer { max-height: none; min-height: 0; } @supports (grid-template-rows: subgrid) { .fixa .hjFazer canvas { height: 100%; } }
     .depois { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); } .depois h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--grafite); } .fixa .doDia .depois { flex: 0 1 auto; min-height: 0; overflow: hidden auto; } .depois .mover { display: none; }
     .fixa .agenda, .fixa .aviso2.dia ~ .agenda { grid-template-rows: minmax(0, 1fr); align-items: stretch; } .fixa .agenda .p-cartao.cal { padding: 12px 14px; } .fixa .doDia { padding: 18px 20px; } .fixa .doDia .p-cab { margin-bottom: 8px; }
-    .fixa .estDuas { flex: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; align-items: stretch; } .fixa .estNums { position: static; overflow: hidden auto; } .fixa .estLista { display: flex; flex-direction: column; min-height: 0; } .fixa .estLista > * { flex: none; } .fixa #lista { flex: 1 1 0; min-height: 0; margin-top: 10px; padding: 0 4px 12px 0; overflow: hidden auto; } .fixa #lista > * { flex: none; }
+    .fixa .estDuas { flex: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; align-items: stretch; } .fixa .estNums { position: static; overflow: hidden auto; } .fixa .estLista { display: flex; flex-direction: column; min-height: 0; } .fixa .estLista > * { flex: none; } .fixa #lista { flex: 1 1 0; min-height: 0; margin: 10px -4px 0 0; padding: 0 4px 12px 0; overflow: hidden auto; } .fixa #lista > * { flex: none; }
   }
   /* com espaço, a arte fica parada à vista enquanto os textos passam ao lado */
   @media (min-width: 1180px) {
-    .duasColunas main .dentro { max-width: 1000px; } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
-    .duasColunas #barra .dentro { display: flex; justify-content: flex-end; max-width: 1000px; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
-    #abasPost .pag { max-width: 1000px; margin: 0 auto; } #abasPost .pag button { flex: none; }
+    .duasColunas main .dentro, .duasColunas #barra .dentro { box-sizing: content-box; width: 100%; max-width: var(--largura); padding: 0 3px; } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
+    .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
+    #abasPost .pag { max-width: var(--largura); } #abasPost .pag button { flex: none; }
     #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
     .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
     .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .quadroArte, .fixa .palco { max-width: max(280px, calc(100dvh - 400px)); margin-left: auto; margin-right: auto; } .fixa .palco { max-width: max(300px, calc(100dvh - 340px)); }
-    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; max-width: 1000px; padding: 22px 0 20px 500px; } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px 0 496px; background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
+    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: calc(100% + 6px); max-width: calc(var(--largura) + 6px); padding: 22px 6px 20px 506px; } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 502px; background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
 </head>
@@ -893,7 +901,7 @@ if (window.matchMedia) {
   <button type="button" data-ir="post/agenda" id="abaAgenda">Agenda de posts</button>
   <button type="button" class="grupo" data-ir="entrada" id="abaEntrada">Registrar entrada</button>
   <button type="button" data-ir="saida" id="abaSaida">Fechar item</button>
-  <button type="button" data-ir="estoque" id="abaEstoque">Itens na loja</button>
+  <button type="button" data-ir="estoque" id="abaEstoque">Estoque</button>
   <button type="button" class="grupo" data-ir="painel" id="abaPainel">Dashboard</button>
   <button type="button" data-ir="chat" id="abaChat">Perguntar</button>
   <button type="button" data-ir="historico" id="abaHistorico">Histórico</button>
@@ -1087,7 +1095,7 @@ if (window.matchMedia) {
 
   <!-- ============================================================ estoque -->
   <div id="telaEstoque" class="oculto">
-    <div class="p-topo"><h1>Itens na loja</h1>
+    <div class="p-topo"><h1>Estoque</h1>
       <button type="button" class="p-atualizar" id="botaoAtualizar" onclick="atualizarAgora()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg><span></span></button>
     </div>
     <div class="estDuas"><div class="estNums">
@@ -1140,11 +1148,12 @@ if (window.matchMedia) {
   <!-- ============================================================ início -->
   <div id="telaInicio" class="oculto">
     <div class="hj">
-      <div class="hjTopo"><div><time class="hjHora" id="hjHora"></time><p class="hjData" id="hjData"></p><div id="hjRecados"></div></div><div id="hjRoda" aria-hidden="true"></div></div>
+      <div class="hjTopo"><div><time class="hjHora" id="hjHora"></time><div class="hjHoje"><p class="hjData" id="hjData"></p><div id="hjRecados"></div></div></div><div id="hjRoda" aria-hidden="true"></div></div>
       <h1>O que vamos fazer hoje?</h1>
       <div class="hjFazer">
         <button type="button" class="forte" id="hjAnuncio" onclick="comecarPost('novo')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Anunciar uma bike</b><small>Suba as fotos. A arte e o texto saem prontos.</small></button>
         <button type="button" id="hjCurio" onclick="comecarPost('curio')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Postar curiosidade</b><small>Escolha o assunto e a arte do carrossel.</small></button>
+        <button type="button" id="hjEstoque" onclick="ir('estoque')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Ver estoque</b><small id="hjEstoqueTx"></small></button>
       </div>
       <div class="hjLado">
         <section class="p-cartao hjDias"><div class="p-cab"><h2>Próximos dias</h2><button type="button" class="linkBt" onclick="ir('post/agenda')">Abrir agenda</button></div><div class="semana" id="hjSemana"></div><div id="hjProximo"></div></section>
@@ -1291,7 +1300,7 @@ if (window.matchMedia) {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista"></div></section>
-    <p class="versao">Versão 4.5, dezembro de 2026</p>
+    <p class="versao">Versão 4.6, dezembro de 2026</p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -4904,14 +4913,28 @@ function acertarRelogio() {
   if (el('hjData').textContent !== h) { el('hjData').textContent = h; desenharInicio(); }      // virou o dia com o app aberto
 }
 LARGA.addEventListener('change', function () { desenharAgenda(); dobrarNumeros(); if (ABA === 'inicio') desenharInicio(); }); dobrarNumeros(); setInterval(acertarRelogio, 1000); document.addEventListener('visibilitychange', acertarRelogio);
-/** A bike é a das artes da loja. Ao lado, um pedaço de uma arte de curiosidade, outra a cada dia. */
+/** No computador cabe dizer o que sai em cada dia: a capa, a hora e o nome do primeiro post. */
+function abrirDia(b, gs) {
+  var vivos = (gs || []).filter(function (g) { return g.situacao !== 'Cancelado'; }), g = vivos[0], c = b.querySelector('.capas'), m = b.querySelector('.mais'), l, t;
+  b.removeAttribute('aria-label'); if (!g) return;   // o que está escrito já diz tudo
+  l = criar('span', 'postDia' + (g.situacao === 'Falhou' ? ' ruim' : '')); t = criar('span'); l.appendChild(c.firstChild); c.remove(); if (m) m.remove();
+  t.appendChild(criar('b', '', g.situacao === 'Falhou' ? 'não saiu' : g.situacao === 'Publicado' ? 'já saiu' : g.quando.slice(11, 16))); if (vivos.length > 1) t.appendChild(criar('i', '', 'e mais ' + (vivos.length - 1)));
+  l.appendChild(t); l.appendChild(criar('span', 'nome', g.nome)); b.appendChild(l);
+}
+/** A bike é a das artes da loja. No celular, ao lado vai um pedaço de uma arte de curiosidade; no computador, os três cartões têm o mesmo traço. Muda a cada dia. */
 function pintarInicio() {
-  var b = el('hjAnuncio'), x = b.querySelector('canvas').getContext('2d'), e = getComputedStyle(b), artes = Object.keys(ARTES), chave = hojeIso() + e.backgroundColor, a;
+  var b = el('hjAnuncio'), larga = LARGA.matches, e = getComputedStyle(b), artes = Object.keys(ARTES), pecas = ['disco', 'cassete', 'roda', 'pedal', 'manometro'], n = Math.floor(Date.parse(hojeIso()) / 864e5), chave = hojeIso() + larga + e.backgroundColor, a, x;
+  function folha(id) { var c = el(id).querySelector('canvas').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1080, 675); c.lineJoin = c.lineCap = 'round'; return c; }
+  function peca(c, nome, px, py, k, giro, cor) { c.save(); c.translate(px, py); c.scale(k, k); c.rotate(giro || 0); PECAS[nome](c, { l: larga ? '#F4F4F4' : e.color, a: cor || '#3F454F', b: '#5F6672', d: cor ? '#F4F4F4' : '#D22630', f: larga ? '#171A20' : e.backgroundColor, w: 6.5 / k }); c.restore(); }
   if (b.dataset.pronto === chave) return; b.dataset.pronto = chave;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 675); x.lineJoin = x.lineCap = 'round'; x.translate(540, 350); x.scale(1.85, 1.85);
-  PECAS.bike(x, { l: e.color, a: '#3F454F', b: '#5F6672', d: '#D22630', f: e.backgroundColor, w: 3.5 });
-  x = el('hjCurio').querySelector('canvas').getContext('2d'); a = ARTES[artes[Math.floor(Date.parse(hojeIso()) / 864e5) % artes.length]];
-  x.save(); x.translate(0, -405); x.lineJoin = x.lineCap = 'round'; a.fundo(x, 4, { titulo: '', desenho: 'roda', arte: '', telas: [{ desenho: 'roda' }, { desenho: 'disco' }, { desenho: 'pedal' }] }); x.restore();
+  peca(folha('hjAnuncio'), 'bike', 540, larga ? 296 : 350, 1.85); x = folha('hjCurio');
+  if (larga) {
+    peca(x, pecas[n % pecas.length], 540, 338, 1.3); x = folha('hjEstoque');
+    traco(x, [[70, 84], [1010, 84]], '#5F6672', 11);
+    [210, 540, 870].forEach(function (px, i) { peca(x, 'bike', px - 30, 366, 1.2, -Math.PI / 2, i === 1 && '#D22630'); traco(x, [[px + 44, 84], [px + 44, 150], [px + 58, 158]], '#F4F4F4', 7); });   // penduradas pela roda, como na loja
+    return;
+  }
+  a = ARTES[artes[n % artes.length]]; x.save(); x.translate(0, -405); a.fundo(x, 4, { titulo: '', desenho: 'roda', arte: '', telas: [{ desenho: 'roda' }, { desenho: 'disco' }, { desenho: 'pedal' }] }); x.restore();
 }
 function desenharInicio() {
   if (!OPCOES) return;
@@ -4925,21 +4948,24 @@ function desenharInicio() {
   mantendoLugar(s, function () {
     s.innerHTML = '';
     for (i = 0; i < 7; i++) (function (dia) {
-      var b = botaoDia(dia, dias[dia], 1); b.insertBefore(criar('small', '', SEMANA[meioDia(dia).getDay()].slice(0, 3)), b.firstChild);
+      var b = botaoDia(dia, dias[dia], 1); b.insertBefore(criar('small', '', SEMANA[meioDia(dia).getDay()].slice(0, 3)), b.firstChild); if (LARGA.matches) abrirDia(b, dias[dia]);
       b.onclick = function () { ir('post/agenda'); escolherDia(dia); }; s.appendChild(b);
     })(somarDias(hoje, i));
   });
-  prox = grupos().filter(function (g) { return g.situacao === 'Agendado'; }).slice(0, LARGA.matches ? 3 : 1); liga = redes().some(function (x) { return x.ligado && !x.direto; });
+  prox = grupos().filter(function (g) { return g.situacao === 'Agendado'; }).slice(0, 1); if (LARGA.matches && prox.length && prox[0].dia < somarDias(hoje, 7)) prox = null; liga = redes().some(function (x) { return x.ligado && !x.direto; });
   mantendoLugar(el('hjProximo'), function () {
     var c = el('hjProximo'); c.innerHTML = '';
+    if (!prox) return;   // no computador, a semana já diz
     prox.forEach(function (g) { var d = linhaPost(g, true), m = d.querySelector('.mover'); if (m) m.remove(); d.firstChild.onclick = function () { ir('post/agenda'); escolherDia(g.dia); }; c.appendChild(d); });
     if (!prox.length) c.appendChild(criar('p', 'p-frase', !POST.agenda ? POST.erroAgenda || 'Lendo a agenda…' : !liga ? 'Ligue o Instagram e os posts saem sozinhos. ' : 'Nada agendado. Toque num dia para marcar um post.'));
     if (!prox.length && POST.agenda && !liga) { var lb = criar('button', 'linkBt', 'Ligar'); lb.type = 'button'; lb.onclick = function () { ir('config/contas'); abrirLigacao('instagram'); }; c.lastChild.appendChild(lb); }
   });
   est = REGISTROS.filter(function (x) { return x.status === 'Em estoque'; }).length; vend = REGISTROS.filter(function (x) { return x.status === 'Vendido' && String(x.saida).slice(0, 7) === mes; }).length;
+  i = REGISTROS.filter(function (x) { return x.status === 'Em estoque' && x.dias !== null && x.dias >= LIMITE_PARADO; }).length;
+  el('hjEstoqueTx').textContent = !est ? 'Nada na loja agora.' : est + ' ' + palavra(est, 'item', 'itens') + ' na loja' + (i ? ', ' + i + ' ' + palavra(i, 'parado', 'parados') + ' há 90 dias.' : '.');
   mantendoLugar(l, function () {
     l.innerHTML = '';
-    [['entrada', 'Registrar entrada', ''], ['saida', 'Fechar item', ''], ['estoque', 'Itens na loja', String(est)], ['painel/geral', 'Dashboard', vend + ' ' + palavra(vend, 'venda', 'vendas')]].forEach(function (x) {
+    [['entrada', 'Registrar entrada', ''], ['saida', 'Fechar item', ''], ['estoque', 'Estoque', String(est)], ['painel/geral', 'Dashboard', vend + ' ' + palavra(vend, 'venda', 'vendas')]].forEach(function (x) {
       var b = criar('button', '', x[1]); b.type = 'button'; b.onclick = function () { ir(x[0]); }; if (x[2]) b.appendChild(criar('span', '', x[2])); l.appendChild(b);
     });
   });
