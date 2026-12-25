@@ -6,7 +6,7 @@ const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);
 const CHAVES = { SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's', SHOPIFY_LOJA: 'cairo', SHOPIFY_CLIENT_ID: 'i', SHOPIFY_CLIENT_SECRET: 's',
   ML_APP_ID: '77', ML_SECRET: 'z', ML_RETORNO: 'https://script.google.com/macros/s/x/exec', ML_REFRESH: 'R0' };
 const DESCRICAO = 'Bicicleta Cannondale Systemsix Hi-Mod 🚴\n\nTamanho: 58 cm\nQuadro em carbono\nGrupo Shimano Dura-Ace Di2 2x12v\nAno 2021-2022\n\nDe: R$ 59.900\nPor: R$ 53.900\n12x de R$ 5.120 no cartão\n\nLink do site: https://cairospecialbikes.com.br/products/x\nWhatsApp: (11) 98765-4321\n@cairospecialbikes';
-const PUBLICAS = 'salvarKit listarAnuncios kitDoCanal marcarAnuncio listarTaxas salvarTaxa criarNoSite adotarDoSite linkMercadoLivre cotarMercadoLivre publicarNoMercadoLivre acertarPreco tirarDoAr porNoAr publicarPosts testarCanais registrarSaida doGet'.split(' ');
+const PUBLICAS = 'escolherFotosDoLugar salvarKit listarAnuncios kitDoCanal marcarAnuncio listarTaxas salvarTaxa criarNoSite adotarDoSite linkMercadoLivre cotarMercadoLivre publicarNoMercadoLivre acertarPreco tirarDoAr porNoAr publicarPosts testarCanais registrarSaida doGet'.split(' ');
 const INTERNAS = 'conta_ fechar_ precoMinimo_ cobra_ arredondar_ centavos_ taxaBp_ fixoC_ reais_ decimal_ porcento_ textoLimpo_ conferirPrecoNoTexto_ titulo_ tarifaMl_ contaMl_ lerTaxas_ situacaoPreco_ lidoC_ tokenMl_ tokenShopify_ codigo_ CANAIS'.split(' ');
 
 function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', semexe: '15' }, valor = 53900 } = {}) {
@@ -212,7 +212,7 @@ caso('título sem tamanho nem ano não inventa', () => igual([X.titulo_(kt('Bike
 // ==================================================================== O. fotos e descrição guardadas
 parte('O', 'Fotos e descrição guardadas');
 caso('guarda as fotos e a arte numa pasta só dessa bike', () => igual(Object.keys(comKit().guardadas), [1, 2, 3, 4].map(i => 'kit-101-kit-abc-123/' + i + '.jpg')));
-caso('os anúncios usam as fotos limpas, sem a arte', () => { const k = comKit().kitDoCanal('101', 'olx'); igual([k.fotos.length, /\/4\.jpg$/.test(k.arte), k.fotos.some(f => /\/4\.jpg/.test(f))], [3, true, false]); });
+caso('os anúncios usam as fotos limpas, sem a arte', () => { const k = comKit().kitDoCanal('101', 'olx'); igual([k.fotos.length, /\/4\.jpg$/.test(k.arte), k.fotos.some(f => /\/4\.jpg/.test(f)), k.modo], [3, true, false, 'cruas']); });
 caso('sem arte também funciona', () => { const k = comKit({ kit: { arte: '' } }).kitDoCanal('101', 'olx'); igual([k.fotos.length, k.arte], [3, '']); });
 caso('salvar duas vezes não repete nada', () => { const g = comKit(), n = g.pedidos.length; g.salvarKit(KIT); igual([g.abas.Kits.length, g.pedidos.length], [2, n]); });
 caso('refazer troca a linha e guarda as fotos novas', () => { const g = comKit(); g.salvarKit({ ...KIT, chave: 'kit-nova-456' }); igual([g.abas.Kits.length, g.linha('Kits').Pasta, Object.keys(g.guardadas).length], [2, 'kit-101-kit-nova-456', 8]); });
@@ -221,6 +221,16 @@ for (const [o, m] of [[{ chave: '../x' }, 'Recarregue'], [{ id: '999' }, 'Escolh
 caso('fotos de bike vendida há mais de um mês são apagadas', () => { const g = comKit(); g.mudar('Status', 'Vendido'); g.mudar('Data Saída', '2026-12-24'); g.passar(61); igual(Object.keys(g.guardadas).length, 4); g.passar(33 * 1440); igual([Object.keys(g.guardadas).length, g.linha('Kits').Fotos], [0, '0']); });
 
 // ==================================================================== P. anúncios marcados à mão
+parte('P1', 'Foto crua ou com a arte');
+caso('no WhatsApp a arte vai na frente, nos outros lugares só as cruas', () => { const g = comKit(); igual(['site', 'mercadolivre', 'semexe', 'olx', 'marketplace', 'whatsapp'].map(c => g.kitDoCanal('101', c).modo), ['cruas', 'cruas', 'cruas', 'cruas', 'cruas', 'arte']); });
+caso('a escolha vale para a loja inteira e fica guardada', () => { const g = comKit(); g.escolherFotosDoLugar('olx', 'arte'); igual([g.kitDoCanal('101', 'olx').modo, g.kitDoCanal('101', 'marketplace').modo, g.listarAnuncios().kits[0].canais.map(c => c.modo).join()], ['arte', 'cruas', 'cruas,cruas,cruas,arte,cruas,arte']); g.escolherFotosDoLugar('olx', 'cruas'); igual(g.kitDoCanal('101', 'olx').modo, 'cruas'); });
+caso('Mercado Livre não aceita a arte nem forçando', () => { const g = comKit(); falha(() => g.escolherFotosDoLugar('mercadolivre', 'arte'), 'só aceita foto crua'); g.props.FOTOS_LUGARES = '{"mercadolivre":"arte"}'; const k = g.kitDoCanal('101', 'mercadolivre'); igual([k.modo, k.soCruas, k.arte, k.fotos.some(f => /\/4\.jpg/.test(f))], ['cruas', true, '', false]); });
+caso('site com a arte na frente manda a arte como primeira foto', () => { const g = comKit(); g.escolherFotosDoLugar('site', 'arte'); g.criarNoSite({ id: '101', preco: 53900 }); igual(Object.values(g.sh.produtos)[0].input.files.map(f => f.originalSource.split('/').pop()), ['4.jpg', '1.jpg', '2.jpg', '3.jpg']); });
+caso('site com a arte escolhida, mas sem arte guardada, sai com as cruas', () => { const g = comKit({ kit: { arte: '' } }); g.escolherFotosDoLugar('site', 'arte'); g.criarNoSite({ id: '101', preco: 53900 }); igual(Object.values(g.sh.produtos)[0].input.files.length, 3); });
+for (const [c, m, t] of [['olx', 'tudo', 'Escolha com a arte'], ['orkut', 'cruas', ''], ['constructor', 'cruas', '']]) caso('recusa ' + c + '/' + m, () => falha(() => comKit().escolherFotosDoLugar(c, m), t));
+caso('sem acesso não muda', () => falha(() => { const g = carregar({ acesso: false }); g.escolherFotosDoLugar('olx', 'arte'); }, 'não tem acesso'));
+caso('anotação estragada volta ao padrão', () => { const g = comKit({ props: { FOTOS_LUGARES: '{oi' } }); igual(g.kitDoCanal('101', 'whatsapp').modo, 'arte'); });
+
 parte('P', 'OLX, Semexe, Marketplace e WhatsApp');
 caso('marcar grava preço, taxa, valor e quem foi', () => { const g = comKit(); g.marcarAnuncio({ id: '101', canal: 'semexe', noAr: true, preco: 63500, link: 'https://www.semexe.com/x' }); const a = g.anuncio('semexe'); igual([a['Situação'], a['Preço'], a['Taxa (%)'], a['Valor base'], a.Quem, a.Link], ['No ar', '63500.00', '15.00', '53900.00', 'cairo@loja.com', 'https://www.semexe.com/x']); });
 caso('marcar de novo não cria outra linha', () => { const g = comKit(); for (let i = 0; i < 3; i++) g.marcarAnuncio({ id: '101', canal: 'olx', noAr: true, preco: 53900 }); igual(g.abas['Anúncios'].length, 2); });

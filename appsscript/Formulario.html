@@ -266,6 +266,7 @@ if (window.matchMedia) {
   .opcao .ok { width: 18px; color: var(--vermelho); visibility: hidden; flex-shrink: 0; }
   .opcao.marcada .ok { visibility: visible; }
   .opcao.criar { font-weight: 500; }
+  .semResultado .linkBt { display: block; margin: 4px auto 0; }
   .semResultado { padding: 28px 4px; text-align: center; color: var(--fraco); font-size: 14px; }
 
   /* ------------------------------------------------------------ estoque */
@@ -548,9 +549,10 @@ if (window.matchMedia) {
   /* gaveta no celular; no computador, coluna fixa que os três riscos escondem */
   :root { --menu: 0px; }
   .topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px 0 4px; background: var(--topo); border-bottom: 1px solid var(--contorno); }
-  .topo img, .menuTopo img { display: block; width: 104px; height: 43px; object-fit: cover; filter: brightness(.45) saturate(3); }
-  html.escuro .topo img, html.escuro .menuTopo img { filter: none; }
-  .topo img { position: absolute; left: 50%; margin-left: -52px; }
+  .logo { display: block; flex: none; width: 120px; height: 48px; padding: 2px 8px; background: none; border: none; border-radius: 4px; cursor: pointer; transition: opacity .15s; } .logo:active { opacity: .55; } .menu .menuTopo .logo { width: 120px; min-height: 48px; padding: 2px 8px; }
+  .logo img { display: block; width: 104px; height: 43px; object-fit: cover; filter: brightness(.45) saturate(3); }
+  html.escuro .logo img { filter: none; }
+  .topo .logo { position: absolute; left: 50%; margin-left: -60px; }
   .riscos { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; color: var(--tinta); background: none; border: none; border-radius: 4px; cursor: pointer; }
   .riscos svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
   .nova { min-width: 44px; height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; border-radius: 4px; cursor: pointer; } .nova.some { visibility: hidden; }
@@ -567,21 +569,26 @@ if (window.matchMedia) {
   @media (hover: hover) { .menu button:not([aria-current]):hover, .riscos:hover { background: var(--campo); } }
   @media (prefers-reduced-motion: reduce) { .menu, .menuAberto .menu, body:not(.abrindo) .abertura { transition: none; } .marca g, .abas { animation: none; } }
 
-  .cfg { margin-top: 12px; } .cfg > .p-frase { margin-bottom: 12px; } .cfg h2 + div > .ajuste:first-child { border-top: none; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
+  .cfg > .ajuste:first-child { padding-top: 0; border-top: none; } .versao { margin: 12px 2px 0; font-size: 13px; color: var(--grafite); } #rodapeFolha:empty { display: none; }
+  .cfg .it.lugar { padding: 11px 0; } .cfg .it.lugar:first-child { padding-top: 0; border-top: none; } .cfg .it.lugar:last-child { padding-bottom: 0; border-bottom: none; } .cfg .it.lugar small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #cfgContas .vl small { margin-top: 0; font-size: 14px; color: var(--tinta); } #cfgLugares .p-frase { margin-bottom: 14px; }
+  .comoPegar { margin: 14px 0 4px; padding: 0 14px; background: var(--campo); border-radius: 4px; font-size: 14px; } .comoPegar summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 500; list-style: none; cursor: pointer; } .comoPegar summary::-webkit-details-marker { display: none; } .comoPegar summary::after { content: ''; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--grafite); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); } .comoPegar[open] summary::after { margin-top: 4px; transform: rotate(225deg); } .comoPegar ol { margin: 0; padding: 0 0 0 20px; line-height: 1.5; color: var(--grafite); } .comoPegar li { padding: 2px 0 6px 2px; } .comoPegar a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--tinta); text-underline-offset: 3px; }
+  .rotuloFotos { margin: 18px 0 8px; font-size: 15px; font-weight: 500; } .folha .rotuloFotos + .segmento { margin-bottom: 8px; } .copia .segmento { margin: 8px 0 12px; } .copia > .dica { margin: 4px 0 10px; }
+  #cfgLugares .it.lugar { grid-template-columns: minmax(0, 1fr) auto; } #cfgLugares .sinal { display: none; }
+  .cfg { margin-top: 12px; } #telaConfig .cfg { margin-top: 0; } .cfg > .p-frase { margin-bottom: 12px; } .cfg h2 + div > .ajuste:first-child { border-top: none; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
   .ajuste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; border-top: 1px solid var(--linha); } .cfg h2 + .ajuste { border-top: none; } .ajuste:last-child { padding-bottom: 0; }
-  .ajuste > :first-child { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; } .ajuste small { display: block; font-size: 13px; font-weight: 400; color: var(--grafite); }
-  .ajuste .segmento { flex: 1 1 250px; box-shadow: none; } .ajuste select { flex: 1 1 190px; width: 0; height: 46px; }
+  .ajuste > :first-child { flex: 1 1 116px; min-width: 0; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; } .ajuste small { display: block; font-size: 13px; font-weight: 400; color: var(--grafite); }
+  .ajuste .segmento { flex: 1 1 240px; box-shadow: none; } #cfgTemaTx { flex: 1 1 60px; } .ajuste select { flex: 0 1 190px; min-width: 130px; width: 0; height: 44px; }
   .ajuste > .bt { display: flex; align-items: center; min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--tinta); background: var(--campo); border: none; border-radius: 4px; cursor: pointer; } .ajuste > .bt.girando { opacity: .5; }
   .dia { margin-top: 12px; } .it:disabled { cursor: default; opacity: 1; }
 
   /* =============================================================== painel */
   .painel .topo { border-bottom-color: transparent; }
-  .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
+  body.painel main .dentro { max-width: 1320px; } .abas { margin: 0 -16px 14px -16px; padding: 0 16px; background: var(--topo); border-bottom: 1px solid var(--contorno); animation: descer .25s ease-out; }
   @supports (overflow: clip) { .abas { position: sticky; top: 56px; z-index: 9; } }
-  body:not(.painel) .abas:not(#abasPost), body:not(.oficina) #abasPost { display: none; } #abasPost .pag { max-width: 600px; } #abasPost .pag button { flex: 1; } #postVista { margin-top: 6px; }
+  body:not(.painel) #abasPainel, body:not(.oficina) #abasPost, body:not(.ajustes) #abasCfg { display: none; } #abasPost .pag, #abasCfg .pag { max-width: 600px; } #abasPost .pag button, #abasCfg .pag button { flex: 1; } #postVista { margin-top: 6px; }
   @media (max-height: 500px) { .abas { position: static; } }
   @keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
-  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: 1120px; margin: 0 auto; }
+  .pag { display: flex; justify-content: space-between; gap: 4px; max-width: 1320px; margin: 0 auto; }
   .pag button { position: relative; height: 46px; padding: 0 2px; font: inherit; font-size: 15px; font-weight: 500; color: var(--fraco); background: none; border: none; cursor: pointer; white-space: nowrap; }
   .pag button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
@@ -593,13 +600,10 @@ if (window.matchMedia) {
   }
   html.escuro { --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%23535963' d='M0 0h6v6H0z'/%3E%3Cpath fill='%23737a86' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); }
 
-  .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; }
-  .p-topo h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.1; }
-  .p-atualizar { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0; font: inherit; font-size: 13px; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 8px 0; }
+  .p-topo h1 { flex: 1; min-width: 0; margin: 0; font-size: 24px; font-weight: 500; line-height: 1.1; }
+  .p-atualizar, .p-info { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0; font: inherit; font-size: 13px; color: var(--grafite); background: none; border: none; cursor: pointer; } .p-info { justify-content: center; width: 44px; margin-right: -8px; } .p-info svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; }
   .p-atualizar.girando svg { animation: girar .8s linear infinite; }
-  .p-linha { display: flex; align-items: center; gap: 12px; margin: 8px 0 0 0; }
-
-  .p-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
   .p-cartao { min-width: 0; padding: 18px 16px; background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); }
   .p-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .p-cab h2, .mes h2, .idades h2 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.2; } .mes h2 { margin-bottom: 14px; } .idades h2 { margin-bottom: 6px; } .mes h2 small { font-size: 13px; }
@@ -607,24 +611,30 @@ if (window.matchMedia) {
   .p-vazio { margin: 0; font-size: 14px; color: var(--grafite); }
   .p-frase { margin: 0; font-size: 14px; line-height: 1.5; color: var(--grafite); } .p-frase b { white-space: nowrap; font-weight: 500; color: var(--tinta); }
 
-  .p-meta .valor { display: block; font-size: 52px; font-weight: 400; line-height: 1; white-space: nowrap; }
-  .p-meta .mesNome { margin: 8px 0 0 0; }
-  .metaLinha { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
-  .p-roda { flex: 0 0 auto; width: 158px; height: 158px; margin-left: -4px; }
+  /* a faixa do número principal */
+  .p-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 14px 16px 0; } .p-meta > * { min-width: 0; }
+  .p-meta .valor { display: block; font-size: 40px; font-weight: 400; line-height: 1.05; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .p-meta .p-frase { margin-top: 4px; font-size: 14px; line-height: 1.4; } .lede:only-of-type { grid-column: 1 / -1; }
+  .p-roda { grid-area: 1 / 2 / 3 / 3; flex: 0 0 auto; width: 124px; height: 124px; margin-right: -4px; }
+  .dados { grid-column: 1; margin-top: 6px; } .dados .pcMeta { margin: 0; font-size: 14px; line-height: 1.35; color: var(--grafite); } .dados .pcMeta b { font-size: 24px; font-weight: 400; color: var(--tinta); } .dados .pcMeta span { white-space: nowrap; }
+  .fatos { grid-column: 1 / -1; display: flex; margin: 12px 0 0; border-top: 1px solid var(--linha); } .fatos > * { flex: 1 1 auto; display: flex; flex-direction: column-reverse; justify-content: flex-end; min-height: 56px; margin: 0; padding: 9px 10px 9px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; } .fatos > * + * { padding-left: 12px; border-left: 1px solid var(--linha); } .fatos button { cursor: pointer; } .fatos .soLargo { display: none; }
+  .fatos small { font-size: 13px; line-height: 1.3; color: var(--grafite); } .fatos b { font-size: 17px; font-weight: 500; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* os quadros: um, dois ou três, do tamanho que sobrar da tela */
+  #corpoPainel { display: flex; flex-direction: column; } .p-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  .quadro { display: flex; flex-direction: column; min-height: 0; padding: 14px 16px; } .quadro .p-cab { flex: none; margin-bottom: 10px; } .quadro .p-cab h2 { min-width: 0; }
+  .miolo { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; } .miolo > * { flex: none; }
+  .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -10px 0 2px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
+  .quadro .pe { flex: none; display: flex; justify-content: flex-end; margin: 6px 0 -6px; } .quadro .pe .verTodos { min-height: 44px; margin: -2px 0; }
+  @media (hover: hover) { .fatos button:hover small, .abinhas button:hover { color: var(--tinta); } .fatos button:hover b, .verTodos:hover { text-decoration: underline; text-underline-offset: 3px; } .logo:hover { opacity: .72; } }
   .p-roda circle, .p-roda line { fill: none; stroke: var(--prata); stroke-width: 1; }
   .p-roda .pneu { stroke: #2B2E33; stroke-width: 8; } html.escuro .p-roda .pneu { stroke: #4B515B; } .p-roda .cheio { stroke: var(--vermelho); stroke-width: 8; }
   .p-roda .raio { stroke-width: .7; } .p-roda .r-valvula { stroke-width: 2; } .p-roda .disco { stroke-dasharray: 3 2; stroke-width: 2.5; }
   .p-roda .r-sombra { stroke: var(--papel); stroke-width: 6; } .p-roda .r-marca { stroke: var(--tinta); stroke-width: 2; }
-  .dados { flex: 1; min-width: 0; }
-  .dados .pcMeta { margin: 0 0 8px 0; font-size: 15px; color: var(--grafite); } .dados .pcMeta b { font-size: 30px; font-weight: 400; line-height: 1; color: var(--tinta); }
-  .dados .p-frase + .p-frase { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linha); font-size: 13px; }
-
-  .partes { display: flex; gap: 2px; height: 36px; border-radius: 4px; overflow: hidden; }
-  .partes i { min-width: 8px; } .partes + div { margin-top: 6px; }
-  .parte span { padding-left: 26px; text-indent: -26px; } .parte span i { display: inline-block; width: 16px; height: 10px; margin-right: 10px; border-radius: 2px; }
-  .parte { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(34px, auto); align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--linha); font-size: 15px; line-height: 1.35; }
-  .parte b { font-weight: 500; text-align: right; } .parte small { font-size: 13px; color: var(--grafite); }
-  .parte:last-child { border-bottom: none; padding-bottom: 0; }
+  .partes { display: flex; gap: 18px; min-height: 132px; } .partes .pilha { flex: none; display: flex; flex-direction: column; gap: 2px; width: 40px; border-radius: 4px; overflow: hidden; } .partes .pilha i { min-height: 3px; }
+  .partes .nomes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fatos small { white-space: nowrap; }
+  .parte { flex: 1; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--linha); font-size: 15px; line-height: 1.35; } .parte:last-child { border-bottom: none; }
+  .parte i { height: 10px; border-radius: 2px; } .parte b { font-weight: 500; text-align: right; white-space: nowrap; } .parte small { grid-column: 2 / -1; font-size: 13px; color: var(--grafite); }
 
   .it { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; width: 100%; padding: 10px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: 1px solid var(--linha); cursor: pointer; }
   .it:last-child { border-bottom: none; padding-bottom: 0; }
@@ -644,13 +654,12 @@ if (window.matchMedia) {
   .leitura { min-height: 44px; }
   .leitura b { display: block; font-size: 26px; font-weight: 400; line-height: 1.15; } .leitura b small { font-size: 15px; font-weight: 500; }
   .leitura span { display: block; margin-top: 1px; text-wrap: balance; font-size: 14px; line-height: 1.35; color: var(--grafite); }
-  .cols { position: relative; display: flex; align-items: stretch; height: 176px; margin-top: 14px; }
-  .cols.baixa { height: 140px; }
+  .cols { position: relative; display: flex; align-items: stretch; height: 176px; margin-top: 10px; }
   .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
   .col .area { flex: 1; position: relative; display: block; margin: 18px 0 0 0; border-bottom: 1px solid var(--risco); }
   .col .haste { position: absolute; left: 50%; bottom: 0; width: min(20px, 62%); transform: translateX(-50%); background: var(--luzPe), var(--carb); border-radius: 2px 2px 0 0; }
   .col .haste.mista { background: var(--luzPe), linear-gradient(var(--papel), var(--papel)) 0 var(--corte) / 100% 2px no-repeat, var(--alu) 0 0 / 100% var(--corte) no-repeat, var(--carb); }
-  .col .cap { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 13px; white-space: nowrap; }
+  .col .cap { font-variant-numeric: tabular-nums; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 13px; white-space: nowrap; }
   .col .rot { height: 24px; padding-top: 7px; font-size: 13px; line-height: 1; text-align: center; white-space: nowrap; }
   .col[aria-pressed="true"] { color: var(--tinta); }
   .col[aria-pressed="true"] .cap, .col[aria-pressed="true"] .rot { font-weight: 500; } .col[aria-pressed="true"] .rot { text-decoration: underline 1.5px; text-underline-offset: 5px; }
@@ -659,40 +668,35 @@ if (window.matchMedia) {
   .mediaTexto::before { content: ''; width: 20px; border-top: 1px dashed var(--grafite); }
   .col:focus-visible { outline-offset: -2px; border-radius: 4px; }
   .p-linhaSvg { display: block; width: 100%; height: 84px; margin-top: 6px; overflow: visible; }
-  .rotuloEixo { margin: 14px 0 0 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
+  .rotuloEixo { margin: 12px 0 0 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
 
   .rk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: baseline; width: 100%; padding: 11px 0; font: inherit; font-size: 15px; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: 1px solid var(--linha); }
   .rk:last-child { border-bottom: none; }
-  .p-cab + div:not(:empty) > .rk:first-child { margin-top: -6px; } .p-cab + div > .rk:last-child { margin-bottom: -10px; }
   button.rk { min-height: 44px; cursor: pointer; } button.rk:active, .it:active { opacity: .7; }
   .rk span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk small { font-size: 13px; color: var(--grafite); } .rk b { font-weight: 500; text-align: right; }
   .rk.barra1 { grid-template-columns: 98px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; border-bottom: none; } .rk.barra1 > span { white-space: normal; line-height: 1.2; }
   .rk .t { display: flex; align-items: center; gap: 9px; } .rk .t i { flex: none; height: 10px; min-width: 3px; background: var(--luz), var(--carb); border-radius: 0 2px 2px 0; } .rk .t i.aco { background: var(--luz), var(--aco); } .rk .t b { flex-shrink: 0; }
 
   /* uma rodinha por consignação */
-  .p-frase + .rodinhas { margin-top: 14px; }
-  .rodinhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 6px; }
+  .p-frase + .rodinhas { margin-top: 12px; }
+  .rodinhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 6px; align-content: start; }
   .rodinhas i, .legenda i { aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 1px, transparent 1.6px); }
   .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0 0; font-size: 14px; } .legenda i { display: inline-block; width: 15px; margin-right: 7px; vertical-align: -2px; } .legenda b { font-weight: 500; }
   i.vendida { border-color: var(--vermelho); background: radial-gradient(circle, var(--vermelho) 1px, transparent 1.6px); } i.saiu { border-color: var(--risco); background: none; } html.escuro i.saiu { border-color: #666; }
   .legenda .carb, .legenda .alu { aspect-ratio: auto; width: 16px; height: 10px; border: none; border-radius: 2px; vertical-align: 0; background: var(--luz), var(--carb); } .legenda .alu { background: var(--luz), var(--alu); }
-  .rodinhas ~ .p-frase { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
+  .legenda ~ .p-frase { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linha); }
   .adesivos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; } .adesivos span { max-width: 100%; line-height: 1.1; overflow-wrap: anywhere; }
   .adesivos small { margin-left: 5px; font-size: 13px; font-weight: 500; color: var(--grafite); }
-  .emDuas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } .emDuas .rk:nth-last-child(-n+2) { border-bottom: none; } .p-cab + .emDuas > .rk:nth-child(2) { margin-top: -6px; }
-  .trena { display: block; width: 100%; height: 74px; margin: 14px 0 4px 0; } .trena text { font-size: 13px; fill: var(--grafite); }
+  .trena { display: block; width: 100%; height: 74px; margin: 10px 0 4px 0; } .trena text { font-size: 13px; fill: var(--grafite); }
   .trena .fita { fill: var(--campo); } .trena .passou { fill: var(--rosado); } .trena .marca { stroke: var(--prata); stroke-width: 1; } .trena .item { stroke: var(--tinta); stroke-width: 1.2; } .trena .item.velho { stroke: var(--vermelho); } .trena text.limite { font-weight: 500; fill: var(--vermelho-tx); }
 
-  .p-abre { margin: 20px 0 20px 0; } .p-abre .valor { display: block; margin-bottom: 8px; font-size: 44px; font-weight: 400; line-height: 1.05; white-space: nowrap; } .p-abre .p-frase { font-size: 15px; }
-
   /* filtros da página */
-  .p-filtro { flex: 1; min-width: 0; }
-  .p-filtro.segmento button { font-size: 14px; }
+  .p-filtro { flex: 1; min-width: 0; margin: 0; }
+  .p-filtro.segmento button { font-size: 14px; } .comFiltro h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .comFiltro .p-atualizar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .comFiltro .p-atualizar { justify-content: center; width: 44px; margin: 0 -10px; } .comFiltro .p-info { margin-left: -8px; }
   .p-dono { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 46px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-campo); cursor: pointer; }
   .p-dono span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .p-dono.ativo { border-color: var(--vermelho); }
   .p-limpar { flex-shrink: 0; height: 46px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--vermelho-tx); background: none; border: none; cursor: pointer; }
 
-  .p-regras { display: block; min-height: 44px; margin: 14px 0 0 0; padding: 0; font: inherit; font-size: 14px; color: var(--grafite); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
   .regra { padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14px; line-height: 1.5; color: var(--grafite); } .regra:last-child { border-bottom: none; } .regra b { display: block; color: var(--tinta); font-weight: 500; }
 
   /* abrindo e sem conseguir abrir */
@@ -707,12 +711,12 @@ if (window.matchMedia) {
   .abertura p { max-width: 34ch; margin: 18px 0 0 0; text-wrap: balance; }
   .falha h1 { margin: 26px 0 0 0; font-size: 20px; font-weight: 500; color: var(--tinta); } .abertura .falha p { margin: 6px auto 22px auto; }
 
-  @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h1 { font-size: 22px; } .p-roda { width: 118px; height: 118px; } .metaLinha { gap: 12px; } .p-meta .valor { font-size: 40px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .p-abre .valor { font-size: 38px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
+  @media (max-width: 370px) { .fatos > * { padding-right: 8px; } .fatos > * + * { padding-left: 9px; } .fatos b { font-size: 16px; } .fatos small { font-size: 12.5px; } .pag button { font-size: 14px; } .p-topo h1 { font-size: 22px; } .p-roda { width: 108px; height: 108px; } .p-meta .valor { font-size: 34px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
 
   /* --------------------------------------------------- post do Instagram */
   .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-card); } .comFoto #arte { touch-action: none; cursor: grab; } .comFoto #arte:active { cursor: grabbing; }
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #171A20; background: #FFF; border: none; border-radius: 4px; cursor: pointer; } .comFoto .escolherFoto { display: none; }
-  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte:not(.comFoto *) { display: none; }
+  .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte input { flex: 1 1 120px; } #postModo { margin-top: 12px; } .ajustesArte:not(.comFoto *) { display: none; }
   .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; overflow: hidden; }
   .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tinta); } .mini .tirar { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; }
   #barraPost .dentro, #barraCurio .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar, #curioAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 1px var(--contorno); }
@@ -756,22 +760,28 @@ if (window.matchMedia) {
   .estLista .chips { margin-top: 16px; }
 
   /* =============================================================== início */
-  .hjTopo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; }
-  .hjHora { display: block; font-size: 68px; font-weight: 400; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .hjData { margin: 8px 0 0 3px; font-size: 16px; color: var(--grafite); }
-  .p-roda.relogio { display: block; width: 124px; height: 124px; margin: 0; }
+  .hj { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .hjTopo { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .hjTopo > div:first-child { min-width: 0; }
+  .hjHora { display: block; font-size: 60px; font-weight: 400; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .hjData { margin: 6px 0 0 3px; font-size: 15px; line-height: 1.4; color: var(--grafite); }
+  .p-roda.relogio { display: block; width: 108px; height: 108px; margin: 0; }
   .relogio .r-hora, .relogio .r-min { stroke: var(--tinta); stroke-width: 6; stroke-linecap: round; } .relogio .r-min { stroke-width: 4; } .relogio .r-atras { stroke: var(--fundo); stroke-width: 12; stroke-linecap: round; }
   .relogio .r-marca { stroke-width: 2.5; } .relogio .r-seg { fill: var(--vermelho); stroke: none; } .relogio .cubo { fill: var(--tinta); stroke: var(--tinta); } .relogio #rSeg { transform-origin: 100px 100px; transition: transform .22s cubic-bezier(.3,1.6,.6,1); }
-  .hj h1 { margin: 26px 0 16px; font-size: 27px; font-weight: 500; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
-  .recado { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0 0 10px; padding: 8px 14px; font: inherit; font-size: 15px; font-weight: 500; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; border-radius: 4px; cursor: pointer; } .recado::after { content: 'Ver'; margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
-  .hjFazer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .hjFazer { --beira: 14px; } .hjFazer button { display: flex; flex-direction: column; align-items: flex-start; padding: var(--beira); font: inherit; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); cursor: pointer; transition: border-color .2s, transform .12s; } .hjFazer button:active { transform: scale(.985); }
-  .hjFazer .forte { color: #F4F4F4; background: #171A20; border-color: #171A20; } html.escuro .hjFazer .forte { background: #262A32; border-color: #3A3F48; } .hjFazer canvas { display: block; width: calc(100% + 2 * var(--beira)); height: auto; margin: calc(-1 * var(--beira)) calc(-1 * var(--beira)) 14px; border-radius: 7px 7px 0 0; } 
-  .hjFazer b { font-size: 16px; font-weight: 500; line-height: 1.25; } .hjFazer small { margin-top: 4px; font-size: 13px; line-height: 1.4; opacity: .78; }
+  .hj h1 { margin: 4px 0 0; font-size: 24px; font-weight: 500; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+  .recado { display: block; position: relative; min-height: 44px; margin: -6px 0 -14px; padding: 0 0 0 3px; font: inherit; font-size: 15px; font-weight: 500; line-height: 44px; text-align: left; color: var(--vermelho-tx); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .hjFazer { --beira: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .hjFazer button { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 0 var(--beira) 12px; font: inherit; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); cursor: pointer; overflow: hidden; transition: border-color .2s, transform .12s; } .hjFazer button:active { transform: scale(.985); }
+  .hjFazer .forte { color: #F4F4F4; background: #171A20; border-color: #171A20; } html.escuro .hjFazer .forte { background: #262A32; border-color: #3A3F48; } .hjFazer canvas { display: block; flex: 1 1 auto; width: calc(100% + 2 * var(--beira)); height: 110px; min-height: 0; margin: 0 calc(-1 * var(--beira)) 10px; object-fit: cover; } .hjFazer .forte canvas { object-fit: contain; }
+  .hjFazer b { flex: none; font-size: 16px; font-weight: 500; line-height: 1.25; } .hjFazer small { flex: none; margin-top: 3px; font-size: 13px; line-height: 1.35; opacity: .78; }
   .linkBt { min-height: 44px; margin: -14px 0; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; } .cal td small { font-size: 12px; } .semana button small { font-size: 13px; line-height: 1; color: var(--grafite); } #hjProximo { margin-top: 10px; border-top: 1px solid var(--linha); } #hjProximo .linhaDia:last-child .it { padding-bottom: 0; } #hjProximo .p-frase { margin: 12px 0 0; }
-  #hjLoja button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 13px 0; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.4; text-align: left; color: var(--tinta); background: none; border: none; border-top: 1px solid var(--linha); cursor: pointer; } #hjLoja button:first-child { margin-top: -8px; border-top: none; } #hjLoja button:last-child { margin-bottom: -12px; } #hjLoja span { font-size: 14px; font-weight: 400; color: var(--grafite); white-space: nowrap; }
+  .hjLado { display: contents; } .hjLoja { padding: 0; background: none; border: none; } .hjLoja h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); font-size: 17px; font-weight: 500; line-height: 1.2; }
+  #hjLoja { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #hjLoja button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 46px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: var(--r-card); cursor: pointer; } #hjLoja span { flex: none; font-size: 13px; font-weight: 400; color: var(--grafite); white-space: nowrap; }
+  .hjDias { padding: 12px 14px 10px; } .hjDias .p-cab { margin-bottom: 6px; } .hjDias .diaBt { min-height: 66px; }
   @media (hover: hover) { .hjFazer button:hover { border-color: var(--tinta); } #hjLoja button:hover { text-decoration: underline; text-underline-offset: 3px; } #hjLoja button:hover span { text-decoration: none; } .diaBt:not(:disabled):hover { background: var(--campo); } }
-  @media (max-width: 370px) { .hjHora { font-size: 56px; } .p-roda.relogio { width: 104px; height: 104px; } .hj h1 { font-size: 24px; } .hjFazer { --beira: 12px; } .hjData { font-size: 14px; } }
+  @media (max-width: 370px) { .hjHora { font-size: 52px; } .hj h1 { font-size: 22px; } .hjFazer { --beira: 12px; } .hjData { font-size: 14px; } #hjLoja button { padding: 0 10px; } }
+  @media (max-height: 740px) { .hjHora { font-size: 52px; } .p-roda.relogio { width: 92px; height: 92px; } #hjProximo .linhaDia { display: none; } #hjProximo:not(:has(.p-frase)) { display: none; } .hj { gap: 10px; } }
+  @media (max-height: 640px) { .hjHora { font-size: 44px; } .hjData { margin-top: 2px; } .p-roda.relogio { width: 76px; height: 76px; } .hj h1 { font-size: 21px; } .hjFazer small { display: none; } .hj { gap: 9px; padding-top: 8px; } }
 
   /* =========================================================== calendário */
   .agenda .p-cartao.cal { padding: 14px 10px 12px; user-select: none; -webkit-user-select: none; } .calTopo { display: flex; align-items: center; gap: 2px; min-height: 44px; padding-left: 8px; } .calTopo h2 { flex: 1; min-width: 0; margin: 0; font-size: 19px; font-weight: 500; line-height: 1.2; } .calTopo h2 span { font-weight: 400; color: var(--grafite); }
@@ -784,38 +794,76 @@ if (window.matchMedia) {
   .movendo .diaBt:not(:disabled) { border: 1.5px dashed var(--risco); } .movendo .diaBt:disabled { opacity: .35; cursor: default; } .diaBt.alvo, .movendo .diaBt.alvo { background: var(--campo); border: 1.5px solid var(--vermelho); }
   .calDica { margin: 8px 8px 2px; font-size: 14px; color: var(--grafite); }
   .aviso2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 8px 8px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 1.4; background: var(--campo); border-radius: 4px; } .aviso2 b { font-weight: 500; } .aviso2 button, .mover { flex: none; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .doDia .aviso2 { margin: 0 0 12px; }
+  button.aviso2 { width: 100%; min-height: 44px; margin: 0; padding: 4px 14px; font: inherit; font-size: 14px; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; cursor: pointer; } button.aviso2 span { text-decoration: underline; text-underline-offset: 3px; }
   .linhaDia { display: flex; align-items: center; border-bottom: 1px solid var(--linha); } .linhaDia .it { flex: 1; min-width: 0; border: none; padding: 10px 0; } .linhaDia .it.post { grid-template-columns: 56px minmax(0, 1fr); } .linhaDia .mover { padding-right: 0; } .linhaDia:last-child { border-bottom: none; } .doDia .p-cab { margin-bottom: 8px; } .doDia .doisBt { flex-wrap: nowrap; } .doDia .doisBt button { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
   .fantasma { position: fixed; z-index: 90; top: 0; left: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: var(--campo) center / cover; border: 2px solid var(--papel); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.28); pointer-events: none; } .arrastando, .arrastando * { cursor: grabbing !important; }
   .redesDoPost { display: flex; flex-wrap: wrap; gap: 0 20px; } .redesDoPost .marcar { align-items: center; min-height: 44px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .relogio #rSeg { transition: none; } .hjFazer button { transition: none; } }
   @media (min-width: 1000px) {
-    body.painel main .dentro { max-width: 1120px; } body.largo main .dentro { max-width: 1000px; } #postVista { max-width: 320px; }
-    .hj { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 20px; align-items: start; padding-top: 8px; } .hjTopo, .hj h1, #hjRecados { grid-column: 1 / -1; }
-    .hjHora { font-size: 96px; } .hjData { font-size: 19px; } .p-roda.relogio { width: 188px; height: 188px; } .hj h1 { margin: 22px 0 20px; font-size: 34px; } .hjFazer { --beira: 20px; gap: 16px; } .hjFazer canvas { margin-bottom: 18px; } .hjFazer b { font-size: 18px; } .hjFazer small { font-size: 14px; }
-    .hjFazer { grid-area: 4 / 1; } .hjDias { grid-area: 4 / 2 / 6 / 3; } .hjLoja { grid-area: 5 / 1; } .hj { grid-template-rows: auto auto auto auto 1fr; } .hj .hjDias { margin-top: 0; } .hj .hjLoja { margin-top: 16px; }
-    #hjLoja { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } #hjLoja button:nth-child(2) { margin-top: -8px; border-top: none; } #hjLoja button:nth-child(3) { margin-bottom: -12px; }
+    body.largo main .dentro { max-width: 1000px; } #postVista { max-width: 320px; }
+    .hj { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 14px 20px; padding-top: 0; }
+    .hjLado { grid-area: 1 / 2 / 4 / 3; display: flex; flex-direction: column; gap: 14px; min-height: 0; } .hjTopo, .hj h1, .hjFazer { grid-column: 1; }
+    .hjHora { font-size: 84px; } .hjData { font-size: 17px; } .p-roda.relogio { width: 150px; height: 150px; } .hj h1 { margin-top: 6px; font-size: 30px; } .hjFazer { --beira: 18px; gap: 14px; } .hjFazer button { padding-bottom: 16px; } .hjFazer canvas { height: 200px; margin-bottom: 14px; } .hjFazer b { font-size: 17px; } .hjFazer small { display: block; font-size: 14px; }
+    .hjDias { padding: 18px 20px 12px; } .hjDias .p-cab { margin-bottom: 10px; } #hjProximo { display: block !important; } #hjProximo .linhaDia { display: flex !important; }
+    .hjLoja { padding: 18px 20px 6px; background: var(--papel); border: 1px solid var(--contorno); } .hjLoja h2 { position: static; width: auto; height: auto; margin-bottom: 6px; clip-path: none; }
+    #hjLoja { display: block; } #hjLoja button { width: 100%; min-height: 44px; padding: 0; font-size: 15px; background: none; border: none; border-top: 1px solid var(--linha); border-radius: 0; } #hjLoja button:first-child { border-top: none; } #hjLoja span { font-size: 14px; }
     .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 18px; } .estNums .mes-nums span { font-size: 14px; }
     #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
     :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
-    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
+    :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid var(--contorno); }
-    .p-topo h1 { font-size: 30px; }
-    .p-cartao { padding: 22px 24px; } .p-meta { padding: 26px 28px; }
-    .p-grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 12px; } .p-grade.inversa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .p-lado { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .p-meta .valor { font-size: 68px; } .p-roda { width: 210px; height: 210px; } .metaLinha { gap: 34px; margin-top: 26px; } .dados .pcMeta b { font-size: 38px; } .p-frase { font-size: 15px; max-width: 46ch; }
-    .cols { height: 200px; }
-    .rk.barra1 { grid-template-columns: 118px minmax(0, 1fr); padding: 10px 0; } .rodinhas { grid-template-columns: repeat(auto-fill, minmax(25px, 1fr)); gap: 9px; } .p-abre .valor { font-size: 56px; } .p-abre { margin: 18px 0 26px 0; }
-    /* o gráfico no fim da coluna cresce até a altura da outra */
-    .p-lado > :last-child:has(.cols) { flex: 1; display: flex; flex-direction: column; } .p-lado > :last-child .cols { flex: 1 0 auto; }
-    .p-filtro.segmento { flex: 0 0 380px; } .p-dono { width: 380px; }
+    .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-atualizar { width: auto; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
+    .p-cartao { padding: 20px 22px; } .quadro { padding: 18px 20px; } .p-frase { font-size: 15px; } .leitura span, .quadro .p-frase { font-size: 14px; }
+    .cols { height: 220px; } .col .haste { width: min(30px, 62%); }
+    .rk.barra1 { grid-template-columns: 112px minmax(0, 1fr); padding: 8px 0; }
+  }
+  /* com largura, a faixa fica numa linha só e os quadros vão lado a lado */
+  .espacoso .p-meta { display: flex; align-items: center; gap: 28px; padding: 14px 24px; } .espacoso .p-meta .valor { font-size: 52px; } .espacoso .p-meta .p-frase { font-size: 15px; } .espacoso .p-roda { width: 132px; height: 132px; margin: 0 0 0 -4px; } .espacoso .lede { flex: 0 1 auto; } .espacoso .dados { flex: 0 1 230px; margin: 0; } .espacoso .dados .pcMeta b { font-size: 30px; }
+  .espacoso .fatos { flex: 0 1 auto; margin: 0 0 0 auto; border: none; } .espacoso .fatos > * { flex: none; justify-content: center; padding: 6px 20px; } .espacoso .fatos > * + * { padding-left: 22px; } .espacoso .fatos > :last-child { padding-right: 0; } .espacoso .fatos b { font-size: 22px; font-weight: 400; } .amplo .fatos .soLargo { display: flex; }
+  .espacoso .p-cols { gap: 14px; margin-top: 14px; }
+  .medio .p-meta { gap: 20px; padding: 14px 20px; } .medio .p-meta .valor { font-size: 44px; } .medio .p-roda { width: 116px; height: 116px; } .medio .p-meta .p-frase { white-space: nowrap; font-size: 14px; } .medio .p-meta .lede:only-of-type .p-frase { white-space: normal; } .medio .lede { flex: none; } .medio .lede:only-of-type { flex: 0 1 auto; } .medio .dados { flex: 0 1 190px; } .medio .fatos > * { padding: 6px 14px; } .medio .fatos > * + * { padding-left: 14px; } .medio .fatos b { font-size: 20px; }
+  .medio:not(.curto) .rk small { display: none; }   .curto .p-meta { flex-wrap: wrap; row-gap: 10px; } .curto .fatos { flex: 1 1 100%; margin: 0; padding-top: 8px; border-top: 1px solid var(--linha); } .curto .fatos > * { flex: 1 1 0; } .curto .fatos > :first-child { padding-left: 0; }
+
+  /* ================================================================ tela fixa: a página não rola, só o que estiver dentro de um quadro */
+  html { scrollbar-width: thin; scrollbar-color: var(--risco) transparent; }
+  @media (min-height: 540px) and (min-width: 340px) {
+    body.fixa { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+    .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; margin-bottom: 0; }
+    .fixa main .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: auto; margin-right: auto; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .fixa .hj { flex: 1; min-height: 0; } .fixa .hjFazer { flex: 1 1 0; min-height: 118px; max-height: max(260px, 36dvh); } .fixa .hjFazer canvas { height: 0; flex: 1 1 0; } .fixa .hjDias { flex: none; }
+    .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo, .fixa .p-meta { flex: none; } .fixa .p-cols { flex: 1 0 0; min-height: 168px; grid-auto-rows: minmax(0, 1fr); }
+    .fixa .linhas { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: hidden; } .fixa .linhas.cheia > * { flex: 1 1 auto; align-content: center; } .fixa .adesivos { display: flex; flex-direction: row; align-content: space-evenly; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 92px; } .fixa .miolo .partes, .fixa .miolo .rodinhas, .fixa .miolo .adesivos { flex: 1 1 0; min-height: 0; overflow: hidden; }
+    .fixa #telaPost > .p-topo { flex: none; } .fixa #postAgenda { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postAgenda > * { flex: none; } .fixa #postAgenda > .agenda { flex: 1 0 0; min-height: 400px; }
+    .fixa .agenda { display: grid; grid-template-rows: minmax(0, 1fr) clamp(142px, 25dvh, 236px); gap: 10px; margin-top: 0; } .fixa .agenda .p-cartao { min-height: 0; margin: 0; } .fixa .dia + .dia { margin-top: 10px; }
+    .fixa .aviso2.dia ~ .agenda { grid-template-rows: minmax(0, 1fr) 128px; }
+    .fixa .cal { display: flex; flex-direction: column; } .fixa .agenda .p-cartao.cal { padding: 6px 8px; } .fixa .cal > * { flex: none; } .fixa .cal table { flex: 1 1 0; height: 0; margin: 0; } .fixa .cal td, .fixa .cal .diaBt { height: auto; min-height: 0; } .fixa .cal td { position: relative; } .fixa .cal .diaBt { position: absolute; inset: 1px; width: auto; height: auto; gap: 1px; padding: 2px 0; } .fixa .cal .capinha { width: var(--capa, 34px); height: var(--capa, 34px); } .fixa .diaBt .num { line-height: 18px; }
+    .fixa .doDia { display: flex; flex-direction: column; padding: 12px 16px; overflow: hidden auto; } .fixa .doDia > * { flex: none; } .fixa .doDia .p-cab { margin-bottom: 2px; } .fixa .doDia .doisBt { margin-top: auto; padding-top: 10px; }
+  }
+  @media (min-height: 540px) and (min-width: 340px) and (max-width: 999px) {
+    .fixa .estDuas, .fixa .estLista { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa .estLista > *, .fixa .estNums { flex: none; } .fixa #lista { flex: 1 1 0; min-height: 200px; margin: 10px -3px 0; padding: 0 3px; overflow: hidden auto; } .fixa #lista > * { flex: none; }
+    .fixa .estNums { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; } .fixa .estNums .heroi { margin: 4px 0 8px; } .fixa .estNums .heroi b { margin: 0; font-size: 30px; white-space: nowrap; } .fixa .estNums .heroi small { font-size: 13px; } .fixa .estNums .heroi b.longo { font-size: 25px; }
+    .fixa .estNums .stat.alerta { display: block; width: auto; margin: 0; padding: 7px 12px 8px; } .fixa .estNums .stat.alerta b { display: inline; margin: 0 5px 0 0; font-size: 20px; } .fixa .estNums .stat.alerta > span:first-child { display: inline; } .fixa .estNums .stat.alerta small { display: none; } .fixa .estNums .stat.alerta .revisar { display: flex; margin-top: 1px; }
+    .fixa .estNums .dobras { grid-column: 1 / -1; margin-top: 0; } .fixa .estNums .dobras summary { min-height: 44px; } .fixa .estLista .chips { margin-top: 10px; } .fixa .estLista .buscaLista { margin-top: 8px; }
+    .fixa .cfg { flex: none; } #cfgTemaTx + .segmento button { min-height: 36px; padding: 0 6px; }
+  }
+  @media (max-height: 700px) and (max-width: 999px) { .cfg .ajuste { gap: 4px 14px; padding: 9px 0; } .ajustes .versao { margin-top: 8px; } }
+  @media (max-height: 640px) and (max-width: 999px) { .fixa .hj { gap: 8px; } .fixa .hjFazer { min-height: 96px; } .fixa .hjHora { font-size: 46px; } .fixa .p-roda.relogio { width: 80px; height: 80px; } .fixa #hjProximo { margin-top: 6px; } .fixa #hjProximo .p-frase { margin-top: 8px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 2px 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } .fixa .estNums .dobras { display: none; } }
+  @media (min-height: 540px) and (min-width: 1000px) {
+    .fixa main { padding-bottom: 24px; } body.fixa.largo main .dentro { max-width: 1180px; } .fixa .hj { max-height: 800px; margin: auto 0; width: 100%; } .fixa .hjFazer { flex: none; max-height: none; min-height: 0; } .fixa .hjDias { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; } .fixa #hjProximo { flex: 1 1 0; min-height: 0; overflow: hidden; } .fixa .hjLoja { flex: none; }
+    .depois { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); } .depois h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--grafite); } .fixa .doDia .depois { flex: 0 1 auto; min-height: 0; overflow: hidden auto; } .depois .mover { display: none; }
+    .fixa .agenda, .fixa .aviso2.dia ~ .agenda { grid-template-rows: minmax(0, 1fr); align-items: stretch; } .fixa .agenda .p-cartao.cal { padding: 12px 14px; } .fixa .doDia { padding: 18px 20px; } .fixa .doDia .p-cab { margin-bottom: 8px; }
+    .fixa .estDuas { flex: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; align-items: stretch; } .fixa .estNums { position: static; overflow: hidden auto; } .fixa .estLista { display: flex; flex-direction: column; min-height: 0; } .fixa .estLista > * { flex: none; } .fixa #lista { flex: 1 1 0; min-height: 0; margin-top: 10px; padding: 0 4px 12px 0; overflow: hidden auto; } .fixa #lista > * { flex: none; }
   }
   /* com espaço, a arte fica parada à vista enquanto os textos passam ao lado */
   @media (min-width: 1180px) {
+    .duasColunas main .dentro { max-width: 1000px; } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
+    .duasColunas #barra .dentro { display: flex; justify-content: flex-end; max-width: 1000px; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
     #abasPost .pag { max-width: 1000px; margin: 0 auto; } #abasPost .pag button { flex: none; }
     #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
+    .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
+    .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .quadroArte, .fixa .palco { max-width: max(280px, calc(100dvh - 400px)); margin-left: auto; margin-right: auto; } .fixa .palco { max-width: max(300px, calc(100dvh - 340px)); }
     #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; max-width: 1000px; padding: 22px 0 20px 500px; } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px 0 496px; background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
@@ -834,12 +882,12 @@ if (window.matchMedia) {
 
 <header class="topo">
   <button type="button" class="riscos" id="botaoMenu" onclick="alternarMenu()" aria-label="Abrir o menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-  <img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes">
+  <button type="button" class="logo" id="logoTopo" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button>
   <button type="button" class="nova" id="botaoNova" aria-label="Registrar entrada" onclick="ir('entrada')">+ Entrada</button>
 </header>
 
 <nav class="menu" id="menu" aria-label="Menu" onclick="var b = event.target.closest('[data-ir]'); if (b) ir(b.dataset.ir)">
-  <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt=""></div>
+  <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><button type="button" class="logo" id="logoMenu" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button></div>
   <button type="button" data-ir="inicio" id="abaInicio">Início</button>
   <button type="button" class="grupo" data-ir="post" id="abaPost">Oficina de posts</button>
   <button type="button" data-ir="post/agenda" id="abaAgenda">Agenda de posts</button>
@@ -857,7 +905,7 @@ if (window.matchMedia) {
 <div class="veu" id="veuMenu" onclick="fecharMenu()"></div>
 
 <main>
-<div class="abas">
+<div class="abas" id="abasPainel">
 <div class="pag" id="paginas" role="tablist" aria-label="Páginas do Dashboard" onkeydown="setas(event)">
   <button type="button" role="tab" id="pag_geral" aria-controls="corpoPainel" data-pag="geral" onclick="abrirPagina('geral')">Visão geral</button>
   <button type="button" role="tab" id="pag_financeiro" aria-controls="corpoPainel" data-pag="financeiro" onclick="abrirPagina('financeiro')">Financeiro</button>
@@ -869,6 +917,13 @@ if (window.matchMedia) {
 <div class="pag" role="tablist" aria-label="Oficina de posts" onkeydown="setas(event)">
   <button type="button" role="tab" id="of_anuncio" aria-controls="ofAnuncio" aria-selected="true" onclick="verVista('novo')">Anúncio</button>
   <button type="button" role="tab" id="of_curiosidade" aria-controls="ofCuriosidade" aria-selected="false" tabindex="-1" onclick="verVista('curio')">Curiosidades</button>
+</div>
+</div>
+<div class="abas" id="abasCfg">
+<div class="pag" role="tablist" aria-label="Configurações" onkeydown="setas(event)">
+  <button type="button" role="tab" id="cfg_geral" aria-controls="cfgGeral" aria-selected="true" onclick="verConfig('geral')">Geral</button>
+  <button type="button" role="tab" id="cfg_contas" aria-controls="cfgContas" aria-selected="false" tabindex="-1" onclick="verConfig('contas')">Contas</button>
+  <button type="button" role="tab" id="cfg_lugares" aria-controls="cfgLugares" aria-selected="false" tabindex="-1" onclick="verConfig('lugares')">Lugares</button>
 </div>
 </div>
 <div class="dentro">
@@ -884,6 +939,7 @@ if (window.matchMedia) {
   <form id="formEntrada" novalidate onsubmit="event.preventDefault(); submeter()">
     <div class="rascunho oculto" id="rascunho"><span id="textoRascunho"></span><button type="button" onclick="limparEntrada()">Limpar</button></div>
 
+    <div class="duasForm"><div>
     <div class="secao">
       <div class="titulo"><h2>O que entrou</h2></div>
       <div class="tiles">
@@ -904,12 +960,12 @@ if (window.matchMedia) {
         <label for="descricao">Descrição</label>
         <input id="descricao" required placeholder="ex: Bicicleta road Specialized Tarmac SL7">
 
-        <label for="marca">Marca</label>
-        <input id="marca" list="listaMarcas" placeholder="ex: Specialized">
+        <div class="dupla">
+          <div><label for="marca">Marca</label><input id="marca" list="listaMarcas" placeholder="Specialized"></div>
+          <div id="campoModelo"><label for="modelo">Modelo</label><input id="modelo" placeholder="Tarmac SL7"></div>
+        </div>
 
         <div id="camposBike">
-          <label for="modelo">Modelo</label>
-          <input id="modelo" placeholder="ex: Tarmac SL7 Sram Rival">
           <div class="dupla">
             <div><label for="categoriaBike">Categoria</label><select id="categoriaBike"></select></div>
             <div><label for="ano">Ano</label><input id="ano" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2023"></div>
@@ -927,6 +983,7 @@ if (window.matchMedia) {
       </div>
     </div>
 
+    </div><div>
     <div class="secao">
       <div class="titulo"><h2>Quem consignou</h2></div>
       <div class="cartao">
@@ -962,6 +1019,7 @@ if (window.matchMedia) {
       </div>
     </div>
 
+    </div></div>
     <div id="avisoEntrada" class="aviso" role="alert"></div>
   </form>
   </div>
@@ -971,6 +1029,7 @@ if (window.matchMedia) {
   <div class="p-topo"><h1>Fechar item</h1></div>
   <form id="formSaida" novalidate onsubmit="event.preventDefault(); submeter()">
 
+    <div class="duasForm"><div>
     <div class="secao">
       <div class="titulo"><h2>Qual item</h2></div>
       <div class="cartao">
@@ -993,6 +1052,7 @@ if (window.matchMedia) {
       </div>
     </div>
 
+    </div><div>
     <div class="secao">
       <div class="titulo"><h2>Detalhes</h2></div>
       <div class="cartao">
@@ -1020,6 +1080,7 @@ if (window.matchMedia) {
       </div>
     </div>
 
+    </div></div>
     <div id="avisoSaida" class="aviso" role="alert"></div>
   </form>
   </div>
@@ -1079,15 +1140,16 @@ if (window.matchMedia) {
   <!-- ============================================================ início -->
   <div id="telaInicio" class="oculto">
     <div class="hj">
-      <div class="hjTopo"><div><time class="hjHora" id="hjHora"></time><p class="hjData" id="hjData"></p></div><div id="hjRoda" aria-hidden="true"></div></div>
+      <div class="hjTopo"><div><time class="hjHora" id="hjHora"></time><p class="hjData" id="hjData"></p><div id="hjRecados"></div></div><div id="hjRoda" aria-hidden="true"></div></div>
       <h1>O que vamos fazer hoje?</h1>
-      <div id="hjRecados"></div>
       <div class="hjFazer">
         <button type="button" class="forte" id="hjAnuncio" onclick="comecarPost('novo')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Anunciar uma bike</b><small>Suba as fotos. A arte e o texto saem prontos.</small></button>
         <button type="button" id="hjCurio" onclick="comecarPost('curio')"><canvas width="1080" height="675" aria-hidden="true"></canvas><b>Postar curiosidade</b><small>Escolha o assunto e a arte do carrossel.</small></button>
       </div>
-      <section class="p-cartao dia hjDias"><div class="p-cab"><h2>Próximos dias</h2><button type="button" class="linkBt" onclick="ir('post/agenda')">Abrir agenda</button></div><div class="semana" id="hjSemana"></div><div id="hjProximo"></div></section>
-      <section class="p-cartao dia hjLoja"><div class="p-cab"><h2>Na loja</h2></div><div id="hjLoja"></div></section>
+      <div class="hjLado">
+        <section class="p-cartao hjDias"><div class="p-cab"><h2>Próximos dias</h2><button type="button" class="linkBt" onclick="ir('post/agenda')">Abrir agenda</button></div><div class="semana" id="hjSemana"></div><div id="hjProximo"></div></section>
+        <section class="p-cartao hjLoja"><h2>Na loja</h2><div id="hjLoja"></div></section>
+      </div>
     </div>
   </div>
 
@@ -1104,6 +1166,7 @@ if (window.matchMedia) {
       </div>
       <input type="file" id="arquivoFoto" class="oculto" accept="image/*" multiple onchange="escolherFotos(this)">
       <div class="minis" id="postFotos"></div>
+      <div class="segmento" id="postModo" role="group" aria-label="Como a capa sai"><button type="button" data-modo="arte" aria-pressed="true" onclick="mudarModo(false)">Com a arte</button><button type="button" data-modo="crua" aria-pressed="false" onclick="mudarModo(true)">Foto crua</button></div>
       <div class="ajustesArte">
         <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
         <div class="segmento" id="postFormato" role="group" aria-label="Formato"><button type="button" data-alt="1080" aria-pressed="true" onclick="mudarFormato(1080)">Quadrado</button><button type="button" data-alt="1350" aria-pressed="false" onclick="mudarFormato(1350)">Em pé, 4:5</button></div>
@@ -1139,7 +1202,7 @@ if (window.matchMedia) {
             <div><label for="postDia">Dia</label><input type="date" id="postDia" onchange="POST.quandoMexido = true; rotuloAgendar(); montarDescricao()"></div>
             <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value); resumir()"></div>
           </div>
-          <label class="marcar"><input type="checkbox" id="postSozinho" onchange="guardarSozinho(this.checked)"><span>Agendar sozinho<small>Com fotos e descrição, e sem nenhuma dúvida, o post entra na agenda sem você tocar em nada. Dá para mudar ou cancelar até a hora de sair. Com site ou Mercado Livre marcados, sempre espera o seu toque.</small></span></label>
+          <label class="marcar"><input type="checkbox" id="postSozinho" onchange="guardarSozinho(this.checked)"><span>Agendar sozinho<small>Sem nenhuma dúvida, o post entra na agenda sozinho. Com site ou Mercado Livre marcados, espera o seu toque.</small></span></label>
         </div>
         </details>
       </div>
@@ -1194,13 +1257,13 @@ if (window.matchMedia) {
 
   <!-- ========================================================== perguntar -->
   <div id="telaChat" class="oculto">
-    <div class="p-topo"><h1>Pergunte sobre a loja</h1></div>
+    <div class="p-topo"><h1>Perguntar</h1></div>
     <div id="conversa" class="conversa" role="log" aria-live="polite">
       <div class="vazio">
         <p>Em português, do seu jeito. O assistente vê os dados da última sincronização, que roda a cada 2 horas.</p>
         <div class="sugestoes">
           <button type="button" onclick="sugerir(this)">Quanto vendi em agosto?</button>
-          <button type="button" onclick="sugerir(this)">O que está parado há mais tempo?</button>
+          <button type="button" onclick="sugerir(this)">O que está parado há 90 dias?</button>
           <button type="button" onclick="sugerir(this)">Qual o giro das bikes?</button>
           <button type="button" onclick="sugerir(this)">Quanto vale o estoque hoje?</button>
         </div>
@@ -1218,21 +1281,17 @@ if (window.matchMedia) {
   <!-- ====================================================== configurações -->
   <div id="telaConfig" class="oculto">
     <div class="p-topo"><h1>Configurações</h1></div>
-    <section class="p-cartao cfg"><h2>Aparência</h2>
-      <div class="ajuste"><div id="cfgTemaTx">Tema<small>Automático segue o do aparelho.</small></div><div class="segmento" id="cfgTema" role="group" aria-labelledby="cfgTemaTx"><button type="button" data-tema="sistema" onclick="mudarTema(this.dataset.tema)">Automático</button><button type="button" data-tema="claro" onclick="mudarTema(this.dataset.tema)">Claro</button><button type="button" data-tema="escuro" onclick="mudarTema(this.dataset.tema)">Escuro</button></div></div>
-      <div class="ajuste"><label for="cfgInicio">Página inicial<small>A que aparece quando o app abre.</small></label><select id="cfgInicio" onchange="mudarInicio(this.value)"></select></div>
-    </section>
-    <section class="p-cartao cfg"><h2>Conta e dados</h2>
+    <section class="p-cartao cfg" id="cfgGeral" role="tabpanel" aria-labelledby="cfg_geral">
+      <div class="ajuste"><div id="cfgTemaTx">Tema</div><div class="segmento" id="cfgTema" role="group" aria-labelledby="cfgTemaTx"><button type="button" data-tema="sistema" onclick="mudarTema(this.dataset.tema)">Automático</button><button type="button" data-tema="claro" onclick="mudarTema(this.dataset.tema)">Claro</button><button type="button" data-tema="escuro" onclick="mudarTema(this.dataset.tema)">Escuro</button></div></div>
+      <div class="ajuste"><label for="cfgInicio">Abrir o app em</label><select id="cfgInicio" onchange="mudarInicio(this.value)"></select></div>
       <div class="ajuste"><div>Conta Google<small id="cfgConta"></small></div><button type="button" class="bt" onclick="abrirConta()">Trocar</button></div>
       <div class="ajuste"><div>Planilha<small id="cfgPlanilha"></small></div><a class="bt" id="cfgLink" target="_blank" rel="noopener" aria-label="Abrir planilha">Abrir</a></div>
       <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
+      <div class="ajuste"><div>Regras dos números<small>Meta, comissão, giro e período</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
     </section>
-    <section class="p-cartao cfg oculto" id="cfgTaxas"><h2>Taxas de cada lugar</h2><p class="p-frase">O app aumenta o preço o suficiente para a loja receber o valor da planilha depois do desconto.</p><div id="cfgTaxasLista"></div></section>
-    <section class="p-cartao cfg oculto" id="cfgContas"><h2>Contas ligadas</h2><div id="cfgContasLista"></div></section>
-    <section class="p-cartao cfg"><h2>Sobre</h2>
-      <div class="ajuste"><div>Como os números são calculados<small>Meta, comissão, giro e período de cada página.</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
-      <div class="ajuste"><div>Versão 4.4<small>Dezembro de 2026</small></div></div>
-    </section>
+    <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista"></div></section>
+    <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista"></div></section>
+    <p class="versao">Versão 4.5, dezembro de 2026</p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1330,6 +1389,8 @@ function traduzirConversa(e) {
   return traduzir(e);
 }
 
+/** O número não se separa do que ele conta. */
+function colar(t) { return t.replace(/ /g, '\u00a0'); }
 /** Redesenhar troca os botões: devolve o foco e a posição da página. */
 function mantendoLugar(caixa, desenhar) {
   var a = document.activeElement, dentro = a && caixa.contains(a), id = dentro && a.id, txt = dentro && a.textContent;
@@ -1504,7 +1565,9 @@ function trocar(qual) {
 /** A largura da página e as abas da oficina. A agenda junta anúncio e curiosidade, então não fica dentro de nenhuma das duas. */
 function larguras() {
   document.body.classList.toggle('oficina', ABA === 'post' && POST.vista !== 'agenda');
-  document.body.classList.toggle('largo', /^(inicio|estoque|post)$/.test(ABA));
+  document.body.classList.toggle('largo', /^(inicio|estoque|post)$/.test(ABA)); document.body.classList.toggle('ajustes', ABA === 'config');
+  document.body.classList.toggle('duasColunas', /^(entrada|saida)$/.test(ABA));
+  document.body.classList.toggle('fixa', /^(inicio|painel|estoque|config)$/.test(ABA) || (ABA === 'post' && (POST.vista === 'agenda' || (MAIOR.matches && POST.vista !== 'anuncios'))));
 }
 /** Entrada suave da tela nova. */
 function entrar(e) { e.classList.remove('entrar'); void e.offsetWidth; e.classList.add('entrar'); }
@@ -1512,7 +1575,7 @@ function entrar(e) { e.classList.remove('entrar'); void e.offsetWidth; e.classLi
 // ================================================================= menu
 var MENU = false;
 
-/** destino: a tela, "painel/página" ou "post/agenda". Dashboard de novo, já estando nele, volta à primeira página. */
+/** destino: a tela, "painel/página", "config/aba" ou "post/agenda". Dashboard de novo, já estando nele, volta à primeira página. */
 function ir(destino) {
   var d = destino.split('/');
   if (MENU) fecharMenu();
@@ -1522,7 +1585,8 @@ function ir(destino) {
     else if (POST.vista === 'agenda') verVista(POST.aba === 'curiosidade' ? 'curio' : 'novo');
     return;
   }
-  if (d[1]) P.pag = d[1]; else if (destino === 'painel' && ABA === 'painel') P.pag = 'geral';
+  if (d[0] === 'config') CFG = d[1] || 'geral';
+  else if (d[1]) P.pag = d[1]; else if (destino === 'painel' && ABA === 'painel') P.pag = 'geral';
   trocar(d[0]);
 }
 function itensDoMenu() { return [].slice.call(el('menu').querySelectorAll('[data-ir]')); }
@@ -1925,8 +1989,9 @@ function montarEstoque(animar) {
   var bikes = est.filter(function (r) { return r.tipo === 'Bicicleta'; }).length;
 
   desenharMes(animar);
+  el('stValor').classList.toggle('longo', soma(est) >= 1e6);
   contar(el('stValor'), soma(est), function (n) { return 'R$ ' + brl(n); }, animar);
-  el('stItens').textContent = plural(est.length, 'item', 'itens') + ' · ' + plural(bikes, 'bike', 'bikes') + ', ' + plural(est.length - bikes, 'componente', 'componentes');
+  el('stItens').textContent = plural(bikes, 'bike', 'bikes') + ' e ' + plural(est.length - bikes, 'componente', 'componentes');
   contar(el('stParados'), parados.length, String, animar);
   var pend = pendentesRevisao().length;
   el('linkRevisar').firstChild.textContent = pend ? 'Revisar ' + pend + (pend === 1 ? ' item ' : ' itens ') : 'Tudo conferido ';
@@ -2016,7 +2081,9 @@ function desenharLista() {
   }
   xs.slice(0, LIMITE).forEach(function (r) { lista.appendChild(cartao(r, termo)); });
   if (!xs.length) {
-    lista.appendChild(criar('div', 'semResultado', termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhum item aqui.'));
+    var nada = criar('div', 'semResultado', termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhum item aqui.'), sai;
+    if (termo) { sai = criar('button', 'linkBt', 'Limpar busca'); sai.type = 'button'; sai.onclick = function () { el('buscaEstoque').value = ''; desenharLista(); el('buscaEstoque').focus(); }; nada.appendChild(sai); }
+    lista.appendChild(nada);
   }
   if (xs.length > LIMITE) {
     var mais = criar('button', 'maisItens', 'Mostrar mais ' + Math.min(40, xs.length - LIMITE));
@@ -2311,7 +2378,14 @@ function mostrarConfig() {
   el('cfgPlanilha').textContent = u.planilha || '';
   el('cfgLink').classList.toggle('oculto', !u.link);
   if (u.link) el('cfgLink').href = u.link;
-  if (temCanais()) lerTaxas(); else desenharContas();
+  verConfig(CFG);
+}
+var CFG = 'geral';
+function verConfig(qual) {
+  CFG = qual;
+  [['geral', 'cfgGeral'], ['contas', 'cfgContas'], ['lugares', 'cfgLugares']].forEach(function (x) { marcarAba(el('cfg_' + x[0]), x[0] === qual); el(x[1]).classList.toggle('oculto', x[0] !== qual); });
+  if (qual === 'contas') lerContas();
+  if (qual === 'lugares') lerTaxas();
 }
 
 // ============================================================ histórico
@@ -2619,7 +2693,7 @@ function escolherTipo(t) {
   var bike = t === 'Bicicleta';
   el('tileBike').setAttribute('aria-pressed', bike);
   el('tileComp').setAttribute('aria-pressed', !bike);
-  el('camposBike').classList.toggle('oculto', !bike);
+  el('camposBike').classList.toggle('oculto', !bike); el('campoModelo').classList.toggle('oculto', !bike);
   el('camposComp').classList.toggle('oculto', bike);
 }
 
@@ -2879,7 +2953,10 @@ function falhouGravar(tipo, idAviso, e) {
 // ================================================================ painel
 /** As páginas do Power BI, com as regras de sql/views.sql, lidas de REGISTROS e não do banco. */
 var INICIO_PAINEL = '2026-05-01';
-var P = { pag: 'geral', tipo: '', dono: null, sel: {} };
+var P = { pag: 'geral', tipo: '', dono: null, sel: {}, ficha: {} };
+/** Tela com altura para caber tudo sem rolar. Celular deitado ou letra muito ampliada voltam a rolar. A mesma medida está no CSS. */
+var FIXA = window.matchMedia('(min-height: 540px) and (min-width: 340px)');
+var INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.1"></path></svg>';
 var SETA = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 var SETA_BAIXO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 var RECARGA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
@@ -2960,43 +3037,75 @@ function itensVendidos() {
 function vendasPainel() { return itensVendidos().filter(function (r) { return r.saida >= INICIO_PAINEL; }); }
 
 // --------------------------------------------------------- peças da tela
-function cartaoP(grade, titulo, classe) {
-  var c = criar('section', 'p-cartao ' + (classe || ''));
-  if (titulo) { c.cab = criar('div', 'p-cab'); c.cab.appendChild(criar('h2', '', titulo)); c.appendChild(c.cab); }
-  lado(grade, classe).appendChild(c);
-  return c;
+/**
+ * Um quadro da página. Com mais de um assunto, vira abas: no celular os três quadros são um só.
+ * todos: { id: { aba, titulo, desenhar(miolo) } }. desenhar pode devolver uma função para depois que o espaço estiver acertado.
+ */
+function quadro(cols, todos, ids, vaga) {
+  var c = criar('section', 'p-cartao quadro'), chave = P.pag + vaga, um = ids.length === 1, cab = criar('div', um ? 'p-cab' : 'abinhas'), m, atual = ids.indexOf(P.ficha[chave]) < 0 ? ids[0] : P.ficha[chave];
+  c.appendChild(cab); cols.appendChild(c);
+  if (um) cab.appendChild(criar('h2', '', todos[atual].titulo));
+  else {
+    cab.setAttribute('role', 'tablist'); cab.setAttribute('aria-label', 'O que ver'); cab.onkeydown = setas;
+    ids.forEach(function (id) {
+      var b = criar('button', '', todos[id].aba); b.type = 'button'; b.id = 'ficha_' + id; b.dataset.ficha = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'miolo' + vaga); b.setAttribute('aria-label', todos[id].titulo.toLowerCase().indexOf(todos[id].aba.toLowerCase()) < 0 ? todos[id].aba + ': ' + todos[id].titulo.toLowerCase() : todos[id].titulo);
+      b.onclick = function () { P.ficha[chave] = atual = id; encher(); }; cab.appendChild(b);
+    });
+  }
+  function encher() {
+    var depois, pe = c.querySelector('.pe');
+    if (m) m.remove(); if (pe) pe.remove();
+    m = criar('div', 'miolo'); m.id = 'miolo' + vaga; m.cab = um ? cab : criar('div', 'pe'); c.appendChild(m); if (!um) c.appendChild(m.cab);
+    if (!um) { [].forEach.call(cab.children, function (b) { marcarAba(b, b.dataset.ficha === atual); }); m.setAttribute('role', 'tabpanel'); m.setAttribute('aria-labelledby', 'ficha_' + atual); }
+    depois = todos[atual].desenhar(m); if (!um && !m.cab.children.length) m.cab.remove();
+    ajustar(m); if (depois) depois();
+  }
+  encher();
 }
-/** 'pE' e 'pD' são as colunas no computador; no celular, uma fila só. */
-function lado(grade, classe) { return grade.lados ? grade.lados[/pD/.test(classe) ? 1 : 0] : grade; }
-function linhaConta(pai, nome, valor, nota) {
-  var l = criar('div', 'parte'), n = criar('span', '', nome);
-  l.appendChild(n); l.appendChild(criar('small', '', nota || '')); l.appendChild(criar('b', '', valor)); pai.appendChild(l);
-  return l;
+/** O que não coube sai inteiro, em vez de aparecer cortado: primeiro os extras, depois as últimas linhas da lista. */
+function ajustar(m) {
+  var l = m.querySelector('.linhas');
+  if (FIXA.matches) [].slice.call(m.querySelectorAll('.sobra')).reverse().forEach(function (s) { if (m.scrollHeight > m.clientHeight + 1) s.remove(); });
+  if (!l) return;
+  aparar(l, 5);
+  if (m.mais && l.children.length >= l.total) m.mais.remove(); else l.classList.add('cheia');
 }
-/** partes: {nome, valor, cor, texto} */
+function aparar(l, semEspaco) {
+  var fim = l.getBoundingClientRect().bottom + 1;
+  if (!FIXA.matches) { while (l.children.length > semEspaco) l.lastElementChild.remove(); return; }
+  while (l.children.length > 1 && l.lastElementChild.getBoundingClientRect().bottom > fim) l.lastElementChild.remove();
+}
+/** "Todas as 49": abre a lista inteira por cima. */
+function verTodos(m, rotulo, fazer) {
+  var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); v.onclick = fazer;
+  m.cab.appendChild(v); return v;
+}
+/** partes: {nome, nota, valor, cor, texto}. A pilha tem a proporção exata; os nomes ficam ao lado, com espaço igual. */
 function repartir(pai, partes) {
   partes = partes.filter(function (p) { return p.valor > 0; });
-  var total = somar(partes, valorDe), b = criar('div', 'partes'), c = criar('div');
+  var total = somar(partes, valorDe), c = criar('div', 'partes'), b = criar('div', 'pilha'), n = criar('div', 'nomes');
   if (!total) { pai.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
   b.setAttribute('aria-hidden', 'true');
   partes.forEach(function (p) {
-    var i = criar('i'), m = criar('i');
+    var i = criar('i'), m = criar('i'), l = criar('div', 'parte');
     i.style.flex = p.valor + ' 1 0'; i.style.background = m.style.background = 'var(--luz), ' + p.cor; b.appendChild(i);
-    var l = linhaConta(c, p.nome, p.texto || brl(p.valor), pct(p.valor, total)); l.firstChild.insertBefore(m, l.firstChild.firstChild);
+    l.appendChild(m); l.appendChild(criar('span', '', p.nome)); l.appendChild(criar('b', '', p.texto || brl(p.valor))); l.appendChild(criar('small', '', p.nota ? p.nota + ', ' + pct(p.valor, total) : pct(p.valor, total) + ' do total')); n.appendChild(l);
   });
-  pai.appendChild(b); pai.appendChild(c);
+  c.appendChild(b); c.appendChild(n); pai.appendChild(c);
 }
-function abertura(corpo, valor, pedacos) {
-  var d = criar('div', 'p-abre'); d.appendChild(criar('b', 'valor', valor)); frase(d, pedacos); corpo.appendChild(d);
-}
-/** Uma rodinha por item; passando de RODAS, cada uma vale mais. */
-var RODAS = 240;
+/** Uma rodinha por item, do maior tamanho que couber; se não couber nem pequena, cada uma vale mais. */
+var RODA_MIN = 11;
 function rodinhas(pai, grupos) {
-  var vale = Math.ceil(somar(grupos, valorDe) / RODAS) || 1, c = criar('div', 'rodinhas'), l = legenda(grupos);
-  c.setAttribute('aria-hidden', 'true');
-  grupos.forEach(function (g) { for (var i = 0; i < Math.round(g.valor / vale); i++) c.appendChild(criar('i', g.classe)); });
-  pai.appendChild(c); pai.appendChild(l);
-  if (vale > 1) l.appendChild(criar('span', '', 'cada roda vale ' + vale));
+  var c = criar('div', 'rodinhas'), l = legenda(grupos), total = somar(grupos, valorDe);
+  c.setAttribute('aria-hidden', 'true'); pai.appendChild(c); pai.appendChild(l);
+  return function () {
+    var W = c.clientWidth, H = FIXA.matches ? c.clientHeight : 200, vale = 1, t, v, cabem = function (t) { v = Math.round(t * .32); return Math.floor((W + v) / (t + v)) * Math.floor((H + v) / (t + v)); };
+    while (total / vale > cabem(RODA_MIN) && vale < 1000) vale++;
+    for (t = 34; t > RODA_MIN && cabem(t) < Math.ceil(total / vale) + (vale > 1 ? 3 : 0); t--);
+    cabem(t); c.style.gridTemplateColumns = 'repeat(auto-fill, ' + t + 'px)'; c.style.gap = v + 'px'; c.style.justifyContent = 'space-between';
+    grupos.forEach(function (g) { for (var i = 0; i < Math.round(g.valor / vale); i++) c.appendChild(criar('i', g.classe)); });
+    if (vale > 1) l.appendChild(criar('span', '', 'cada roda vale ' + vale));
+  };
 }
 function legenda(grupos) {
   var l = criar('p', 'legenda');
@@ -3006,19 +3115,20 @@ function legenda(grupos) {
   });
   return l;
 }
-/** Marcas como adesivos: a área da letra acompanha a quantidade. */
+/** Marcas como adesivos: a área da letra acompanha a quantidade, no maior tamanho em que todas cabem. */
 function adesivos(pai, itens) {
-  var c = criar('div', 'adesivos');
-  itens.forEach(function (x) {
-    var s = criar('span', '', x.nome); s.style.fontSize = Math.round(12 + 24 * Math.sqrt(x.valor / itens[0].valor)) + 'px';
-    s.appendChild(criar('small', '', brl(x.valor))); c.appendChild(s);
-  });
+  var c = criar('div', 'adesivos'), k, coube;
+  itens.forEach(function (x) { var s = criar('span', '', x.nome); s.appendChild(criar('small', '', brl(x.valor))); c.appendChild(s); });
   pai.appendChild(c);
+  function tamanho() { [].forEach.call(c.children, function (s, i) { s.style.fontSize = Math.round((12 + 24 * Math.sqrt(itens[i].valor / itens[0].valor)) * k) + 'px'; }); }
+  coube = function () { return !FIXA.matches || c.scrollHeight <= c.clientHeight + 1; };
+  for (k = FIXA.matches ? 1.5 : 1; k >= .65; k -= .05) { tamanho(); if (coube()) return; }
+  while (!coube() && c.children.length > 3) c.lastChild.remove();     // as marcas que sobraram estão em "Todas"
 }
 /** Um risco por item; vermelho é o que passou do limite. */
 function trena(pai, dias) {
-  var L = pai.clientWidth - 34, fim = Math.max(120, Math.ceil(Math.max.apply(null, dias) / 30) * 30), x = function (d) { return 2 + d / fim * (L - 4); };
-  var s = svgNo('svg', { 'class': 'trena', viewBox: '0 0 ' + L + ' 74', role: 'img', 'aria-label': 'Um risco por item, de 0 a ' + fim + ' dias na loja' }), d, vao = function (n) { return n / fim * L; }, passo = [30, 90, 180, 360].filter(function (n) { return vao(n) > 46; })[0] || 720;
+  var L = pai.clientWidth, fim = Math.max(120, Math.ceil(Math.max.apply(null, dias) / 30) * 30), x = function (d) { return 2 + d / fim * (L - 4); };
+  var s = svgNo('svg', { 'class': 'trena sobra', viewBox: '0 0 ' + L + ' 74', role: 'img', 'aria-label': 'Um risco por item, de 0 a ' + fim + ' dias na loja' }), d, vao = function (n) { return n / fim * L; }, passo = [30, 90, 180, 360].filter(function (n) { return vao(n) > 46; })[0] || 720;
   svgNo('rect', { x: 0, y: 0, width: L, height: 48, rx: 4, 'class': 'fita' }, s);
   svgNo('path', { d: 'M' + x(LIMITE_PARADO) + ' 0H' + (L - 4) + 'a4 4 0 0 1 4 4V44a4 4 0 0 1-4 4H' + x(LIMITE_PARADO) + 'z', 'class': 'passou' }, s);
   for (d = 0; d <= fim; d += passo / 3) svgNo('line', { x1: x(d), x2: x(d), y1: 48, y2: d % passo ? 44 : 40, 'class': 'marca' }, s);
@@ -3031,14 +3141,13 @@ function trena(pai, dias) {
   pai.appendChild(s);
 }
 var MATERIAL = { 'Carbono': 'var(--carb)', 'Alumínio': 'var(--alu)', 'Aço': 'var(--aco)' };
-function emTabela(c, rotulo, titulo, cabecalho, linhas, soma) {
-  var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); c.cab.appendChild(v);
-  v.onclick = function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
+function emTabela(m, titulo, cabecalho, linhas, soma) {
+  verTodos(m, 'Em tabela', function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
     var tb = criar('table', 'p-tab');
     function linha(xs, tag, classe) { var l = criar('tr', classe || ''); xs.forEach(function (x) { l.appendChild(criar(tag, '', x)); }); tb.appendChild(l); }
     linha(cabecalho, 'th'); linhas.forEach(function (l) { linha(l, 'td'); }); if (soma) linha(soma, 'td', 'soma');
     corpo.appendChild(tb);
-  } }); };
+  } }); });
 }
 /** Os pedaços ímpares vão em negrito. */
 function frase(pai, pedacos) {
@@ -3062,6 +3171,7 @@ function colunas(pai, cfg) {
     [].forEach.call(g.querySelectorAll('.col'), function (c, j) {
       c.setAttribute('aria-pressed', j === i);
       // com muitas colunas só o maior e o escolhido levam número
+      c.querySelector('.rot').textContent = j === i || !cfg.rotulos || cfg.rotulos(j) ? cfg.itens[j].rotulo : '\u00a0';
       c.querySelector('.cap').style.visibility = n <= 7 || j === i || (j === topo && Math.abs(j - i) > 1) ? '' : 'hidden';
     });
     if (cfg.aoEscolher) cfg.aoEscolher(i);
@@ -3072,7 +3182,7 @@ function colunas(pai, cfg) {
     c.type = 'button'; c.setAttribute('aria-label', x.cap + ' ' + x.rotulo + ': ' + cfg.ler(i).join(', '));
     h.style.height = x.valor ? 'max(2px, ' + alt + '%)' : '0'; cap.style.bottom = alt + '%';
     a.appendChild(h); a.appendChild(cap); c.appendChild(a); c.appendChild(document.createTextNode(' '));
-    var rot = criar('span', 'rot', !cfg.rotulos || cfg.rotulos(i) ? x.rotulo : '\u00a0'); c.appendChild(rot);
+    c.appendChild(criar('span', 'rot'));
     c.onclick = c.onfocus = function () { escolher_(i); };
     c.onpointerenter = function (e) { if (e.pointerType === 'mouse') escolher_(i); };
     g.appendChild(c);
@@ -3081,43 +3191,34 @@ function colunas(pai, cfg) {
     // a linha vive dentro da área das colunas: 18px de folga em cima, 24px de rótulo embaixo
     var m = criar('div', 'media'); m.style.bottom = 'calc(24px + (100% - 42px) * ' + (cfg.media / maior) + ')';
     g.appendChild(m);
-    pai.appendChild(criar('p', 'mediaTexto', cfg.mediaTexto));
+    pai.appendChild(criar('p', 'mediaTexto sobra', cfg.mediaTexto));
   }
   pai.appendChild(g);
   escolher_(sel);
 }
-/** itens: {nome, valor} */
-function ranking(pai, itens, cfg) {
-  cfg = cfg || {};
-  var maior = itens.length ? itens[0].valor : 1, n = cfg.n || 5;
-  if (!itens.length) { pai.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
+/** itens: {nome, valor}. Aparecem as linhas que couberem; o resto está em "Todos". */
+var LINHAS = 24;
+function ranking(m, itens, cfg) {
+  var maior = itens.length ? itens[0].valor : 1, largo = itens.reduce(function (t, x) { return Math.max(t, (cfg.fmt || brl)(x.valor).length); }, 0) * .94, caixa;   // coluna do valor com a mesma largura
+  if (!itens.length) { m.appendChild(criar('p', 'p-vazio', 'Nada neste recorte.')); return; }
   function linha(x) {
     var b = criar(cfg.tocar ? 'button' : 'div', 'rk' + (cfg.barra ? ' barra1' : '')), v = criar('b', '', (cfg.fmt || brl)(x.valor));
     b.appendChild(criar('span', '', x.nome));
     if (cfg.barra) {
       var t = criar('span', 't'), i = criar('i', cfg.barra); i.style.width = 'calc((100% - ' + (cfg.fmt ? 88 : 42) + 'px) * ' + Math.max(0, x.valor / maior) + ')'; t.appendChild(i); t.appendChild(v); b.appendChild(t);
-    } else { b.appendChild(criar('small', '', cfg.nota ? cfg.nota(x) : '')); b.appendChild(v); }
+    } else { b.appendChild(criar('small', '', cfg.nota ? cfg.nota(x) : '')); v.style.minWidth = largo + 'ch'; b.appendChild(v); }
     if (cfg.tocar) { b.type = 'button'; b.onclick = function () { cfg.tocar(x); }; }
     return b;
   }
-  if (cfg.adesivos) adesivos(pai, itens.slice(0, n));
-  else { var caixa = criar('div', cfg.emDuas ? 'emDuas' : ''); itens.slice(0, n).forEach(function (x) { caixa.appendChild(linha(x)); }); pai.appendChild(caixa); }
-  if (itens.length <= n) return;
-  var v = criar('button', 'verTodos', (cfg.genero === 'f' ? 'Todas as ' : 'Todos os ') + itens.length); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA);
-  v.onclick = function () {
+  m.mais = verTodos(m, (cfg.genero === 'f' ? 'Todas as ' : 'Todos os ') + itens.length, function () {
     abrirFolha({ titulo: cfg.titulo, alta: itens.length > 10, busca: itens.length > 15 ? 'Buscar' : null, desenhar: function (corpo, termo) {
       var xs = itens.filter(function (x) { return sem(x.nome).indexOf(sem(termo)) >= 0; });
       if (!xs.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
       xs.forEach(function (x) { corpo.appendChild(linha(x)); });
     } });
-  };
-  pai.cab.appendChild(v);
-}
-function topoFolha(corpo, titulo) {
-  var t = criar('div', 'p-topo'); t.appendChild(criar('h1', '', titulo)); t.appendChild(botaoRecarga()); corpo.appendChild(t);
-}
-function linhaFiltro(corpo, pecas) {
-  var l = criar('div', 'p-linha'); pecas.forEach(function (e) { l.appendChild(e); }); corpo.appendChild(l);
+  });
+  if (cfg.adesivos) return adesivos(m, itens.slice(0, 14));
+  caixa = criar('div', 'linhas'); caixa.total = itens.length; itens.slice(0, LINHAS).forEach(function (x) { caixa.appendChild(linha(x)); }); m.appendChild(caixa);
 }
 function linhaVenda(r) {
   var b = criar('button', 'it'), q = criar('span', 'quando'), n = criar('span', 'nm', r.item); b.type = 'button';
@@ -3127,30 +3228,22 @@ function linhaVenda(r) {
   b.onclick = function () { abrirDetalhe(r.id); };
   return b;
 }
-function ultimasVendas(c, vendas) {
-  var xs = vendas.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : a.saida > b.saida ? -1 : b.id - a.id; }), caixa = criar('div'), n = LARGA.matches ? 6 : 5;
-  xs.slice(0, n).forEach(function (r) { caixa.appendChild(linhaVenda(r)); }); c.appendChild(caixa);
-  if (!xs.length) caixa.appendChild(criar('p', 'p-vazio', 'Nenhuma venda ainda.'));
-  if (xs.length <= n) return;
-  var v = criar('button', 'verTodos', 'Todas as ' + xs.length); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); c.cab.appendChild(v);
-  v.onclick = function () { abrirFolha({ titulo: 'Vendas desde maio', alta: true, busca: 'Buscar item ou proprietário', desenhar: function (corpo, termo) {
+function ultimasVendas(m, vendas) {
+  var xs = vendas.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : a.saida > b.saida ? -1 : b.id - a.id; }), caixa = criar('div', 'linhas');
+  if (!xs.length) { m.appendChild(criar('p', 'p-vazio', 'Nenhuma venda ainda.')); return; }
+  m.mais = verTodos(m, 'Todas as ' + xs.length, function () { abrirFolha({ titulo: 'Vendas desde maio', alta: true, busca: 'Buscar item ou proprietário', desenhar: function (corpo, termo) {
     var ys = xs.filter(function (r) { return sem(r.item + ' ' + r.dono).indexOf(sem(termo)) >= 0; });
     if (!ys.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
     ys.forEach(function (r) { corpo.appendChild(linhaVenda(r)); });
-  } }); };
+  } }); });
+  caixa.total = xs.length; xs.slice(0, LINHAS).forEach(function (r) { caixa.appendChild(linhaVenda(r)); }); m.appendChild(caixa);
 }
 function botaoRecarga() {
   var b = criar('button', 'p-atualizar'); b.type = 'button'; b.id = 'painelAtualizar'; b.innerHTML = RECARGA;
   b.appendChild(criar('span')); rotularRecarga(b); if (ATUALIZANDO) b.classList.add('girando'); b.onclick = function () { atualizarAgora(); };
   return b;
 }
-var LARGA = window.matchMedia('(min-width: 1000px)');
-function graduar(corpo, estreitaEsq) {
-  var g = criar('div', 'p-grade' + (estreitaEsq ? ' inversa' : ''));
-  if (LARGA.matches) { g.lados = [criar('div', 'p-lado'), criar('div', 'p-lado')]; g.lados.forEach(function (l) { g.appendChild(l); }); }
-  corpo.appendChild(g);
-  return g;
-}
+var LARGA = window.matchMedia('(min-width: 1000px)'), MAIOR = window.matchMedia('(min-width: 1180px)');
 
 // -------------------------------------------------------------- páginas
 function abrirPagina(p) { P.pag = p; desenharPainel(true); window.scrollTo(0, 0); }
@@ -3162,10 +3255,38 @@ function desenharPainel(animar) {
   mantendoLugar(corpo, function () { montarPainel(corpo, animar); });
   if (animar) entrar(corpo);
 }
-function montarPainel(corpo, animar) {
+/**
+ * Toda página tem a mesma forma: a faixa com o número principal e, embaixo, até três quadros que
+ * ocupam o resto da tela. Onde não cabem lado a lado, dividem um quadro só, em abas.
+ * Cada página devolve { titulo, filtro, valor, fmt, frase, roda, meta, fatos, quadros, largo, partes, medio }.
+ */
+function montarPainel(corpo) {
   corpo.innerHTML = '';
-  ({ geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos })[P.pag](corpo, animar);
-  var r = criar('button', 'p-regras', 'Como os números são calculados'); r.type = 'button'; r.onclick = abrirRegras; corpo.appendChild(r);
+  var pg = { geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos }[P.pag](), W = corpo.clientWidth;
+  var topo = criar('div', 'p-topo' + (pg.filtro ? ' comFiltro' : '')), i = criar('button', 'p-info'), f = criar('section', 'p-cartao p-meta'), d = criar('div', 'lede'), v = criar('b', 'valor'), fatos, cols = criar('div', 'p-cols'), vagas, t;
+  corpo.classList.toggle('espacoso', W >= 640); corpo.classList.toggle('amplo', W >= 1130); corpo.classList.toggle('medio', W >= 640 && W < 1010); corpo.classList.toggle('curto', W >= 640 && W < 860);
+  topo.appendChild(criar('h1', '', pg.titulo)); if (pg.filtro) topo.appendChild(pg.filtro);
+  i.type = 'button'; i.id = 'painelRegras'; i.setAttribute('aria-label', 'Como os números são calculados'); i.title = 'Como os números são calculados'; i.innerHTML = INFO; i.onclick = abrirRegras;
+  topo.appendChild(i); topo.appendChild(botaoRecarga()); corpo.appendChild(topo);
+
+  if (pg.roda) f.appendChild(pg.roda);
+  d.appendChild(v); contar(v, pg.valor, pg.fmt, false); frase(d, pg.frase).className += ' mesNome'; f.appendChild(d);
+  if (pg.meta) f.appendChild(pg.meta);
+  fatos = criar('div', 'fatos');
+  pg.fatos.forEach(function (x) {                // [valor, nome, para onde leva, só com largura]
+    var e = criar(x[2] ? 'button' : 'div', x[3] ? 'soLargo' : ''); if (x[2]) { e.type = 'button'; e.onclick = x[2]; }
+    e.appendChild(criar('small', '', x[1])); e.appendChild(criar('b', '', x[0])); fatos.appendChild(e);
+  });
+  f.appendChild(fatos); corpo.appendChild(f);
+  // milhões não cabem no celular: "R$ 2,1 mi" no lugar de "R$ 2.083.200"
+  if ([].some.call(fatos.children, function (e) { return e.getBoundingClientRect().right > f.getBoundingClientRect().right - 8; })) [].forEach.call(fatos.querySelectorAll('b'), function (b) {
+    var n = /^R\$\s([\d.]+)$/.exec(b.textContent), v = n && Number(n[1].replace(/\./g, '')); if (v >= 1e5) { b.parentNode.setAttribute('aria-label', b.textContent + ' ' + b.previousSibling.textContent); b.textContent = 'R$\u00a0' + curto(v); }
+  });
+  for (t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px';
+
+  vagas = W >= 860 ? pg.largo : W >= 640 ? pg.medio : [Object.keys(pg.quadros)];
+  cols.style.gridTemplateColumns = (W >= 860 ? pg.partes : vagas.map(function () { return 1; })).map(function (n) { return 'minmax(0, ' + n + 'fr)'; }).join(' ');
+  corpo.appendChild(cols); vagas.forEach(function (ids, n) { quadro(cols, pg.quadros, ids, n); });
 }
 
 /** Média dos meses já fechados desde maio, como no Power BI. */
@@ -3175,52 +3296,50 @@ function metaMensal(vendas) {
   return somar(vendas.filter(function (r) { return fechados.indexOf(r.saida.slice(0, 7)) >= 0; }), valorDe) / fechados.length;
 }
 
-function paginaGeral(corpo, animar) {
+function paginaGeral() {
   var vendas = vendasPainel(), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7), dia = Number(OPCOES.hoje.slice(8, 10));
   var diasMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
   // entrou na janela, ou entrou antes e vendeu dentro dela
   var vendidoAgora = {}; vendas.forEach(function (r) { vendidoAgora[r.id] = true; });
   var mov = REGISTROS.filter(function (r) { return r.entrada >= INICIO_PAINEL || vendidoAgora[r.id]; });
   var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaMensal(vendas);
-
-  topoFolha(corpo, maiuscula(nomeMes(mes)));
-  var g = graduar(corpo);
-
-  var h = cartaoP(g, '', 'p-meta pE'), onde = dia / diasMes, falta = meta - receita, resta = diasMes - dia;
-  var v = criar('b', 'valor'); h.appendChild(v); contar(v, Math.round(receita), reais, false);
-  frase(h, ['em ', plural(doMes.length, 'venda', 'vendas'), ', até hoje, dia ' + dia + ' de ' + diasMes]).className += ' mesNome';
+  var onde = dia / diasMes, falta = meta - receita, resta = diasMes - dia, dados = null, pc;
   if (meta) {
-    var linha = criar('div', 'metaLinha'), dados = criar('div', 'dados'), pc = criar('p', 'pcMeta');
-    pc.appendChild(criar('b', '', pct(receita, meta))); pc.appendChild(document.createTextNode(' da meta')); dados.appendChild(pc);
-    if (falta > 0) frase(dados, ['Faltam ', reais(falta), (resta ? ' em ' + plural(resta, 'dia', 'dias') : '') + ' para a meta de ', reais(meta), '.']);
-    else frase(dados, ['Passou ', reais(-falta), ' da meta de ', reais(meta), '.']);
-    frase(dados, ['O corte no pneu é o esperado hoje: ', pct(onde, 1), '.']);
-    linha.appendChild(roda(receita / meta, onde)); linha.appendChild(dados); h.appendChild(linha);
+    dados = criar('div', 'dados'); pc = criar('p', 'pcMeta'); pc.appendChild(criar('b', '', pct(receita, meta))); pc.appendChild(document.createTextNode(' da meta de ')); pc.appendChild(criar('span', '', reais(meta))); dados.appendChild(pc);
+    if (falta > 0) frase(dados, ['Faltam ', reais(falta), resta ? ' em ' + plural(resta, 'dia', 'dias') + '.' : '.']);
   }
-
-  ultimasVendas(cartaoP(g, 'Últimas vendas', 'pE'), vendas);
-
-  var giros = vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); });
-  var giro = mediana(giros);
-  var situacao = function (s) { return mov.filter(function (r) { return r.status === s; }).length; };
-  var canal = function (s) { return vendas.filter(function (r) { return r.loja === s; }).length; };
-  var d = cartaoP(g, 'Desde 1º de maio', 'pD');
-  frase(d, ['', plural(mov.length, 'consignação', 'consignações'), mov.length > RODAS ? '.' : ', uma roda para cada.']);
-  rodinhas(d, [{ nome: 'vendidas', valor: situacao('Vendido'), classe: 'vendida' }, { nome: 'na loja', valor: situacao('Em estoque'), classe: '' }, { nome: 'retiradas', valor: situacao('Retirado'), classe: 'saiu' }]);
-  // venda antiga, sem canal na planilha: aparece, para a soma fechar com o total
-  var fis = canal('Física'), onl = canal('Online'), nc = porDono(mov).length;
-  var solta = vendas.length - fis - onl;
-  if (vendas.length) frase(d, ['', plural(vendas.length, 'venda', 'vendas'), ': ', brl(fis), ' na loja física, ', brl(onl), ' online' + (solta ? ', ' : '.')].concat(solta ? [brl(solta), ' sem canal anotado.'] : []));
-  frase(d, ['', plural(nc, 'cliente ativo', 'clientes ativos'), giro === null ? '.' : ', e giro mediano de '].concat(giro === null ? [] : [plural(giro, 'dia', 'dias'), '.']));
-
+  var giros = vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); }), giro = mediana(giros);
+  var situacao = function (s) { return mov.filter(function (r) { return r.status === s; }).length; }, canal = function (s) { return vendas.filter(function (r) { return r.loja === s; }).length; };
+  var est = REGISTROS.filter(function (r) { return r.status === 'Em estoque'; }).length;
   var ent = meses.map(function (k) { return REGISTROS.filter(noMes(k, 'entrada')); }), bks = ent.map(function (xs) { return xs.filter(function (r) { return r.tipo === 'Bicicleta'; }).length; });
-  var ce = cartaoP(g, 'Entradas por mês', 'pE');
-  colunas(ce, { chave: 'entradas',
-    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length), corte: 100 - bks[i] / (ent[i].length || 1) * 100 }; }),
-    ler: function (i) { return [plural(ent[i].length, 'entrada', 'entradas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(bks[i], 'bike', 'bikes') + ' e ' + plural(ent[i].length - bks[i], 'componente', 'componentes')]; } });
-  ce.appendChild(legenda([{ nome: 'bikes', valor: somar(bks, Number), classe: 'carb' }, { nome: 'componentes', valor: mov.length - somar(bks, Number), classe: 'alu' }]));
 
-  ranking(cartaoP(g, 'Consignações por cliente', 'pD'), porDono(mov), { titulo: 'Consignações por cliente', n: LARGA.matches ? 13 : 5, tocar: function (x) { abrirFicha(x.id, x.nome); } });
+  return {
+    titulo: maiuscula(nomeMes(mes)), valor: Math.round(receita), fmt: reais, roda: meta ? roda(receita / meta, onde) : null, meta: dados,
+    frase: ['em ', plural(doMes.length, 'venda', 'vendas'), meta && falta > 0 && resta ? '' : dia < diasMes ? (diasMes - dia === 1 ? ', falta ' : ', faltam ') + plural(diasMes - dia, 'dia', 'dias') : ', último dia'],
+    fatos: [[reais(somar(doMes, function (r) { return comissao(r.valor); })), 'comissão no mês', function () { abrirPagina('financeiro'); }]]
+      .concat(doMes.length ? [[reais(receita / doMes.length), 'ticket médio', null, true]] : [])
+      .concat(giro === null ? [] : [[plural(giro, 'dia', 'dias'), 'giro mediano']])
+      .concat([[plural(est, 'item', 'itens'), 'na loja', function () { abrirPagina('estoque'); }]]),
+    largo: [['vendas'], ['entradas'], ['rodas', 'clientes']], partes: [5, 4, 4], medio: [['vendas'], ['entradas', 'rodas', 'clientes']],
+    quadros: {
+      vendas: { aba: 'Vendas', titulo: 'Últimas vendas', desenhar: function (m) { ultimasVendas(m, vendas); } },
+      entradas: { aba: 'Entradas', titulo: 'Entradas por mês', desenhar: function (m) {
+        colunas(m, { chave: 'entradas',
+          itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length), corte: 100 - bks[i] / (ent[i].length || 1) * 100 }; }),
+          ler: function (i) { return [plural(ent[i].length, 'entrada', 'entradas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + colar(plural(bks[i], 'bike', 'bikes')) + ' e ' + colar(plural(ent[i].length - bks[i], 'componente', 'componentes'))]; } });
+        m.appendChild(legenda([{ nome: 'bikes', valor: somar(bks, Number), classe: 'carb' }, { nome: 'componentes', valor: somar(ent, function (xs) { return xs.length; }) - somar(bks, Number), classe: 'alu' }])).classList.add('sobra');
+      } },
+      rodas: { aba: 'Rodas', titulo: 'Consignações desde 1º de maio', desenhar: function (m) {
+        // venda antiga, sem canal na planilha: aparece, para a soma fechar com o total
+        var fis = canal('Física'), onl = canal('Online'), solta = vendas.length - fis - onl, depois;
+        frase(m, ['', plural(mov.length, 'consignação', 'consignações'), ' desde 1º de maio']);
+        depois = rodinhas(m, [{ nome: 'vendidas', valor: situacao('Vendido'), classe: 'vendida' }, { nome: 'na loja', valor: situacao('Em estoque'), classe: '' }, { nome: 'retiradas', valor: situacao('Retirado'), classe: 'saiu' }]);
+        if (vendas.length && m.clientHeight > 250) frase(m, ['Das vendas, ', brl(fis), ' na loja física, ', brl(onl), ' online' + (solta ? ', ' : '.')].concat(solta ? [brl(solta), ' sem canal anotado.'] : []));
+        return depois;
+      } },
+      clientes: { aba: 'Clientes', titulo: 'Consignações por cliente', desenhar: function (m) { ranking(m, porDono(mov), { titulo: 'Consignações por cliente', tocar: function (x) { abrirFicha(x.id, x.nome); } }); } }
+    }
+  };
 }
 
 function filtroTipo() {
@@ -3232,30 +3351,31 @@ function filtroTipo() {
   return s;
 }
 
-function paginaFinanceiro(corpo) {
+function paginaFinanceiro() {
   var vendas = vendasPainel().filter(function (r) { return !P.tipo || r.tipo === P.tipo; }), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7);
-  var com = function (r) { return comissao(r.valor); }, receita = somar(vendas, valorDe), total = somar(vendas, com);
-  topoFolha(corpo, 'Desde maio'); linhaFiltro(corpo, [filtroTipo()]);
-  var media = metaMensal(vendas);
-  abertura(corpo, reais(receita), ['em ', plural(vendas.length, 'venda', 'vendas'), ', com ', reais(total), ' de comissão da loja (', pct(total, receita, 1), ' em média).' + (vendas.length ? ' Ticket médio de ' : '')].concat(vendas.length ? [reais(receita / vendas.length), '.'] : []));
-  var g = graduar(corpo);
-
+  var com = function (r) { return comissao(r.valor); }, receita = somar(vendas, valorDe), total = somar(vendas, com), media = metaMensal(vendas);
   var pm = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); }), rec = pm.map(function (xs) { return somar(xs, valorDe); });
-  var cm = cartaoP(g, 'Receita por mês', 'pE');
-  emTabela(cm, 'Em tabela', 'Mês a mês', ['Mês', 'Vendas', 'Receita', 'Comissão'], meses.map(function (k, i) { return [maiuscula(nomeMes(k)), brl(pm[i].length), reais(rec[i]), reais(somar(pm[i], com))]; }), ['Desde maio', brl(vendas.length), reais(receita), reais(total)]);
-  colunas(cm, { chave: 'receita', media: media, mediaTexto: 'média dos meses fechados: ' + reais(media),
-    itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: rec[i], cap: curto(rec[i]) }; }),
-    ler: function (i) {
-      return [reais(rec[i]), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + plural(pm[i].length, 'venda', 'vendas') + ', ' + reais(somar(pm[i], com)) + ' de comissão'];
-    } });
-
-  var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); };
-  var fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
-  repartir(cartaoP(g, 'Comissão por faixa', 'pD'), [
-    { nome: '12% até R$\u00a010 mil', valor: fs[0], cor: 'var(--vermelho)', texto: reais(fs[0]) },
-    { nome: '10% de R$\u00a010 a 30 mil', valor: fs[1], cor: 'var(--carb)', texto: reais(fs[1]) },
-    { nome: '8% acima de R$\u00a030 mil', valor: fs[2], cor: 'var(--alu)', texto: reais(fs[2]) }]);
-  ranking(cartaoP(g, 'Receita por cliente', 'pD'), porDono(vendas, valorDe), { titulo: 'Receita por cliente', fmt: reais, nota: function (x) { return pct(x.valor, receita); }, n: 6, tocar: function (x) { abrirFicha(x.id, x.nome); } });
+  return {
+    titulo: 'Desde maio', filtro: filtroTipo(), valor: Math.round(receita), fmt: reais, frase: ['em ', plural(vendas.length, 'venda', 'vendas'), ' desde maio'],
+    fatos: [[reais(total), 'comissão'], [pct(total, receita, 1), 'taxa média']].concat(vendas.length ? [[reais(receita / vendas.length), 'ticket médio']] : []),
+    largo: [['meses'], ['faixas'], ['clientes']], partes: [6, 4, 4], medio: [['meses'], ['faixas', 'clientes']],
+    quadros: {
+      meses: { aba: 'Por mês', titulo: 'Receita por mês', desenhar: function (m) {
+        emTabela(m, 'Mês a mês', ['Mês', 'Vendas', 'Receita', 'Comissão'], meses.map(function (k, i) { return [maiuscula(nomeMes(k)), brl(pm[i].length), reais(rec[i]), reais(somar(pm[i], com))]; }), ['Desde maio', brl(vendas.length), reais(receita), reais(total)]);
+        colunas(m, { chave: 'receita', media: media, mediaTexto: 'média dos meses fechados: ' + reais(media),
+          itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: rec[i], cap: curto(rec[i]) }; }),
+          ler: function (i) { return [reais(rec[i]), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + colar(plural(pm[i].length, 'venda', 'vendas') + ', ' + reais(somar(pm[i], com))) + ' de comissão']; } });
+      } },
+      faixas: { aba: 'Comissão', titulo: 'Comissão por faixa', desenhar: function (m) {
+        var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); }, fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
+        repartir(m, [
+          { nome: '12%', nota: 'até R$\u00a010 mil', valor: fs[0], cor: 'var(--vermelho)', texto: reais(fs[0]) },
+          { nome: '10%', nota: 'R$\u00a010 a 30 mil', valor: fs[1], cor: 'var(--carb)', texto: reais(fs[1]) },
+          { nome: '8%', nota: 'acima de R$\u00a030 mil', valor: fs[2], cor: 'var(--alu)', texto: reais(fs[2]) }]);
+      } },
+      clientes: { aba: 'Clientes', titulo: 'Receita por cliente', desenhar: function (m) { ranking(m, porDono(vendas, valorDe), { titulo: 'Receita por cliente', fmt: reais, nota: function (x) { return pct(x.valor, receita); }, tocar: function (x) { abrirFicha(x.id, x.nome); } }); } }
+    }
+  };
 }
 
 function escolherDono() {
@@ -3271,39 +3391,35 @@ function escolherDono() {
   } });
 }
 
-function paginaEstoque(corpo) {
+function paginaEstoque() {
   var est = (P.dono ? itensDoDono(P.dono.id, P.dono.nome) : REGISTROS).filter(function (r) { return r.status === 'Em estoque'; });
   var bikes = est.filter(function (r) { return r.tipo === 'Bicicleta'; }), comps = est.filter(function (r) { return r.tipo !== 'Bicicleta'; });
-  var f = criar('button', 'p-dono' + (P.dono ? ' ativo' : '')); f.type = 'button'; f.id = 'painelDono'; f.onclick = escolherDono;
-  f.appendChild(criar('span', '', P.dono ? P.dono.nome : 'Todos os proprietários')); f.insertAdjacentHTML('beforeend', SETA_BAIXO);
-  var pecas = [f];
-  if (P.dono) { var x = criar('button', 'p-limpar', 'Limpar'); x.type = 'button'; x.onclick = function () { P.dono = null; desenharPainel(); el('painelDono').focus({ preventScroll: true }); }; pecas.push(x); }
-  topoFolha(corpo, P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora'); linhaFiltro(corpo, pecas);
-  var tudo = somar(est, valorDe);
-  abertura(corpo, reais(tudo), ['em ', plural(est.length, 'item', 'itens'), ': ', plural(bikes.length, 'bike', 'bikes'), ' somam ', reais(somar(bikes, valorDe)), ' e ', plural(comps.length, 'componente', 'componentes'), ' somam ', reais(somar(comps, valorDe)), '.']);
-  var g = graduar(corpo, true);
-
-  var marca = {}; (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
-  ranking(cartaoP(g, 'Valor das bikes por marca', 'pE'), agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', barra: 'aco', fmt: reais, n: LARGA.matches ? 11 : 5, genero: 'f' });
-
-  var ord = est.slice().sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); });
-  var parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; });
-  var li = cartaoP(g, 'Há mais tempo na loja', 'pD');
-  if (parados.length) frase(li, ['', parados.length + ' de ' + plural(est.length, 'item', 'itens'), ' há 90 dias ou mais na loja, somando ', reais(somar(parados, valorDe)), '.']);
-  var comData = est.filter(function (r) { return r.dias !== null; }); if (comData.length) trena(li, comData.map(function (r) { return r.dias; }));
-  var caixa = criar('div', 'p-itens'); li.appendChild(caixa);
-  var mostra = LARGA.matches ? 5 : 6;
-  ord.slice(0, mostra).forEach(function (r) {
-    var b = criar('button', 'it semDia'), n = criar('span', 'nm', r.item); b.type = 'button';
-    n.appendChild(criar('small', '', [r.dono, reais(r.valor)].filter(Boolean).join(', '))); b.appendChild(n);
-    b.appendChild(criar('span', 'vl' + (r.dias >= LIMITE_PARADO ? ' velho' : ''), r.dias === null ? 'sem data' : plural(r.dias, 'dia', 'dias')));
-    b.onclick = function () { abrirDetalhe(r.id); }; caixa.appendChild(b);
-  });
-  if (!ord.length) caixa.appendChild(criar('p', 'p-vazio', 'Este proprietário não tem item na loja.'));
-  if (ord.length > mostra) {
-    var v = criar('button', 'verTodos', 'Todos os ' + ord.length); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA);
-    v.onclick = function () { FILTRO = 'estoque'; FAIXA = null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; li.cab.appendChild(v);
-  }
+  var parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; }), marca = {};
+  var f = criar('div', 'p-filtro filtroDono'), b = criar('button', 'p-dono' + (P.dono ? ' ativo' : '')); b.type = 'button'; b.id = 'painelDono'; b.onclick = escolherDono; f.appendChild(b);
+  b.appendChild(criar('span', '', P.dono ? P.dono.nome : 'Todos os proprietários')); b.insertAdjacentHTML('beforeend', SETA_BAIXO);
+  if (P.dono) { var x = criar('button', 'p-limpar', 'Limpar'); x.type = 'button'; x.onclick = function () { P.dono = null; desenharPainel(); el('painelDono').focus({ preventScroll: true }); }; f.appendChild(x); }
+  (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
+  function verItens(so) { return function () { FILTRO = 'estoque'; FAIXA = so || null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; }
+  return {
+    titulo: P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora', filtro: f, valor: Math.round(somar(est, valorDe)), fmt: reais, frase: ['em ', plural(est.length, 'item', 'itens'), ' na loja agora' + (P.dono ? ', de ' + P.dono.nome : '')],
+    fatos: [[reais(somar(bikes, valorDe)), plural(bikes.length, 'bike', 'bikes')], [reais(somar(comps, valorDe)), plural(comps.length, 'componente', 'componentes')], [reais(somar(parados, valorDe)), parados.length + ' há 90 dias']],
+    largo: [['tempo'], ['marcas']], partes: [6, 5], medio: [['tempo'], ['marcas']],
+    quadros: {
+      tempo: { aba: 'Tempo na loja', titulo: 'Há mais tempo na loja', desenhar: function (m) {
+        var ord = est.slice().sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); }), comData = est.filter(function (r) { return r.dias !== null; }), caixa = criar('div', 'linhas');
+        if (!ord.length) { m.appendChild(criar('p', 'p-vazio', 'Este proprietário não tem item na loja.')); return; }
+        if (comData.length && (m.clientHeight > 260 || !FIXA.matches)) trena(m, comData.map(function (r) { return r.dias; }));
+        m.mais = verTodos(m, 'Todos os ' + ord.length, verItens()); caixa.total = ord.length;
+        ord.slice(0, LINHAS).forEach(function (r) {
+          var b = criar('button', 'it semDia'), n = criar('span', 'nm', r.item); b.type = 'button';
+          n.appendChild(criar('small', '', [r.dono, reais(r.valor)].filter(Boolean).join(', '))); b.appendChild(n);
+          b.appendChild(criar('span', 'vl' + (r.dias >= LIMITE_PARADO ? ' velho' : ''), r.dias === null ? 'sem data' : plural(r.dias, 'dia', 'dias')));
+          b.onclick = function () { abrirDetalhe(r.id); }; caixa.appendChild(b);
+        }); m.appendChild(caixa);
+      } },
+      marcas: { aba: 'Marcas', titulo: 'Valor das bikes por marca', desenhar: function (m) { ranking(m, agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', barra: 'aco', fmt: reais, genero: 'f' }); } }
+    }
+  };
 }
 
 /** Número de quadro (54, 17...) para letra. Speed e MTB usam escalas diferentes. */
@@ -3318,45 +3434,46 @@ function letraTamanho(t) {
   return n < 48 ? 'XS' : n < 52 ? 'S' : n < 55 ? 'M' : n < 59 ? 'L' : 'XL';                       // centímetros, speed
 }
 
-function paginaProdutos(corpo) {
-  var bikes = OPCOES.bikes || [], comps = OPCOES.comps || [], vs = itensVendidos();
-  var media = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : '—'; };
-  topoFolha(corpo, 'Já passou pela loja');
-  var mb = media(vs.filter(function (r) { return r.tipo === 'Bicicleta'; })), mc = media(vs.filter(function (r) { return r.tipo !== 'Bicicleta'; }));
-  abertura(corpo, plural(bikes.length, 'bike', 'bikes'), ['e ', plural(comps.length, 'componente', 'componentes'), ' cadastrados. Em média, a bike sai por ', mb, ' e o componente por ', mc, '.']);
-  var g = graduar(corpo);
-  ranking(cartaoP(g, 'Bikes por categoria', 'pE'), agrupar(bikes, function (b) { return b.categoria; }), { titulo: 'Bikes por categoria', barra: 'carb', n: 4, genero: 'f' });
-  ranking(cartaoP(g, 'Bikes por marca', 'pD'), agrupar(bikes, function (b) { return b.marca; }), { titulo: 'Bikes por marca', adesivos: true, n: 10, genero: 'f' });
+function paginaProdutos() {
+  var bikes = OPCOES.bikes || [], comps = OPCOES.comps || [], vs = itensVendidos(), temAno = bikes.some(function (b) { return b.ano; });
+  var media = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : '—'; }, cat = agrupar(bikes, function (b) { return b.categoria; });
+  var pg = {
+    titulo: 'Catálogo', valor: bikes.length, fmt: function (n) { return plural(n, 'bike', 'bikes'); },
+    frase: ['e ', plural(comps.length, 'componente', 'componentes'), ' já passaram pela loja. Média de venda: ', media(vs.filter(function (r) { return r.tipo === 'Bicicleta'; })), ' a bike, ', media(vs.filter(function (r) { return r.tipo !== 'Bicicleta'; })), ' o componente.'],
+    fatos: cat.slice(0, cat.length > 3 ? 2 : 3).concat(cat.length > 3 ? [{ nome: 'outras', valor: somar(cat.slice(2), valorDe) }] : []).map(function (x) { return [brl(x.valor), x.nome]; }),
+    quadros: { marcas: { aba: 'Marcas', titulo: 'Bikes por marca', desenhar: function (m) { ranking(m, agrupar(bikes, function (b) { return b.marca; }), { titulo: 'Bikes por marca', adesivos: true, genero: 'f' }); } } }
+  }, Q = pg.quadros;
 
-  if (!bikes.some(function (b) { return b.ano; })) return;
-
-  // no celular junta mais anos na primeira coluna: abaixo de 24 px não dá para acertar o dedo
-  var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano; })), cabem = Math.floor((corpo.clientWidth - 32) / 24);
-  var ano = {}, corte = Math.max(2012, LARGA.matches ? 0 : ultimo - cabem + 1), anos = [], a; bikes.forEach(function (b) { ano[b.id] = b.ano ? Math.max(corte, b.ano) : 0; });
-  for (a = corte; a <= ultimo; a++) anos.push(a);
-  var qtd = anos.map(function (y) { return bikes.filter(function (b) { return ano[b.id] === y; }).length; });
-  var preco = anos.map(function (y) { var xs = vs.filter(function (r) { return r.idBike && ano[r.idBike] === y; }); return xs.length ? somar(xs, valorDe) / xs.length : null; });
-  var nomeAno = function (i) { return i ? String(anos[i]) : 'até ' + anos[0]; };
-  var ca = cartaoP(g, 'Bikes por ano de fabricação', 'pE'), svg;
-  colunas(ca, { chave: 'ano', classe: 'baixa', inicial: qtd.indexOf(Math.max.apply(null, qtd)),
-    itens: anos.map(function (y, i) { return { rotulo: (i ? "'" : '≤') + String(y).slice(2), valor: qtd[i], cap: brl(qtd[i]) }; }),
-    rotulos: function (i) { return (anos[i] - anos[0]) % 2 === 0; },
-    ler: function (i) { return [plural(qtd[i], 'bike', 'bikes'), 'Fabricadas ' + (i ? 'em ' : '') + nomeAno(i) + (preco[i] === null ? ', nenhuma vendida' : ', vendidas por ' + reais(preco[i]) + ' em média')]; },
-    aoEscolher: function (i) { if (svg) marcar(i); } });
-  ca.appendChild(criar('p', 'rotuloEixo', 'Preço médio de venda'));
-  svg = linhaPreco(ca, preco); var marcar = svg.marcar; marcar(P.sel.ano);
-  emTabela(ca, 'Em tabela', 'Ano de fabricação', ['Ano', 'Bikes', 'Preço médio'], anos.map(function (y, i) { return [nomeAno(i), brl(qtd[i]), preco[i] === null ? '—' : reais(preco[i])]; }));
-
-  var mat = agrupar(bikes, function (b) { return b.material; }).slice(0, 4);
-  repartir(cartaoP(g, 'Material do quadro', 'pD'), mat.map(function (x) {
-    return { nome: x.nome, valor: x.valor, cor: MATERIAL[x.nome] || 'var(--risco)' };
-  }));
+  if (temAno) Q.anos = { aba: 'Anos', titulo: 'Bikes por ano de fabricação', desenhar: function (m) {
+    // no celular junta mais anos na primeira coluna: abaixo de 24 px não dá para acertar o dedo
+    var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano; })), cabem = Math.floor(m.clientWidth / 24), ano = {}, corte = Math.max(2012, ultimo - cabem + 1), anos = [], a, svg, marcar;
+    bikes.forEach(function (b) { ano[b.id] = b.ano ? Math.max(corte, b.ano) : 0; });
+    for (a = corte; a <= ultimo; a++) anos.push(a);
+    var qtd = anos.map(function (y) { return bikes.filter(function (b) { return ano[b.id] === y; }).length; });
+    var preco = anos.map(function (y) { var xs = vs.filter(function (r) { return r.idBike && ano[r.idBike] === y; }); return xs.length ? somar(xs, valorDe) / xs.length : null; });
+    var nomeAno = function (i) { return i ? String(anos[i]) : 'até ' + anos[0]; };
+    colunas(m, { chave: 'ano', inicial: qtd.indexOf(Math.max.apply(null, qtd)),
+      itens: anos.map(function (y, i) { return { rotulo: (i ? "'" : '≤') + String(y).slice(2), valor: qtd[i], cap: brl(qtd[i]) }; }),
+      rotulos: function (i) { return (anos[i] - anos[0]) % 2 === 0; },
+      ler: function (i) { return [plural(qtd[i], 'bike', 'bikes'), 'Fabricadas ' + (i ? 'em ' : '') + nomeAno(i) + (preco[i] === null ? ', nenhuma vendida' : ', vendidas por ' + reais(preco[i]) + ' em média')]; },
+      aoEscolher: function (i) { if (svg) marcar(i); } });
+    if (m.clientHeight > 300 || !FIXA.matches) { m.appendChild(criar('p', 'rotuloEixo', 'Preço médio de venda')); svg = linhaPreco(m, preco); marcar = svg.marcar; marcar(P.sel.ano); }
+    emTabela(m, 'Ano de fabricação', ['Ano', 'Bikes', 'Preço médio'], anos.map(function (y, i) { return [nomeAno(i), brl(qtd[i]), preco[i] === null ? '—' : reais(preco[i])]; }));
+  } };
   var tam = agrupar(bikes, function (b) { return letraTamanho(b.tamanho); }), nT = function (t) { var x = tam.filter(function (q) { return q.nome === t; })[0]; return x ? x.valor : 0; };
   var ordem = TAMANHOS.filter(nT), dica = { S: '48 a 51 na speed, 15 e 16 na MTB', M: '52 a 54 na speed, 17 e 18 na MTB', L: '55 a 58 na speed, 19 e 20 na MTB', XL: '59 ou mais na speed, 21 ou mais na MTB', XS: 'menor que 48 na speed' };
-  colunas(cartaoP(g, 'Bikes por tamanho', 'pE'), { chave: 'tam', classe: 'baixa', inicial: ordem.indexOf('M') < 0 ? 0 : ordem.indexOf('M'),
-    itens: ordem.map(function (t) { return { rotulo: t, valor: nT(t), cap: brl(nT(t)) }; }),
-    ler: function (i) { var t = ordem[i]; return [plural(nT(t), 'bike', 'bikes'), 'Tamanho ' + t + (dica[t] ? ': ' + dica[t] : '')]; } });
-  ranking(cartaoP(g, 'Tipos de componente', 'pD'), agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Tipos de componente', emDuas: true, n: LARGA.matches ? 16 : 10 });
+  if (ordem.length) Q.tamanhos = { aba: 'Tamanhos', titulo: 'Bikes por tamanho', desenhar: function (m) {
+    colunas(m, { chave: 'tam', inicial: ordem.indexOf('M') < 0 ? 0 : ordem.indexOf('M'),
+      itens: ordem.map(function (t) { return { rotulo: t, valor: nT(t), cap: brl(nT(t)) }; }),
+      ler: function (i) { var t = ordem[i]; return [plural(nT(t), 'bike', 'bikes'), 'Tamanho ' + t + (dica[t] ? ': ' + dica[t] : '')]; } });
+  } };
+  Q.material = { aba: 'Material', titulo: 'Material do quadro', desenhar: function (m) {
+    repartir(m, agrupar(bikes, function (b) { return b.material; }).slice(0, 4).map(function (x) { return { nome: x.nome, valor: x.valor, cor: MATERIAL[x.nome] || 'var(--risco)' }; }));
+  } };
+  Q.pecas = { aba: 'Peças', titulo: 'Tipos de componente', desenhar: function (m) { ranking(m, agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Tipos de componente' }); } };
+  var resto = ['tamanhos', 'material', 'pecas'].filter(function (q) { return Q[q]; });
+  pg.largo = temAno ? [['marcas'], ['anos'], resto] : [['marcas'], resto]; pg.partes = temAno ? [4, 5, 4] : [1, 1]; pg.medio = [['marcas'], (temAno ? ['anos'] : []).concat(resto)];
+  return pg;
 }
 
 function linhaPreco(pai, ys) {
@@ -3388,7 +3505,11 @@ function abrirRegras() {
     });
   } });
 }
-var tempoLargura, eraLarga = LARGA.matches; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () { if (MENU && LARGA.matches) fecharMenu(); marcarMenu(); if (ABA !== 'painel' || FOLHA || (P.pag !== 'produtos' && eraLarga === LARGA.matches)) return; eraLarga = LARGA.matches; desenharPainel(); }, 200); });
+/** Os quadros usam o tamanho da tela: se ela muda, tudo é medido de novo. */
+var tempoLargura; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () {
+  if (MENU && LARGA.matches) fecharMenu(); marcarMenu(); larguras();
+  if (ABA === 'painel' && !FOLHA) desenharPainel(); if (ABA === 'inicio') desenharInicio(); if (POST.vendoAgenda) medirDias(el('postAgenda'));
+}, 200); });
 
 // ------------------------------------------------------------ início
 // ========================================================= post do Instagram
@@ -3417,7 +3538,7 @@ function linhas(c, texto, larg, n, corpo, minimo, peso) {
 function escrever(c, l, x, y, passo) { l.linhas.forEach(function (t, i) { c.fillText(t, x, y + i * passo); }); }
 var COLUNAS_POST = ['quadro', 'rodas', 'freios', 'grupo', 'garfo', 'amortecedor', 'extra'];
 /** A faixa cobre as pontas da foto: a foto só precisa preencher daqui até ali. */
-function janela(h) { return { y0: 144, y1: h - 152 }; }
+function janela(h) { return POST.crua ? { y0: 0, y1: h } : { y0: 144, y1: h - 152 }; }
 /** Menor ampliação que não deixa buraco entre as faixas. */
 function minimoFoto(f, h) { var j = janela(h); return Math.max(1080 / f.width, (j.y1 - j.y0) / f.height); }
 function prender(f, h, p) {
@@ -3468,7 +3589,7 @@ function desenharArte(c, h, d, f, p, logo) {
 }
 
 /** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
-var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, abriu: false, agenda: null, vendoAgenda: false };
+var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, abriu: false, crua: false, agenda: null, vendoAgenda: false };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3481,8 +3602,8 @@ function notaPost(k, tipo, texto) {
   var d = campoPost(k).parentNode;
   d.classList.toggle('falta', tipo === 'falta'); d.classList.toggle('conferir', tipo === 'conferir'); d.dataset.nota = texto || '';
 }
-/** O que sai em todo post da loja. O último ícone é o único que pode ficar de fora. */
-function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter(function (k) { return k !== 'extra' && !campoPost(k).value.trim(); }); }
+/** O que sai em todo post da loja. O último ícone é o único que pode ficar de fora. Sem a arte, só o nome é preciso: ele identifica o post na agenda. */
+function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter(function (k) { return (POST.crua ? k === 'nome' : k !== 'extra') && !campoPost(k).value.trim(); }); }
 (function () {
   CAMPOS_POST.forEach(function (c) {
     var d = criar('div'), l = criar('label', '', c[1]), i = criar('input');
@@ -3498,7 +3619,7 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 function pedir(nome, dados, ok, falha) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade/.test(nome) ? 'Curiosidades.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
+  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade/.test(nome) ? 'Curiosidades.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -3530,13 +3651,16 @@ function desenharPost() {
   var d = {}, c = el('arte'), coube;
   CAMPOS_POST.forEach(function (k) { d[k[0]] = campoPost(k[0]).value; });
   if (c.height !== POST.alt) c.height = POST.alt;
-  coube = desenharArte(c.getContext('2d'), POST.alt, d, POST.foto, POST.p, POST.logo);
+  coube = POST.crua ? desenharCrua(c.getContext('2d'), POST.alt, POST.foto, POST.p) : desenharArte(c.getContext('2d'), POST.alt, d, POST.foto, POST.p, POST.logo);
   CAMPOS_POST.forEach(function (k) {
     var caixa = campoPost(k[0]).parentNode;
     caixa.lastChild.textContent = coube[k[0]] === false ? 'Não coube inteiro na arte. Encurte um pouco.' : caixa.dataset.nota || '';
   });
   return Object.keys(coube).every(function (k) { return coube[k]; });
 }
+
+/** Só a foto, no enquadramento escolhido. */
+function desenharCrua(c, h, f, p) { c.fillStyle = f ? '#FFF' : '#2B2D31'; c.fillRect(0, 0, 1080, h); if (!f) return {}; c.imageSmoothingQuality = 'high'; c.drawImage(f, p.x, p.y, f.width * p.k, f.height * p.k); return {}; }
 
 /** O que a planilha sabe da bike escolhida. */
 function daPlanilha() {
@@ -3638,7 +3762,7 @@ function desenharMinis() {
 
 /** Encaixa a bike entre as faixas. Sem saber onde ela está, encaixa a foto inteira. */
 function enquadrar() {
-  var f = POST.foto, h = POST.alt, p = POST.p, m, b = POST.bike, y0 = 214, y1 = h - 182;
+  var f = POST.foto, h = POST.alt, p = POST.p, m, b = POST.bike, y0 = POST.crua ? 36 : 214, y1 = h - (POST.crua ? 36 : 182);
   if (!f) return pintarPost();
   m = minimoFoto(f, h); b = b || { x1: 0, y1: 0, x2: f.width, y2: f.height };
   p.k = Math.min(3 * m, Math.max(m, Math.min(1044 / (b.x2 - b.x1), (y1 - y0) / (b.y2 - b.y1))));
@@ -3674,6 +3798,12 @@ function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = POST.toc
     if (d && POST.foto) { ev.preventDefault(); mover(d[0], d[1]); }
   };
 })();
+/** Há lugar que só aceita foto sem texto nem logo: a capa também pode sair crua. */
+function mudarModo(crua) {
+  POST.crua = crua;
+  [].forEach.call(el('postModo').children, function (b) { b.setAttribute('aria-pressed', (b.dataset.modo === 'crua') === crua); });
+  if (POST.foto) enquadrar(); else pintarPost(); resumir(); if (POST.lido) prontoPost();
+}
 function mudarFormato(h) {
   POST.alt = h;
   [].forEach.call(el('postFormato').children, function (b) { b.setAttribute('aria-pressed', Number(b.dataset.alt) === h); });
@@ -3907,7 +4037,7 @@ function desenharOnde() {
       todas.indeterminate = sim.length > 0 && sim.length < ligadas.length;
       rs.forEach(function (r) {
         var on = sim.indexOf(r.id) >= 0, d = linha(r.id, r.nome, !r.ligado ? 'Ainda não está ligado ao app.' : r.id === 'site' ? 'Entra no ar assim que você tocar no botão, pelo preço da planilha.' : r.id === 'mercadolivre' ? 'Entra no ar no toque, com a tarifa somada: a loja recebe o valor da planilha.' : 'Sai no dia e na hora marcados.', on, r.ligado, function (v) { marcar([r.id], v); }), b;
-        if (!r.ligado) { b = criar('button', '', 'Como ligar'); b.type = 'button'; b.setAttribute('aria-label', 'Como ligar: ' + r.nome); b.onclick = function () { ir('config'); desenharContas(); el('cfgContas').scrollIntoView({ block: 'center' }); }; d.appendChild(b); }
+        if (!r.ligado) { b = criar('button', '', 'Como ligar'); b.type = 'button'; b.setAttribute('aria-label', 'Como ligar: ' + r.nome); b.onclick = function () { ir('config/contas'); abrirLigacao(r.id); }; d.appendChild(b); }
         if (on && r.id === 'mercadolivre') {
           b = criar('div', 'segmento'); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Tipo de anúncio no Mercado Livre');
           [['gold_pro', 'Premium'], ['gold_special', 'Clássico']].forEach(function (t) { var x = criar('button', '', t[1]); x.type = 'button'; x.id = 'mlTipo_' + t[0]; x.setAttribute('aria-pressed', tipoMl() === t[0]); x.onclick = function () { guardar('mlTipo', t[0]); desenharOnde(); }; b.appendChild(x); }); d.appendChild(b);
@@ -3929,7 +4059,7 @@ function resumir() {
   var f = POST.lido ? faltam() : [], n = el('camposPost').querySelectorAll('.conferir').length;
   por('resOnde', lugares('Anuncio'), POST.agenda && !marcadas('Anuncio').length); por('resOndeCurio', lugares('Curio'), POST.agenda && !marcadas('Curio').length);
   por('resQuando', quando('post')); por('resQuandoCurio', quando('curio'));
-  por('resArte', f.length ? (f.length > 2 ? 'Faltam ' + f.length + ' textos' : 'Falta ' + nomesPost(f)) : n ? n + ' para conferir' : !faltam().length ? 'Preenchidos' : 'A IA preenche', f.length);
+  por('resArte', POST.crua && !f.length ? 'Não vão na foto' : f.length ? (f.length > 2 ? 'Faltam ' + f.length + ' textos' : 'Falta ' + nomesPost(f)) : n ? n + ' para conferir' : !faltam().length ? 'Preenchidos' : 'A IA preenche', f.length);
   por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
 }
 function rotuloAgendar() {
@@ -4000,10 +4130,10 @@ function agendar() {
   }
   montarFotos().then(function (fotos) {
     d.fotos = fotos;
-    if (!onde.length) return guardarTudo(fotos[0]);
+    if (!onde.length) return guardarTudo(POST.crua ? '' : fotos[0]);
     pedir('agendarPost', [d], function (r) {
       dito = r.repetido ? 'Esse post já estava na agenda. Confira se está como você quer.' : 'Agendado para ' + quandoTexto(d.quando) + '.';
-      guardarTudo(fotos[0]);
+      guardarTudo(POST.crua ? '' : fotos[0]);
     }, falha);
   }).catch(falha);
 }
@@ -4057,11 +4187,12 @@ function recados() {
   if (ruins) r.push(['abaAgenda', ruins === 1 ? 'Um post não saiu' : ruins + ' posts não saíram']);
   if (a && !a.relogio && a.posts.some(function (p) { return p.situacao === 'Agendado'; })) r.push(['abaAgenda', 'O publicador está parado']);
   if (n) r.push(['abaPost', n === 1 ? 'Um anúncio pede atenção' : n + ' anúncios pedem atenção']);
+  if (a && a.contasRuins && a.contasRuins.length) r.push(['abaConfig', a.contasRuins.length === 1 ? 'A conta ' + a.contasRuins[0] + ' caiu' : a.contasRuins.length + ' contas caíram']);
   return r;
 }
 function avisarNoMenu() {
   var rs = recados();
-  ['abaPost', 'abaAgenda'].forEach(function (id) {
+  ['abaPost', 'abaAgenda', 'abaConfig'].forEach(function (id) {
     var m = el(id), velho = m.querySelector('.ruim'), meus = rs.filter(function (r) { return r[0] === id; }).map(function (r) { return r[1]; });
     if (velho) velho.remove();
     if (meus.length) m.appendChild(criar('span', 'ruim', meus.join('. ')));
@@ -4168,7 +4299,7 @@ function abrirLugar(id, canal, erroDito) {
     xs.push(['Já anunciei', function (b) { mandarLugar(b, 'Anotando…', 'marcarAnuncio', [{ id: id, canal: canal, noAr: true, preco: c.preco, link: campo ? campo.value.trim() : '' }], id, canal, 'Anotado: no ar em ' + c.nome + '.'); }]);
     if (ONDE[canal]) xs.push(['Abrir ' + (canal === 'marketplace' ? 'o Marketplace' : c.nome), ONDE[canal]]);
   }
-  if (c.falta && /Cadastre a taxa|^Taxa de/.test(c.falta)) xs = [['Cadastrar a taxa', function () { fecharTudo(); ir('config'); editarTaxa(canal); }]];
+  if (c.falta && /Cadastre a taxa|^Taxa de/.test(c.falta)) xs = [['Cadastrar a taxa', function () { fecharTudo(); ir('config/lugares'); editarTaxa(canal); }]];
 
   function cotar(b) { b.disabled = true; b.textContent = 'Consultando a tarifa…'; pedir('cotarMercadoLivre', [id], function (q) { fecharFolha(); abrirMl(k, q); }, function (e) { b.disabled = false; b.textContent = 'Tentar de novo'; aviso(traduzir(e)); }); }
   function criarSite(b, mesmo) {
@@ -4191,6 +4322,7 @@ function abrirLugar(id, canal, erroDito) {
     if (c.situacao === 'Criando') corpo.appendChild(criar('p', 'alerta calmo', c.aviso || 'O anúncio está sendo criado. Confira de novo em alguns minutos.'));
     if (c.api && corpoKit) corpo.appendChild(criar('p', 'alerta calmo', 'A conta ' + (canal === 'site' ? 'do site' : 'do Mercado Livre') + ' ainda não está ligada ao app. Enquanto isso, dá para copiar daqui e anunciar por lá.'));
     if (corpoKit) campo = mostrarKit(corpo, id, canal);
+    else if (canal === 'site' && lig.site && k.temArte && !estaNoAr(c)) { corpo.appendChild(criar('h4', 'rotuloFotos', 'Fotos do anúncio')); escolhaFotos(corpo, c); }
   }, rodape: xs.length ? function (r) { acoesDe(r, xs); } : null });
 }
 
@@ -4198,6 +4330,25 @@ function copiar(texto, b) {
   function feito(sim) { var era = 'Copiar'; b.textContent = sim ? 'Copiado' : 'Segure e copie'; setTimeout(function () { b.textContent = era; }, 1800); }
   function velho() { var t = criar('textarea'); t.value = texto; t.style.cssText = 'position:fixed;opacity:0'; el('folha').appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); b.focus(); feito(ok); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { feito(true); }, velho); else velho();
+}
+/** Fotos cruas ou com a arte na frente. A escolha vale para o lugar, em todas as bikes. c: { canal, nome, modo, soCruas } */
+function escolhaFotos(corpo, c, depois) {
+  var s = criar('div', 'segmento');
+  if (c.soCruas) { corpo.appendChild(criar('p', 'dica', 'Vão só as fotos cruas. O ' + c.nome + ' recusa foto com texto, logo ou moldura.')); return; }
+  s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Fotos em ' + c.nome);
+  function marcar(m) { [].forEach.call(s.children, function (b) { b.setAttribute('aria-pressed', b.dataset.modo === m); }); }
+  [['cruas', 'Só fotos cruas'], ['arte', 'Arte na frente']].forEach(function (x) {
+    var b = criar('button', '', x[1]); b.type = 'button'; b.dataset.modo = x[0];
+    b.onclick = function () {
+      var era = c.modo; if (x[0] === era) return;
+      c.modo = x[0]; marcar(x[0]); if (depois) depois(x[0]);
+      pedir('escolherFotosDoLugar', [c.canal, x[0]], function () { anotarModo(c.canal, x[0]); }, function (e) { c.modo = era; marcar(era); if (depois) depois(era); aviso(traduzir(e)); });
+    }; s.appendChild(b);
+  });
+  marcar(c.modo); corpo.appendChild(s);
+}
+function anotarModo(canal, m) {
+  (ANUN.taxas || []).concat([].concat.apply([], ((ANUN.dados && ANUN.dados.kits) || []).map(function (k) { return k.canais; }))).forEach(function (c) { if (c.canal === canal) c.modo = m; });
 }
 /** Título, preço, texto e fotos, cada um com o seu botão. Devolve o campo do link. */
 function mostrarKit(corpo, id, canal) {
@@ -4212,9 +4363,15 @@ function mostrarKit(corpo, id, canal) {
     }
     if (canal !== 'whatsapp') { bloco('Título', q.titulo, '', q.titulo); bloco('Preço', dinheiro(q.preco), '', String(q.preco).replace('.', ',')); }
     var d = bloco(canal === 'whatsapp' ? 'Mensagem' : 'Descrição', q.texto, 'longo', q.texto); d.querySelector('p').tabIndex = 0;
-    var urls = canal === 'whatsapp' && q.arte ? [q.arte].concat(q.fotos) : q.fotos, blobs = Promise.all(urls.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('A foto não abriu.'); return r.blob(); }); })); blobs.catch(function () {});
-    var fs = bloco(urls.length === 1 ? 'Uma foto' : urls.length + ' fotos'), tira = criar('div', 'tiraFotos'), s = criar('button', '', 'Salvar fotos'); s.type = 'button'; fs.firstChild.appendChild(s); fs.appendChild(tira);
-    urls.forEach(function (u) { var im = criar('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; tira.appendChild(im); });
+    var blobs, fs = bloco('Fotos'), tira = criar('div', 'tiraFotos'), s = criar('button', '', 'Salvar fotos'); s.type = 'button'; fs.firstChild.appendChild(s);
+    function trazerFotos(modo) {
+      var urls = modo === 'arte' && q.arte ? [q.arte].concat(q.fotos) : q.fotos;
+      blobs = Promise.all(urls.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('A foto não abriu.'); return r.blob(); }); })); blobs.catch(function () {});
+      fs.querySelector('h4').textContent = urls.length === 1 ? 'Uma foto' : urls.length + ' fotos'; tira.innerHTML = '';
+      urls.forEach(function (u) { var im = criar('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; tira.appendChild(im); });
+    }
+    if (q.arte || q.soCruas) escolhaFotos(fs, lugarDe(kitDe(id), canal), trazerFotos);
+    fs.appendChild(tira); trazerFotos(q.modo);
     s.onclick = function () {
       s.disabled = true; s.textContent = 'Abrindo…';
       blobs.then(function (bs) {
@@ -4236,7 +4393,7 @@ function abrirMl(k, q) {
     var s = criar('div', 'segmento'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Tipo de anúncio');
     q.tipos.forEach(function (t) { var b = criar('button', '', t.nome); b.type = 'button'; b.setAttribute('aria-pressed', t === tipo); b.onclick = function () { tipo = t; [].forEach.call(s.children, function (x) { x.setAttribute('aria-pressed', x === b); }); pintar(); }; s.appendChild(b); });
     conta = criar('div'); corpo.appendChild(s); corpo.appendChild(conta); pintar();
-    corpo.appendChild(criar('p', 'p-frase', 'Tarifa consultada agora no Mercado Livre' + (q.categoria ? ', na categoria ' + q.categoria : '') + '. Sai como usada, uma unidade, sem frete grátis.'));
+    corpo.appendChild(criar('p', 'p-frase', 'Tarifa consultada agora no Mercado Livre' + (q.categoria ? ', na categoria ' + q.categoria : '') + '. Sai como usada, uma unidade, sem frete grátis.')); escolhaFotos(corpo, lugarDe(k, 'mercadolivre'));
     q.pedidos.forEach(function (p, n) {
       var l = criar('label', '', p.nome), i = criar(p.valores.length ? 'select' : 'input'); l.htmlFor = i.id = 'pedidoMl' + n; campos[p.id] = i;
       if (p.valores.length) { i.appendChild(criar('option', '', 'Escolha')).value = ''; p.valores.forEach(function (v) { i.appendChild(criar('option', '', v)); }); }
@@ -4269,58 +4426,112 @@ function tirarDosLugares(id) {
   }, function () { /* o acionador tenta de novo a cada 5 minutos */ });
 }
 
-// ---------------------------------------------- taxas e contas, em Configurações
-function lerTaxas(depois) {
-  pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; desenharTaxas(); if (depois) depois(); }, function (e) { el('cfgTaxas').classList.remove('oculto'); el('cfgTaxasLista').textContent = traduzir(e); });
-  if (!ANUN.dados) lerAnuncios(desenharContas); else desenharContas();
+// ---------------------------------------------- lugares e contas, em Configurações
+function lerTaxas() {
+  if (ANUN.taxas) desenharTaxas(); else el('cfgTaxasLista').textContent = 'Carregando…';
+  pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; desenharTaxas(); }, function (e) { if (ANUN.taxas) aviso(traduzir(e)); else el('cfgTaxasLista').textContent = traduzir(e); });
 }
-function linhaAjuste(caixa, nome, baixo, botao, faz, ruim) {
-  var d = criar('div', 'ajuste'), t = criar('div', '', nome), sm = criar('small', '', baixo); if (ruim) sm.style.color = 'var(--vermelho-tx)'; t.appendChild(sm); d.appendChild(t);
-  if (botao) { var b = criar('button', 'bt', botao); b.type = 'button'; b.setAttribute('aria-label', botao + ' ' + nome); b.onclick = function () { faz(b); }; d.appendChild(b); }
-  caixa.appendChild(d);
-}
+function porCento(t) { return String(t).replace('.', ',') + '%'; }
 function desenharTaxas() {
-  var c = el('cfgTaxasLista'); el('cfgTaxas').classList.remove('oculto'); c.innerHTML = '';
-  ANUN.taxas.forEach(function (t) {
-    if (t.canal === 'site') return;
-    var x = t.exemplo, nada = t.taxa === '';
-    linhaAjuste(c, t.nome, t.erro || (nada ? 'Falta cadastrar. Sem ela, o app não calcula preço.' : x ? String(t.taxa).replace('.', ',') + '%' + (t.fixo ? ' mais ' + dinheiro(t.fixo) : '') + '. Uma bike de R$ 10.000 sai por ' + dinheiro(x.preco) + ' e a loja recebe ' + dinheiro(x.recebe) + '.' : 'Sem taxa: sai pelo preço da planilha.'),
-                nada ? 'Cadastrar' : 'Mudar', function () { editarTaxa(t.canal); }, t.erro || nada);
+  var c = el('cfgTaxasLista');
+  mantendoLugar(c, function () {
+    c.innerHTML = '';
+    ANUN.taxas.forEach(function (t) {
+      var x = t.exemplo, nada = t.taxa === '' && t.exige;
+      linhaLugar(c, t.nome, t.erro || (nada ? 'Sem a taxa, o app não calcula o preço.' : x ? 'Bike de R$ 10.000 sai por ' + dinheiro(x.preco) : 'Sai pelo preço da planilha'), nada ? 'Cadastrar' : x ? (t.taxa ? porCento(t.taxa) : '') + (t.taxa && t.fixo ? ' + ' : '') + (t.fixo ? dinheiro(t.fixo) : '') : 'Sem taxa',
+                 t.modo === 'arte' ? 'arte na frente' : 'fotos cruas', t.erro || nada ? 'ruim' : 'sim', function () { editarTaxa(t.canal); });
+    });
   });
 }
+/** Um lugar de venda: que fotos ele recebe e quanto cobra. */
 function editarTaxa(canal) {
   var t = (ANUN.taxas || []).filter(function (x) { return x.canal === canal; })[0], i, j, er;
   if (!t) { pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; editarTaxa(canal); }, function (e) { aviso(traduzir(e)); }); return; }
   function campo(corpo, id, rotulo, valor, dica) { var l = criar('label', '', rotulo), x = criar('input'); l.htmlFor = x.id = id; x.type = 'text'; x.inputMode = 'decimal'; x.autocomplete = 'off'; x.value = valor; x.placeholder = dica; corpo.appendChild(l); corpo.appendChild(x); return x; }
-  abrirFolha({ titulo: 'Taxa de ' + t.nome, desenhar: function (corpo) {
+  abrirFolha({ titulo: t.nome, desenhar: function (corpo) {
+    corpo.appendChild(criar('h4', 'rotuloFotos', 'Fotos')); escolhaFotos(corpo, t, desenharTaxas);
+    if (canal === 'site') { corpo.appendChild(criar('p', 'p-frase', 'O site vende pelo preço da planilha, sem taxa.')); return; }
+    corpo.appendChild(criar('h4', 'rotuloFotos', 'Taxa'));
     corpo.appendChild(criar('p', 'p-frase', canal === 'mercadolivre' ? 'Vale enquanto a conta não está ligada. Ligada, o app pergunta a tarifa ao próprio Mercado Livre antes de publicar.' : 'Olhe no extrato da última venda quanto foi descontado. Quinze por cento se escreve 15.'));
     i = campo(corpo, 'taxaPct', 'Taxa, em %', t.taxa === '' ? '' : String(t.taxa).replace('.', ','), 'Exemplo: 15'); j = campo(corpo, 'taxaFixo', 'Valor fixo por venda, em R$', t.fixo ? String(t.fixo).replace('.', ',') : '', 'Se não tem, deixe em branco');
+    if (t.exemplo && (t.taxa || t.fixo)) corpo.appendChild(criar('p', 'dica', 'Hoje, uma bike de R$ 10.000 sai por ' + dinheiro(t.exemplo.preco) + ' e a loja recebe ' + dinheiro(t.exemplo.recebe) + '.'));
     er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
-  }, rodape: function (r) {
-    acoesDe(r, [['Salvar', function (b) {
+  }, rodape: canal === 'site' ? null : function (r) {
+    acoesDe(r, [['Salvar taxa', function (b) {
       b.disabled = true; b.textContent = 'Salvando…';
       pedir('salvarTaxa', [{ canal: canal, taxa: i.value, fixo: j.value }], function (ts) { ANUN.taxas = ts; fecharTudo(); desenharTaxas(); lerAnuncios(); aviso('Taxa de ' + t.nome + ' salva. Os preços já mudaram.'); },
-            function (e) { b.disabled = false; b.textContent = 'Salvar'; er.textContent = traduzir(e); er.classList.remove('oculto'); i.focus(); });
+            function (e) { b.disabled = false; b.textContent = 'Salvar taxa'; er.textContent = traduzir(e); er.classList.remove('oculto'); i.focus(); });
     }]]);
   } });
 }
-function desenharContas() {
-  var c = el('cfgContasLista'), l = ANUN.dados && ANUN.dados.ligados; if (!l && !POST.agenda) return;
-  el('cfgContas').classList.remove('oculto'); c.innerHTML = '';
-  if (POST.agenda) redes().filter(function (r) { return !r.direto; }).forEach(function (r) {
-    linhaAjuste(c, r.nome, r.ligado ? 'Ligado. Os posts saem sozinhos na hora marcada.' : r.id === 'facebook' ? 'Faltam o número e o token da Página no projeto do Google. O passo a passo está no manual.' : 'Falta o token do Instagram no projeto do Google. O passo a passo está no manual.');
-  });
-  if (!l) return;
-  linhaAjuste(c, 'Site da loja', l.site ? 'Ligado. O app cria o produto na Shopify como rascunho.' : 'Faltam as chaves da Shopify no projeto do Google. O passo a passo está no manual.');
-  linhaAjuste(c, 'Mercado Livre', l.mercadolivre ? 'Ligado. O app consulta a tarifa, publica e pausa.' : l.mlPronto ? 'Pronto para ligar. Quem entra é o dono da conta.' : 'Faltam as chaves do Mercado Livre no projeto do Google.', l.mlPronto ? (l.mercadolivre ? 'Ligar de novo' : 'Ligar') : '', function (b) {
-    b.disabled = true;
-    pedir('linkMercadoLivre', [], function (u) { b.disabled = false; abrirFolha({ titulo: 'Ligar o Mercado Livre', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Entre com a conta da loja e autorize. O link vale por 30 minutos. Depois volte aqui e toque em Atualizar.')); }, rodape: function (r) { acoesDe(r, [['Abrir o Mercado Livre', u]]); } }); }, function (e) { b.disabled = false; aviso(traduzir(e)); });
-  });
-  linhaAjuste(c, 'OLX, Semexe, Marketplace e WhatsApp', 'Não deixam a loja publicar por aplicativo. O app entrega título, preço, texto e fotos prontos para colar.');
+
+/** Contas.gs diz o que está ligado. Chave nunca volta para cá: a tela só sabe que existe. */
+var CONTAS = null, SINAIS = { ligada: ['Ligado', 'sim'], indo: ['Começando', 'sim'], entrar: ['Falta entrar', 'ruim'], erro: ['Caiu', 'ruim'], falta: ['Ligar', ''] };
+function contaDe(id) { return (CONTAS || []).filter(function (c) { return c.id === id; })[0]; }
+function lerContas(depois) {
+  if (CONTAS) desenharContas(); else el('cfgContasLista').textContent = 'Carregando…';
+  pedir('estadoContas', [], function (cs) { CONTAS = cs; desenharContas(); if (depois) depois(); }, function (e) { if (CONTAS) aviso(traduzir(e)); else el('cfgContasLista').textContent = traduzir(e); });
 }
+function desenharContas() {
+  var c = el('cfgContasLista');
+  mantendoLugar(c, function () { c.innerHTML = ''; CONTAS.forEach(function (x) { linhaLugar(c, x.nome, x.texto, '', SINAIS[x.estado][0], SINAIS[x.estado][1], function () { abrirLigacao(x.id); }); }); });
+}
+/** Mudou uma conta: agenda, anúncios e avisos do menu dependem dela. */
+function contasMudaram(cs) { CONTAS = cs; desenharContas(); lerAgenda(); if (temCanais()) lerAnuncios(); }
+
+/** Uma conta: como pegar a chave, onde colar e o que está acontecendo com ela. */
+function abrirLigacao(id) {
+  var c = contaDe(id), campos = {}, er, ja, link = '';
+  if (!c) { lerContas(function () { if (contaDe(id) && ABA === 'config') abrirLigacao(id); }); return; }
+  ja = c.estado !== 'falta';
+  function digitou() { return Object.keys(campos).some(function (k) { return campos[k].value.trim() !== campos[k].era; }); }
+  function mandar(b, indo, nome, dados, dito) {
+    var era = b.textContent; [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo; if (er) er.classList.add('oculto');
+    pedir(nome, dados, function (cs) {
+      var n = cs.filter(function (x) { return x.id === id; })[0]; contasMudaram(cs); fecharTudo();
+      if (n.estado === 'entrar' || n.estado === 'erro') abrirLigacao(id); else aviso(dito || c.nome + ': ' + n.texto);
+    }, function (e) { [].forEach.call(b.parentNode.children, function (x) { x.disabled = false; }); b.textContent = era; er.textContent = traduzir(e); er.classList.remove('oculto'); er.scrollIntoView({ block: 'nearest' }); });
+  }
+  function guardar_(b) { var v = {}; for (var k in campos) v[k] = campos[k].value; mandar(b, 'Conferindo…', 'salvarConta', [{ id: id, valores: v }]); }
+  function rodape(r) {
+    var xs = [];
+    r.innerHTML = '';
+    if (id === 'relogio') { if (c.estado === 'falta') xs.push(['Ligar o publicador', function (b) { mandar(b, 'Ligando…', 'ligarPublicador', []); }]); }
+    else if (digitou() || !ja) xs.push([ja ? 'Trocar e conferir' : id === 'mercadolivre' ? 'Guardar e continuar' : 'Conferir e ligar', guardar_]);
+    else if (c.estado === 'entrar') { if (link) xs.push(['Entrar no Mercado Livre', link], ['Já entrei', function (b) { b.disabled = true; voltei(); }]); }
+    else xs.push(['Conferir agora', function (b) { mandar(b, 'Conferindo…', 'conferirConta', [id]); }]);
+    if (ja && id !== 'relogio' && id !== 'fotos' && !digitou()) xs.push(['Desligar', function (b) { duasVezes(b, 'Toque de novo para desligar', function () { mandar(b, 'Desligando…', 'desligarConta', [id], c.nome + ' desligado.'); }); }]);
+    if (xs.length) acoesDe(r, xs);
+  }
+  function voltei() { pedir('estadoContas', [], function (cs) { var n = cs.filter(function (x) { return x.id === id; })[0]; contasMudaram(cs); if (!FOLHA || FOLHA.conta !== id) return; if (n.estado === 'entrar') { rodape(el('rodapeFolha')); aviso('Ainda não chegou a autorização.'); } else { fecharTudo(); aviso(n.texto); } }, function (e) { rodape(el('rodapeFolha')); aviso(traduzir(e)); }); }
+  abrirFolha({ titulo: c.nome, conta: id, voltei: voltei, alta: c.campos.length > 1, sujo: digitou, marcar: function () {}, rodape: rodape, desenhar: function (corpo) {
+    var d, l, p;
+    if (c.estado === 'erro') { p = criar('p', 'alerta', c.texto); p.setAttribute('role', 'alert'); corpo.appendChild(p); } else corpo.appendChild(criar('p', 'p-frase', c.texto));
+    if (id === 'relogio') corpo.appendChild(criar('p', 'p-frase', 'Ele roda na conta Google de quem ligar, mesmo com o app fechado. Na primeira vez, o Google pede uma autorização.'));
+    if (c.estado === 'entrar') corpo.appendChild(criar('p', 'p-frase', 'Quem entra é o dono da conta da loja. O link vale por 30 minutos.'));
+    if (c.quem) corpo.appendChild(criar('p', 'dica', 'Ligado por ' + c.quem.split('@')[0] + ' em ' + dataBR(c.quando.slice(0, 10)) + (c.conferida ? '. Conferido em ' + dataBR(c.conferida.slice(0, 10)) + ' às ' + c.conferida.slice(11, 16) : '') + '.'));
+    if (c.passos.length) {
+      d = criar('details', 'comoPegar'); d.open = !ja; d.appendChild(criar('summary', '', 'Como pegar as chaves')); l = criar('ol'); c.passos.forEach(function (t) { l.appendChild(criar('li', '', t)); }); d.appendChild(l);
+      p = criar('a', '', c.site[0]); p.href = c.site[1]; p.target = '_blank'; p.rel = 'noopener'; d.appendChild(p); corpo.appendChild(d);
+    }
+    c.campos.forEach(function (f) {
+      var r = criar('label', '', f.nome), i = criar('input'), caixa = criar('div', 'escrever'), b;
+      r.htmlFor = i.id = 'conta_' + f.chave; i.type = f.segredo ? 'password' : 'text'; i.autocomplete = f.segredo ? 'new-password' : 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.value = i.era = f.valor;
+      i.placeholder = f.segredo && f.tem ? 'Guardada. Para trocar, cole a nova.' : 'Cole aqui'; i.oninput = function () { rodape(el('rodapeFolha')); }; campos[f.chave] = i;
+      corpo.appendChild(r); caixa.appendChild(i);
+      if (f.chave === 'ML_RETORNO') { b = criar('button', '', 'Copiar'); b.type = 'button'; b.onclick = function () { copiar(i.value, b); }; caixa.appendChild(b); }
+      corpo.appendChild(caixa);
+    });
+    er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
+  } });
+  rodape(el('rodapeFolha'));
+  if (c.estado === 'entrar') pedir('linkMercadoLivre', [], function (u) { link = u; if (FOLHA && FOLHA.conta === id) rodape(el('rodapeFolha')); }, function (e) { er.textContent = traduzir(e); er.classList.remove('oculto'); });
+}
+// de volta da página do Mercado Livre, a autorização já chegou: confere sem ninguém pedir
+document.addEventListener('visibilitychange', function () { if (!document.hidden && FOLHA && FOLHA.conta === 'mercadolivre' && (contaDe('mercadolivre') || {}).estado === 'entrar') FOLHA.voltei(); });
 
 function limparPost() {
-  POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
   textosDaPlanilha(); desenharMinis(); lerFoto();
 }
@@ -4356,7 +4567,7 @@ function lerAgenda(depois) {
     if (n === CAL.leitura) {                     // resposta velha não desfaz na tela o que acabou de mudar
       POST.agenda = a;
       avisarNoMenu();
-      sugerirQuando(); desenharOnde(); desenharContas();
+      sugerirQuando(); desenharOnde();
       desenharAgenda();
     }
     if (depois) depois();
@@ -4467,16 +4678,19 @@ function desenharAgenda() {
     var foco = document.activeElement && document.activeElement.dataset.dia, x;
     c.innerHTML = '';
     if (!a) return c.appendChild(criar('p', 'p-cartao dia', POST.erroAgenda || 'Carregando…'));
-    if (!liga) c.appendChild(criar('p', 'p-cartao dia', 'Nenhuma rede está ligada ao app ainda. Enquanto isso, salve as imagens e poste pelo celular.'));
-    else if (!a.relogio) c.appendChild(criar('p', 'p-cartao dia', 'O publicador está parado, e nenhum post sai enquanto isso. Confira no projeto do Google, em Acionadores, se existe um para publicarPosts a cada 5 minutos.'));
+    function recado(id, dito, acao, faz) { x = criar('button', 'aviso2 dia'); x.type = 'button'; x.id = id; x.appendChild(criar('b', '', dito)); x.appendChild(criar('span', '', acao)); x.onclick = faz; c.appendChild(x); }
+    if (!liga) recado('calLigar', 'Nenhuma rede está ligada', 'Ligar', function () { ir('config/contas'); });
+    else if (!a.relogio) recado('calRelogio', 'O publicador está parado', 'Ligar', function () { ir('config/contas'); abrirLigacao('relogio'); });
     if (ruins.length) {
-      x = criar('section', 'p-cartao dia'); var cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', 'Não saíram')); x.appendChild(cab);
-      ruins.forEach(function (g) { x.appendChild(linhaPost(g, true)); }); c.appendChild(x);
+      recado('calRuins', ruins.length === 1 ? 'Um post não saiu' : ruins.length + ' posts não saíram', 'Ver', function () { abrirFolha({ titulo: 'Não saíram', desenhar: function (corpo) { ruins.forEach(function (g) { corpo.appendChild(linhaPost(g, true)); }); } }); });
     }
     x = criar('div', 'agenda dia'); x.appendChild(calendario(dias, hoje)); x.appendChild(doDia(dias[CAL.dia] || [], hoje)); c.appendChild(x);
+    medirDias(c);
     if (foco) (c.querySelector('td [data-dia="' + foco + '"]') || c.querySelector('td [tabindex="0"]')).focus({ preventScroll: true });
   });
 }
+/** A capinha acompanha a altura que sobrou para cada dia. */
+function medirDias(c) { var d = c.querySelector('.cal td .diaBt'); if (d) c.style.setProperty('--capa', Math.max(14, Math.min(LARGA.matches ? 46 : 36, d.clientHeight - 24)) + 'px'); }
 function calendario(dias, hoje) {
   var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), j = aVista(), aqui = CAL.mes === hoje.slice(0, 7) && !CAL.inteiro, tb = criar('table'), tr = criar('tr'), i, dia, td, b, foco, cabem = LARGA.matches ? 2 : 1,
       nome = function (iso) { return MESES_LONGOS[Number(iso.slice(5, 7)) - 1]; }, vira = nome(CAL.mes) !== nome(j.ate), h = criar('h2', '', nome(CAL.mes).replace(/^./, function (l) { return l.toUpperCase(); }) + (vira ? (nome(somarMes(CAL.mes, 1)) === nome(j.ate) ? ' e ' : ' a ') + nome(j.ate) : ' '));
@@ -4546,6 +4760,10 @@ function doDia(gs, hoje) {
   }
   gs.forEach(function (g) { s.appendChild(linhaPost(g)); });
   if (!gs.length) s.appendChild(criar('p', 'p-frase', dia < hoje ? 'Nenhum post neste dia.' : dia > ultimoDia() ? 'Ainda está longe: dá para agendar até ' + dataBR(ultimoDia()).slice(0, 5) + '.' : 'Dia livre. O que vai sair?'));
+  if (LARGA.matches && !CAL.mover) {
+    f = grupos().filter(function (g) { return g.situacao === 'Agendado' && g.dia > dia; }).slice(0, 5);
+    if (f.length) { d = criar('div', 'depois'); d.appendChild(criar('h3', '', gs.length || dia !== hoje ? 'Depois deste dia' : 'Próximos')); f.forEach(function (g) { d.appendChild(linhaPost(g, true)); }); s.appendChild(d); }
+  }
   if (podeAgendar(dia)) {
     d = criar('div', 'doisBt');
     [['novo', 'Anunciar uma bike'], ['curio', 'Postar curiosidade']].forEach(function (x) { b = criar('button', '', x[1]); b.type = 'button'; b.id = 'dia_' + x[0]; b.onclick = function () { comecarPost(x[0], dia); }; d.appendChild(b); });
@@ -4699,7 +4917,7 @@ function desenharInicio() {
   acertarRelogio(); pintarInicio();
   mantendoLugar(r, function () {
     r.innerHTML = '';
-    recados().forEach(function (x) { var b = criar('button', 'recado', x[1]); b.type = 'button'; b.onclick = function () { if (x[0] === 'abaAgenda') ir('post/agenda'); else { ir('post'); verVista('anuncios'); } }; r.appendChild(b); });
+    recados().forEach(function (x) { var b = criar('button', 'recado', x[1]); b.type = 'button'; b.onclick = function () { if (x[0] === 'abaAgenda') ir('post/agenda'); else if (x[0] === 'abaConfig') ir('config/contas'); else { ir('post'); verVista('anuncios'); } }; r.appendChild(b); });
   });
   mantendoLugar(s, function () {
     s.innerHTML = '';
@@ -4712,12 +4930,13 @@ function desenharInicio() {
   mantendoLugar(el('hjProximo'), function () {
     var c = el('hjProximo'); c.innerHTML = '';
     prox.forEach(function (g) { var d = linhaPost(g, true), m = d.querySelector('.mover'); if (m) m.remove(); d.firstChild.onclick = function () { ir('post/agenda'); escolherDia(g.dia); }; c.appendChild(d); });
-    if (!prox.length) c.appendChild(criar('p', 'p-frase', !POST.agenda ? POST.erroAgenda || 'Lendo a agenda…' : !liga ? 'Nenhuma rede está ligada ao app ainda. Dá para ver como em Configurações.' : 'Nada agendado. Toque num dia para marcar um post.'));
+    if (!prox.length) c.appendChild(criar('p', 'p-frase', !POST.agenda ? POST.erroAgenda || 'Lendo a agenda…' : !liga ? 'Ligue o Instagram e os posts saem sozinhos. ' : 'Nada agendado. Toque num dia para marcar um post.'));
+    if (!prox.length && POST.agenda && !liga) { var lb = criar('button', 'linkBt', 'Ligar'); lb.type = 'button'; lb.onclick = function () { ir('config/contas'); abrirLigacao('instagram'); }; c.lastChild.appendChild(lb); }
   });
   est = REGISTROS.filter(function (x) { return x.status === 'Em estoque'; }).length; vend = REGISTROS.filter(function (x) { return x.status === 'Vendido' && String(x.saida).slice(0, 7) === mes; }).length;
   mantendoLugar(l, function () {
     l.innerHTML = '';
-    [['entrada', 'Registrar entrada', ''], ['saida', 'Fechar item', ''], ['estoque', 'Itens na loja', String(est)], ['painel/geral', 'Dashboard', vend + ' ' + palavra(vend, 'venda', 'vendas') + ' em ' + nomeMes(mes)]].forEach(function (x) {
+    [['entrada', 'Registrar entrada', ''], ['saida', 'Fechar item', ''], ['estoque', 'Itens na loja', String(est)], ['painel/geral', 'Dashboard', vend + ' ' + palavra(vend, 'venda', 'vendas')]].forEach(function (x) {
       var b = criar('button', '', x[1]); b.type = 'button'; b.onclick = function () { ir(x[0]); }; if (x[2]) b.appendChild(criar('span', '', x[2])); l.appendChild(b);
     });
   });
@@ -4743,7 +4962,7 @@ function baixar(b, nome) {
 function mostrarImagem(b, nome) {
   abrirFolha({ titulo: 'Imagem pronta', alta: true, desenhar: function (corpo) {
     var i = criar('img', 'pronta'), a = criar('div', 'acoes'), s = criar('button', 'secundario', 'Baixar arquivo');
-    i.src = el('arte').toDataURL('image/jpeg', .93); i.alt = 'Arte do post';
+    i.src = el('arte').toDataURL('image/jpeg', .93); i.alt = POST.crua ? 'Foto do post' : 'Arte do post';
     s.type = 'button'; s.onclick = function () { baixar(b, nome); };
     corpo.appendChild(criar('p', 'p-frase', 'Segure o dedo na imagem e toque em salvar. Depois é só postar no Instagram.')); corpo.appendChild(i);
     a.appendChild(s); corpo.appendChild(a);
@@ -5388,7 +5607,7 @@ montarBusca('item', {
   }
 });
 
-/** Primeira leitura. Sem resposta em 8 segundos, avisa; se falhar, diz por quê e deixa tentar de novo. */
+/** Primeira leitura. Sem resposta em 4 segundos, avisa; se falhar, diz por quê e deixa tentar de novo. */
 var tempoDemora;
 function naAbertura(lendo) {
   el('carregando').classList.toggle('parou', !lendo); el('textoCarregando').classList.toggle('oculto', !lendo); el('falha').classList.toggle('oculto', lendo);
@@ -5397,7 +5616,7 @@ function abrirApp() {
   naAbertura(true);
   el('textoCarregando').textContent = 'Abrindo a planilha…';
   clearTimeout(tempoDemora);
-  tempoDemora = setTimeout(function () { el('textoCarregando').textContent = 'Está demorando mais que o normal. Se a internet estiver boa, é só esperar.'; }, 8000);
+  tempoDemora = setTimeout(function () { el('textoCarregando').textContent = 'Está demorando mais que o normal. Se a internet estiver boa, é só esperar.'; }, 4000);
   lerPlanilha(function () {
     clearTimeout(tempoDemora);
     retomarRascunho();

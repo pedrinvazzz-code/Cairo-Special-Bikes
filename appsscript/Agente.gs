@@ -240,10 +240,12 @@ var INSTRUCOES =
 // Supabase
 // =====================================================================
 
+/** Chaves sendo provadas antes de guardar (Contas.gs). Vale só nesta execução. */
+var PROVA_ = null;
 function prop_(nome) {
-  var v = PropertiesService.getScriptProperties().getProperty(nome);
+  var v = (PROVA_ && PROVA_[nome]) || PropertiesService.getScriptProperties().getProperty(nome);
   if (!v) throw new Error('Falta a propriedade de script ' + nome +
-                          '. Configurações do projeto → Propriedades do script.');
+                          '. Ligue a conta em Configurações, Contas.');
   return v;
 }
 

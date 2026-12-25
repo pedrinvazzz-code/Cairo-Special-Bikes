@@ -16,7 +16,7 @@
  *   ML_SECRET
  *   ML_RETORNO              o endereço deste app, igual ao cadastrado no Mercado Livre
  *
- * O token do Mercado Livre não é colado: Configurações → Ligar, no app.
+ * Dá para colar pelo app, em Configurações → Contas (ver Contas.gs). O token do Mercado Livre não é colado: é lá também que se entra.
  * O acionador é o mesmo do Instagram (publicarPosts). Para conferir: testarCanais.
  *
  * A CONTA DO PREÇO
@@ -41,11 +41,11 @@
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
-  { id: 'mercadolivre', nome: 'Mercado Livre',           api: true, taxa: true, titulo: 60, simples: true },
+  { id: 'mercadolivre', nome: 'Mercado Livre',           api: true, taxa: true, titulo: 60, simples: true, cruas: true },
   { id: 'semexe',       nome: 'Semexe',                             taxa: true, titulo: 80 },
   { id: 'olx',          nome: 'OLX',                                            titulo: 90 },
   { id: 'marketplace',  nome: 'Marketplace do Facebook',                        titulo: 99 },
-  { id: 'whatsapp',     nome: 'Grupos de WhatsApp',                             titulo: 100, inteiro: true }
+  { id: 'whatsapp',     nome: 'Grupos de WhatsApp',                             titulo: 100, inteiro: true, arte: true }
 ];
 
 var ABA_TAXAS = 'Taxas', ABA_KITS = 'Kits', ABA_ANUNCIOS = 'Anúncios';
@@ -219,7 +219,7 @@ function listarTaxas() {
   exigirAcesso_();
   var t = lerTaxas_();
   return CANAIS.map(function (c) {
-    var x = t[c.id], r = { canal: c.id, nome: c.nome, exige: !!c.taxa, taxa: x.bp === null ? '' : x.bp / 100, fixo: x.fixo / 100, erro: x.erro || '' };
+    var x = t[c.id], r = { canal: c.id, nome: c.nome, exige: !!c.taxa, taxa: x.bp === null ? '' : x.bp / 100, fixo: x.fixo / 100, erro: x.erro || '', modo: modoFotos_(c), soCruas: !!c.cruas };
     if (x.bp || x.fixo) r.exemplo = naTela_(conta_(1000000, x.bp || 0, x.fixo));
     return r;
   });
@@ -294,6 +294,27 @@ function fotosDoKit_(k) {
   var base = pastaFotos_() + 'public/posts/' + k['Pasta'] + '/', n = Number(k['Fotos']) || 0, r = [];
   for (var i = 1; i <= n; i++) r.push(base + i + '.jpg');
   return { fotos: r, arte: k['Arte'] === 'sim' ? base + (n + 1) + '.jpg' : '' };
+}
+
+/**
+ * Com que fotos cada lugar sai: só as cruas, ou a arte na frente delas. O Mercado Livre modera
+ * anúncio com texto, logo ou moldura na foto: lá são sempre as cruas, não importa o que se escolha.
+ */
+function fotosEscolhidas_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FOTOS_LUGARES')) || {}; } catch (e) { return {}; } }
+function modoFotos_(c) {
+  if (c.cruas) return 'cruas';
+  var m = fotosEscolhidas_();
+  return m[c.id] === 'arte' || m[c.id] === 'cruas' ? m[c.id] : c.arte ? 'arte' : 'cruas';
+}
+function fotosDoLugar_(k, c) { var f = fotosDoKit_(k); return modoFotos_(c) === 'arte' && f.arte ? [f.arte].concat(f.fotos) : f.fotos; }
+/** Vale para a loja inteira, daqui para a frente. */
+function escolherFotosDoLugar(canal, modo) {
+  exigirAcesso_();
+  var c = canal_(canal), m = fotosEscolhidas_();
+  if (modo !== 'arte' && modo !== 'cruas') throw new Error('Escolha com a arte ou só as cruas.');
+  if (c.cruas && modo === 'arte') throw new Error('O ' + c.nome + ' só aceita foto crua, sem texto, logo ou moldura.');
+  m[c.id] = modo; PropertiesService.getScriptProperties().setProperty('FOTOS_LUGARES', JSON.stringify(m));
+  return modo;
 }
 
 function kitDe_(id) {
@@ -386,9 +407,9 @@ function listarAnuncios() {
       var id = k['ID_Consignação'], item = itens[id], fora = !item || item.status !== 'Em estoque', n = Number(k['Fotos']) || 0;
       var url = base + '/storage/v1/object/public/posts/' + k['Pasta'] + '/';
       return {
-        id: id, nome: k['Nome'], valor: item ? item.valor : 0, status: item ? item.status : 'Fora da planilha', capa: n ? url + (k['Arte'] === 'sim' ? n + 1 : 1) + '.jpg' : '',
+        id: id, nome: k['Nome'], temArte: k['Arte'] === 'sim', valor: item ? item.valor : 0, status: item ? item.status : 'Fora da planilha', capa: n ? url + (k['Arte'] === 'sim' ? n + 1 : 1) + '.jpg' : '',
         canais: CANAIS.map(function (c) {
-          var a = anuncios.filter(ehAnuncio_(id, c.id))[0], r = { canal: c.id, nome: c.nome, api: !!c.api, situacao: a ? a['Situação'] : '', aviso: a ? a['Aviso'] : '',
+          var a = anuncios.filter(ehAnuncio_(id, c.id))[0], r = { canal: c.id, nome: c.nome, api: !!c.api, modo: modoFotos_(c), soCruas: !!c.cruas, situacao: a ? a['Situação'] : '', aviso: a ? a['Aviso'] : '',
                                                                  link: a && /^https:\/\/[^\s"'<>]+$/.test(a['Link']) ? a['Link'] : '' };
           var noAr = a && NO_AR.indexOf(a['Situação']) >= 0;
           r.cuidado = !!(a && a['ID no canal']);
@@ -414,7 +435,7 @@ function kitDoCanal(id, canal) {
   v.titulo = titulo_(p.kit, c.titulo);
   if (c.inteiro) conferirPrecoNoTexto_(p.kit['Descrição'], p.valorC);
   v.texto = c.inteiro && conta.preco === p.valorC ? p.kit['Descrição'] : textoLimpo_(p.kit['Descrição'], p.valorC, c.simples);
-  v.fotos = f.fotos; v.arte = f.arte;
+  v.fotos = f.fotos; v.arte = c.cruas ? '' : f.arte; v.modo = modoFotos_(c); v.soCruas = !!c.cruas;
   return v;
 }
 
@@ -503,7 +524,7 @@ function shopify_(consulta, variaveis, tentativa) {
 /** Rascunho no site, para alguém olhar antes. f: { id, preco, mesmoAssim }. */
 function criarNoSite(f) {
   exigirAcesso_();
-  var p = paraAnunciar_(f.id), c = contaDoCanal_(canal_('site'), p.valorC), k = p.kit, fotos = fotosDoKit_(k).fotos;
+  var p = paraAnunciar_(f.id), c = contaDoCanal_(canal_('site'), p.valorC), k = p.kit, fotos = fotosDoLugar_(k, canal_('site'));
   conferirVisto_(f.preco, c);
   var achado = !f.mesmoAssim && !anuncioDe_(f.id, 'site') && linkDoSite_(k['Nome'], p.item);
   if (achado) return { jaTem: achado };
@@ -587,6 +608,7 @@ function receberMercadoLivre_(p) {
     if (!p.state || p.state !== cache.get('ml_estado')) throw new Error('Esse link já foi usado ou venceu. Volte ao app e toque em Ligar de novo.');
     cache.remove('ml_estado');
     trocarToken_({ grant_type: 'authorization_code', code: String(p.code), redirect_uri: prop_('ML_RETORNO').trim() });
+    if (typeof conferirConta === 'function') try { conferirConta('mercadolivre'); } catch (e) { console.warn(e.message); }
     msg = 'Mercado Livre ligado. Pode fechar esta página e voltar ao app.';
   } catch (e) { msg = e.message; }
   return HtmlService.createHtmlOutput('<p style="font-family:system-ui;padding:32px;font-size:18px;line-height:1.5">' + msg.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').setTitle('Cairo Special Bikes');
@@ -719,7 +741,7 @@ function publicarNoMercadoLivre(f) {
   var eu = ml_('get', '/users/me'), titulo = titulo_(k, canal_('mercadolivre').titulo), texto = textoLimpo_(k['Descrição'], p.valorC, true);
   var anuncio = {
     site_id: 'MLB', category_id: cat.id, price: c.preco / 100, currency_id: 'BRL', available_quantity: 1, buying_mode: 'buy_it_now', condition: 'used', listing_type_id: f.tipo,
-    pictures: fotosDoKit_(k).fotos.map(function (u) { return { source: u }; }), seller_custom_field: tem.SELLER_SKU,
+    pictures: fotosDoLugar_(k, canal_('mercadolivre')).map(function (u) { return { source: u }; }), seller_custom_field: tem.SELLER_SKU,
     attributes: Object.keys(tem).filter(function (a) { return tem[a]; }).map(function (a) { return { id: a, value_name: tem[a] }; }),
     shipping: { mode: 'not_specified', local_pick_up: true, free_shipping: false }
   };

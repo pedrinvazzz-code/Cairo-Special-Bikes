@@ -8,6 +8,8 @@
  *
  * Configuração — Configurações do projeto → Propriedades do script:
  *
+ *   (ou pelo app, em Configurações → Contas: ver Contas.gs)
+ *
  *   INSTAGRAM_TOKEN      gerado no painel da Meta, na conta da loja. Vale 60 dias
  *                        e este arquivo renova sozinho toda semana
  *   ANTHROPIC_API_KEY    a mesma do assistente (ver Agente.gs)
@@ -15,8 +17,8 @@
  *   FACEBOOK_TOKEN       opcional: o token de acesso da Página, com pages_manage_posts
  *                        e pages_read_engagement
  *
- * Além disso: rodar sql/posts.sql no Supabase, e criar em Acionadores um para
- * publicarPosts, por tempo, a cada 5 minutos. Depois, rodar testarInstagram.
+ * Além disso: rodar sql/posts.sql no Supabase, e ligar o publicador em Configurações →
+ * Contas, ou criar em Acionadores um para publicarPosts, por tempo, a cada 5 minutos.
  *
  * O QUE NÃO PODE ACONTECER, e onde cada coisa é barrada:
  *
@@ -131,7 +133,8 @@ function listarPosts() {
   return {
     ligado: !!props.getProperty('INSTAGRAM_TOKEN'),
     redes: Object.keys(REDES).map(function (r) { return { id: r, nome: REDES[r].nome, ligado: ligada_(r) }; }),
-    relogio: Date.now() - visto < 30 * 60000,
+    relogio: Date.now() - visto < 30 * 60000 || Date.now() - (Number(PropertiesService.getScriptProperties().getProperty('RELOGIO_CRIADO')) || 0) < 15 * 60000,   // recém-ligado ainda não rodou
+    contasRuins: typeof contasRuins_ === 'function' ? contasRuins_() : [],
     // o calendário volta meses; a descrição, que é o que pesa, só vai nos recentes e no que ainda pode mudar
     posts: postsDaAba_().reverse().filter(function (p, i) { return i < 200 || MEXIVEL.indexOf(p['Situação']) >= 0; }).map(function (p, i) {
       return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: i < 40 || MEXIVEL.indexOf(p['Situação']) >= 0 ? p.Legenda : '', situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
@@ -421,10 +424,14 @@ function publicarPosts() {
   if (typeof cuidarAnuncios_ === 'function') {   // os anúncios pegam carona no mesmo acionador
     try { cuidarAnuncios_(); } catch (e) { console.warn('Anúncios: ' + e.message); }
   }
-  if (!Object.keys(REDES).some(ligada_)) return;
-  renovarToken_();
-  var fim = Date.now() + 150000, p;            // o Apps Script corta em 6 minutos, e um post pode levar 3
-  while (Date.now() < fim && (p = pegarPost_())) publicarUm_(p);
+  if (Object.keys(REDES).some(ligada_)) {
+    renovarToken_();
+    var fim = Date.now() + 150000, p;          // o Apps Script corta em 6 minutos, e um post pode levar 3
+    while (Date.now() < fim && (p = pegarPost_())) publicarUm_(p);
+  }
+  if (typeof vigiarContas_ === 'function') {
+    try { vigiarContas_(); } catch (e) { console.warn('Contas: ' + e.message); }
+  }
 }
 
 /** Reserva o próximo post vencido. "Publicando" há mais de 10 minutos: a rodada anterior caiu no meio. */
@@ -636,6 +643,22 @@ function linkDoSite_(nome, item) {
 
 // ------------------------------------------------------------- conferência
 
+/** As três provas também servem à tela de Contas (Contas.gs). Cada uma lança erro se não der. */
+function provarInstagram_() { return ig_('get', contaIg_().id + '/content_publishing_limit?fields=quota_usage').data[0].quota_usage; }
+function provarFacebook_() {
+  var nome = fb_('get', prop_('FACEBOOK_PAGINA') + '?fields=name').name;
+  fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message&limit=1');
+  return nome;
+}
+/** Sobe uma foto de um ponto, abre pelo endereço público, como o Instagram faria, e apaga. */
+function provarPasta_() {
+  var teste = 'teste-' + Date.now(), pixel = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+  guardarFotos_(teste, [pixel]);
+  var c = UrlFetchApp.fetch(pastaFotos_() + 'public/posts/' + teste + '/1.jpg', { muteHttpExceptions: true }).getResponseCode();
+  apagarFotos_(teste, 1, 1);
+  if (c !== 200) throw new Error('A foto subiu, mas o endereço público respondeu ' + c + '. Rode o posts.sql no Supabase.');
+}
+
 /** Rodar no editor depois de configurar. Não publica nada. */
 function testarInstagram() {
   var ok = true, props = PropertiesService.getScriptProperties();
@@ -644,23 +667,12 @@ function testarInstagram() {
 
   try { diz(true, 'Instagram ligado na conta @' + contaIg_().nome); } catch (e) { diz(false, 'Instagram: ' + e.message); }
   try {
-    var q = ig_('get', contaIg_().id + '/content_publishing_limit?fields=quota_usage').data[0];
-    diz(true, 'permissão para publicar (' + q.quota_usage + ' posts pela API nas últimas 24 horas)');
+    diz(true, 'permissão para publicar (' + provarInstagram_() + ' posts pela API nas últimas 24 horas)');
   } catch (e) { diz(false, 'permissão para publicar: ' + e.message); }
   if (props.getProperty('FACEBOOK_TOKEN') || props.getProperty('FACEBOOK_PAGINA')) {
-    try {
-      var pag = fb_('get', prop_('FACEBOOK_PAGINA') + '?fields=name');
-      fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message&limit=1');
-      diz(true, 'Facebook ligado na Página ' + pag.name);
-    } catch (e) { diz(false, 'Facebook: ' + e.message); }
+    try { diz(true, 'Facebook ligado na Página ' + provarFacebook_()); } catch (e) { diz(false, 'Facebook: ' + e.message); }
   } else Logger.log('PULEI Facebook: sem FACEBOOK_PAGINA e FACEBOOK_TOKEN');
-  try {
-    var teste = 'teste-' + Date.now(), pixel = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
-    guardarFotos_(teste, [pixel]);
-    var c = UrlFetchApp.fetch(pastaFotos_() + 'public/posts/' + teste + '/1.jpg', { muteHttpExceptions: true }).getResponseCode();
-    apagarFotos_(teste, 1, 1);
-    diz(c === 200, 'pasta das fotos no Supabase' + (c === 200 ? '' : ': a foto subiu, mas o endereço público respondeu ' + c));
-  } catch (e) { diz(false, 'pasta das fotos: ' + e.message); }
+  try { provarPasta_(); diz(true, 'pasta das fotos no Supabase'); } catch (e) { diz(false, 'pasta das fotos: ' + e.message); }
   diz(!!props.getProperty('ANTHROPIC_API_KEY'), 'chave da Anthropic, para ler a descrição e as fotos');
   diz(Date.now() - (Number(props.getProperty('POSTS_RELOGIO')) || 0) < 30 * 60000,
       'acionador de publicarPosts (se acabou de criar, espere 5 minutos e rode de novo)');

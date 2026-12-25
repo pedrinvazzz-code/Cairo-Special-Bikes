@@ -151,6 +151,9 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
 - **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
 - **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que os três riscos escondem para dar a largura toda à página. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
+- **Cada tela cabe na janela:** início, agenda, dashboard, itens e configurações não rolam a página, do celular pequeno ao monitor grande; quando a lista é longa, só ela rola. Os formulários rolam no celular, porque são de preencher. O logo no topo volta ao início de qualquer tela.
+- **Foto crua ou com a arte:** o Mercado Livre recusa foto com texto, logo ou moldura, então para lá vão sempre as fotos cruas. Nos outros lugares, a escolha é por lugar e fica guardada. O post também pode sair só com a foto.
+- **Contas ligadas pelo próprio app:** em Configurações, Contas, quem edita a planilha cola a chave de cada serviço. O app faz uma chamada de verdade, que não publica nem gasta nada, e só guarda a chave se ela funcionar. A chave não volta para a tela. Uma vez por dia o publicador confere todas, e a que caiu aparece no início antes de um post falhar.
 - **Histórico na tela:** quem corrigiu, conferiu ou desfez o quê, por dia, com o valor antes e o depois.
 - **Tela de abertura própria:** o "O" do logo é a roda de trás da bicicleta, e os raios giram nele enquanto a planilha é lida. Se a leitura falha, a mesma tela diz por quê e deixa tentar de novo. A página do atalho, com o ícone da loja, usa a mesma abertura.
 
@@ -161,7 +164,9 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/computador.png" width="820" alt="Painel no computador, com o menu lateral (dados fictícios)">
 </p>
 <p align="center">
-  <img src="docs/app/painel.png" width="200" alt="Painel, visão geral (dados fictícios)">
+  <img src="docs/app/inicio.png" width="200" alt="Tela inicial (dados fictícios)">
+  <img src="docs/app/agenda.png" width="200" alt="Agenda de posts (dados fictícios)">
+  <img src="docs/app/painel.png" width="200" alt="Dashboard, visão geral (dados fictícios)">
   <img src="docs/app/menu.png" width="200" alt="Menu lateral no celular (dados fictícios)">
   <img src="docs/app/estoque.png" width="200" alt="Itens na loja (dados fictícios)">
   <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
@@ -174,9 +179,10 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 </p>
 <p align="center">
   <img src="docs/app/configuracoes.png" width="200" alt="Configurações (dados fictícios)">
+  <img src="docs/app/contas.png" width="200" alt="Contas ligadas ao app (dados fictícios)">
   <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Painel no computador · Painel · Menu · Itens na loja · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Dashboard no computador · Início · Agenda · Dashboard · Menu · Itens na loja · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Contas · Modo escuro</sub></p>
 
 ## O assistente
 
@@ -223,8 +229,9 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
 | App (`appsscript/teste_formulario.js`) | 75 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação | `node appsscript/teste_formulario.js` |
 | Assistente (`appsscript/teste_agente.js`) | 16 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
-| Posts (`appsscript/teste_instagram.js`) | 44 casos contra um Instagram e um Facebook de mentira: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
-| Anúncios (`appsscript/teste_canais.js`) | 337 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
+| Posts (`appsscript/teste_instagram.js`) | 50 casos contra um Instagram e um Facebook de mentira: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
+| Anúncios (`appsscript/teste_canais.js`) | 348 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
+| Contas (`appsscript/teste_contas.js`) | 67 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, acionador que não pode duplicar | `node appsscript/teste_contas.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
@@ -250,37 +257,30 @@ node ../appsscript/teste_formulario.js   # testes do servidor do app (sem rede)
 node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
 node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
+node ../appsscript/teste_contas.js       # testes das contas ligadas ao app (sem rede)
 ```
 
 Banco: rodar `sql/views.sql`, `sql/seguranca.sql` e, para os posts, `sql/posts.sql` no SQL Editor do Supabase (os três são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
 
-### Ligar os posts
+### Ligar as contas
 
-Rodar `sql/posts.sql` no Supabase, criar um acionador de `publicarPosts` a cada 5 minutos e guardar nas propriedades do script:
+1. Rodar `sql/posts.sql` no Supabase (cria a pasta pública das fotos).
+2. No editor do Apps Script, rodar `prepararTudo` uma vez: autoriza o app, cria as abas `Posts`, `Taxas`, `Kits` e `Anúncios`, liga o publicador (a cada 5 minutos) e escreve no registro o que ainda falta.
+3. No app, em **Configurações, Contas**, tocar em cada conta e colar a chave. Os passos para conseguir cada uma estão na própria tela.
+4. Em **Configurações, Lugares**, cadastrar a taxa do Mercado Livre e da Semexe.
 
-| Propriedade | O que é |
-|---|---|
-| `INSTAGRAM_TOKEN` | gerado no painel da Meta, na conta da loja; o app renova sozinho |
-| `ANTHROPIC_API_KEY` | lê as fotos e a descrição do anúncio e escreve curiosidades de outros assuntos |
-| `FACEBOOK_PAGINA` | opcional: o número da Página da loja |
-| `FACEBOOK_TOKEN` | opcional: o token de acesso da Página, com `pages_manage_posts` e `pages_read_engagement` |
+As chaves ficam nas propriedades do script, nunca no código. O que não tiver chave continua funcionando como texto e imagem prontos para copiar.
 
-Depois, rodar `testarInstagram`: confere as chaves sem publicar nada. As curiosidades prontas e o botão de salvar as imagens funcionam sem nenhuma chave.
+| Conta | Propriedades | De onde vem |
+|---|---|---|
+| Pasta das fotos | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AGENTE_EMAIL`, `AGENTE_SENHA` | as mesmas do assistente |
+| Inteligência artificial | `ANTHROPIC_API_KEY` | Console da Anthropic |
+| Instagram | `INSTAGRAM_TOKEN` | painel da Meta, na conta da loja; o app renova sozinho |
+| Facebook | `FACEBOOK_PAGINA`, `FACEBOOK_TOKEN` | o número da Página e o token dela, com `pages_manage_posts` e `pages_read_engagement` |
+| Site da loja | `SHOPIFY_LOJA`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | aplicativo no Dev Dashboard da Shopify, com `write_products`, `write_inventory`, `read_locations` e `write_publications` |
+| Mercado Livre | `ML_APP_ID`, `ML_SECRET`, `ML_RETORNO` | aplicativo no Mercado Livre Developers; o app já mostra o endereço de retorno para copiar |
 
-### Ligar os anúncios
-
-As chaves ficam em **Configurações do projeto → Propriedades do script**, nunca no código. O que não tiver chave continua funcionando como texto pronto para copiar.
-
-| Propriedade | De onde vem |
-|---|---|
-| `SHOPIFY_LOJA` | o começo do endereço `<loja>.myshopify.com` |
-| `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | aplicativo criado no Dev Dashboard da Shopify e instalado na loja, com `write_products`, `write_inventory`, `read_locations` e `write_publications` |
-| `ML_APP_ID`, `ML_SECRET` | aplicativo criado em *Minhas aplicações*, no Mercado Livre Developers |
-| `ML_RETORNO` | o endereço `/exec` do app; tem de ser igual à URL de redirecionamento cadastrada no aplicativo do Mercado Livre |
-
-Depois: rodar `testarCanais` no editor, tocar em **Ligar** no Mercado Livre (Configurações do app, com a conta da loja) e cadastrar a taxa de cada lugar. O acionador de `publicarPosts`, a cada 5 minutos, também cuida dos anúncios. As abas `Taxas`, `Kits` e `Anúncios` são criadas sozinhas na planilha.
-
-O que ainda não foi conferido contra os serviços de verdade: a publicação na Shopify e no Mercado Livre foi testada só com servidores de mentira. O frete não entra na conta do preço.
+O que ainda não foi conferido contra os serviços de verdade: Instagram, Facebook, Shopify, Mercado Livre e Anthropic foram testados só com servidores de mentira. O frete não entra na conta do preço.
 
 ## Estrutura
 
@@ -304,11 +304,13 @@ appsscript/
 ├── Instagram.gs            → descrição, fotos, agenda e publicação dos posts
 ├── Curiosidades.gs         → textos dos posts de curiosidade, prontos ou escritos pela IA com fonte
 ├── Canais.gs               → preço por lugar, anúncios, Shopify e Mercado Livre
+├── Contas.gs               → ligar, conferir e desligar as contas pelo app; o publicador
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
 ├── teste_formulario.js     → testes do servidor do app
 ├── teste_agente.js         → testes do assistente
 ├── teste_instagram.js      → testes dos posts e das curiosidades
-└── teste_canais.js         → testes dos anúncios e do preço
+├── teste_canais.js         → testes dos anúncios e do preço
+└── teste_contas.js         → testes das contas ligadas ao app
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
 .github/workflows/sync.yml  → testes + pipeline a cada 2h
@@ -320,12 +322,13 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **v3.9** | dez/2026 | Post do Instagram: a arte da loja montada no app a partir da foto, com os textos lidos pela IA; assistente passa a usar a API da Anthropic quando a chave existe; 90 testes do app |
+| **v4.5** | dez/2026 | Telas que cabem na janela, sem rolar a página; logo que volta ao início; dashboard em tela fixa; contas ligadas, conferidas e desligadas pelo próprio app; fotos cruas ou com a arte por lugar, sempre cruas no Mercado Livre; post só com a foto; 556 testes do app |
 | **v4.4** | dez/2026 | Refino de design e uso: agenda como tela própria, abrindo na semana de hoje; post novo com as partes resolvidas em linhas que abrem; arte e campos lado a lado no computador; lista antes dos números em Itens na loja; a IA espera todas as fotos abrirem antes de ler; 478 testes do app |
 | **v4.3** | dez/2026 | Tela inicial com relógio e "O que vamos fazer hoje?" no lugar do Dashboard como abertura; agenda em calendário, com agendar pelo dia, arrastar para remarcar e as redes do mesmo post juntas; 475 testes do app |
 | **v4.2** | dez/2026 | Oficina de posts: abas Anúncio e Curiosidades, escolha de onde cada post sai com "marcar todas", publicação na Página do Facebook; carrossel de curiosidades com três artes próprias, dez textos com fonte e escrita pela IA a partir de pesquisa; 469 testes do app |
 | **v4.1** | dez/2026 | Anunciar em todos os lugares: preço por lugar já com a taxa, textos prontos, rascunho no site e publicação no Mercado Livre, retirada do ar ao fechar a bike, aviso quando o preço ou a tarifa muda; parcela na descrição não é mais lida como preço; 452 testes do app |
 | **v4.0** | dez/2026 | Post automático no Instagram: várias fotos, bike reconhecida pela IA, arte preenchida a partir da descrição colada, aviso do que falta, agenda e publicação pela API oficial; ícones originais do modelo da loja; 115 testes do app |
+| **v3.9** | dez/2026 | Post do Instagram: a arte da loja montada no app a partir da foto, com os textos lidos pela IA; assistente passa a usar a API da Anthropic quando a chave existe; 90 testes do app |
 | **v3.8** | dez/2026 | Tela de abertura com a marca no lugar do esqueleto do painel; menu com um item "Dashboard" e as quatro páginas numa faixa dentro dele; página do atalho no mesmo visual; 85 testes do app |
 | **v3.7** | dez/2026 | Visual mais fino: uma letra só (Figtree, em dois pesos), linhas no lugar de sombras, menu só com texto. Barras e colunas do painel com textura discreta de carbono, alumínio e aço, e o vermelho como único destaque; entradas do mês separadas em bikes e componentes; 85 testes do app |
 | **v3.6** | dez/2026 | Menu lateral no lugar das duas fileiras de abas; configurações (tema, página inicial, conta, planilha) guardadas na conta de quem usa; histórico de correções na tela; 85 testes do app |
