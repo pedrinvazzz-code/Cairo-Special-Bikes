@@ -10,8 +10,10 @@
  *
  *   (ou pelo app, em Configurações → Contas: ver Contas.gs)
  *
- *   INSTAGRAM_TOKEN      gerado no painel da Meta, na conta da loja. Vale 60 dias
- *                        e este arquivo renova sozinho toda semana
+ *   INSTAGRAM_TOKEN      gerado no painel da Meta, na conta da loja. Serve o do login do
+ *                        Instagram, que vale 60 dias e este arquivo renova toda semana,
+ *                        ou o do login do Facebook, com o portfólio da loja: para esse,
+ *                        escolha na Meta a validade que não vence (ver contaIg_)
  *   ANTHROPIC_API_KEY    a mesma do assistente (ver Agente.gs)
  *   FACEBOOK_PAGINA      opcional: o número da Página da loja
  *   FACEBOOK_TOKEN       opcional: o token de acesso da Página, com pages_manage_posts
@@ -315,7 +317,7 @@ function apagarFotos_(id, de, ate) {
  * Uma chamada à API. Não repete sozinha: quem chama decide, porque repetir um
  * "publicar" às cegas é justamente como um post sai duas vezes.
  */
-function ig_(metodo, caminho, dados) { return meta_('Instagram', IG_API, 'INSTAGRAM_TOKEN', metodo, caminho, dados); }
+function ig_(metodo, caminho, dados) { return meta_('Instagram', contaIg_().base, 'INSTAGRAM_TOKEN', metodo, caminho, dados); }
 function fb_(metodo, caminho, dados) { return meta_('Facebook', FB_API, 'FACEBOOK_TOKEN', metodo, caminho, dados); }
 function meta_(rede, base, chave, metodo, caminho, dados) {
   var url = base + caminho, op = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop_(chave) } };
@@ -328,6 +330,7 @@ function meta_(rede, base, chave, metodo, caminho, dados) {
   var x = d.error || {}, e = new Error(erroMeta_(rede, x, c));
   e.naoPronto = x.code === 9007;
   e.sumiu = x.code === 100;
+  e.recusado = x.code === 190;
   e.definitivo = !e.naoPronto && c < 500 && c !== 429 && !x.is_transient;
   console.warn(rede + ': ' + c + ' ' + JSON.stringify(x).slice(0, 400));
   throw e;
@@ -339,21 +342,56 @@ function erroMeta_(rede, x, codigo) {
   return rede + ': ' + (x.error_user_msg || x.message || 'respondeu ' + codigo);
 }
 
+/**
+ * Qual é a conta da loja, e em qual endereço da Meta o token vale. São dois jeitos de ligar:
+ *
+ *   login do Instagram   graph.instagram.com. "me" é a própria conta
+ *   login do Facebook    graph.facebook.com, com o portfólio da loja. "me" é um usuário do
+ *                        sistema, e a conta vem na lista das que foram entregues a ele
+ *
+ * O segundo costuma começar com EAA. Como a Meta não escreve isso em lugar nenhum, é só um
+ * palpite de por onde começar: se um endereço não reconhecer o token, o outro é tentado.
+ */
 function contaIg_() {
-  var cache = CacheService.getScriptCache(), g = cache.get('conta_ig');
-  if (g) return JSON.parse(g);
-  var d = ig_('get', 'me?fields=user_id,username'), c = { id: String(d.user_id || d.id), nome: d.username };
+  var cache = CacheService.getScriptCache(), c = JSON.parse(cache.get('conta_ig') || '{}'), face;
+  if (c.base) return c;
+  face = /^EAA/.test(prop_('INSTAGRAM_TOKEN'));
+  try { c = acharConta_(face); }
+  catch (e) {
+    if (!e.recusado) throw e;
+    try { c = acharConta_(!face); } catch (x) { throw x.recusado ? e : x; }
+  }
   cache.put('conta_ig', JSON.stringify(c), 21600);
   return c;
 }
+/** Nunca escolhe entre duas contas: post da loja não pode sair em outro perfil. */
+function acharConta_(face) {
+  var base = face ? FB_API : IG_API, d, l, e;
+  function le(caminho) { return meta_('Instagram', base, 'INSTAGRAM_TOKEN', 'get', caminho); }
+  if (!face) { d = le('me?fields=user_id,username'); return { id: String(d.user_id || d.id), nome: d.username, base: base }; }
+  try { l = le('me/assigned_instagram_accounts?fields=id,username').data || []; }
+  catch (x) { if (!x.sumiu) throw x; l = []; }           // token de uma pessoa, e não do portfólio: não tem essa lista
+  if (!l.length) {
+    l = (le('me/accounts?fields=' + encodeURIComponent('instagram_business_account{id,username}')).data || [])
+      .map(function (p) { return p.instagram_business_account; }).filter(Boolean);
+  }
+  if (l.length !== 1) {
+    e = new Error(l.length ? 'Esse token enxerga mais de uma conta do Instagram: ' + l.map(function (x) { return '@' + x.username; }).join(', ') + '. Gere outro só com a da loja.'
+                           : 'Esse token não enxerga nenhuma conta do Instagram. Entregue a conta da loja ao aplicativo, no portfólio da Meta, e gere outro.');
+    e.definitivo = true;
+    throw e;
+  }
+  return { id: String(l[0].id), nome: l[0].username || le(l[0].id + '?fields=username').username, base: base };
+}
 
-/** O token vale 60 dias e pode ser renovado depois de um dia de vida. */
+/** O do login do Instagram vale 60 dias e pode ser renovado depois de um dia de vida. O do Facebook não tem renovação. */
 function renovarToken_() {
   var props = PropertiesService.getScriptProperties(), dia = 86400000, feito = Number(props.getProperty('INSTAGRAM_RENOVADO')) || 0;
   if (!props.getProperty('INSTAGRAM_TOKEN')) return;
   if (!feito) { props.setProperty('INSTAGRAM_RENOVADO', String(Date.now() - 5 * dia)); return; }
   if (Date.now() - feito < 7 * dia) return;
   try {
+    if (contaIg_().base !== IG_API) { props.setProperty('INSTAGRAM_RENOVADO', String(Date.now())); return; }
     var r = UrlFetchApp.fetch('https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=' +
                               encodeURIComponent(prop_('INSTAGRAM_TOKEN')), { muteHttpExceptions: true });
     var d = JSON.parse(r.getContentText());
@@ -517,7 +555,7 @@ function saiu_(p, link) {
 }
 function liso_(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
 function linkRecente_(legenda) {
-  var igual = ig_('get', 'me/media?fields=caption,permalink&limit=10').data.filter(function (m) { return liso_(m.caption) === liso_(legenda); });
+  var c = contaIg_(), igual = ig_('get', (c.base === IG_API ? 'me' : c.id) + '/media?fields=caption,permalink&limit=10').data.filter(function (m) { return liso_(m.caption) === liso_(legenda); });
   return igual.length ? igual[0].permalink : '';
 }
 
@@ -665,7 +703,7 @@ function testarInstagram() {
   function diz(certo, texto) { if (!certo) ok = false; Logger.log('%s %s', certo ? 'OK  ' : 'FALTA', texto); }
   CacheService.getScriptCache().removeAll(['conta_ig']);
 
-  try { diz(true, 'Instagram ligado na conta @' + contaIg_().nome); } catch (e) { diz(false, 'Instagram: ' + e.message); }
+  try { diz(true, 'Instagram ligado na conta @' + contaIg_().nome + (contaIg_().base === IG_API ? '' : ', pelo login do Facebook')); } catch (e) { diz(false, 'Instagram: ' + e.message); }
   try {
     diz(true, 'permissão para publicar (' + provarInstagram_() + ' posts pela API nas últimas 24 horas)');
   } catch (e) { diz(false, 'permissão para publicar: ' + e.message); }

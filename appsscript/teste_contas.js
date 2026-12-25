@@ -10,10 +10,11 @@ const BOAS = {
   site: { SHOPIFY_LOJA: 'cairo', SHOPIFY_CLIENT_ID: 'id' + T, SHOPIFY_CLIENT_SECRET: 'sec' + T },
   mercadolivre: { ML_APP_ID: '7788990011', ML_SECRET: 'ml' + T, ML_RETORNO: 'https://script.google.com/macros/s/x/exec' }
 };
-const SEGREDOS = Object.values(BOAS).flatMap(o => Object.entries(o)).filter(([k]) => /KEY|SENHA|TOKEN|SECRET/.test(k)).map(([, v]) => v).concat('REFRESH-1', 'ACESSO-1');
+const IG_FACE = 'EAA' + T;
+const SEGREDOS = [IG_FACE].concat(Object.values(BOAS).flatMap(o => Object.entries(o)).filter(([k]) => /KEY|SENHA|TOKEN|SECRET/.test(k)).map(([, v]) => v), 'REFRESH-1', 'ACESSO-1');
 
 function carregar({ props = {}, leitura = false, acesso = true, url = 'https://script.google.com/macros/s/x/exec', semGatilho = false } = {}) {
-  const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, log: [], idas: [], gatilhos: [], fora: '', abas: { 'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status', 'Data Entrada', 'Data Saída']], 'Bicicletas': [['ID_Bike']], 'Componentes': [['ID_Componente']], 'Proprietários': [['ID_Cliente', 'Nome']] } };
+  const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, log: [], idas: [], gatilhos: [], fora: '', contasIg: [{ id: '178', username: 'cairobikes' }], abas: { 'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status', 'Data Entrada', 'Data Saída']], 'Bicicletas': [['ID_Bike']], 'Componentes': [['ID_Componente']], 'Proprietários': [['ID_Cliente', 'Nome']] } };
   class Relogio extends Date { constructor(...a) { a.length ? super(...a) : super(g.relogio); } static now() { return g.relogio; } }
   const aba = n => { const m = g.abas[n]; return { getLastRow: () => m.length, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {},
     getRange(r, c, nr = 1, nc = 1) { const o = { getValue: () => (m[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')), setValue(v) { while (m.length < r) m.push([]); m[r - 1][c - 1] = v; return o; }, setNumberFormat: () => o }; return o; } }; };
@@ -28,6 +29,8 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
       if (g.semPasta) return R(400, { error: 'Bucket not found' }); g.guardadas[u] = 1; return R(200, {});
     }
     if (quem === 'ia') return h['x-api-key'] !== b.ANTHROPIC_API_KEY ? R(401, {}) : g.semModelo ? R(404, {}) : g.engasgou ? R(529, {}) : R(200, { id: 'm' });
+    // token do login do Facebook: a conta vem numa lista, em outro endereço
+    if (h.Authorization === 'Bearer ' + IG_FACE && quem === 'facebook') return g.venceu ? R(400, { error: { code: 190 } }) : /assigned/.test(u) ? R(200, { data: g.contasIg }) : /limit/.test(u) ? R(200, { data: [{ quota_usage: 2 }] }) : /accounts/.test(u) ? R(200, { data: [] }) : R(400, { error: { code: 100 } });
     if (quem === 'instagram') { if (h.Authorization !== 'Bearer ' + b.INSTAGRAM_TOKEN || g.venceu) return R(400, { error: { code: 190, message: 'x' } }); return /limit/.test(u) ? (g.semPermissao ? R(403, { error: { code: 10 } }) : R(200, { data: [{ quota_usage: 2 }] })) : R(200, { user_id: 178, username: 'cairobikes' }); }
     if (quem === 'facebook') { if (h.Authorization !== 'Bearer ' + b.FACEBOOK_TOKEN || !u.includes(b.FACEBOOK_PAGINA)) return R(400, { error: { code: 190 } }); return R(200, { name: 'Cairo Bikes', data: [] }); }
     if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(400, 'invalid'); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
@@ -80,6 +83,16 @@ for (const [id, o, m] of [['ia', { ANTHROPIC_API_KEY: 'sk-ant-' + 'y'.repeat(50)
   ['fotos', { AGENTE_SENHA: 'errada123' }, 'não aceitou o e-mail, a senha'], ['fotos', { SUPABASE_URL: 'https://malandro.com' }, 'supabase.co'], ['fotos', { SUPABASE_URL: 'https://x.supabase.co.malandro.com' }, 'supabase.co'], ['fotos', { SUPABASE_URL: 'http://abcdefgh.supabase.co' }, 'supabase.co'], ['mercadolivre', { ML_RETORNO: 'https://malandro.com/exec' }, 'endereço deste app'],
   ['mercadolivre', { ML_RETORNO: 'https://script.google.com/macros/s/x/dev' }, '/exec'], ['ia', { ANTHROPIC_API_KEY: '' }, 'Falta preencher: Chave da Anthropic']])
   caso('recusa em ' + id + ': ' + m, () => { const g = carregar(); falha(() => g.salvar(id, o), m); igual(Object.keys(g.props), []); });
+caso('Instagram pelo login do Facebook: liga, diz a conta e cai com aviso', () => {
+  const g = carregar(), c = g.salvar('instagram', { INSTAGRAM_TOKEN: IG_FACE }).find(x => x.id === 'instagram'); igual([c.estado, c.texto, g.props.INSTAGRAM_TOKEN, JSON.stringify(c).includes(IG_FACE)], ['ligada', 'Ligado na conta @cairobikes.', IG_FACE, false]);
+  g.venceu = true; igual(g.conferirConta('instagram').find(x => x.id === 'instagram').estado, 'erro'); igual(g.log.join().includes(IG_FACE), false);
+});
+caso('Instagram pelo login do Facebook: nenhuma conta ou mais de uma não é guardado', () => {
+  for (const [l, m] of [[[], 'não enxerga nenhuma conta'], [[{ id: '1', username: 'loja' }, { id: '2', username: 'pessoal' }], '@loja, @pessoal']]) { const g = carregar(); g.contasIg = l; falha(() => g.salvar('instagram', { INSTAGRAM_TOKEN: IG_FACE }), m); igual(Object.keys(g.props), []); }
+});
+caso('trocar o token por um do outro login muda o endereço na hora', () => {
+  const g = carregar({ props: { ...TODAS } }); g.conferirConta('instagram'); igual(/graph\.instagram/.test(g.cache.conta_ig), true); g.salvar('instagram', { INSTAGRAM_TOKEN: IG_FACE }); igual([/graph\.facebook/.test(g.cache.conta_ig), g.conta('instagram').estado], [true, 'ligada']);
+});
 caso('chave ruim não derruba a que funcionava', () => {
   const g = carregar({ props: { ...TODAS } }); falha(() => g.salvar('instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }), 'venceu'); igual([g.props.INSTAGRAM_TOKEN, g.prop_('INSTAGRAM_TOKEN'), g.conferirConta('instagram').find(c => c.id === 'instagram').estado], [BOAS.instagram.INSTAGRAM_TOKEN, BOAS.instagram.INSTAGRAM_TOKEN, 'ligada']);
 });

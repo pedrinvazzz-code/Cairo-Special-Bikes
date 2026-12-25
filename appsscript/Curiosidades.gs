@@ -38,37 +38,37 @@ var CURIOSIDADES = [
       { desenho: 'bike', titulo: 'E com a curva', texto: 'Subir a inclinação da pista também tira velocidade.' }],
     fonte: 'USA Cycling', link: 'https://usacycling.org/article/ultimate-guide-to-getting-started-in-track-cycling', tags: '#ciclismodepista #fixa' },
 
-  { id: 'pelotao', assunto: 'Força do pelotão', arte: 'pista', desenho: 'pelotao', titulo: 'Quanto o pelotão corta de vento?', telas: [
+  { id: 'pelotao', assunto: 'Força do pelotão', arte: 'faixa', desenho: 'pelotao', titulo: 'Quanto o pelotão corta de vento?', telas: [
       { desenho: 'pelotao', titulo: 'Sobra quase nada', texto: 'No meio do pelotão, a resistência do ar é só 5% a 10% da de quem pedala sozinho.' },
       { desenho: 'capacete', titulo: 'Como descobriram', texto: 'A TU Eindhoven pôs 121 ciclistas em miniatura num túnel de vento e conferiu as contas.' },
       { desenho: 'bike', titulo: 'Na rua varia', texto: 'O estudo não contou vento forte de frente nem de lado.' }],
     fonte: 'TU Eindhoven, 2018', link: 'https://www.eurekalert.org/news-releases/829355', tags: '#pelotao #aerodinamica' },
 
-  { id: 'pedal', assunto: 'Rosca do pedal', arte: 'oficina', desenho: 'pedal', titulo: 'Por que o pedal esquerdo tem rosca ao contrário?', telas: [
+  { id: 'pedal', assunto: 'Rosca do pedal', arte: 'cordel', desenho: 'pedal', titulo: 'Por que o pedal esquerdo tem rosca ao contrário?', telas: [
       { desenho: 'pedal', titulo: 'Para não soltar', texto: 'Pedalar força o eixo a girar ao contrário do pé. Com a rosca invertida, isso aperta em vez de soltar.' },
       { desenho: 'pedivela', titulo: 'Na hora de tirar', texto: 'O direito solta para a esquerda, como todo parafuso. O esquerdo solta para a direita.' },
       { desenho: 'pedal', titulo: 'Aperte mesmo assim', texto: 'O efeito ajuda, mas não substitui rosca com graxa e pedal bem apertado.' }],
     fonte: 'Park Tool e Sheldon Brown', link: 'https://www.parktool.com/en-us/blog/repair-help/pedal-installation-and-removal', tags: '#pedal #mecanicadebike' },
 
-  { id: 'pneu', assunto: 'Pneu largo', arte: 'serra', desenho: 'pneu', titulo: 'Pneu mais largo anda mais devagar?', telas: [
+  { id: 'pneu', assunto: 'Pneu largo', arte: 'trilha', desenho: 'pneu', titulo: 'Pneu mais largo anda mais devagar?', telas: [
       { desenho: 'pneu', titulo: 'É o contrário', texto: 'Na mesma pressão, o pneu largo encosta no chão numa área mais curta. Ele deforma menos e rola melhor.' },
       { desenho: 'manometro', titulo: 'Olho na pressão', texto: 'A conta vale com a mesma pressão nos dois. Esvaziando o largo para ganhar conforto, a vantagem diminui.' },
       { desenho: 'quadro', titulo: 'Antes de trocar', texto: 'Veja a largura máxima que o quadro, o garfo e o aro aceitam.' }],
     fonte: 'Schwalbe', link: 'https://www.schwalbe.com/en/technology-faq/rolling-resistance/', tags: '#pneu #speed' },
 
-  { id: 'aro', assunto: 'Aro 700 e 29', arte: 'oficina', desenho: 'roda', titulo: 'Aro 700 e aro 29 são do mesmo tamanho?', telas: [
+  { id: 'aro', assunto: 'Aro 700 e 29', arte: 'prancheta', desenho: 'roda', titulo: 'Aro 700 e aro 29 são do mesmo tamanho?', telas: [
       { desenho: 'roda', titulo: 'O aro é igual', texto: 'Nos dois, a parte do aro onde o pneu encaixa tem 622 mm de diâmetro.' },
       { desenho: 'pneu', titulo: 'O pneu é que muda', texto: 'O de MTB é bem mais largo e mais alto. Por isso a roda montada fica maior por fora.' },
       { desenho: 'roda', titulo: 'Leia a lateral', texto: 'Procure no pneu algo como 28-622. O segundo número tem que ser igual ao do aro.' }],
     fonte: 'Park Tool e BikeRadar', link: 'https://www.parktool.com/en-us/blog/repair-help/tire-wheel-and-inner-tube-fit-standards', tags: '#aro29 #aro700' },
 
-  { id: 'perfil', assunto: 'Roda de perfil', arte: 'serra', desenho: 'roda', titulo: 'Para que serve uma roda de perfil alto?', telas: [
+  { id: 'perfil', assunto: 'Roda de perfil', arte: 'orla', desenho: 'roda', titulo: 'Para que serve uma roda de perfil alto?', telas: [
       { desenho: 'roda', titulo: 'Para andar rápido', texto: 'Quanto mais fundo o aro, mais a roda ajuda a manter velocidade alta no plano.' },
       { desenho: 'cassete', titulo: 'Na subida, nem tanto', texto: 'O aro baixo é mais leve na volta da roda. Responde melhor na subida e na arrancada.' },
       { desenho: 'guidao', titulo: 'E com vento de lado?', texto: 'A roda funda pode ficar arisca na rajada. O perfil médio é o meio-termo.' }],
     fonte: 'Shimano', link: 'https://bike.shimano.com/en-NA/stories/article/aerodynamics-and-road-wheels-what-really-makes-you-faster.html', tags: '#rodas #aerodinamica' },
 
-  { id: 'peso', assunto: 'Peso mínimo', arte: 'pista', desenho: 'quadro', titulo: 'Existe peso mínimo para bike de corrida?', telas: [
+  { id: 'peso', assunto: 'Peso mínimo', arte: 'hq', desenho: 'quadro', titulo: 'Existe peso mínimo para bike de corrida?', telas: [
       { desenho: 'quadro', titulo: 'Existe: 6,8 kg', texto: 'A regra é da UCI, que comanda o ciclismo mundial, e vale desde 2000.' },
       { desenho: 'bike', titulo: 'O que entra na conta', texto: 'A bike pronta para andar, sem o que sai dela, como garrafinha e ciclocomputador.' },
       { desenho: 'selim', titulo: 'E a sua?', texto: 'A regra é só para prova oficial. Fora dela, pode ser mais leve.' }],

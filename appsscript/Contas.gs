@@ -31,18 +31,21 @@ var CONTAS = [
     passos: ['Entre em platform.claude.com e abra API keys.', 'Crie uma chave para o app e copie na hora: ela só aparece uma vez.', 'É paga por uso. Defina lá um limite de gasto por mês.'] },
   { id: 'instagram', nome: 'Instagram', site: ['Abrir a Meta', 'https://developers.facebook.com/apps/'], serve: 'Publica os posts na hora marcada.', certo: 'Os posts saem sozinhos na hora marcada.',
     campos: [['INSTAGRAM_TOKEN', 'Token de acesso', /^[\w.-]{40,}$/, 'O token não parece inteiro. Copie de novo.', true]],
-    passos: ['O Instagram da loja precisa ser conta profissional.', 'Em developers.facebook.com, abra o aplicativo da loja, entre em Instagram e gere o token da conta.', 'Cole aqui. Depois disso o app renova sozinho, toda semana.'] },
+    passos: ['O Instagram da loja precisa ser conta profissional. No login novo da Meta, também precisa estar no portfólio empresarial da loja.', 'Em developers.facebook.com, abra o aplicativo da loja, entre em Instagram e gere o token da conta, com permissão de publicar.',
+             'Cole aqui. O token de 60 dias o app renova sozinho. Se a Meta perguntar a validade, escolha a que não vence.'] },
   { id: 'facebook', nome: 'Facebook', site: ['Abrir a Meta', 'https://developers.facebook.com/apps/'], serve: 'Publica os mesmos posts na Página da loja.', certo: 'Os posts saem também na Página.',
     campos: [['FACEBOOK_PAGINA', 'Número da Página', /^\d{5,25}$/, 'O número da Página tem só algarismos.'], ['FACEBOOK_TOKEN', 'Token da Página', /^[\w.-]{40,}$/, 'O token não parece inteiro. Copie de novo.', true]],
-    passos: ['Use o mesmo aplicativo da Meta.', 'Gere o token da Página com as permissões pages_manage_posts e pages_read_engagement.'] },
+    passos: ['Use o mesmo aplicativo da Meta, no modo Ativo. Em modo de desenvolvimento, os posts só aparecem para a equipe do aplicativo.', 'Gere o token da Página com as permissões pages_manage_posts e pages_read_engagement.', 'O número fica na Página, em Sobre, Transparência da Página.'] },
   { id: 'site', nome: 'Site da loja', site: ['Abrir a Shopify', 'https://dev.shopify.com/'], serve: 'Cria a bike na Shopify, como rascunho.', certo: 'O app cria o produto como rascunho.',
     campos: [['SHOPIFY_LOJA', 'Endereço da loja', /^[a-z0-9][a-z0-9-]*$/, 'É o começo do endereço xxxx.myshopify.com'], ['SHOPIFY_CLIENT_ID', 'Client ID', /^[\w-]{16,}$/, 'O Client ID não parece inteiro.'],
              ['SHOPIFY_CLIENT_SECRET', 'Client secret', /^[\w-]{16,}$/, 'O Client secret não parece inteiro.', true]],
-    passos: ['Em dev.shopify.com, crie um aplicativo na mesma organização da loja.', 'Dê as permissões write_products, write_inventory, read_locations e write_publications.', 'Instale na loja e copie o Client ID e o Client secret.'] },
+    passos: ['Quem cria o aplicativo precisa ser da organização da loja, com a função App developer. Acesso de colaborador não basta.', 'Em dev.shopify.com, crie o aplicativo. Em Versions, marque write_products, write_inventory, read_locations e write_publications e toque em Release.',
+             'Em Install app, instale na loja. Em Settings, copie o Client ID e o Client secret.'] },
   { id: 'mercadolivre', nome: 'Mercado Livre', site: ['Abrir o Mercado Livre', 'https://developers.mercadolivre.com.br/'], serve: 'Consulta a tarifa, publica e pausa anúncios.', certo: 'O app consulta a tarifa, publica e pausa.',
     campos: [['ML_APP_ID', 'ID do aplicativo', /^\d{6,25}$/, 'O ID do aplicativo tem só algarismos.'], ['ML_SECRET', 'Chave secreta', /^\w{16,}$/, 'A chave secreta não parece inteira.', true],
              ['ML_RETORNO', 'Endereço de retorno', /^https:\/\/script\.google\.com\/.+\/exec$/, 'É o endereço deste app, terminado em /exec']],
-    passos: ['Em developers.mercadolivre.com.br, abra Minhas aplicações e crie um aplicativo.', 'Em URL de redirecionamento, cole o endereço de retorno abaixo, igual.', 'Copie o ID e a chave secreta para cá e guarde. Depois, entre com a conta da loja.'] }
+    passos: ['Entre em developers.mercadolivre.com.br com a conta principal da loja e crie um aplicativo. É um por conta, e ele não muda de dono.', 'Em URL de redirecionamento, cole o endereço de retorno abaixo, igual. Nas permissões, marque leitura e escrita para publicações.',
+             'Copie o ID e a chave secreta para cá e guarde. Depois, entre com a conta da loja.'] }
 ];
 
 function contaPorId_(id) {

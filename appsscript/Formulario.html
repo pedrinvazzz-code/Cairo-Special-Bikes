@@ -735,6 +735,7 @@ window.addEventListener('load', function () {
   .palco { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--campo); border-radius: var(--r-card); -webkit-overflow-scrolling: touch; } .palco::-webkit-scrollbar { display: none; } .palco canvas { flex: none; display: block; width: 88%; aspect-ratio: 1; scroll-snap-align: start; } .palco:empty::before { content: ''; width: 100%; aspect-ratio: 1; }
   .passos { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; } .passos button { width: 44px; height: 44px; padding: 12px; color: var(--tinta); background: none; border: none; cursor: pointer; } .passos button:disabled { opacity: .25; } .passos svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .passos span { min-width: 84px; text-align: center; }
   .artes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; } .artes button { padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .artes canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; background: var(--campo); border-radius: 6px; } .artes button[aria-pressed="true"] canvas { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
+  @media (min-width: 600px) { .artes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .assuntos { display: flex; flex-wrap: wrap; gap: 8px; } .assuntos button { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; } .assuntos button[aria-pressed="true"] { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); } .assuntos small { display: block; font-size: 12px; font-weight: 400; color: var(--grafite); }
   .escrever { display: flex; gap: 8px; } .escrever input { flex: 1; min-width: 0; } .escrever button, .doisBt button { flex: none; min-height: 46px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: 1px solid var(--contorno); border-radius: 4px; cursor: pointer; } .escrever button:disabled { opacity: .5; } .doisBt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .doisBt:not(:has(button:not(.oculto))) { display: none; }
   #curioTexto { height: 104px; } #curioLegenda { height: 200px; } #curioLink { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--tinta); text-underline-offset: 3px; } .estadoPost.ruim { color: var(--vermelho-tx); }
@@ -880,9 +881,11 @@ window.addEventListener('load', function () {
     .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
     #abasPost .pag { max-width: var(--largura); } #abasPost .pag button { flex: none; }
     #postNovo, #curioNova, #postAnuncios { max-width: none; } .duas { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 16px; } .ladoArte { position: sticky; top: 76px; min-width: 0; } .ladoTexto { min-width: 0; } .ladoArte > :first-child, .ladoTexto > .secao:first-child { margin-top: 0; }
-    .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
-    .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .quadroArte, .fixa .palco { max-width: max(280px, calc(100dvh - 400px)); margin-left: auto; margin-right: auto; } .fixa .palco { max-width: max(300px, calc(100dvh - 340px)); }
-    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: calc(100% + 6px); max-width: calc(var(--largura) + 6px); padding: 22px 6px 20px 506px; } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 502px; background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
+    /* a coluna da prévia tem a largura da arte, que tem a altura que sobra: tudo nela começa e termina na mesma linha */
+    #postNovo, #barraPost { --lado: clamp(280px, calc(100dvh - 400px), 454px); } #curioNova, #barraCurio { --lado: clamp(300px, calc((100dvh - 256px) / 1.28), 454px); }
+    .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-columns: calc(var(--lado) + 6px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
+    .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .artes button { font-size: 13px; }
+    #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: calc(100% + 6px); max-width: calc(var(--largura) + 6px); padding: 22px 6px 20px calc(var(--lado) + 52px); } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 calc(var(--lado) + 48px); background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
 </head>
@@ -4945,11 +4948,11 @@ function abrirDia(b, gs) {
 /** No computador, cada cartão tem a sua foto. No celular fica o desenho: a bike das artes da loja e um pedaço de uma arte de curiosidade, que muda a cada dia. */
 function pintarInicio() {
   if (LARGA.matches) { Object.keys(FOTOS_INICIO).forEach(function (id) { var f = el(id).querySelector('img'); if (!f.src) f.src = 'data:image/webp;base64,' + FOTOS_INICIO[id]; }); return; }
-  var b = el('hjAnuncio'), e = getComputedStyle(b), artes = Object.keys(ARTES), chave = hojeIso() + e.backgroundColor, a, x;
+  var b = el('hjAnuncio'), e = getComputedStyle(b), artes = Object.keys(ARTES).filter(function (k) { return !ARTES[k].vaga; }), chave = hojeIso() + e.backgroundColor, a, x;
   function folha(id) { var c = el(id).querySelector('canvas').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1080, 675); c.lineJoin = c.lineCap = 'round'; return c; }
   if (b.dataset.pronto === chave) return; b.dataset.pronto = chave;
   x = folha('hjAnuncio'); x.save(); x.translate(540, 350); x.scale(1.85, 1.85); PECAS.bike(x, { l: e.color, a: '#3F454F', b: '#5F6672', d: '#D22630', f: e.backgroundColor, w: 6.5 / 1.85 }); x.restore();
-  x = folha('hjCurio'); a = ARTES[artes[Math.floor(Date.parse(hojeIso()) / 864e5) % artes.length]]; x.save(); x.translate(0, -405); a.fundo(x, 4, { titulo: '', desenho: 'roda', arte: '', telas: [{ desenho: 'roda' }, { desenho: 'disco' }, { desenho: 'pedal' }] }); x.restore();
+  x = folha('hjCurio'); a = ARTES[artes[Math.floor(Date.parse(hojeIso()) / 864e5) % artes.length]]; x.save(); x.translate(0, -405); a.fundo(x, 4, { titulo: '', desenho: 'roda', arte: '', telas: [{ desenho: 'roda' }, { desenho: 'disco' }, { desenho: 'pedal' }] }, 0); x.restore();
 }
 function desenharInicio() {
   if (!OPCOES) return;
@@ -5448,8 +5451,9 @@ function bikeDeCima(c, k, w) {
 
 // --------------------------------------------------------------- as cenas
 //
-// fundo(c, n, d, tela): a cena inteira, com n telas de 1080. As mais pesadas usam `tela`
-// para pintar só o que chega nela. caixa: onde vai o texto.
+// fundo(c, n, d, tela): a cena inteira, com n telas de 1080. As mais pesadas olham a tela
+// pedida e pintam só o que chega nela. caixa: onde vai o texto. vaga: a cena guarda um lugar
+// para o logo e, sem ele, fica com um buraco.
 // Todas na paleta da loja: preto, cinzas, branco e o vermelho #D22630.
 var ARTES = {
   serra: {
@@ -5747,7 +5751,7 @@ var ARTES = {
   },
 
   hq: {
-    nome: 'HQ', letra: '400 $px "Bangers", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .96, tam: 158, tela: 84, cheio: true,
+    nome: 'HQ', vaga: true, letra: '400 $px "Bangers", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .96, tam: 158, tela: 84, cheio: true,
     cor: '#14161A', fraco: '#565C66', assina: '#FFFFFF',
     fundo: function (c, n, d, tela) {
       var W = 1080 * n, K = { p: '#FFFFFF', l: '#14161A', v: '#D22630', v2: '#B01B25', g: '#C3C8CF', g2: '#8A909A' }, T = 430, B = 976, i, j;
@@ -5855,7 +5859,7 @@ var ARTES = {
   },
 
   prancheta: {
-    nome: 'Prancheta', letra: '600 $px "Barlow Condensed", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .98, tam: 150, tela: 86, cheio: true,
+    nome: 'Prancheta', vaga: true, letra: '600 $px "Barlow Condensed", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .98, tam: 150, tela: 86, cheio: true,
     cor: '#14161A', fraco: '#565C66', assina: '#14161A',
     fundo: function (c, n, d, tela) {
       var W = 1080 * n, K = { p: '#FFFFFF', papel: '#F1F2F3', l: '#14161A', v: '#D22630', fina: '#DFE2E6', media: '#CDD1D6', g: '#8A909A' }, E = 4.1, CY = 788, CHAO = CY + 34.2 * E, i, x, y;
@@ -5929,7 +5933,7 @@ function desenharCurio(c, d, i) {
 // Os textos vêm do Curiosidades.gs. CURIO.atual é o próprio objeto da lista: quem troca de
 // assunto e volta encontra o que tinha mudado.
 
-var CURIO = { prontas: null, ia: false, atual: null, tela: 0, cabe: [], erro: '' };
+var CURIO = { prontas: null, ia: false, atual: null, tela: 0, cabe: [], sujas: {}, erro: '' };
 var NOME_PECA = { roda: 'Roda', disco: 'Freio a disco', cassete: 'Cassete', corrente: 'Corrente', pneu: 'Pneu', pedal: 'Pedal', pedivela: 'Pedivela', capacete: 'Capacete', selim: 'Selim', guidao: 'Guidão', quadro: 'Quadro', bike: 'Bike', pelotao: 'Pelotão', manometro: 'Manômetro' };
 var LETRAS_ARTE = { url: 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@125,800&family=Bangers&family=Barlow+Condensed:wght@600&family=Bebas+Neue&family=Bricolage+Grotesque:wght@800&family=Figtree:wght@600&family=National+Park:wght@800&family=Shrikhand&family=Unbounded:wght@700&display=swap',
                     usa: ['600 40px "Figtree"', '800 40px "Bricolage Grotesque"', '800 expanded 40px "Archivo"', '700 40px "Unbounded"', '400 40px "Bebas Neue"', '400 40px "Alfa Slab One"', '400 40px "Shrikhand"', '400 40px "Bangers"', '800 40px "National Park"', '600 40px "Barlow Condensed"'] };
@@ -5948,7 +5952,7 @@ function abrirCurio() {
     l.onload = function () { Promise.all(LETRAS_ARTE.usa.map(function (f) { return document.fonts.load(f, 'Aãç'); })).then(ok, ok); };
     document.head.appendChild(l);
   });
-  CURIO.letras.then(function () { pintarCurio(); }); if (POST.pronta) POST.pronta.then(function () { pintarCurio(); });
+  [CURIO.letras, POST.pronta].forEach(function (x) { if (x) x.then(function () { CURIO.miniDe = ''; pintarCurio(); }); });
   lerCurios();
 }
 function lerCurios() {
@@ -5981,30 +5985,51 @@ function montarLegenda() {
 }
 
 // ------------------------------------------------------------- a prévia
-/** Sem dizer qual tela, pinta todas. Digitando, só a que mudou: num celular simples a diferença se sente. */
+/**
+ * Sem dizer qual tela, pinta todas. Uma por quadro, a que está à vista primeiro, e as miniaturas por
+ * último: pintar as quatro telas e as nove artes de uma vez travava a digitação num celular simples.
+ */
 function pintarCurio(i) {
-  if (!(i >= 0)) CURIO.sujas = null; else if (CURIO.sujas) CURIO.sujas[i] = true; else if (!CURIO.quadro) (CURIO.sujas = {})[i] = true;
-  if (CURIO.quadro) return;
-  CURIO.quadro = requestAnimationFrame(function () { CURIO.quadro = 0; if (CURIO.atual) desenharTelas(CURIO.sujas); });
+  var d = CURIO.atual, j;
+  if (!d) return;
+  if (i >= 0) CURIO.sujas[i] = true; else for (j = 0; j <= d.telas.length; j++) CURIO.sujas[j] = true;
+  if (!CURIO.quadro) CURIO.quadro = requestAnimationFrame(pintarProxima);
 }
+function pintarProxima() {
+  var i = CURIO.sujas[CURIO.tela] ? CURIO.tela : Object.keys(CURIO.sujas)[0], so = {};
+  CURIO.quadro = 0;
+  if (i === undefined) return pintarMinis();
+  so[i] = true; desenharTelas(so); CURIO.quadro = requestAnimationFrame(pintarProxima);
+}
+/** Pinta agora: as telas pedidas ou, sem pedido, todas. */
 function desenharTelas(so) {
-  var d = CURIO.atual, p = el('palco'), n = d.telas.length + 1, o = CURIO.rascunho || (CURIO.rascunho = criar('canvas')), ruins;
+  var d = CURIO.atual, p = el('palco'), n = d.telas.length + 1, ruins, k;
   while (p.children.length > n) p.lastChild.remove();
   while (p.children.length < n) { var c = criar('canvas'); c.width = c.height = 1080; c.setAttribute('role', 'img'); p.appendChild(c); }
-  CURIO.sujas = null;
+  if (so) for (k in so) delete CURIO.sujas[k]; else CURIO.sujas = {};
   CURIO.cabe = [].map.call(p.children, function (c, i) {
     if (so && !so[i]) return CURIO.cabe[i];
     var t = d.telas[i - 1]; c.setAttribute('aria-label', i ? 'Tela ' + (i + 1) + ': ' + [t.titulo, t.texto].filter(Boolean).join('. ') : 'Capa: ' + d.titulo);
     return desenharCurio(c.getContext('2d'), d, i);
   });
-  // as três artes em miniatura, com a pergunta de verdade
-  o.width = o.height = 1080;
-  if (!so || so[0]) [].forEach.call(el('curioArtes').children, function (b) {
-    var m = b.firstChild.getContext('2d'), e = {}; for (var k in d) e[k] = d[k]; e.arte = b.dataset.arte;
-    desenharCurio(o.getContext('2d'), e, 0); m.imageSmoothingQuality = 'high'; m.drawImage(o, 0, 0, 360, 360); b.setAttribute('aria-pressed', d.arte === e.arte);
-  });
+  [].forEach.call(el('curioArtes').children, function (b) { b.setAttribute('aria-pressed', d.arte === b.dataset.arte); });
+  if (!so) pintarMinis();
   ruins = CURIO.cabe.indexOf(false);
   if (ruins >= 0) estadoCurio('O texto não coube ' + (ruins ? 'na tela ' + (ruins + 1) : 'na capa') + '. Encurte um pouco.', false, true); else if (el('estadoCurio').classList.contains('ruim')) estadoCurio('');
+}
+/** As artes em miniatura, com a pergunta de verdade. Só mudam com a capa, e esperam a pessoa parar de digitar. */
+function pintarMinis() {
+  var d = CURIO.atual, chave = JSON.stringify([d.titulo, d.desenho, d.telas.map(function (t) { return t.desenho; })]);
+  if (chave === CURIO.miniDe) return;
+  clearTimeout(CURIO.miniEspera);
+  CURIO.miniEspera = setTimeout(function () { CURIO.miniDe = chave; CURIO.miniFila = [].slice.call(el('curioArtes').children); if (!CURIO.miniIndo) pintarMini(); }, CURIO.miniDe ? 300 : 0);
+}
+function pintarMini() {
+  var b = CURIO.miniFila.shift(), d = CURIO.atual, e = {}, o = CURIO.rascunho || (CURIO.rascunho = criar('canvas')), m, k;
+  CURIO.miniIndo = !!b; if (!b) return;
+  for (k in d) e[k] = d[k]; e.arte = b.dataset.arte; m = b.firstChild.getContext('2d'); o.width = o.height = 1080;
+  desenharCurio(o.getContext('2d'), e, 0); m.imageSmoothingQuality = 'high'; m.drawImage(o, 0, 0, 360, 360);
+  requestAnimationFrame(pintarMini);
 }
 /** Qual tela está à vista. A última nunca encosta na esquerda: no fim da rolagem, é ela. */
 function rolouPalco() {

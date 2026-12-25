@@ -1,13 +1,15 @@
 // Testes do Instagram.gs e do Curiosidades.gs com planilha, Instagram, Facebook, Supabase e IA de mentira. Rodar: node appsscript/teste_instagram.js
+// Tudo roda duas vezes: com o token do login do Instagram e com o do login do Facebook, que falam com endereços diferentes.
 const fs = require('fs'), path = require('path');
 // os arquivos juntos, como no projeto de verdade: nomes repetidos entre eles aparecem aqui
 const codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Curiosidades.gs'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);      // 18:00 em Brasília
-const PROPS = { INSTAGRAM_TOKEN: 'segredo', ANTHROPIC_API_KEY: 'k', SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's' };
+const FACE = process.argv[2] === 'facebook', TOKEN = FACE ? 'EAAsegredo' : 'IGsegredo', CONTA = '17841405822304914';
+const PROPS = { INSTAGRAM_TOKEN: TOKEN, ANTHROPIC_API_KEY: 'k', SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's' };
 const resposta = (cod, corpo) => ({ getResponseCode: () => cod, getContentText: () => typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
 const erro = (code, message, cod = 400) => [cod, { error: { code, message } }];
 
-function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => null, fb = () => null, demora = 0, site = [] } = {}) {
+function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => null, fb = () => null, demora = 0, site = [], face = FACE, entregues = [{ id: CONTA, username: 'loja' }], paginas = [] } = {}) {
   const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, conteineres: {}, saidos: [], face: [], soltas: 0, chamadas: [], pedidos: [], registro: [], abas: {
     'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status'],
       [101, 11, 'Bicicleta', 'Tarmac SL7', 'Beatriz Almeida', 24900, 'Em estoque'], [102, 12, 'Bicicleta', 'Trek Madone', 'Caio Barbosa', 31500, 'Vendido'], [103, '', 'Componente', 'Roda Zipp', 'Caio Barbosa', 5000, 'Em estoque']],
@@ -21,12 +23,17 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
       setValue(v) { m[r - 1][c - 1] = v; return o; }, setValues(vs) { vs.forEach((l, i) => l.forEach((v, j) => { while (m.length < r + i) m.push([]); m[r - 1 + i][c - 1 + j] = v; })); return o; }, setNumberFormat: () => o }; return o; } }; };
   const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
   const instagram = (url, op) => {
-    const c = url.replace(/^https:\/\/graph\.instagram\.com\/(v[\d.]+\/)?/, ''), d = op.payload ? JSON.parse(op.payload) : null, k = g.conteineres;
+    const c = url.replace(/^https:\/\/graph\.(instagram|facebook)\.com\/(v[\d.]+\/)?/, ''), d = op.payload ? JSON.parse(op.payload) : null, k = g.conteineres;
     g.chamadas.push(op.method + ' ' + c);
+    if (/^https:\/\/graph\.facebook/.test(url) !== face) return erro(190, 'Invalid OAuth access token - Cannot parse access token', 401);
     const forcado = ig(op.method || 'get', c, d, g); if (forcado) return forcado;
     if (/^refresh/.test(c)) return { access_token: 'novo' };
-    if (/^me\?/.test(c)) return '{"user_id":17841405822304914,"username":"loja"}';
-    if (/^me\/media/.test(c)) return { data: g.saidos.map(s => ({ caption: s.legenda, permalink: s.link })) };
+    if (/^me\/assigned/.test(c) && face) return entregues ? { data: entregues } : erro(100, '(#100) Tried accessing nonexisting field (assigned_instagram_accounts)');
+    if (/^me\/accounts/.test(c) && face) return { data: paginas };
+    if (/^me\b/.test(c) && face) return erro(100, '(#100) Tried accessing nonexisting field (user_id) on node type (SystemUser)');
+    if (/^me\?/.test(c)) return '{"user_id":' + CONTA + ',"username":"loja"}';
+    if (/^\d+\?fields=username/.test(c)) return { username: 'loja', id: CONTA };
+    if (/^(me|\d+)\/media\?/.test(c)) return { data: g.saidos.map(s => ({ caption: s.legenda, permalink: s.link })) };
     if (/\/media$/.test(c)) { const id = 'c' + (Object.keys(k).length + 1); k[id] = { ...d, faltam: demora, status: '' }; return { id }; }
     if (/\/media_publish$/.test(c)) {
       const x = k[d.creation_id]; if (x.faltam > 0) return erro(9007, 'Media ID is not available');
@@ -53,15 +60,15 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     return { permalink_url: g.face[0].link };
   };
   const rede = (url, op = {}) => {
-    let r;
+    let r; if (/[{}|\\^<>"\s]/.test(url)) throw new Error('Invalid argument: ' + url);      // o Google recusa endereço com estas letras soltas
     if (/auth\/v1/.test(url)) r = { access_token: 't' };
     else if (/storage\/v1/.test(url)) {
       const nome = url.split('/posts/')[1];
       if (op.method === 'post') { if (g.semPasta) r = [400, { error: 'Bucket not found' }]; else if (g.guardadas[nome]) r = [400, { error: 'Duplicate' }]; else { g.guardadas[nome] = 1; r = {}; } }
       else { JSON.parse(op.payload).prefixes.forEach(n => delete g.guardadas[n]); r = []; r = [200, []]; }
     } else if (/suggest\.json/.test(url)) { g.busca = decodeURIComponent(url); if (!site) throw new Error('fora do ar'); r = { resources: { results: { products: site } } }; }
+    else if (/refresh_access/.test(url) || (/graph\.(facebook|instagram)/.test(url) && op.headers.Authorization === 'Bearer ' + g.props.INSTAGRAM_TOKEN)) r = instagram(url, op);
     else if (/graph\.facebook/.test(url)) r = facebook(url, op);
-    else if (/instagram/.test(url)) r = instagram(url, op);
     else { const p = JSON.parse(op.payload); g.pedidos.push(p); r = ia(p, g.pedidos.length); if (!r.stop_reason) r = { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(r) }] }; }
     return Array.isArray(r) && typeof r[0] === 'number' ? resposta(r[0], r[1]) : resposta(200, r);
   };
@@ -95,7 +102,7 @@ caso('agendar cria a aba, guarda as fotos e não publica antes da hora', () => {
   g.passar(5); const p = g.post(); igual([p['Situação'], p.Link, g.saidos.length, p.Aviso], ['Publicado', 'https://www.instagram.com/p/c4', 1, '']);
   const x = g.saidos[0].x; igual([x.media_type, x.children, x.caption], ['CAROUSEL', 'c1,c2,c3', PEDIDO.legenda]);
   igual([g.conteineres.c1.is_carousel_item, g.conteineres.c1.image_url], [true, 'https://x.supabase.co/storage/v1/object/public/posts/post-abc-123/1.jpg']);
-  igual(Object.keys(g.guardadas), ['post-abc-123/1.jpg']); igual(g.chamadas.some(c => /17841405822304914\/media_publish/.test(c)), true);
+  igual(Object.keys(g.guardadas), ['post-abc-123/1.jpg']); igual(g.chamadas.some(c => c === 'post ' + CONTA + '/media_publish'), true);
 });
 caso('uma foto só vai como post simples', () => { const g = agendado({ pedido: { fotos: [FOTO] } }); g.passar(60); igual([g.saidos.length, g.saidos[0].x.media_type, g.saidos[0].x.caption], [1, undefined, PEDIDO.legenda]); });
 caso('tocar em agendar duas vezes cria um post só', () => { const g = agendado(); g.agendarPost(PEDIDO); igual(g.abas.Posts.length, 2); });
@@ -156,10 +163,30 @@ caso('cancelar tira da fila e apaga as fotos; o que já saiu não volta', () => 
 caso('linhas da aba fora de ordem: cada mudança acha o seu post', () => { const g = agendado(); g.agendarPost({ ...PEDIDO, chave: 'post-def-456', quando: '2026-12-30T10:00' }); g.abas.Posts.splice(1, 2, g.abas.Posts[2], g.abas.Posts[1]); g.passar(60); igual([g.post(0)['Situação'], g.post(1)['Situação']], ['Agendado', 'Publicado']); });
 
 // ------------------------------------------------------------- token e relógio
-caso('token é renovado toda semana, e falha na renovação não derruba nada', () => {
-  const g = carregar(); g.publicarPosts(); igual(g.props.INSTAGRAM_TOKEN, 'segredo'); g.passar(3 * 1440); igual(g.props.INSTAGRAM_TOKEN, 'novo'); const n = g.chamadas.length; g.passar(1440); igual(g.chamadas.length, n);
-  const f = carregar({ ig: (m, c) => /^refresh/.test(c) ? erro(190, 'x') : null }); f.publicarPosts(); f.passar(3 * 1440); igual([f.props.INSTAGRAM_TOKEN, /segredo/.test(f.registro.join())], ['segredo', false]);
+if (!FACE) caso('token é renovado toda semana, e falha na renovação não derruba nada', () => {
+  const g = carregar(); g.publicarPosts(); igual(g.props.INSTAGRAM_TOKEN, TOKEN); g.passar(3 * 1440); igual(g.props.INSTAGRAM_TOKEN, 'novo'); const n = g.chamadas.length; g.passar(1440); igual(g.chamadas.length, n);
+  const f = carregar({ ig: (m, c) => /^refresh/.test(c) ? erro(190, 'x') : null }); f.publicarPosts(); f.passar(3 * 1440); igual([f.props.INSTAGRAM_TOKEN, /segredo/.test(f.registro.join())], [TOKEN, false]);
 });
+if (FACE) {
+  caso('login do Facebook: não tenta renovar o token, nem gasta chamada à toa', () => { const g = carregar(); g.publicarPosts(); g.passar(3 * 1440); const n = g.chamadas.length; for (let i = 0; i < 6; i++) g.passar(1440); igual([g.props.INSTAGRAM_TOKEN, g.chamadas.some(c => /refresh/.test(c)), g.chamadas.length - n], [TOKEN, false, 0]); });
+  caso('login do Facebook: token de uma pessoa acha a conta pela Página; conta sem nome é perguntada', () => {
+    const paginas = [{ id: '1' }, { id: '2', instagram_business_account: { id: CONTA, username: 'loja' } }];
+    for (const o of [{ entregues: null, paginas }, { entregues: [], paginas }, { entregues: [{ id: CONTA }] }]) { const g = agendado(o); g.passar(60); igual([g.saidos.length, JSON.parse(g.cache.conta_ig).nome], [1, 'loja']); }
+  });
+  caso('login do Facebook: sem conta, ou com duas, para e diz o que fazer, sem publicar em lugar nenhum', () => {
+    for (const [entregues, t] of [[[], 'não enxerga nenhuma'], [[{ id: '1', username: 'loja' }, { id: '2', username: 'pessoal' }], 'mais de uma conta do Instagram: @loja, @pessoal']]) {
+      const g = agendado({ entregues }); g.passar(60); igual([g.post()['Situação'], g.post().Aviso.includes(t), g.saidos.length, Object.keys(g.conteineres).length], ['Falhou', true, 0, 0]);
+    }
+  });
+  caso('login do Facebook: fora do ar ao procurar a conta não vira "sem conta"', () => { let fora = true; const g = agendado({ ig: (m, c) => fora && /^me\/assigned/.test(c) ? erro(2, 'fora do ar', 500) : null }); g.passar(60); igual(g.post()['Situação'], 'Publicando'); fora = false; g.passar(15); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]); });
+}
+caso('token com começo diferente do costume: acha o endereço certo sozinho', () => {
+  const g = agendado({ props: { ...PROPS, INSTAGRAM_TOKEN: FACE ? 'ZZsegredo' : 'EAAsegredo' } }); g.passar(60); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]);
+});
+caso('token que nenhum dos dois endereços reconhece: diz que venceu, e não insiste', () => {
+  const g = agendado({ ig: () => erro(190, 'x', 401) }); g.passar(60); igual([g.post()['Situação'], /venceu ou foi retirado/.test(g.post().Aviso), /segredo/.test(g.registro.join())], ['Falhou', true, false]);
+});
+caso('a conta guardada pela versão anterior, sem o endereço, é procurada de novo', () => { const g = agendado(); g.cache.conta_ig = '{"id":"9","nome":"velha"}'; g.passar(60); igual([g.saidos.length, JSON.parse(g.cache.conta_ig).id], [1, CONTA]); });
 caso('a tela sabe se o Instagram está ligado e se o acionador está rodando', () => {
   const g = carregar(); igual([g.listarPosts().ligado, g.listarPosts().relogio, g.listarPosts().posts], [true, false, []]); g.publicarPosts(); igual(g.listarPosts().relogio, true); g.relogio += 31 * 60000; igual(g.listarPosts().relogio, false);
   const s = carregar({ props: {} }); s.publicarPosts(); igual([s.listarPosts().ligado, s.chamadas.length], [false, 0]);
@@ -292,5 +319,6 @@ caso('IA: assunto vazio e conta sem acesso não gastam crédito; texto vazio nã
   const g = carregar({ ia: () => busca() }), s = carregar({ acesso: false, ia: () => busca() }); falha(() => g.escreverCuriosidade('  '), 'Escreva o assunto'); falha(() => s.escreverCuriosidade('tremor'), 'não tem acesso'); igual([g.pedidos.length, s.pedidos.length], [0, 0]); falha(() => carregar({ ia: () => busca({ telas: [{ desenho: 'roda', titulo: 'A', texto: ' ' }] }) }).escreverCuriosidade('tremor'), 'incompleto');
 });
 
-console.log(falhas ? '\n❌ ' + falhas + ' falha(s)' : '\n✅ todos passaram');
+console.log((FACE ? 'login do Facebook: ' : 'login do Instagram: ') + (falhas ? '❌ ' + falhas + ' falha(s)' : '✅ todos passaram'));
+if (!FACE) falhas += require('child_process').spawnSync(process.execPath, [__filename, 'facebook'], { stdio: 'inherit' }).status;
 process.exit(falhas ? 1 : 0);
