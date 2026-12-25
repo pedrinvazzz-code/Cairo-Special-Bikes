@@ -35,7 +35,7 @@ var CONTAS = [
   { id: 'facebook', nome: 'Facebook', site: ['Abrir a Meta', 'https://developers.facebook.com/apps/'], serve: 'Publica os mesmos posts na Página da loja.', certo: 'Os posts saem também na Página.',
     campos: [['FACEBOOK_PAGINA', 'Número da Página', /^\d{5,25}$/, 'O número da Página tem só algarismos.'], ['FACEBOOK_TOKEN', 'Token da Página', /^[\w.-]{40,}$/, 'O token não parece inteiro. Copie de novo.', true]],
     passos: ['Use o mesmo aplicativo da Meta.', 'Gere o token da Página com as permissões pages_manage_posts e pages_read_engagement.'] },
-  { id: 'site', nome: 'Site da loja', site: ['Abrir a Shopify', 'https://dev.shopify.com/'], serve: 'Cria a bike na Shopify como rascunho, muda o preço e tira do ar.', certo: 'O app cria o produto como rascunho.',
+  { id: 'site', nome: 'Site da loja', site: ['Abrir a Shopify', 'https://dev.shopify.com/'], serve: 'Cria a bike na Shopify, como rascunho.', certo: 'O app cria o produto como rascunho.',
     campos: [['SHOPIFY_LOJA', 'Endereço da loja', /^[a-z0-9][a-z0-9-]*$/, 'É o começo do endereço xxxx.myshopify.com'], ['SHOPIFY_CLIENT_ID', 'Client ID', /^[\w-]{16,}$/, 'O Client ID não parece inteiro.'],
              ['SHOPIFY_CLIENT_SECRET', 'Client secret', /^[\w-]{16,}$/, 'O Client secret não parece inteiro.', true]],
     passos: ['Em dev.shopify.com, crie um aplicativo na mesma organização da loja.', 'Dê as permissões write_products, write_inventory, read_locations e write_publications.', 'Instale na loja e copie o Client ID e o Client secret.'] },

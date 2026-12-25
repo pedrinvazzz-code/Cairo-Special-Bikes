@@ -814,7 +814,7 @@ if (window.matchMedia) {
     :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px 20px -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; border-right: 1px solid var(--contorno); }
-    .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-atualizar { width: auto; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
+    .p-topo h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
     .p-cartao { padding: 20px 22px; } .quadro { padding: 18px 20px; } .p-frase { font-size: 15px; } .leitura span, .quadro .p-frase { font-size: 14px; }
     .cols { height: 220px; } .col .haste { width: min(30px, 62%); }
     .rk.barra1 { grid-template-columns: 112px minmax(0, 1fr); padding: 8px 0; }
@@ -3264,7 +3264,7 @@ function montarPainel(corpo) {
   corpo.innerHTML = '';
   var pg = { geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos }[P.pag](), W = corpo.clientWidth;
   var topo = criar('div', 'p-topo' + (pg.filtro ? ' comFiltro' : '')), i = criar('button', 'p-info'), f = criar('section', 'p-cartao p-meta'), d = criar('div', 'lede'), v = criar('b', 'valor'), fatos, cols = criar('div', 'p-cols'), vagas, t;
-  corpo.classList.toggle('espacoso', W >= 640); corpo.classList.toggle('amplo', W >= 1130); corpo.classList.toggle('medio', W >= 640 && W < 1010); corpo.classList.toggle('curto', W >= 640 && W < 860);
+  corpo.classList.toggle('espacoso', W >= 640); corpo.classList.toggle('amplo', W >= 1130); corpo.classList.toggle('medio', W >= 640 && W < 1010); corpo.classList.toggle('curto', W >= 640 && W < 900);
   topo.appendChild(criar('h1', '', pg.titulo)); if (pg.filtro) topo.appendChild(pg.filtro);
   i.type = 'button'; i.id = 'painelRegras'; i.setAttribute('aria-label', 'Como os números são calculados'); i.title = 'Como os números são calculados'; i.innerHTML = INFO; i.onclick = abrirRegras;
   topo.appendChild(i); topo.appendChild(botaoRecarga()); corpo.appendChild(topo);
@@ -3278,11 +3278,14 @@ function montarPainel(corpo) {
     e.appendChild(criar('small', '', x[1])); e.appendChild(criar('b', '', x[0])); fatos.appendChild(e);
   });
   f.appendChild(fatos); corpo.appendChild(f);
+  function sobrou(e) { return e.getBoundingClientRect().right > f.getBoundingClientRect().right - 8; }
   // milhões não cabem no celular: "R$ 2,1 mi" no lugar de "R$ 2.083.200"
-  if ([].some.call(fatos.children, function (e) { return e.getBoundingClientRect().right > f.getBoundingClientRect().right - 8; })) [].forEach.call(fatos.querySelectorAll('b'), function (b) {
+  if ([].some.call(fatos.children, sobrou)) [].forEach.call(fatos.querySelectorAll('b'), function (b) {
     var n = /^R\$\s([\d.]+)$/.exec(b.textContent), v = n && Number(n[1].replace(/\./g, '')); if (v >= 1e5) { b.parentNode.setAttribute('aria-label', b.textContent + ' ' + b.previousSibling.textContent); b.textContent = 'R$\u00a0' + curto(v); }
   });
-  for (t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px';
+  function encolher() { v.style.fontSize = ''; for (t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px'; }
+  encolher();
+  if (W >= 640 && !corpo.classList.contains('curto') && [].some.call(fatos.children, sobrou)) { corpo.classList.add('curto'); encolher(); }   // nem assim coube: os três vão para a linha de baixo
 
   vagas = W >= 860 ? pg.largo : W >= 640 ? pg.medio : [Object.keys(pg.quadros)];
   cols.style.gridTemplateColumns = (W >= 860 ? pg.partes : vagas.map(function () { return 1; })).map(function (n) { return 'minmax(0, ' + n + 'fr)'; }).join(' ');
