@@ -66,6 +66,20 @@ marcacao.replace(/\son\w+="([^"]+)"/g, function (t, cod) {
 function nasceNoCodigo(n) { return [".id = '" + n + "'", "id: '" + n + "'", "['" + n + "', "].some(function (q) { return js.indexOf(q) >= 0; }) || (/Busca$/.test(n) && ids[n.replace(/Busca$/, '')] === 1); }
 js.replace(/[^\w$.]el\('([^']+)'\)/g, function (t, n) { confere('id procurado existe', ids[n] === 1 || nasceNoCodigo(n), n); return t; });
 
+// tudo o que a tela pede ao servidor existe nos arquivos .gs e é público (nome que termina em _ o Google não deixa chamar)
+var servidor = {}, chamadas = {}, cego = blocos.map(function (b) { return partes(b).map(function (p) { return p[0] === 'codigo' ? p[1] : p[1].replace(/[^\n]/g, p[0] === 'comentario' ? ' ' : 'x'); }).join(''); }).join('\n');
+fs.readdirSync(__dirname).filter(function (n) { return /\.gs$/.test(n); }).forEach(function (n) { fs.readFileSync(path.join(__dirname, n), 'utf8').replace(/^function (\w+)\(/gm, function (t, f) { servidor[f] = 1; return t; }); });
+for (var de = cego.indexOf('google.script.run'), i, m, fundo; de >= 0; de = cego.indexOf('google.script.run', i)) {
+  for (i = de + 17; (m = /^\s*\.(\w+)\s*\(/.exec(cego.slice(i, i + 200))); ) {       // segue a corrente .comSucesso(...).comFalha(...).nome(...)
+    i += m[0].length; for (fundo = 1; fundo; i++) fundo += cego[i] === '(' ? 1 : cego[i] === ')' ? -1 : 0;
+    if (!/^with/.test(m[1])) chamadas[m[1]] = 1;
+  }
+}
+[/\bpedir\('(\w+)'/g, /\bmandar(?:Lugar)?\(\w+, '[^']*', '(\w+)'/g, /\['(\w+Post)', \[/g].forEach(function (r) { js.replace(r, function (t, n) { chamadas[n] = 1; return t; }); });
+Object.keys(chamadas).forEach(function (n) { confere('função do servidor existe', servidor[n] === 1 && !/_$/.test(n), n); });
+confere('achou os pedidos ao servidor', Object.keys(chamadas).length >= 30, Object.keys(chamadas).length);
+confere('nenhum resto de teste', !/\bdebugger\b|console\.log|\balert\(|\bTODO\b|\bFIXME\b/.test(js));
+
 // as artes: todas na paleta e com as letras pedidas ao Google
 var artes = js.slice(js.indexOf('var ARTES = {'), js.indexOf('function desenharCurio')), letras = {}, pedidas = decodeURIComponent((js.match(/LETRAS_ARTE = \{ url: '([^']+)'/) || ['', ''])[1]).replace(/\+/g, ' ');
 artes.replace(/letra: '[^"]*"([^"]+)"/g, function (t, n) { letras[n] = 1; return t; });

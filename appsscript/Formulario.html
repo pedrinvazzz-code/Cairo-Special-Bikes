@@ -1313,7 +1313,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista"></div></section>
-    <p class="versao">Versão 4.6, dezembro de 2026</p>
+    <p class="versao">Versão 4.7, dezembro de 2026</p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -3530,11 +3530,16 @@ function abrirRegras() {
     });
   } });
 }
-/** Os quadros usam o tamanho da tela: se ela muda, tudo é medido de novo. */
-var tempoLargura; window.addEventListener('resize', function () { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () {
+/** Os quadros usam o tamanho da tela e da letra: se um dos dois muda, tudo é medido de novo. */
+var tempoLargura;
+function medirDeNovo() { clearTimeout(tempoLargura); tempoLargura = setTimeout(function () {
   if (MENU && LARGA.matches) fecharMenu(); marcarMenu(); larguras();
   if (ABA === 'painel' && !FOLHA) desenharPainel(); if (ABA === 'inicio') desenharInicio(); if (POST.vendoAgenda) medirDias(el('postAgenda'));
-}, 200); });
+}, 200); }
+window.addEventListener('resize', medirDeNovo);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function (e) {   // a letra vem da internet, às vezes depois do primeiro desenho
+  if ([].some.call(e.fontfaces || [], function (f) { return /Figtree/.test(f.family); })) medirDeNovo();
+});
 
 // ------------------------------------------------------------ início
 /** As três fotos do Início no computador, modeladas em 3D para o app. Nenhuma é de bike de cliente. */
@@ -5361,7 +5366,6 @@ function rostoDeFrente(c, k) {
 function trilheiro(c, k, giro, perna) {
   var mc = [44, 3], P = 17.5, q = [19, -76], o = [59, -103], m = [90, -68], i;
   c.lineCap = c.lineJoin = 'round';
-  function membro(a, b, d, w1, w2, c1, c2) { traco(c, [b, d], c2, w2); traco(c, [a, b], c1, w1); }
   function pernas(lado) {
     var pe = [mc[0] + lado * P * Math.cos(perna), mc[1] + lado * P * Math.sin(perna)], tor = [pe[0] - 6, pe[1] - 9], j = joelho(q, tor, 42, 40, 1), longe = lado < 0;
     traco(c, [j, tor], longe ? k.peleLonge : k.pele, 8.4); traco(c, [[(j[0] + tor[0] * 2) / 3, (j[1] + tor[1] * 2) / 3], tor], k.meia, 7);
@@ -5624,9 +5628,9 @@ var ARTES = {
 
   cordel: {
     nome: 'Cordel', letra: '400 $px "Alfa Slab One", serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.04, tam: 104, tela: 62,
-    cor: '#17150F', fraco: '#17150F', assina: '#F3F0E9',
+    cor: '#14161A', fraco: '#14161A', assina: '#F4F4F4',
     fundo: function (c, n, d, tela) {
-      var W = 1080 * n, K = { p: '#F3F0E9', l: '#17150F', v: '#D22630' }, r, i, j, x, y;
+      var W = 1080 * n, K = { p: '#F4F4F4', l: '#14161A', v: '#D22630' }, r, i, j, x, y;
       function longe(i) { return tela >= 0 && Math.abs(i - tela) > 1; }   // cada tela só pinta o que chega nela; por isso cada coisa tem o seu sorteio
       function chao(x) { return 868 + 20 * Math.sin(x / 260 + .6) + 9 * Math.sin(x / 97); }
       c.fillStyle = K.p; c.fillRect(0, 0, W, 1080); c.lineJoin = c.lineCap = 'round';
@@ -5666,11 +5670,11 @@ var ARTES = {
           k.translate(74, 258); k.scale(z, z); ciclista(k, { l: K.l, a: K.v, b: K.p, d: K.l, pele: K.p, peleLonge: K.p, camisa: K.v, camisaLonge: K.v, calca: K.l, calcaLonge: K.l, casco: K.l, cascoRisco: K.p, faixa: K.p, sapato: K.l, meia: K.p, luva: K.l, oculos: K.l, linha: K.l }, .5 + i * 1.35);
         });
         contornado(c, x - 370, chao(x - 258) - 124, 220, 140, 6, K.p, function (k) { k.translate(112, 128); k.scale(1.3, 1.3); viraLata(k, { corpo: K.l, corte: K.p, coleira: K.v }, i); });
-        if (i) logoEm(c, '#3B3830', 1080 * i + 790, 952, 190);
+        if (i) logoEm(c, '#3A3F48', 1080 * i + 790, 952, 190);
       }
     },
     caixa: function (i) { return i ? { x: 84, y: 124, w: 912, h: 330 } : { x: 84, y: 122, w: 912, h: 330 }; },
-    pe: 1044, corPe: '#F3F0E9', marca: [784, 950]
+    pe: 1044, corPe: '#F4F4F4', marca: [784, 950]
   },
 
   orla: {
@@ -5691,7 +5695,7 @@ var ARTES = {
       for (i = 0; i < n; i++) if (!longe(i)) {
         var bx = 1080 * i + 786, by = 592, R = 154, cor = K.verm;
         bola(c, bx + 16, by + 26, R + 4); pinta(c, 'rgba(0,0,0,.28)');
-        [[R + 24, .2, 1.5], [R + 24, 2.3, 3.1], [R + 24, 3.9, 5.4], [R + 46, 1.1, 2.0], [R + 46, 4.6, 5.9]].forEach(function (a) { c.beginPath(); c.arc(bx, by, a[0], a[1] + i, a[2] + i); risca(c, K.espuma, 5); });
+        (i ? [[R + 24, .2, 1.5], [R + 24, 2.3, 3.1], [R + 24, 3.9, 5.4], [R + 46, 1.1, 2.0], [R + 46, 4.6, 5.9]] : [[R + 24, .2, 1.5], [R + 24, 2.2, 2.9], [R + 24, 3.4, 4.1], [R + 46, 1.1, 2.0], [R + 46, 5.3, 6.4]]).forEach(function (a) { c.beginPath(); c.arc(bx, by, a[0], a[1] + i, a[2] + i); risca(c, K.espuma, 5); });
         bola(c, bx, by, R); pinta(c, cor); bola(c, bx, by, R - 34); pinta(c, K.claro); for (j = 0; j < 8; j++) { t = j * VOLTA / 8 + .2; c.beginPath(); c.arc(bx, by, R - 17, t, t + .32); c.lineCap = 'butt'; risca(c, K.claro, 34); }
         c.lineCap = 'round'; c.beginPath(); c.arc(bx, by, R - 10, -2.5, -1.7); risca(c, 'rgba(255,255,255,.65)', 7);
         c.save(); c.translate(bx, by); c.scale((R - 48) / 200, (R - 48) / 200); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: K.tinta, a: '#C3C8CF', b: '#FFFFFF', d: K.verm, f: K.claro, w: 8 }); c.restore();
@@ -5722,7 +5726,7 @@ var ARTES = {
       // calçadão de ondas e ciclovia
       c.save(); c.beginPath(); c.rect(0, 882, W, 80); c.clip(); c.fillStyle = K.pedra; c.fillRect(0, 882, W, 80);
       for (j = -1; j < 4; j++) { c.beginPath(); for (x = -10; x <= W + 10; x += 8) c.lineTo(x, 890 + j * 27 + 10 * Math.sin(x / 21)); for (x = W + 10; x >= -10; x -= 8) c.lineTo(x, 890 + j * 27 + 13 + 10 * Math.sin(x / 21 + .35)); c.closePath(); pinta(c, K.preta); } c.restore();
-      c.fillStyle = K.ciclovia; c.fillRect(0, 960, W, 124); c.fillStyle = K.claro; c.fillRect(0, 960, W, 5); for (x = 30; x < W; x += 96) { caixinha(c, x, 1015, 50, 5, 2.5); c.fill(); }
+      c.fillStyle = K.ciclovia; c.fillRect(0, 960, W, 124); c.fillStyle = K.claro; c.fillRect(0, 960, W, 5); for (x = 30; x < W; x += 96) if (x % 1080 < 740 || x % 1080 > 1016) { caixinha(c, x, 1015, 50, 5, 2.5); c.fill(); }     // para antes do logo
       for (i = 1; i < n; i++) logoEm(c, '#B41D27', 1080 * i + 800, 945, 206);
       // coqueiros vistos de cima, na emenda das telas
       function coqueiro(x, y, R, s) {
