@@ -15,8 +15,10 @@
  *
  * Configuração — Configurações do projeto → Propriedades do script:
  *
- *   NVIDIA_API_KEY       chave da API da NVIDIA (ou ANTHROPIC_API_KEY, conforme
- *                        o PROVEDOR escolhido abaixo)
+ *   ANTHROPIC_API_KEY    chave da API da Anthropic (paga). Com ela, quem responde
+ *                        é o Claude, e a tela do post passa a ler a descrição
+ *                        e as fotos da bike (ver Instagram.gs)
+ *   NVIDIA_API_KEY       chave da API da NVIDIA, usada só enquanto a de cima não existir
  *   SUPABASE_URL         https://<ref>.supabase.co
  *   SUPABASE_ANON_KEY    a chave anon (vai só no cabeçalho apikey, do portão)
  *   AGENTE_EMAIL         usuário dedicado, criado em Authentication → Users
@@ -39,31 +41,32 @@
  * permite àquele papel.
  */
 
+var VERSAO_AGENTE = '5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+
 /**
- * Qual modelo responde. 'anthropic' ou 'nvidia'.
+ * Qual modelo responde. Vazio escolhe sozinho: Claude se a ANTHROPIC_API_KEY
+ * existir, NVIDIA se não. Assim a troca acontece ao colar a chave, sem o
+ * assistente parar no meio do caminho. 'anthropic' ou 'nvidia' obriga um deles.
  *
- * A NVIDIA (build.nvidia.com) tem camada gratuita e API compatível com o
- * formato da OpenAI. Trocar aqui muda só quem responde — ferramentas, views e
- * permissão de banco continuam iguais.
- *
- * O que muda de verdade é a confiabilidade da escolha de ferramenta. Este app
- * só serve se o modelo NUNCA completar um número que a ferramenta não devolveu,
- * e modelo menor erra mais justamente aí: responde com confiança e inventa.
- * Se for usar NVIDIA, teste com pergunta cuja resposta você já sabe de cor —
- * pergunte algo cuja resposta você já sabe de cor e confira o número.
+ * Trocar muda só quem responde: ferramentas, views e permissão de banco
+ * continuam iguais. O que muda de verdade é a confiabilidade da escolha de
+ * ferramenta. Este app só serve se o modelo NUNCA completar um número que a
+ * ferramenta não devolveu, e o gratuito da NVIDIA erra mais justamente aí.
+ * Trocou? Rode testarConfiguracao: ela confere as respostas com o banco.
  */
-var PROVEDOR = 'nvidia';
+var PROVEDOR = '';
 
 var MODELOS = {
-  anthropic: 'claude-sonnet-5',
-  // Escolhido no catálogo em 22/09 entre os 39 de endpoint gratuito: é da
-  // própria NVIDIA (melhor suporte no endpoint deles), 124B, e a descrição
-  // cita tool calling explicitamente. Alternativa: 'zai/glm-5-3'.
+  anthropic: 'claude-sonnet-5-6',
   nvidia:    'nvidia/nemotron-3-super-120b-a12b'
 };
 
+function provedor_() {
+  return PROVEDOR ||
+    (PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY') ? 'anthropic' : 'nvidia');
+}
+
 var MAX_VOLTAS = 6;          // teto de idas e voltas com ferramenta, por pergunta
-var JANELA_CONFIAVEL = '2026-04-01';
 
 
 // =====================================================================
@@ -80,7 +83,7 @@ var FERRAMENTAS = [
       'Receita, comissão, número de vendas e ticket por mês. Use para qualquer ' +
       'pergunta sobre faturamento, comissão ou desempenho de um período. ' +
       'Cada mês vem com o campo "confiavel": quando for false, os dados daquele ' +
-      'mês vêm da migração das planilhas antigas e NÃO descrevem venda real — ' +
+      'mês vêm da migração das planilhas antigas e NÃO descrevem venda real: ' +
       'avise isso antes de citar o número. Quando for true, não comente: é o normal.',
     input_schema: {
       type: 'object',
@@ -99,7 +102,7 @@ var FERRAMENTAS = [
       'A resposta traz "contagens" com os totais JÁ CALCULADOS: quantidade, valor, ' +
       'itens parados há 90 dias ou mais, e a quebra por faixa de idade. ' +
       'SEMPRE use esses números. Nunca conte as linhas de "itens" por conta ' +
-      'própria — a lista vem cortada e o limite de 90 dias é "90 ou mais", então ' +
+      'própria: a lista vem cortada e o limite de 90 dias é "90 ou mais", então ' +
       'contar na mão dá resultado errado.\n' +
       'dias_em_loja nulo significa que a data de entrada nunca foi registrada: ' +
       'diga que não se sabe, não estime.',
@@ -126,7 +129,7 @@ var FERRAMENTAS = [
     name: 'giro',
     description:
       'Quantos dias cada item levou entre entrar e vender. IMPORTANTE: resuma ' +
-      'sempre pela MEDIANA, nunca pela média — a ferramenta devolve as duas, e a ' +
+      'sempre pela MEDIANA, nunca pela média. A ferramenta devolve as duas, e a ' +
       'média está lá só para você saber que ela engana. Metade dos itens vende em ' +
       'até 14 dias, mas um punhado de peças encalhadas puxa a média para cima. ' +
       'Só entram itens que entraram E saíram dentro da janela confiável, que é o ' +
@@ -194,12 +197,15 @@ var INSTRUCOES =
   'dono da loja, não um programador.\n' +
   '- Em português do Brasil, direto, sem rodeio.\n' +
   '- Valores como R$ 12.345. Datas como 22/09/2026.\n' +
-  '- Curto. Duas ou três frases resolvem quase tudo. Tabela só se forem vários itens.\n' +
-  '- Diga o período que usou quando a pergunta não disser.\n\n' +
+  '- Curto. Duas ou três frases resolvem quase tudo.\n' +
+  '- Texto simples: sem asteriscos, sem cerquilha e sem tabela. Vários itens, um por linha.\n' +
+  '- Diga o período que usou quando a pergunta não disser.\n' +
+  '- Comece pela resposta e pare nela: sem saudação, sem "claro", sem repetir a ' +
+  'pergunta e sem oferecer mais ajuda no fim. Sem emoji e sem travessão.\n\n' +
 
   'A REGRA QUE NÃO PODE SER QUEBRADA\n' +
   'Todo número da sua resposta tem que ter vindo pronto de uma ferramenta nesta ' +
-  'conversa. Se não veio, você não sabe — e dizer "não tenho esse dado" é a ' +
+  'conversa. Se não veio, você não sabe, e dizer "não tenho esse dado" é a ' +
   'resposta certa. Nunca estime, nunca arredonde por conta própria.\n' +
   'E não faça a conta você mesmo: não some valores, não conte linhas de uma lista, ' +
   'não calcule média nem porcentagem. Quando uma ferramenta devolve um campo ' +
@@ -238,15 +244,13 @@ var INSTRUCOES =
 // Supabase
 // =====================================================================
 
+/** Chaves sendo provadas antes de guardar (Contas.gs). Vale só nesta execução. */
+var PROVA_ = null;
 function prop_(nome) {
-  var v = PropertiesService.getScriptProperties().getProperty(nome);
+  var v = (PROVA_ && PROVA_[nome]) || PropertiesService.getScriptProperties().getProperty(nome);
   if (!v) throw new Error('Falta a propriedade de script ' + nome +
-                          '. Configurações do projeto → Propriedades do script.');
+                          '. Ligue a conta em Configurações, Contas.');
   return v;
-}
-
-function base64url_(bytes) {
-  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
 }
 
 /**
@@ -291,28 +295,31 @@ function tokenAgente_() {
   return d.access_token;
 }
 
-function consultar_(view, query) {
+function consultar_(view, query, segundaVez) {
   var url = prop_('SUPABASE_URL').replace(/\/+$/, '') + '/rest/v1/' + view + '?' + query;
-  var r = UrlFetchApp.fetch(url, {
-    headers: {
-      apikey: prop_('SUPABASE_ANON_KEY'),          // o portão exige uma chave válida
-      Authorization: 'Bearer ' + tokenAgente_()    // o papel vem daqui
-    },
-    muteHttpExceptions: true
-  });
-  if (r.getResponseCode() >= 300) {
-    throw new Error('Supabase respondeu ' + r.getResponseCode() + ': ' + r.getContentText());
+  try {
+    return http_(url, {
+      headers: {
+        apikey: prop_('SUPABASE_ANON_KEY'),          // o portão exige uma chave válida
+        Authorization: 'Bearer ' + tokenAgente_()    // o papel vem daqui
+      },
+      muteHttpExceptions: true
+    }, 'Supabase');
+  } catch (e) {
+    // token guardado que o banco não aceita mais: entra de novo, uma vez só
+    if (segundaVez || !/respondeu 401/.test(e.message)) throw e;
+    CacheService.getScriptCache().remove('token_agente');
+    return consultar_(view, query, true);
   }
-  return JSON.parse(r.getContentText());
 }
 
-function primeiroDia_(mes) { return mes + '-01'; }
-
-/** Último dia do mês, sem depender de tabela de dias. */
-function ultimoDia_(mes) {
-  var p = mes.split('-');
-  var d = new Date(Number(p[0]), Number(p[1]), 0);
-  return Utilities.formatDate(d, 'America/Sao_Paulo', 'yyyy-MM-dd');
+/** O mês e a quantidade vêm do modelo e vão para o endereço da consulta: só passa o formato certo. */
+function primeiroDia_(mes) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(mes))) throw new Error('Mês inválido: use AAAA-MM, como 2026-08.');
+  return mes + '-01';
+}
+function limite_(v, padrao) {
+  return Math.min(100, Math.max(1, parseInt(v, 10) || padrao));
 }
 
 function executarFerramenta_(nome, args) {
@@ -361,14 +368,14 @@ function executarFerramenta_(nome, args) {
       },
       aviso: 'Use os números de "contagens". NÃO recount as linhas: o limite de ' +
              '90 dias é "90 ou mais", e refazer a conta aqui dá resultado diferente.',
-      itens: linhas.slice(0, args.limite || 40)
+      itens: linhas.slice(0, limite_(args.limite, 40))
     };
   }
 
   if (nome === 'top_parados') {
     return consultar_('vw_estoque_parado',
       'select=item_produto,proprietario,valor,dias_em_loja,faixa_idade' +
-      '&dias_em_loja=not.is.null&order=dias_em_loja.desc&limit=' + (args.limite || 10));
+      '&dias_em_loja=not.is.null&order=dias_em_loja.desc&limit=' + limite_(args.limite, 10));
   }
 
   if (nome === 'giro') {
@@ -396,7 +403,7 @@ function executarFerramenta_(nome, args) {
   if (nome === 'proprietarios') {
     return consultar_('vw_proprietarios',
       'select=proprietario,vendas,receita,comissao,estoque_proprio' +
-      '&order=receita.desc&limit=' + (args.limite || 15));
+      '&order=receita.desc&limit=' + limite_(args.limite, 15));
   }
 
   if (nome === 'tendencias') {
@@ -496,31 +503,61 @@ function http_(url, opcoes, quem) {
 
 // --------------------------------------------------------------- Anthropic
 
-function voltaAnthropic_(mensagens) {
-  var d = http_('https://api.anthropic.com/v1/messages', {
+function anthropic_(corpo) {
+  corpo.model = MODELOS.anthropic;
+  return http_('https://api.anthropic.com/v1/messages', {
     method: 'post',
     contentType: 'application/json',
     headers: {
       'x-api-key': prop_('ANTHROPIC_API_KEY'),
-      'anthropic-version': '2023-06-01'
+      'anthropic-version': '2026-10-21'
     },
-    payload: JSON.stringify({
-      model: MODELOS.anthropic,
-      max_tokens: 1500,
-      system: INSTRUCOES,
-      tools: FERRAMENTAS,
-      messages: mensagens
-    }),
+    payload: JSON.stringify(corpo),
     muteHttpExceptions: true
   }, 'API da Anthropic');
+}
+
+/**
+ * O travessão é a marca mais conhecida de texto escrito por IA. A instrução pede para não
+ * usar; o que escapar vira vírgula, e num intervalo vira "a", como a loja escreve.
+ * O sinal de menos não pode sumir: "–12%" continua negativo.
+ */
+function semTravessao_(t) {
+  return String(t || '')
+    .replace(/(^|[\s(])–(?=\d)/gm, '$1-')
+    .replace(/(\d)[–—](?=\d)/g, '$1 a ')
+    .replace(/(\d{2}\/\d{2}(?:\/\d{4})?) [–—] (?=\d{2}\/\d{2})/g, '$1 a ')
+    .replace(/(R\$\s?[\d.,]+(?: mil)?) ?[–—] ?(?=R\$)/g, '$1 a ')
+    .replace(/^([ \t]*)[–—][ \t]+/gm, '$1- ')
+    .replace(/[ \t]*[–—][ \t]*$/gm, ':')
+    .replace(/[ \t]*[–—][ \t]*/g, ', ');
+}
+
+/** O texto da resposta, sem o raciocínio, que vem em blocos separados. */
+function textoAnthropic_(d) {
+  return d.content.filter(function (b) { return b.type === 'text'; })
+    .map(function (b) { return b.text; }).join('\n').trim();
+}
+
+function voltaAnthropic_(mensagens) {
+  var d = anthropic_({
+    max_tokens: 8000,                          // o raciocínio também conta aqui
+    output_config: { effort: 'medium' },
+    cache_control: { type: 'ephemeral' },      // instruções e ferramentas repetidas saem por 5% do preço
+    system: INSTRUCOES,
+    tools: FERRAMENTAS,
+    messages: mensagens
+  });
+
+  // recusa chega com código 200 e às vezes sem conteúdo: resposta vazia no histórico quebraria a próxima pergunta
+  if (d.stop_reason === 'refusal') {
+    var naoDeu = 'Não consigo responder a essa pergunta. Tente de outro jeito.';
+    mensagens.push({ role: 'assistant', content: [{ type: 'text', text: naoDeu }] });
+    return { pronto: true, texto: naoDeu };
+  }
 
   mensagens.push({ role: 'assistant', content: d.content });
-
-  if (d.stop_reason !== 'tool_use') {
-    return { pronto: true, texto: d.content
-      .filter(function (b) { return b.type === 'text'; })
-      .map(function (b) { return b.text; }).join('\n').trim() };
-  }
+  if (d.stop_reason !== 'tool_use') return { pronto: true, texto: textoAnthropic_(d) };
 
   mensagens.push({
     role: 'user',
@@ -626,13 +663,6 @@ function voltaNvidia_(mensagens) {
 
 
 /**
- * Chamada pela tela. `historico` é o que já foi dito, para a pergunta seguinte
- * entender "e em julho?" sem repetir o assunto.
- *
- * O histórico fica no formato do provedor em uso. Trocar de provedor no meio de
- * uma conversa quebra — por isso a tela recomeça do zero ao recarregar.
- */
-/**
  * Quem esta usando pode ver os dados da loja?
  *
  * As abas de entrada e saida ja sao barradas sozinhas: elas escrevem na
@@ -653,21 +683,59 @@ function _temAcesso_() {
 }
 
 
+/**
+ * As últimas perguntas inteiras: cada uma com as consultas e a resposta dela.
+ *
+ * Cortar por número de mensagens deixava a resposta de uma ferramenta sem o
+ * pedido que a gerou, e o provedor recusava a conversa a partir da 4ª pergunta.
+ * As instruções saem daqui e entram de novo a cada volta: o histórico passa pelo
+ * navegador, e quem mexesse nele poderia trocá-las.
+ */
+var PERGUNTAS_LEMBRADAS = 3, PERGUNTA_MAX = 500;
+function historicoInteiro_(historico) {
+  var ms = (Array.isArray(historico) ? historico : []).filter(function (m) { return m && m.role !== 'system'; });
+  var inicios = [];
+  ms.forEach(function (m, i) { if (m.role === 'user' && typeof m.content === 'string') inicios.push(i); });
+  if (!inicios.length) return [];
+  return semRaciocinio_(ms.slice(inicios[Math.max(0, inicios.length - PERGUNTAS_LEMBRADAS)]));
+}
+
+/**
+ * O raciocínio do Claude só vale na conversa exata em que nasceu: devolvido
+ * depois de um corte no começo, a API recusa o pedido inteiro. Entre uma
+ * pergunta e outra ele sai todo; dentro da mesma pergunta, volta intacto.
+ */
+function semRaciocinio_(ms) {
+  return ms.map(function (m) {
+    if (m.role !== 'assistant' || !Array.isArray(m.content)) return m;
+    return { role: m.role, content: m.content.filter(function (b) { return !/thinking$/.test(b.type); }) };
+  }).filter(function (m) { return !Array.isArray(m.content) || m.content.length; });
+}
+
+/**
+ * Chamada pela tela. `historico` é o que já foi dito, para a pergunta seguinte
+ * entender "e em julho?" sem repetir o assunto.
+ *
+ * O histórico fica no formato do provedor em uso. Trocar de provedor no meio de
+ * uma conversa quebra — por isso a tela recomeça do zero ao recarregar.
+ */
 function perguntar(texto, historico) {
   if (!_temAcesso_()) {
     throw new Error('Você não tem acesso aos dados desta loja. '
                     + 'Peça para o responsável compartilhar a planilha com a sua conta.');
   }
-  if (!texto || !texto.trim()) throw new Error('Escreva a pergunta.');
+  texto = String(texto || '').trim();
+  if (!texto) throw new Error('Escreva a pergunta.');
+  if (texto.length > PERGUNTA_MAX) throw new Error('Pergunta longa demais. Resuma em até ' + PERGUNTA_MAX + ' letras.');
 
-  var umaVolta = PROVEDOR === 'nvidia' ? voltaNvidia_ : voltaAnthropic_;
-  var mensagens = (historico || []).slice(-10);
-  mensagens.push({ role: 'user', content: texto.trim() });
+  var umaVolta = provedor_() === 'nvidia' ? voltaNvidia_ : voltaAnthropic_;
+  var mensagens = historicoInteiro_(historico);
+  mensagens.push({ role: 'user', content: texto });
 
   for (var i = 0; i < MAX_VOLTAS; i++) {
     var r = umaVolta(mensagens);
     if (r.pronto) {
-      return { resposta: r.texto || 'Não consegui responder isso.', historico: mensagens };
+      return { resposta: semTravessao_(r.texto) || 'Não consegui responder isso.', historico: mensagens };
     }
   }
 
@@ -686,8 +754,8 @@ function perguntar(texto, historico) {
  * é muito mais barato que falhar com o Cairo olhando.
  */
 function testarConfiguracao() {
-  var chaveModelo = PROVEDOR === 'nvidia' ? 'NVIDIA_API_KEY' : 'ANTHROPIC_API_KEY';
-  Logger.log('provedor: %s (%s)', PROVEDOR, MODELOS[PROVEDOR]);
+  var quem = provedor_(), chaveModelo = quem === 'nvidia' ? 'NVIDIA_API_KEY' : 'ANTHROPIC_API_KEY';
+  Logger.log('provedor: %s (%s)', quem, MODELOS[quem]);
   [chaveModelo, 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'AGENTE_EMAIL', 'AGENTE_SENHA']
     .forEach(function (p) { prop_(p); Logger.log(p + ': ok'); });
 

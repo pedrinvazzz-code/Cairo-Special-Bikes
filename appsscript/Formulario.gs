@@ -36,38 +36,69 @@ var ABAS = {
 var TIPO_BIKE = 'Bicicleta';
 var TIPO_COMP = 'Componente/Acessório';
 
+/**
+ * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
+ * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
+ */
+var VERSAO = '5.2';
+function partesVelhas_() {
+  var v = {
+    'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
+    'Canais.gs':       typeof VERSAO_CANAIS === 'string' ? VERSAO_CANAIS : '',
+    'Contas.gs':       typeof VERSAO_CONTAS === 'string' ? VERSAO_CONTAS : '',
+    'Fichas.gs':       typeof VERSAO_FICHAS === 'string' ? VERSAO_FICHAS : '',
+    'Curiosidades.gs': typeof VERSAO_CURIOSIDADES === 'string' ? VERSAO_CURIOSIDADES : '',
+    'Instagram.gs':    typeof VERSAO_INSTAGRAM === 'string' ? VERSAO_INSTAGRAM : ''
+  };
+  return Object.keys(v).filter(function (nome) { return v[nome] !== VERSAO; });
+}
+
 
 /**
  * O nome do arquivo HTML é digitado à mão na criação do projeto, e o Apps Script
  * não aceita dois arquivos com o mesmo nome-base — nem sendo um .gs e outro
  * .html. Então o HTML acaba ganhando um sufixo. Em vez de amarrar o código a
- * uma grafia, tenta as prováveis e, se nenhuma existir, diz o que fazer.
+ * uma grafia, tenta as prováveis e, se nenhuma abrir, mostra o erro de cada uma.
  *
  * Na instalação de 22/09 o arquivo ficou como "Formulário_visual".
  */
-function doGet() {
+function paginaDoApp_(erros) {
   var candidatos = ['Formulário_visual', 'Formulario_visual',
                     'Formulario', 'Formulário', 'formulario', 'Form'];
   for (var i = 0; i < candidatos.length; i++) {
-    try {
-      // Ícone e título usados quando o app é adicionado à tela inicial do
-      // celular: o mesmo ícone do site da loja.
-      return HtmlService.createHtmlOutputFromFile(candidatos[i])
-        .setTitle('Cairo Special Bikes')
-        .setFaviconUrl('https://cairospecialbikes.com.br/cdn/shop/files/2_Sem_fundo.png?crop=center&height=192&v=1766172221&width=192')
-        .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-        .addMetaTag('apple-mobile-web-app-capable', 'yes')
-        .addMetaTag('mobile-web-app-capable', 'yes')
-        .addMetaTag('apple-mobile-web-app-title', 'Cairo');
-    } catch (e) {
-      // não existe com esse nome, tenta o próximo
-    }
+    try { return HtmlService.createHtmlOutputFromFile(candidatos[i]); }
+    catch (e) { erros.push(candidatos[i] + ': ' + e.message); }
   }
-  return HtmlService.createHtmlOutput(
-    '<p style="font-family:system-ui;padding:24px;line-height:1.6">' +
-    'Falta o arquivo HTML. No editor do Apps Script: <b>+</b> ao lado de Arquivos ' +
-    '&rarr; <b>HTML</b> &rarr; nome <b>Formulario</b> (sem acento) &rarr; cole o ' +
-    'conteúdo de Formulario.html.</p>');
+  return null;
+}
+
+function doGet(e) {
+  // de volta do Mercado Livre, com o código que liga a conta da loja (Canais.gs)
+  if (e && e.parameter && e.parameter.code && typeof receberMercadoLivre_ === 'function') return receberMercadoLivre_(e.parameter);
+  var erros = [], pagina = paginaDoApp_(erros);
+  if (!pagina) {
+    return HtmlService.createHtmlOutput(
+      '<div style="font-family:system-ui;padding:24px;line-height:1.6">' +
+      '<p>Não deu para abrir a tela do app. Se o arquivo HTML não existir no Apps Script: <b>+</b> ao ' +
+      'lado de Arquivos &rarr; <b>HTML</b> &rarr; nome <b>Formulario_visual</b> &rarr; cole o ' +
+      'conteúdo de Formulario.html.</p><p>O que o Google respondeu:</p><ul><li>' +
+      erros.map(function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }).join('</li><li>') +
+      '</li></ul></div>');
+  }
+
+  // Título, ícone e etiquetas são acabamento: o Google recusa endereço de ícone
+  // que não termina em .png e etiqueta fora da lista dele. Já aconteceu de uma
+  // recusa dessas derrubar o app inteiro, então cada uma falha sozinha.
+  [
+    function () { pagina.addMetaTag('viewport', 'width=device-width, initial-scale=1'); },
+    function () { pagina.setTitle('Cairo Special Bikes'); },
+    function () { pagina.addMetaTag('apple-mobile-web-app-capable', 'yes'); },
+    function () { pagina.addMetaTag('mobile-web-app-capable', 'yes'); },
+    function () { pagina.setFaviconUrl('https://cairospecialbikes.com.br/cdn/shop/files/2_Sem_fundo.png'); }
+  ].forEach(function (enfeitar) {
+    try { enfeitar(); } catch (e) { console.warn('Acabamento da página recusado: ' + e.message); }
+  });
+  return pagina;
 }
 
 
@@ -110,14 +141,82 @@ function acharLinhaPorId_(aba, colId, alvo) {
   }
   return null;
 }
+/** Linha copiada à mão deixa duas bikes com o mesmo número: gravar na primeira que aparecer venderia a errada. */
+function linhaDaConsignacao_(aba, cols, id) {
+  var c = cols['ID_Consignação'], iguais = dados_(aba).filter(function (l) { return String(l[c - 1]).trim() === String(id).trim(); }).length;
+  if (iguais > 1) throw new Error('O número ' + id + ' está em ' + iguais + ' linhas da aba ' + ABAS.consignacoes + '. Deixe um número para cada item na planilha e tente de novo.');
+  return iguais ? acharLinhaPorId_(aba, c, id) : null;
+}
+/** Quem preenche a planilha à mão escreve "vendido " ou "Vendida": é a mesma situação. O que não for nenhuma das três volta como está. */
+function situacao_(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim(), n = semAcento_(s);
+  return n === 'em estoque' ? 'Em estoque' : /^vendid[oa]$/.test(n) ? 'Vendido' : /^retirad[oa]$/.test(n) ? 'Retirado' : s;
+}
+
+/**
+ * Uma gravação por vez. getDocumentLock() pode devolver null em app da Web (está
+ * na documentação); aí vale a trava do script, que protege do mesmo jeito.
+ */
+function travar_() {
+  var trava = LockService.getDocumentLock() || LockService.getScriptLock();
+  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  return trava;
+}
+
+/**
+ * O Apps Script junta as gravações e só depois manda para a planilha. Sem o
+ * flush, a trava era solta antes disso, e quem entrasse em seguida lia a
+ * planilha velha: dois cadastros no mesmo segundo podiam sair com o mesmo ID.
+ */
+function soltar_(trava) {
+  try { SpreadsheetApp.flush(); } finally { trava.releaseLock(); }
+}
+
+/**
+ * Resposta perdida: a planilha gravou, mas a internet caiu antes de o celular
+ * saber, e a pessoa toca de novo. A tela manda a mesma chave nas duas vezes, e a
+ * segunda recebe o resultado da primeira em vez de gravar outra vez.
+ */
+function jaFeito_(f) {
+  var g = null;
+  try { g = f.chave && JSON.parse(CacheService.getScriptCache().get('feito_' + String(f.chave).slice(0, 80))); } catch (e) { /* sem cache, segue */ }
+  if (!g) return null;
+  // mesma chave com outros dados: a pessoa mudou algo entre as duas tentativas
+  if (g.pedido !== JSON.stringify(f)) {
+    throw new Error('Este formulário já tinha sido gravado, na consignação ' + (g.resultado.id || f.idCons) +
+                    '. Para mudar algum dado, corrija pelo Estoque. Se for outro item, registre de novo.');
+  }
+  return g.resultado;
+}
+/** Falhar aqui não pode virar erro: a gravação já deu certo. */
+function feito_(f, resultado) {
+  try {
+    if (f.chave) CacheService.getScriptCache().put('feito_' + String(f.chave).slice(0, 80), JSON.stringify({ pedido: JSON.stringify(f), resultado: resultado }), 21600);
+  } catch (e) { console.warn('Cache indisponível: ' + e.message); }
+  return resultado;
+}
+
+/** Confere os cabeçalhos ANTES de gravar: coluna renomeada não pode deixar cadastro pela metade. */
+function exigir_(chaveAba, cols, nomes) {
+  nomes.forEach(function (n) {
+    if (!cols[n]) throw new Error('A coluna "' + n + '" não existe na aba ' + ABAS[chaveAba] + '. Confira o cabeçalho da planilha.');
+  });
+}
+
+/**
+ * O fuso da loja, para saber que horas são. O do projeto não serve: um projeto pode nascer no
+ * de outro país, e aí o post sairia em outra hora e o dia viraria antes ou depois da meia-noite.
+ */
+var FUSO = 'America/Sao_Paulo';
+/** Data escrita numa célula vale no fuso da planilha: é a que a pessoa vê ali. Guardado, porque a leitura pergunta em cada linha. */
+var FUSO_PLANILHA = '';
+function fusoPlanilha_() { return FUSO_PLANILHA || (FUSO_PLANILHA = SpreadsheetApp.getActive().getSpreadsheetTimeZone() || FUSO); }
 
 /** Data como data de verdade, exibida no formato que a planilha já usa. */
 function gravarData_(aba, linha, col, texto) {
   if (!texto) return;
-  var p = texto.split('-');               // o input date do navegador manda yyyy-mm-dd
-  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
   var c = aba.getRange(linha, col);
-  c.setValue(d);
+  c.setValue(Utilities.parseDate(texto, fusoPlanilha_(), 'yyyy-MM-dd'));       // o input date do navegador manda yyyy-mm-dd
   c.setNumberFormat('dd/MM/yyyy');
 }
 
@@ -130,7 +229,7 @@ function gravarValor_(aba, linha, col, valor) {
 /** Data da planilha como yyyy-mm-dd, ou '' se vazia ou ilegível. */
 function dataIso_(v) {
   if (v instanceof Date && !isNaN(v)) {
-    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    return Utilities.formatDate(v, fusoPlanilha_(), 'yyyy-MM-dd');
   }
   var s = String(v).trim(), m;
   if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[0];
@@ -138,6 +237,26 @@ function dataIso_(v) {
     return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
   }
   return '';
+}
+
+/**
+ * Valor da planilha como número, ou 0 se vazio ou ilegível.
+ *
+ * Célula digitada como texto ("R$ 12.500,00", "12.500") não chega como número,
+ * e Number("12.500") daria 12,5. Mesma leitura do fmt_valor() do pipeline.
+ */
+function numero_(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v === null || v === undefined ? '' : v).replace(/R\$|\s/g, '');
+  if (s.indexOf('.') >= 0 && s.indexOf(',') >= 0) {
+    // os dois separadores: o que vem por último é o decimal
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+    s = s.replace(/[.,]/g, '');            // só separador de milhar
+  } else {
+    s = s.replace(',', '.');
+  }
+  return Number(s) || 0;
 }
 
 /**
@@ -154,8 +273,10 @@ function registro_(linha, cols) {
     item:    String(v('Item / Produto')).trim(),
     dono:    String(v('Proprietário')).trim(),
     donoId:  String(v('ID_Cliente')).trim(),
-    valor:   Number(v('Valor (R$)')) || 0,
-    status:  String(v('Status')).trim(),
+    idBike:  String(v('ID_Bike')).trim(),
+    idComp:  String(v('ID_Componente')).trim(),
+    valor:   numero_(v('Valor (R$)')),
+    status:  situacao_(v('Status')),
     entrada: dataIso_(v('Data Entrada')),
     saida:   dataIso_(v('Data Saída')),
     loja:    String(v('Loja')).trim(),
@@ -183,7 +304,7 @@ function valorValido_(v, rotulo) {
 }
 
 function hojeIso_() {
-  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd');
 }
 
 /** yyyy-mm-dd válida, entre 2020 e hoje (o pipeline descarta fora de 2020–2030). */
@@ -200,12 +321,20 @@ function dataValida_(texto, rotulo) {
 
 /**
  * Texto livre como TEXTO na planilha. setValue interpreta "=...", "+...",
- * "-..." e "@..." como fórmula: "- pago no pix" virava #ERROR!. O apóstrofo
- * no começo não aparece na célula nem na leitura.
+ * "-..." e "@..." como fórmula ("- pago no pix" virava #ERROR!) e "15/10" como
+ * data. O apóstrofo no começo não aparece na célula nem na leitura.
  */
 function texto_(v) {
   var s = String(v === null || v === undefined ? '' : v).trim();
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return /^[=+\-@]|^\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?$/.test(s) ? "'" + s : s;
+}
+
+/** A célula aceita 50 mil letras; um texto colado por engano não pode ir parar lá. */
+var TEXTO_MAX = 1000;
+function limitar_(f) {
+  for (var k in f) {
+    if (typeof f[k] === 'string' && f[k].length > TEXTO_MAX) throw new Error('Texto longo demais: o limite é de 1.000 letras por campo.');
+  }
 }
 
 /** Telefone sempre como texto: "+55..." e "034..." perdiam o + e o zero. */
@@ -218,16 +347,30 @@ function semAcento_(t) {
   return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function valoresUnicos_(aba, nomeColuna) {
-  var cols = colunas_(aba);
-  if (!cols[nomeColuna]) return [];
-  var i = cols[nomeColuna] - 1;
+/**
+ * Bicicletas ou componentes, só com os campos pedidos: { chave: 'Cabeçalho' }.
+ * O painel da tela conta por marca, categoria, tamanho, material e ano.
+ */
+function itens_(chaveAba, campos) {
+  var aba = aba_(chaveAba), cols = colunas_(aba);
+  return dados_(aba).map(function (linha) {
+    var x = {};
+    for (var k in campos) x[k] = cols[campos[k]] ? String(linha[cols[campos[k]] - 1]).trim() : '';
+    return x;
+  });
+}
+
+/** Ano de fabricação, ou 0. Um ano digitado errado (20023) esticaria o gráfico. */
+function anoValido_(v) {
+  var n = Math.floor(Number(v));
+  return n >= 1950 && n <= new Date().getFullYear() + 2 ? n : 0;
+}
+
+function unicos_(itens, campo) {
   var vistos = {}, saida = [];
-  var linhas = dados_(aba);
-  for (var k = 0; k < linhas.length; k++) {
-    var v = String(linhas[k][i]).trim();
-    if (v && !vistos[v]) { vistos[v] = true; saida.push(v); }
-  }
+  itens.forEach(function (x) {
+    if (x[campo] && !vistos[x[campo]]) { vistos[x[campo]] = true; saida.push(x[campo]); }
+  });
   return saida.sort();
 }
 
@@ -243,16 +386,26 @@ function usuario_() {
   var email = '', url = '';
   try { email = Session.getActiveUser().getEmail() || ''; } catch (e) {}
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
-  var tema = '';
-  try { tema = PropertiesService.getUserProperties().getProperty('tema') || ''; } catch (e) {}
-  return { email: email, planilha: SpreadsheetApp.getActive().getName(), url: url, tema: tema };
+  var ss = SpreadsheetApp.getActive(), link = '', pref = {};
+  try { link = ss.getUrl(); } catch (e) {}
+  try { var p = PropertiesService.getUserProperties(); for (var k in PREFERENCIAS) pref[k] = p.getProperty(k) || ''; } catch (e) {}
+  return { email: email, planilha: ss.getName(), link: link, url: url, tema: pref.tema || '', inicio: pref.inicio || '' };
 }
 
-/** Claro ou escuro, guardado na conta de quem usa (vale em qualquer aparelho). */
-function salvarTema(t) {
-  if (t !== 'claro' && t !== 'escuro') throw new Error('Tema inválido.');
-  PropertiesService.getUserProperties().setProperty('tema', t);
-  return t;
+/** O que cada pessoa escolhe em Configurações, guardado na conta dela: um aparelho novo já abre do mesmo jeito. */
+var PREFERENCIAS = {
+  tema:   ['sistema', 'claro', 'escuro'],
+  inicio: ['inicio', 'post', 'post/agenda', 'painel/geral', 'painel/financeiro', 'painel/estoque', 'painel/produtos', 'entrada', 'saida', 'estoque', 'chat']
+};
+function salvarPreferencia(chave, valor) {
+  if (!PREFERENCIAS.hasOwnProperty(chave) || PREFERENCIAS[chave].indexOf(valor) < 0) throw new Error('Preferência inválida.');
+  PropertiesService.getUserProperties().setProperty(chave, valor);
+  return valor;
+}
+
+/** Sem foto o estoque abre do mesmo jeito: falta do Fichas.gs ou do Supabase não pode fechar o app. */
+function fotosOuNada_() {
+  try { return typeof fotosDaLoja_ === 'function' ? fotosDaLoja_() : {}; } catch (e) { console.warn('Fotos: ' + e.message); return {}; }
 }
 
 function carregarOpcoes() {
@@ -281,19 +434,31 @@ function carregarOpcoes() {
     if (r.id) registros.push(r);
   }
 
+  // cada aba é lida uma vez só; daqui saem as sugestões do formulário e o painel
+  var bikes = itens_('bicicletas', { id: 'ID_Bike', marca: 'Marca', categoria: 'Categoria',
+                                     tamanho: 'Tamanho', material: 'Material', ano: 'Ano' });
+  var comps = itens_('componentes', { id: 'ID_Componente', marca: 'Marca', categoria: 'Categoria' });
+  bikes.forEach(function (b) { b.ano = anoValido_(b.ano); });
+  var comId = function (x) { return x.id; };
+
   return {
+    versao: VERSAO,
+    velhos: partesVelhas_(),
     usuario: usuario_(),
-    agora: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"),
+    agora: Utilities.formatDate(new Date(), FUSO, "yyyy-MM-dd'T'HH:mm"),
     conferencias: conferencias_(),
+    fotos: fotosOuNada_(),
+    avisos: typeof avisosLigados_ === 'function' ? avisosLigados_() : null,
     donos: donos,
     registros: registros,
-    marcas:         valoresUnicos_(aba_('bicicletas'), 'Marca')
-                      .concat(valoresUnicos_(aba_('componentes'), 'Marca')).sort(),
-    categoriasBike: valoresUnicos_(aba_('bicicletas'), 'Categoria'),
-    materiais:      valoresUnicos_(aba_('bicicletas'), 'Material'),
-    tamanhos:       valoresUnicos_(aba_('bicicletas'), 'Tamanho'),
-    categoriasComp: valoresUnicos_(aba_('componentes'), 'Categoria'),
-    hoje: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')
+    bikes: bikes.filter(comId),
+    comps: comps.filter(comId),
+    marcas:         unicos_(bikes, 'marca').concat(unicos_(comps, 'marca')).sort(),
+    categoriasBike: unicos_(bikes, 'categoria'),
+    materiais:      unicos_(bikes, 'material'),
+    tamanhos:       unicos_(bikes, 'tamanho'),
+    categoriasComp: unicos_(comps, 'categoria'),
+    hoje: hojeIso_()
   };
 }
 
@@ -301,20 +466,32 @@ function carregarOpcoes() {
 // ------------------------------------------------------------- nova entrada
 
 function registrarEntrada(f) {
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  var trava = travar_();
 
+  var novas = [];                                   // linhas criadas nesta entrada, para voltar atrás
   try {
+    var repetida = jaFeito_(f);
+    if (repetida) return repetida;
+    limitar_(f);
     if (!String(f.descricao || '').trim()) throw new Error('Falta a descrição do item.');
     if (f.tipo !== TIPO_BIKE && f.tipo !== TIPO_COMP) throw new Error('Tipo inválido: ' + f.tipo);
     valorValido_(f.valor);
     dataValida_(f.dataEntrada, 'Data de entrada');
     if (!f.donoId && !String(f.donoNovo || '').trim()) throw new Error('Falta o proprietário.');
 
+    var ehBike = (f.tipo === TIPO_BIKE), chaveItem = ehBike ? 'bicicletas' : 'componentes';
+    if (ehBike && String(f.ano || '').trim() && !anoValido_(f.ano)) throw new Error('Ano de fabricação inválido: ' + f.ano + '.');
+    var abaProp = aba_('proprietarios'), abaItem = aba_(chaveItem), abaCons = aba_('consignacoes');
+    var colsProp = colunas_(abaProp), colsItem = colunas_(abaItem), colsCons = colunas_(abaCons);
+    exigir_('proprietarios', colsProp, ['ID_Cliente', 'Nome']);
+    exigir_(chaveItem, colsItem, [ehBike ? 'ID_Bike' : 'ID_Componente', 'Nome/Descrição', 'Status'].concat(
+      f.marca ? 'Marca' : [], f.categoria ? 'Categoria' : [], ehBike && f.modelo ? 'Modelo' : [],
+      ehBike && f.ano ? 'Ano' : [], ehBike && f.tamanho ? 'Tamanho' : [], ehBike && f.material ? 'Material' : []));
+    exigir_('consignacoes', colsCons, ['ID_Consignação', ehBike ? 'ID_Bike' : 'ID_Componente', 'ID_Cliente', 'Tipo',
+      'Item / Produto', 'Proprietário', 'Status', 'Valor (R$)', 'Data Entrada'].concat(f.observacoes ? 'Observações' : []));
+
     // 1. o dono, se for novo
     var idCliente = f.donoId, nomeDono = '';
-    var abaProp = aba_('proprietarios');
-    var colsProp = colunas_(abaProp);
 
     if (!idCliente) {
       // mesmo nome, ignorando maiúsculas, acentos e espaços: é a mesma pessoa
@@ -327,6 +504,7 @@ function registrarEntrada(f) {
       }
       idCliente = String(proximoId_(abaProp, colsProp['ID_Cliente']));
       var linhaProp = abaProp.getLastRow() + 1;
+      novas.push([abaProp, linhaProp]);
       abaProp.getRange(linhaProp, colsProp['ID_Cliente']).setValue(idCliente);
       abaProp.getRange(linhaProp, colsProp['Nome']).setValue(texto_(f.donoNovo));
       if (colsProp['Contato'] && f.donoContato) {
@@ -343,13 +521,11 @@ function registrarEntrada(f) {
     }
 
     // 2. o item
-    var ehBike = (f.tipo === TIPO_BIKE);
-    var abaItem = ehBike ? aba_('bicicletas') : aba_('componentes');
-    var colsItem = colunas_(abaItem);
     var colIdItem = ehBike ? colsItem['ID_Bike'] : colsItem['ID_Componente'];
 
     var idItem = String(proximoId_(abaItem, colIdItem));
     var linhaItem = abaItem.getLastRow() + 1;
+    novas.push([abaItem, linhaItem]);
     abaItem.getRange(linhaItem, colIdItem).setValue(idItem);
     abaItem.getRange(linhaItem, colsItem['Nome/Descrição']).setValue(texto_(f.descricao));
     if (f.marca) abaItem.getRange(linhaItem, colsItem['Marca']).setValue(texto_(f.marca));
@@ -357,19 +533,18 @@ function registrarEntrada(f) {
 
     if (ehBike) {
       if (f.modelo)    abaItem.getRange(linhaItem, colsItem['Modelo']).setValue(texto_(f.modelo));
-      if (f.ano)       abaItem.getRange(linhaItem, colsItem['Ano']).setValue(f.ano);
-      if (f.categoria) abaItem.getRange(linhaItem, colsItem['Categoria']).setValue(f.categoria);
-      if (f.tamanho)   abaItem.getRange(linhaItem, colsItem['Tamanho']).setValue(f.tamanho);
-      if (f.material)  abaItem.getRange(linhaItem, colsItem['Material']).setValue(f.material);
+      if (f.ano)       abaItem.getRange(linhaItem, colsItem['Ano']).setValue(anoValido_(f.ano));
+      if (f.categoria) abaItem.getRange(linhaItem, colsItem['Categoria']).setValue(texto_(f.categoria));
+      if (f.tamanho)   abaItem.getRange(linhaItem, colsItem['Tamanho']).setValue(texto_(f.tamanho));
+      if (f.material)  abaItem.getRange(linhaItem, colsItem['Material']).setValue(texto_(f.material));
     } else if (f.categoria) {
-      abaItem.getRange(linhaItem, colsItem['Categoria']).setValue(f.categoria);
+      abaItem.getRange(linhaItem, colsItem['Categoria']).setValue(texto_(f.categoria));
     }
 
     // 3. a consignação
-    var abaCons = aba_('consignacoes');
-    var colsCons = colunas_(abaCons);
     var idCons = String(proximoId_(abaCons, colsCons['ID_Consignação']));
     var linhaCons = abaCons.getLastRow() + 1;
+    novas.push([abaCons, linhaCons]);
 
     abaCons.getRange(linhaCons, colsCons['ID_Consignação']).setValue(idCons);
     abaCons.getRange(linhaCons, ehBike ? colsCons['ID_Bike'] : colsCons['ID_Componente'])
@@ -386,12 +561,16 @@ function registrarEntrada(f) {
     }
 
     // Os IDs voltam para a tela poder oferecer "Desfazer" (desfazerEntrada).
-    return {
-      msg: 'Registrado. Consignação ' + idCons + ', ' + (ehBike ? 'bike' : 'componente') + ' ' + idItem + '.',
+    return feito_(f, {
+      msg: 'Consignação ' + idCons + ', ' + (ehBike ? 'bike' : 'componente') + ' ' + idItem + '.',
       id: idCons, idItem: idItem, bike: ehBike, idCliente: String(idCliente), donoNovo: !f.donoId
-    };
+    });
+  } catch (e) {
+    // falhou no meio: apaga o que já tinha criado, senão sobra dono ou item sem consignação
+    novas.reverse().forEach(function (x) { if (x[0].getLastRow() >= x[1]) x[0].deleteRow(x[1]); });
+    throw e;
   } finally {
-    trava.releaseLock();
+    soltar_(trava);
   }
 }
 
@@ -404,12 +583,23 @@ function registrarEntrada(f) {
  * Canal só faz sentido em venda. Em retirada a coluna Loja fica VAZIA — foi
  * justamente digitar "retirada" ali que produziu os 6 registros com o
  * movimento na coluna do canal.
+ *
+ * O comprador é opcional e vai para uma aba à parte, só depois de a venda estar
+ * gravada: se ele não entrar, a venda continua valendo e a mensagem conta.
  */
 function registrarSaida(f) {
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  var msg = fecharSaida_(f), nome = String(f.compradorNome || '').trim(), contato = String(f.compradorContato || '').trim();
+  if (f.status !== 'Vendido' || !(nome || contato)) return msg;
+  try { guardarComprador_(f.idCons, nome, contato); return msg; }
+  catch (e) { console.warn('Comprador: ' + e.message); return msg + ' Só o comprador não foi guardado: anote e tente pela ficha da bike.'; }
+}
+function fecharSaida_(f) {
+  var trava = travar_();
 
   try {
+    var repetida = jaFeito_(f);
+    if (repetida) return repetida;
+    limitar_(f);
     if (!f.idCons)    throw new Error('Escolha o item.');
     if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Situação inválida: ' + f.status);
     dataValida_(f.dataSaida, 'Data de saída');
@@ -418,10 +608,11 @@ function registrarSaida(f) {
 
     var abaCons = aba_('consignacoes');
     var cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.idCons);
+    exigir_('consignacoes', cols, ['ID_Consignação', 'Status', 'Data Entrada', 'Data Saída', 'Valor (R$)', 'Loja', 'Observações']);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.idCons);
     if (!linha) throw new Error('Consignação ' + f.idCons + ' não encontrada.');
 
-    var atual = String(abaCons.getRange(linha, cols['Status']).getValue()).trim();
+    var atual = situacao_(abaCons.getRange(linha, cols['Status']).getValue());
     if (atual !== 'Em estoque') {
       throw new Error('A consignação ' + f.idCons + ' já está como "' + atual + '".');
     }
@@ -430,32 +621,51 @@ function registrarSaida(f) {
       throw new Error('A data de saída é anterior à entrada (' + entrada.split('-').reverse().join('/') + ').');
     }
 
+    // venda sem valor não entra na receita e derruba a conferência da carga
+    if (f.status === 'Vendido' && !f.valor && numero_(abaCons.getRange(linha, cols['Valor (R$)']).getValue()) < VALOR_MIN) {
+      throw new Error('Falta o valor da venda.');
+    }
+
     abaCons.getRange(linha, cols['Status']).setValue(f.status);
     gravarData_(abaCons, linha, cols['Data Saída'], f.dataSaida);
     if (f.valor) gravarValor_(abaCons, linha, cols['Valor (R$)'], f.valor);
     abaCons.getRange(linha, cols['Loja']).setValue(f.status === 'Vendido' ? f.canal : '');
     if (f.observacoes) {
-      abaCons.getRange(linha, cols['Observações']).setValue(texto_(f.observacoes));
+      // soma à observação da entrada ("risco no quadro"), que antes era apagada
+      var celulaObs = abaCons.getRange(linha, cols['Observações']), jaTinha = String(celulaObs.getValue()).trim();
+      celulaObs.setValue(texto_((jaTinha ? jaTinha + ' | ' : '') + String(f.observacoes).trim()));
     }
 
     // o onEdit não dispara em escrita por script: propaga aqui
     propagar_(abaCons, cols, linha, f.status);
 
-    return f.status + ' registrado na consignação ' + f.idCons + '.';
+    return feito_(f, 'Consignação ' + f.idCons + ' fechada.');
   } finally {
-    trava.releaseLock();
+    soltar_(trava);
   }
 }
 
+/**
+ * Copia o status para a aba do item, só quando esta é a passagem mais recente
+ * dele pela loja. Corrigir a venda antiga de uma bike que voltou não pode mudar
+ * o status de agora. É a mesma regra do propagarStatus_ do Codigo.gs.
+ */
 function propagar_(abaCons, cols, linha, status) {
+  var linhas = dados_(abaCons), esta = linhas[linha - 2];
+  var numero = function (l) { return parseInt(l[cols['ID_Consignação'] - 1], 10) || 0; };
   var destinos = [
     { colFk: 'ID_Bike',       aba: 'bicicletas',  colId: 'ID_Bike' },
     { colFk: 'ID_Componente', aba: 'componentes', colId: 'ID_Componente' }
   ];
   for (var i = 0; i < destinos.length; i++) {
     var d = destinos[i];
-    var idItem = String(abaCons.getRange(linha, cols[d.colFk]).getValue()).trim();
+    if (!cols[d.colFk]) continue;
+    var idItem = String(esta[cols[d.colFk] - 1]).trim();
     if (!idItem) continue;
+    var temOutraDepois = linhas.some(function (l) {
+      return String(l[cols[d.colFk] - 1]).trim() === idItem && numero(l) > numero(esta);
+    });
+    if (temOutraDepois) continue;
     var abaItem = aba_(d.aba);
     var colsItem = colunas_(abaItem);
     var linhaItem = acharLinhaPorId_(abaItem, colsItem[d.colId], idItem);
@@ -492,13 +702,13 @@ var CANAIS_VALIDOS = ['Física', 'Online'];
  * tão trabalhosa.
  */
 function corrigirRegistro(f) {
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  var trava = travar_();
 
   try {
+    limitar_(f.depois);
     var abaCons = aba_('consignacoes');
     var cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
 
     var valores = abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0];
@@ -510,6 +720,8 @@ function corrigirRegistro(f) {
       var antes = normalizar_(campo, f.antes[campo]);
       var depois = normalizar_(campo, f.depois[campo]);
       if (antes === depois) continue;
+      // já está como se pediu: é a segunda tentativa de uma gravação que deu certo
+      if (normalizar_(campo, atual[campo]) === depois) continue;
       if (normalizar_(campo, atual[campo]) !== antes) {
         throw new Error('Este registro foi alterado por outra pessoa enquanto você corrigia. ' +
                         'Feche e abra de novo para ver a versão atual.');
@@ -577,7 +789,7 @@ function corrigirRegistro(f) {
     return 'Consignação ' + f.id + ' corrigida (' + mudancas.length +
            (mudancas.length === 1 ? ' alteração).' : ' alterações).');
   } finally {
-    trava.releaseLock();
+    soltar_(trava);
   }
 }
 
@@ -633,7 +845,7 @@ function registrarHistorico_(idCons, mudancas) {
   var quem = Session.getActiveUser().getEmail() || '';
   var agora = new Date();
   var linhas = mudancas.map(function (m) {
-    return [agora, quem, idCons, m.campo, m.antes, m.depois];
+    return [agora, quem, idCons, m.campo, texto_(m.antes), texto_(m.depois)];
   });
   aba.getRange(aba.getLastRow() + 1, 1, linhas.length, 6).setValues(linhas);
 }
@@ -650,11 +862,16 @@ function registrarHistorico_(idCons, mudancas) {
  * aí o caminho é a correção, que deixa rastro campo a campo.
  */
 function desfazerEntrada(f) {
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  var msg = apagarEntrada_(f);
+  // o número da consignação volta a ficar livre: a próxima bike não pode herdar a foto desta
+  try { if (typeof esquecerFotos_ === 'function') esquecerFotos_(f.id); } catch (e) { console.warn('Fotos: ' + e.message); }
+  return msg;
+}
+function apagarEntrada_(f) {
+  var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
     var r = registro_(abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], cols);
     var colFk = f.bike ? 'ID_Bike' : 'ID_Componente';
@@ -691,20 +908,24 @@ function desfazerEntrada(f) {
     registrarHistorico_(f.id, [{ campo: 'entrada desfeita', antes: r.item + ' · ' + r.dono, depois: '' }]);
     return 'Entrada desfeita: consignação ' + f.id + ' removida' + (donoApagado ? ', com o proprietário novo.' : '.');
   } finally {
-    trava.releaseLock();
+    soltar_(trava);
   }
 }
 
 /**
- * Desfaz um fechamento recém-registrado: volta a Em estoque e restaura o
- * valor e as observações que a tela guardou de antes da saída.
+ * Desfaz um fechamento recém-registrado: volta a Em estoque e restaura o valor,
+ * o canal e as observações que a tela guardou de antes da saída.
  */
 function desfazerSaida(f) {
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  var msg = reabrir_(f);
+  try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.id); } catch (e) { console.warn('Comprador: ' + e.message); }
+  return msg;
+}
+function reabrir_(f) {
+  var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
     var r = registro_(abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], cols);
     if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Situação inválida: ' + f.status);
@@ -714,7 +935,7 @@ function desfazerSaida(f) {
 
     abaCons.getRange(linha, cols['Status']).setValue('Em estoque');
     abaCons.getRange(linha, cols['Data Saída']).setValue('');
-    abaCons.getRange(linha, cols['Loja']).setValue('');
+    abaCons.getRange(linha, cols['Loja']).setValue(CANAIS_VALIDOS.indexOf(f.loja) < 0 ? '' : f.loja);
     if (f.valor) gravarValor_(abaCons, linha, cols['Valor (R$)'], valorValido_(f.valor));
     if (cols['Observações']) abaCons.getRange(linha, cols['Observações']).setValue(texto_(f.obs));
     propagar_(abaCons, cols, linha, 'Em estoque');
@@ -724,7 +945,7 @@ function desfazerSaida(f) {
     ]);
     return 'Fechamento desfeito: a consignação ' + f.id + ' voltou para o estoque.';
   } finally {
-    trava.releaseLock();
+    soltar_(trava);
   }
 }
 
@@ -734,14 +955,33 @@ function desfazerSaida(f) {
  * pedir a mesma conferência todo dia.
  */
 function registrarConferencia(id) {
-  var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-  var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], id);
-  if (!linha) throw new Error('Consignação ' + id + ' não encontrada.');
-  var status = String(abaCons.getRange(linha, cols['Status']).getValue()).trim();
-  if (status !== 'Em estoque') throw new Error('A consignação ' + id + ' não está em estoque.');
-  if (conferencias_()[String(id)] === hojeIso_()) return 'Já conferido hoje.';
-  registrarHistorico_(String(id), [{ campo: 'conferência', antes: '', depois: 'ainda na loja' }]);
-  return 'Conferido.';
+  var trava = travar_();
+  try {
+    var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
+    var linha = linhaDaConsignacao_(abaCons, cols, id);
+    if (!linha) throw new Error('Consignação ' + id + ' não encontrada.');
+    var status = situacao_(abaCons.getRange(linha, cols['Status']).getValue());
+    if (status !== 'Em estoque') throw new Error('A consignação ' + id + ' não está em estoque.');
+    if (conferencias_()[String(id)] === hojeIso_()) return 'Já conferido hoje.';
+    registrarHistorico_(String(id), [{ campo: 'conferência', antes: '', depois: 'ainda na loja' }]);
+    return 'Conferido.';
+  } finally {
+    soltar_(trava);
+  }
+}
+
+/** As últimas mudanças feitas pelo app, da mais nova para a mais antiga. */
+var HISTORICO_MAX = 150;
+function listarHistorico() {
+  var aba = SpreadsheetApp.getActive().getSheetByName('Histórico de correções');
+  var ultima = aba ? aba.getLastRow() : 0, n = Math.min(HISTORICO_MAX, ultima - 1);
+  if (n < 1) return [];
+  // a planilha transforma "2026-09-01" em data: volta como texto
+  var t = function (v) { return v instanceof Date ? dataIso_(v) : String(v); };
+  return aba.getRange(ultima - n + 1, 1, n, 6).getValues().reverse().map(function (l) {
+    return { quando: l[0] instanceof Date ? Utilities.formatDate(l[0], FUSO, 'yyyy-MM-dd HH:mm') : String(l[0]),
+             quem: String(l[1]), id: t(l[2]), campo: t(l[3]), antes: t(l[4]), depois: t(l[5]) };
+  });
 }
 
 /** id da consignação -> data (yyyy-mm-dd) da última conferência. */
@@ -752,7 +992,7 @@ function conferencias_() {
   var linhas = aba.getRange(2, 1, aba.getLastRow() - 1, 4).getValues();
   for (var i = 0; i < linhas.length; i++) {
     if (String(linhas[i][3]).trim() !== 'conferência') continue;
-    var id = String(linhas[i][2]).trim(), quando = dataIso_(linhas[i][0]);
+    var id = String(linhas[i][2]).trim(), t = linhas[i][0], quando = t instanceof Date ? Utilities.formatDate(t, FUSO, 'yyyy-MM-dd') : dataIso_(t);
     if (quando && (!mapa[id] || quando > mapa[id])) mapa[id] = quando;
   }
   return mapa;

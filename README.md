@@ -20,7 +20,7 @@ Plataforma de dados de ponta a ponta para uma loja de consignação de bicicleta
 | **Problema** | A operação vivia em 12 planilhas preenchidas à mão, com datas inconsistentes, valores em formatos misturados e a mesma regra de negócio reescrita em vários lugares. Não dava para confiar em faturamento, giro ou estoque. |
 | **O que construí** | Aplicativo mobile (Apps Script) → Google Sheets → ETL em Python (GitHub Actions, a cada 2h) → Supabase/PostgreSQL → 7 views com as regras de negócio → Power BI e um assistente com ferramentas parametrizadas. |
 | **Resultado** | Uma fonte única de escrita, uma definição única de cada métrica, carga que falha alto em vez de gravar errado em silêncio, e uma janela de análise confiável declarada **no próprio dado**. |
-| **Destaques técnicos** | Auditoria de qualidade que encontrou uma estimativa de migração contaminando 2/3 da receita histórica; um bug de parser que passou por **1.236 execuções verdes**; RLS e papéis no Postgres; concorrência otimista e trilha de auditoria no app; 99 testes automatizados. |
+| **Destaques técnicos** | Auditoria de qualidade que encontrou uma estimativa de migração contaminando 2/3 da receita histórica; um bug de parser que passou por **1.236 execuções verdes**; RLS e papéis no Postgres; concorrência otimista e trilha de auditoria no app; 1.010 testes automatizados. |
 
 ---
 
@@ -134,32 +134,76 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 
 - **Entrada e fechamento** com IDs automáticos, trava contra preenchimento simultâneo (`LockService`) e recusa de fechar um item que já saiu.
 - **Busca que ignora acento** nos seletores de proprietário e de item. "Cadastrar novo" só aparece *depois* dos resultados, para não duplicar quem já existe.
-- **Aba Estoque:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Estoque em galeria:** cada item com a sua foto, o valor e há quantos dias está na loja, com filtros (em estoque, parados há 90 dias ou mais, sem foto, vendidos e retirados) e busca por item ou proprietário. A fronteira dos parados é a mesma da `vw_estoque_parado`, e os números (idade mediana, faixas de dias) ficam numa linha que abre. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Uma foto para cada bike:** a que a loja tira na entrada ou na ficha; na falta dela, a do anúncio já montado; e, na falta das duas, a do site da loja, achada pelo nome e pelo preço. Se só o nome bater, a ficha pergunta "É esta bike?". Sem foto nenhuma, aparece um desenho do tipo do item com o aviso de que é ilustração, porque foto genérica não pode se passar pela bike do cliente.
+- **Trocar de ideia sobre a foto:** na entrada, na ficha e no post, um X tira a foto errada e um toque faz de outra a capa. No computador ela também entra arrastada da pasta ou colada. Na ficha o app pergunta antes de tirar, porque ali a foto já está guardada, e a que veio do anúncio continua no anúncio.
+- **Ficha da bike:** fotos, valor, dias na loja, especificação, contato do dono, onde está anunciada e tudo o que mudou no registro, com Fechar, Anunciar e Corrigir na mesma tela. Anunciar já leva as fotos.
+- **Mensagem pronta para o dono:** chegou, foi anunciada, hora de rever o preço, vendeu ou foi retirada. O app escreve com o nome, a bike e os dias, a pessoa confere e abre no WhatsApp. O texto não cita valor nem comissão, e o telefone que faltava na planilha é guardado ali mesmo. Na venda dá para anotar quem comprou, para agradecer depois.
+- **Telefone só quando alguém abre a ficha:** a lista do estoque não leva o contato de ninguém, e o comprador fica numa aba da planilha que o pipeline não lê.
 - **Ficha do proprietário:** tudo de um dono numa tela, que responde ao dono que liga perguntando "vendeu minha bike?".
 - **Correção de registros com concorrência otimista:** a tela envia o registro como o viu e como quer que fique, e o servidor só grava se a planilha ainda estiver como a pessoa viu. Toda alteração vai para uma aba de histórico, com quem, quando, o valor antes e o depois.
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
 - **Desfazer logo depois de gravar:** o servidor só desfaz se o registro ainda estiver como acabou de ser gravado; depois disso, o caminho é a correção.
+- **Início:** a tela em que o app abre, com a pergunta "O que vamos fazer hoje?". O topo tem só a frase e uma roda que é o relógio: os ponteiros giram no cubo e um ponto vermelho corre pelo pneu marcando os segundos. Embaixo, quatro botões com foto de estúdio modelada em 3D para o app: anunciar uma bike, postar curiosidade, estoque (com o total e os parados) e Dashboard (com as vendas do mês, o mesmo número que ele mostra por dentro). No celular são dois a dois, do mesmo tamanho; no computador ficam numa fila só, com anunciar um pouco maior. Depois vêm os próximos sete dias num painel só, com a hora do que sai e o que precisa de atenção, e a faixa com Registrar entrada e Fechar item. A bike do primeiro botão se ajusta a qualquer tamanho de caixa, sempre inteira; as outras fotos têm um enquadramento para o celular e outro para o computador. No computador, a semana fica embaixo dos quatro botões, com a hora e o nome do que sai em cada dia. O que precisa de alguém (post que não saiu, publicador parado, anúncio com problema) aparece ali antes de tudo. Quem prefere abrir em outra tela escolhe em Configurações
+- **Dashboard:** um item só no menu; dentro dele, uma faixa presa no topo troca entre as quatro páginas do Power BI (visão geral, financeiro, estoque e produtos) dentro do app, para a loja acompanhar os números sem abrir outra ferramenta. Lê a planilha na hora, com as mesmas regras das views: comissão por faixa, giro pela mediana, janela a partir de maio/2026 e venda sem data de saída como entrada + 15 dias.
+- **Post do Instagram:** a pessoa sobe as fotos e cola a descrição da bike, a mesma que vai na legenda. A IA reconhece qual é no estoque, escolhe a capa e tira do texto o que vai escrito em cada ícone da arte. O que sempre sai no post e não está nem na descrição, nem na planilha, nem nas fotos (freios, por exemplo), o app aponta e pede para digitar. Sem nenhuma dúvida, o post entra na agenda no próximo dia livre, e um acionador do Google publica pela API oficial do Instagram, com o app fechado. Sem descrição, o app monta uma no molde da loja e espera alguém conferir. O molde saiu da leitura de 255 anúncios do site: a ordem das peças, a abertura da promoção, o preço sem ponto. O que só quem viu a bike sabe (toda revisada, poucos km, único dono) nunca é suposto: são seis botões, e a pessoa toca no que vale. **A IA só lê:** a legenda é o texto da pessoa, sem retoque, e a arte é desenhada no aparelho com a foto como foi tirada, porque gerar a imagem de novo poderia mudar o produto anunciado. O nome do proprietário não é enviado.
+- **O que o publicador não deixa acontecer:** post com preço diferente do da planilha não entra na agenda, nem quando alguém manda, e a conferência se repete no servidor; texto ou foto que parece ser de outra bike é perguntado antes; bike vendida ou com valor alterado depois de agendada não é anunciada; e um post não sai duas vezes, porque o identificador dele é gravado antes de publicar e, se a resposta se perder, a rodada seguinte pergunta ao Instagram se ele já saiu.
+- **Anunciar em todos os lugares:** as fotos e a descrição entram uma vez só. O app mostra, para cada lugar (site, Mercado Livre, Semexe, OLX, Marketplace e grupos de WhatsApp), o preço que faz a loja receber o valor da planilha depois da taxa, e o texto pronto, sem preço nem contato onde eles não podem ir. No site ele cria o produto como rascunho pela API da Shopify; no Mercado Livre consulta a tarifa na hora e publica; nos que não têm API utilizável entrega título, preço, texto e fotos para copiar. Quando a bike é fechada, o site e o Mercado Livre saem do ar sozinhos e o app lista de onde tirar à mão. Se as fotos ou o texto mudam depois, o app troca no site (entram as novas, e só então saem as antigas) e deixa marcado cada lugar que ainda está com as de antes.
+- **A conta do preço não usa número quebrado:** tudo em centavos inteiros, taxa em centésimos de por cento, `teto((valor + fixo) × 10000 / (10000 − taxa))`, arredondado sempre para cima. O desconto é conferido no preço final, e, se a loja fosse receber um centavo a menos do que o valor da planilha, o app recusa. Sem taxa cadastrada não há preço: ele pede a taxa em vez de supor uma. O preço que vai para o anúncio tem de ser o mesmo que a pessoa viu na tela.
+- **Agenda de posts:** um calendário com a capa do que sai em cada dia, que abre na semana de hoje e mostra cinco semanas para a frente. Tocar num dia mostra os posts dele e agenda um novo já com o dia preenchido. Para remarcar: arrastar a capa no computador, ou "Mudar dia" e tocar no dia novo no celular; vale para todas as redes do post de uma vez, com Desfazer. Funciona também só pelo teclado
+- **Oficina de posts:** uma tela com duas abas, Anúncio e Curiosidades. O que já vem resolvido (textos da arte, onde e quando sai) fica numa linha fechada que diz o que vai acontecer, e a linha abre sozinha quando falta alguma coisa. No computador, a arte fica parada à esquerda enquanto os campos rolam. Em cada uma a pessoa marca onde o post sai (Instagram, Facebook, site e Mercado Livre, ou todos de uma vez), e a escolha fica lembrada no aparelho. Instagram e Facebook saem na hora marcada, com o app fechado; site e Mercado Livre entram no ar no toque, com o preço de cada um à vista. Cada rede é uma linha própria na agenda: se uma falha, as outras saem do mesmo jeito.
+- **Posts de curiosidade:** carrossel quadrado com nove artes próprias (serra, oficina, pista, faixa, cordel, orla, quadrinhos, trilha e prancheta), todas na paleta da loja, desenhadas no aparelho, sem foto e sem imagem gerada por IA, com a marca da loja dentro do desenho. Vêm dez assuntos prontos, cada um com a fonte. Para outro assunto, a IA pesquisa na internet, e o texto só é aceito se a fonte citada tiver aparecido mesmo na busca. O app lembra quando cada assunto saiu, e o que falhou ou foi cancelado não conta. Quem agenda é sempre uma pessoa.
 - **Resumo do mês** (vendas, receita e comissão pela mesma regra de faixas da `vw_vendas`), indicação de quando os dados foram lidos, e atualização automática ao voltar para o app.
-- **Modo escuro** seguindo o tema do celular, esqueleto de carregamento e ícone próprio na tela inicial.
+- **Internet ruim faz parte do uso:** cada envio leva uma chave, e o servidor reconhece a repetição quando a resposta se perde no caminho, sem gravar duas vezes. O cadastro em andamento fica guardado no aparelho se o celular fechar o app.
+- **Menu lateral e configurações:** no celular, uma gaveta; no computador, uma coluna fixa que os três riscos escondem para dar a largura toda à página. Cada pessoa escolhe o tema (automático, claro ou escuro) e a página em que o app abre, e a escolha fica no aparelho e na conta Google dela: um aparelho novo já abre do mesmo jeito.
+- **Cada tela cabe na janela:** início, agenda, dashboard, estoque e configurações não rolam a página, do celular pequeno ao monitor grande; quando a lista é longa, só ela rola. Os formulários rolam no celular, porque são de preencher. O logo no topo volta ao início de qualquer tela.
+- **Foto crua ou com a arte:** o Mercado Livre recusa foto com texto, logo ou moldura, então para lá vão sempre as fotos cruas. Nos outros lugares, a escolha é por lugar e fica guardada. O post também pode sair só com a foto.
+- **Contas ligadas pelo próprio app:** em Configurações, Contas, quem edita a planilha cola a chave de cada serviço. O app faz uma chamada de verdade, que não publica nem gasta nada, e só guarda a chave se ela funcionar. A chave não volta para a tela. Uma vez por dia o publicador confere todas, e a que caiu aparece no início antes de um post falhar.
+- **Histórico da loja:** entradas, vendas, retiradas e correções por dia, da mais nova para a mais antiga, com a foto da bike e filtro por tipo. Na correção aparecem quem mudou, o valor de antes e o de depois.
+- **Aviso por e-mail:** se um post não sair ou uma conta cair, quem ligou o publicador recebe um e-mail, uma vez por problema. Dá para desligar em Configurações.
+- **Um desenho só, com regra:** os cantos têm quatro nomes (painel, campo, miniatura e gráfico) e nenhum valor solto; o que fica dentro de outro acompanha a curva de fora. Os painéis se separam pelo tom, sem contorno em volta, e a linha fina aparece só entre itens de lista. Letra de uma família, numa escala de tamanhos; cinza neutro e o vermelho da marca como única cor, cheio só no botão que conclui a tela. O teste da tela recusa o que sair disso.
+- **Tela de abertura própria:** o "O" do logo é a roda de trás da bicicleta, e os raios giram nele enquanto a planilha é lida. Se a leitura falha, a mesma tela diz por quê e deixa tentar de novo. A página do atalho, com o ícone da loja, usa a mesma abertura.
 
 > [!WARNING]
-> **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os itens, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais.
+> **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os telefones, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais. As fotos das bikes são as que a loja já publica no próprio site.
 
 <p align="center">
-  <img src="docs/app/estoque.png" width="200" alt="Aba Estoque (dados fictícios)">
+  <img src="docs/app/inicio_computador.png" width="820" alt="Tela inicial no computador (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/computador.png" width="820" alt="Painel no computador, com o menu lateral (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/oficina_computador.png" width="820" alt="Oficina de posts no computador: a arte, as fotos e a descrição (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/inicio.png" width="200" alt="Tela inicial (dados fictícios)">
+  <img src="docs/app/agenda.png" width="200" alt="Agenda de posts (dados fictícios)">
+  <img src="docs/app/painel.png" width="200" alt="Dashboard, visão geral (dados fictícios)">
+  <img src="docs/app/menu.png" width="200" alt="Menu lateral no celular (dados fictícios)">
+  <img src="docs/app/estoque.png" width="200" alt="Estoque (dados fictícios)">
+  <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
+</p>
+<p align="center">
+  <img src="docs/app/ficha_bike.png" width="200" alt="Ficha da bike (dados fictícios)">
+  <img src="docs/app/mensagem.png" width="200" alt="Mensagem pronta para o dono (dados fictícios)">
+  <img src="docs/app/historico.png" width="200" alt="Histórico da loja (dados fictícios)">
   <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do proprietário (dados fictícios)">
   <img src="docs/app/correcao.png" width="200" alt="Correção de registro (dados fictícios)">
   <img src="docs/app/busca.png" width="200" alt="Busca de proprietário (dados fictícios)">
+  <img src="docs/app/revisao_parados.png" width="200" alt="Revisão dos parados (dados fictícios)">
 </p>
 <p align="center">
-  <img src="docs/app/revisao_parados.png" width="200" alt="Revisão dos parados (dados fictícios)">
-  <img src="docs/app/estoque_escuro.png" width="200" alt="Estoque no modo escuro (dados fictícios)">
+  <img src="docs/app/oficina.png" width="200" alt="Oficina de posts no celular (dados fictícios)">
+  <img src="docs/app/configuracoes.png" width="200" alt="Configurações (dados fictícios)">
+  <img src="docs/app/contas.png" width="200" alt="Contas ligadas ao app (dados fictícios)">
+  <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Estoque · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Oficina no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha da bike · Mensagem para o dono · Histórico · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Oficina · Configurações · Contas · Modo escuro</sub></p>
 
 ## O assistente
 
-Uma aba do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. O provedor do modelo (Anthropic ou NVIDIA NIM) é trocável em uma linha. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
+Uma tela do app responde em português: quanto se vendeu num mês, o que está parado há mais tempo, qual categoria mais sai. Quem responde sai da chave configurada: Claude se existir `ANTHROPIC_API_KEY` nas propriedades do script, NVIDIA NIM enquanto só houver a dela. A mesma chave da Anthropic liga a leitura de fotos do post. A rotina `testarConfiguracao` **calcula o gabarito chamando as próprias ferramentas**, em vez de comparar com números fixos que envelheceriam. Ela também confirma que o usuário do assistente é barrado na tabela de proprietários *pelo banco*: só conta como bloqueio um erro 401/403 vindo do Postgres, não qualquer falha.
 
 ## Dashboard (Power BI)
 
@@ -199,7 +243,16 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 |---|---|---|
 | Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
-| App (`appsscript/teste_formulario.js`) | 46 casos contra uma planilha falsa em memória: correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico | `node appsscript/teste_formulario.js` |
+| Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
+| App (`appsscript/teste_formulario.js`) | 80 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação, dois itens com o mesmo número na planilha. O projeto, a planilha e a loja ficam em três fusos diferentes de propósito, e todos os arquivos precisam dizer a mesma versão | `node appsscript/teste_formulario.js` |
+| Assistente (`appsscript/teste_agente.js`) | 17 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
+| Posts (`appsscript/teste_instagram.js`) | 139 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, post trocado no mesmo minuto em que o antigo sai, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
+| Anúncios (`appsscript/teste_canais.js`) | 400 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, fotos trocadas depois de publicar, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
+| Contas (`appsscript/teste_contas.js`) | 72 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, permissão da Shopify que falta dita pelo nome, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
+| Fichas (`appsscript/teste_fichas.js`) | 60 casos: foto do site que não é da bike, foto tirada por um aparelho enquanto outro troca a capa, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir | `node appsscript/teste_fichas.js` |
+| Descrições (`appsscript/teste_descricao.js`) | 154 casos com trechos de anúncios que a loja já publicou: cada campo lido do texto corrido e do texto em ficha, o preço da bike separado de parcela, preço antigo e valor de compra, a ordem das peças na hora de escrever, o texto e as fotos que são de outra bike e o que impede o post de ser agendado | `node appsscript/teste_descricao.js` |
+| Tela (`appsscript/teste_tela.js`) | 30 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhuma resposta atrasada do servidor fecha a tela que a pessoa abriu depois, nenhum resto de teste | `node appsscript/teste_tela.js` |
+| Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
 
@@ -219,10 +272,38 @@ cd pipeline
 python test_transform.py             # testes dos parsers (sem rede)
 python main.py                       # extract → transform → load → verificar
 
+python test_load.py                  # testes da carga (sem rede)
 node ../appsscript/teste_formulario.js   # testes do servidor do app (sem rede)
+node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
+node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
+node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
+node ../appsscript/teste_contas.js       # testes das contas ligadas ao app (sem rede)
+node ../appsscript/teste_fichas.js       # testes das fotos, da ficha e dos avisos (sem rede)
+node ../appsscript/teste_descricao.js    # testes de ler e escrever as descrições (sem rede)
+node ../appsscript/teste_tela.js         # regras da tela (sem rede e sem navegador)
 ```
 
-Banco: rodar `sql/views.sql` e depois `sql/seguranca.sql` no SQL Editor do Supabase (os dois são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
+Banco: rodar `sql/views.sql`, `sql/seguranca.sql` e, para os posts, `sql/posts.sql` no SQL Editor do Supabase (os três são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
+
+### Ligar as contas
+
+1. Rodar `sql/posts.sql` no Supabase (cria a pasta pública das fotos).
+2. No editor do Apps Script, rodar `prepararTudo` uma vez: autoriza o app, cria as abas `Posts`, `Taxas`, `Kits` e `Anúncios`, liga o publicador (a cada 5 minutos) e escreve no registro o que ainda falta.
+3. No app, em **Configurações, Contas**, tocar em cada conta e colar a chave. Os passos para conseguir cada uma estão na própria tela.
+4. Em **Configurações, Lugares**, cadastrar a taxa do Mercado Livre e da Semexe.
+
+As chaves ficam nas propriedades do script, nunca no código. O que não tiver chave continua funcionando como texto e imagem prontos para copiar.
+
+| Conta | Propriedades | De onde vem |
+|---|---|---|
+| Pasta das fotos | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AGENTE_EMAIL`, `AGENTE_SENHA` | as mesmas do assistente |
+| Inteligência artificial | `ANTHROPIC_API_KEY` | Console da Anthropic |
+| Instagram | `INSTAGRAM_TOKEN` | painel da Meta, na conta da loja. Serve o token do login do Instagram, que o app renova sozinho, ou o do login do Facebook, com o portfólio empresarial da loja |
+| Facebook | `FACEBOOK_PAGINA`, `FACEBOOK_TOKEN` | o número da Página e o token dela, com `pages_manage_posts` e `pages_read_engagement` |
+| Site da loja | `SHOPIFY_LOJA`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | aplicativo no Dev Dashboard da Shopify, com `write_products`, `write_files`, `write_inventory`, `read_locations` e `write_publications`. Permissão marcada depois precisa ser aprovada na loja |
+| Mercado Livre | `ML_APP_ID`, `ML_SECRET`, `ML_RETORNO` | aplicativo no Mercado Livre Developers; o app já mostra o endereço de retorno para copiar |
+
+O que ainda não foi conferido contra os serviços de verdade: Instagram, Facebook, Shopify, Mercado Livre e Anthropic foram testados só com servidores de mentira. O frete não entra na conta do preço.
 
 ## Estrutura
 
@@ -237,13 +318,27 @@ pipeline/
 
 sql/
 ├── views.sql        → a camada semântica e quem lê cada view
-└── seguranca.sql    → RLS, privilégios padrão, conferência
+├── seguranca.sql    → RLS, privilégios padrão, conferência
+└── posts.sql        → a pasta pública de onde o Instagram busca as fotos
 
 appsscript/
 ├── Formulario.gs / .html   → o app de campo
 ├── Agente.gs               → o assistente e suas ferramentas
+├── Instagram.gs            → descrição, fotos, agenda e publicação dos posts
+├── Curiosidades.gs         → textos dos posts de curiosidade, prontos ou escritos pela IA com fonte
+├── Canais.gs               → preço por lugar, anúncios, Shopify e Mercado Livre
+├── Fichas.gs               → foto de cada bike, contato do dono, comprador e avisos por e-mail
+├── Contas.gs               → ligar, conferir e desligar as contas pelo app; o publicador
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
-└── teste_formulario.js     → testes do servidor do app
+├── teste_formulario.js     → testes do servidor do app
+├── teste_agente.js         → testes do assistente
+├── teste_instagram.js      → testes dos posts e das curiosidades
+├── teste_canais.js         → testes dos anúncios e do preço
+├── teste_contas.js         → testes das contas ligadas ao app
+├── teste_fichas.js         → testes das fotos, da ficha e dos avisos
+├── teste_descricao.js      → testes de ler e escrever as descrições
+├── teste_fuso.js           → o relógio dos testes, com fusos de verdade
+└── teste_tela.js           → regras da tela que nenhum outro teste enxerga
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
 .github/workflows/sync.yml  → testes + pipeline a cada 2h
@@ -255,6 +350,25 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.2** | dez/2026 | Rodada de testes usando o app do jeito errado, com 48 falhas corrigidas. Foto errada sai com um toque na entrada, na ficha e no post, e no computador entra arrastada ou colada; anúncio e post já guardados podem trocar de foto e de texto; post com preço diferente do da planilha não entra na agenda, e texto ou foto de outra bike é perguntado antes de sair; resposta que demora não fecha a tela que a pessoa abriu depois; dois itens com o mesmo número não se confundem; o app lê e escreve a descrição na ordem que a loja usa; 952 testes do app |
+| **v5.1** | dez/2026 | O Dashboard ganha a sua caixa na tela inicial, com imagem própria e as vendas do mês: são quatro caixas, dois a dois no celular e numa fila só no computador |
+| **v5.0** | dez/2026 | A bike passa a aparecer: foto em cada item (da loja, do anúncio ou do site, com conferência na dúvida) e estoque em galeria; ficha da bike com fotos, dono, anúncios e mudanças; mensagem pronta de WhatsApp para o dono e registro de quem comprou; histórico da loja inteiro, por dia; lista do que ainda não foi anunciado na Oficina; aviso por e-mail quando um post ou uma conta falha; 696 testes do app |
+| **v4.9** | dez/2026 | Acabamento refeito para tirar a cara de modelo pronto: quatro cantos com nome e uma regra só, painéis que se separam pelo tom e não por contorno, cinza neutro, uma escala de letras e um seletor só no app inteiro; Início do celular com o desenho do computador, topo só com a frase e o relógio, e o aviso dentro do painel dos dias; topo do Estoque mais leve; Configurações com a linha inteira tocável; conversa sem balão na resposta; nada de travessão na tela nem no que a IA escreve, com o sinal de menos e os intervalos preservados; regra automática que recusa canto, letra ou travessão fora do padrão; 652 testes do app |
+| **v4.8** | dez/2026 | Mesma margem em todas as telas, no celular e no computador, com Configurações, Histórico e Perguntar na grade das outras; posts e datas sempre no horário da loja, mesmo que o projeto ou a planilha estejam no fuso de outro país; aviso com o nome do arquivo que ficou numa versão antiga; carrossel de curiosidades que não perde mais o campo de quem começa a digitar; botões da Oficina lado a lado no computador, sem cobrir o fim dos textos; 645 testes do app |
+| **v4.7** | dez/2026 | Curiosidades com nove artes na paleta da loja, pintadas aos poucos para não travar aparelho simples; relógio legível e pergunta, hora e próximo post numa linha só no Início; "Rodas" passa a se chamar Consignações no Dashboard; Instagram aceita o token dos dois logins da Meta; página à prova de corte ao ser servida pelo Google, com aviso se chegar incompleta; 640 testes do app |
+| **v4.6** | dez/2026 | Tela inicial do computador refeita numa grade única: três cartões iguais, com fotos de estúdio modeladas em 3D, e a semana na largura toda; "Itens na loja" passa a se chamar Estoque |
+| **v4.5** | dez/2026 | Telas que cabem na janela, sem rolar a página; logo que volta ao início; dashboard em tela fixa; contas ligadas, conferidas e desligadas pelo próprio app; fotos cruas ou com a arte por lugar, sempre cruas no Mercado Livre; post só com a foto; 556 testes do app |
+| **v4.4** | dez/2026 | Refino de design e uso: agenda como tela própria, abrindo na semana de hoje; post novo com as partes resolvidas em linhas que abrem; arte e campos lado a lado no computador; lista antes dos números em Itens na loja; a IA espera todas as fotos abrirem antes de ler; 478 testes do app |
+| **v4.3** | dez/2026 | Tela inicial com relógio e "O que vamos fazer hoje?" no lugar do Dashboard como abertura; agenda em calendário, com agendar pelo dia, arrastar para remarcar e as redes do mesmo post juntas; 475 testes do app |
+| **v4.2** | dez/2026 | Oficina de posts: abas Anúncio e Curiosidades, escolha de onde cada post sai com "marcar todas", publicação na Página do Facebook; carrossel de curiosidades com três artes próprias, dez textos com fonte e escrita pela IA a partir de pesquisa; 469 testes do app |
+| **v4.1** | dez/2026 | Anunciar em todos os lugares: preço por lugar já com a taxa, textos prontos, rascunho no site e publicação no Mercado Livre, retirada do ar ao fechar a bike, aviso quando o preço ou a tarifa muda; parcela na descrição não é mais lida como preço; 452 testes do app |
+| **v4.0** | dez/2026 | Post automático no Instagram: várias fotos, bike reconhecida pela IA, arte preenchida a partir da descrição colada, aviso do que falta, agenda e publicação pela API oficial; ícones originais do modelo da loja; 115 testes do app |
+| **v3.9** | dez/2026 | Post do Instagram: a arte da loja montada no app a partir da foto, com os textos lidos pela IA; assistente passa a usar a API da Anthropic quando a chave existe; 90 testes do app |
+| **v3.8** | dez/2026 | Tela de abertura com a marca no lugar do esqueleto do painel; menu com um item "Dashboard" e as quatro páginas numa faixa dentro dele; página do atalho no mesmo visual; 85 testes do app |
+| **v3.7** | dez/2026 | Visual mais fino: uma letra só (Figtree, em dois pesos), linhas no lugar de sombras, menu só com texto. Barras e colunas do painel com textura discreta de carbono, alumínio e aço, e o vermelho como único destaque; entradas do mês separadas em bikes e componentes; 85 testes do app |
+| **v3.6** | dez/2026 | Menu lateral no lugar das duas fileiras de abas; configurações (tema, página inicial, conta, planilha) guardadas na conta de quem usa; histórico de correções na tela; 85 testes do app |
+| **v3.5** | dez/2026 | Rodada de qualidade com 200 métricas medidas por teste automático: envio repetido não duplica, rascunho do cadastro, erro ao lado do campo, botão voltar do Android, leitor de tela e teclado, conversa longa no assistente. Painel em cards, cada um com um desenho do assunto (roda da meta, uma roda por consignação, trena do tempo parado), e títulos em Barlow; 84 testes do app |
+| **v3.4** | dez/2026 | Painel do Power BI dentro do app, em quatro páginas; app com a identidade visual da loja (Bebas Neue, preto, prata e vermelho); valores digitados como texto lidos como no pipeline; 58 testes do app |
 | **v3.3** | out/2026 | Revisão dos parados com conferência registrada; desfazer entrada e saída; resumo do mês; atualização automática; modo escuro; esqueleto de carregamento; ícone na tela inicial; rodada de QA com 16 bugs corrigidos; 46 testes do app |
 | **v3.2** | set/2026 | App redesenhado; busca nos seletores; aba Estoque; ficha do proprietário; correção de registros com concorrência otimista e trilha de auditoria; conta conectada visível; 14 testes do app |
 | **v3.1** | set/2026 | Correção de dois bugs de parser (milhar sem centavos, data ISO); view de vendas fechada para a chave pública; grants movidos para o `views.sql`; privilégios padrão fechados |
