@@ -15,10 +15,11 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
-var FICHA_FOTOS_MAX = 8;
+var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
+var ESCOLHIDAS = 'escolhidas';                         // Origem de quem já tirou uma foto ou trocou a capa
 
 
 // ----------------------------------------------------------------- as fotos
@@ -30,21 +31,28 @@ function enderecoBom_(u) { return /^https:\/\/[^\s"'<>\\]+$/.test(u || ''); }
 function fotosDaLoja_() {
   var r = {};
   lerAba_(ABA_KITS).forEach(function (k) { var f = Number(k['Fotos']) > 0 && fotosDoKit_(k); if (f && f.fotos.length) r[k['ID_Consignação']] = [f.fotos[0], 0]; });
-  lerAba_(ABA_FOTOS).forEach(function (l) { if (enderecoBom_(l['Foto'])) r[l['ID_Consignação']] = [l['Foto'], l['Conferir'] ? 1 : 0]; });
+  lerAba_(ABA_FOTOS).forEach(function (l) {
+    if (enderecoBom_(l['Foto'])) r[l['ID_Consignação']] = [l['Foto'], l['Conferir'] ? 1 : 0];
+    else if (l['Origem'] === ESCOLHIDAS) delete r[l['ID_Consignação']];
+  });
   return r;
 }
-/** Todas as fotos de uma bike, a capa primeiro. */
+/** As fotos anotadas numa linha da aba, a capa primeiro. */
+function enderecos_(l) { return l ? [l['Foto']].concat(l['Mais'].split(' ')).filter(enderecoBom_) : []; }
+/** Todas as fotos de uma bike, a capa primeiro. As do anúncio entram no fim, até alguém tirar uma ou trocar a capa: daí vale só a lista da aba. */
 function fotosDaBike_(id) {
-  var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], k = lerAba_(ABA_KITS).filter(ehDaBike_(id))[0], xs = l ? [l['Foto']].concat(l['Mais'].split(' ')) : [];
-  if (k && Number(k['Fotos']) > 0) xs = xs.concat(fotosDoKit_(k).fotos);
-  return { fotos: xs.filter(function (u, i) { return enderecoBom_(u) && xs.indexOf(u) === i; }).slice(0, 12), conferir: !!(l && l['Foto'] && l['Conferir']), origem: l && l['Foto'] ? l['Origem'] : '' };
+  var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], k = lerAba_(ABA_KITS).filter(ehDaBike_(id))[0], xs = enderecos_(l);
+  if (k && Number(k['Fotos']) > 0 && !(l && l['Origem'] === ESCOLHIDAS)) xs = xs.concat(fotosDoKit_(k).fotos);
+  return { fotos: xs.filter(function (u, i) { return enderecoBom_(u) && xs.indexOf(u) === i; }).slice(0, FOTOS_POR_BIKE), conferir: !!(l && l['Foto'] && l['Conferir']), origem: l && l['Foto'] ? l['Origem'] : '' };
 }
-function apagarDaPasta_(l) {
-  var p = l && /\/posts\/(item-[\w-]+)\/1\.jpg/.exec(l['Foto']);
-  if (p) apagarFotos_(p[1], 1, 1 + l['Mais'].split(' ').filter(String).length);
+/** Só apaga o que subiu pela ficha: as do anúncio ainda estão no anúncio, e as do site são do site. */
+function apagarSoltas_(urls) {
+  apagarArquivos_(urls.map(function (u) { var p = /\/posts\/(item-[\w-]+\/\d+\.jpg)$/.exec(u); return p && p[1]; }).filter(Boolean));
 }
+/** Campos da linha para uma lista de fotos. */
+function linhaDeFotos_(linha, xs, origem) { linha['Foto'] = xs[0] || ''; linha['Mais'] = xs.slice(1).join(' '); linha['Origem'] = origem; linha['Conferir'] = ''; }
 
-/** f: { id, chave, fotos: [jpeg em base64, já reduzido no aparelho] }. A primeira vira a capa. */
+/** f: { id, chave, fotos: [jpeg em base64, já reduzido no aparelho] }. Somam às que já estão lá; as do site ficam depois, ou saem se ninguém confirmou que são desta bike. */
 function salvarFotosDaBike(f) {
   exigirAcesso_();
   var chave = String((f && f.chave) || ''), item = f && itemDoPost_(f.id);
@@ -53,14 +61,22 @@ function salvarFotosDaBike(f) {
   if (!Array.isArray(f.fotos) || !f.fotos.length) throw new Error('Escolha uma foto.');
   if (f.fotos.length > FICHA_FOTOS_MAX) throw new Error('São até ' + FICHA_FOTOS_MAX + ' fotos por vez.');
   var fotos = conferirFotos_(f.fotos), pasta = 'item-' + item.id.replace(/[^\w-]/g, '') + '-' + chave, base = pastaFotos_() + 'public/posts/' + pasta + '/';
-  var antes = lerAba_(ABA_FOTOS).filter(ehDaBike_(item.id))[0];
-  if (antes && antes['Foto'] === base + '1.jpg') return fotosDaBike_(item.id);        // a mesma foto, mandada de novo
+  var antes = enderecos_(lerAba_(ABA_FOTOS).filter(ehDaBike_(item.id))[0]);
+  if (antes.some(function (u) { return u.indexOf(base) === 0; })) return fotosDaBike_(item.id);        // as mesmas fotos, mandadas de novo
+  var urls = fotos.map(function (x, i) { return base + (i + 1) + '.jpg'; }), linha = { 'ID_Consignação': item.id };
   guardarFotos_(pasta, fotos);
-  var urls = fotos.map(function (x, i) { return base + (i + 1) + '.jpg'; });
-  apagarDaPasta_(gravarNaAba_(ABA_FOTOS, ehDaBike_(item.id), { 'ID_Consignação': item.id, 'Foto': urls[0], 'Mais': urls.slice(1).join(' '), 'Origem': 'loja', 'Conferir': '' }, function () {
-    var agora = itemDoPost_(item.id);        // a entrada pode ter sido desfeita enquanto a foto subia
-    if (!agora || agora.item !== item.item) throw new Error('Essa bike mudou na planilha. Atualize e tente de novo.');
-  }));
+  try {
+    gravarNaAba_(ABA_FOTOS, ehDaBike_(item.id), linha, function (l) {
+      var agora = itemDoPost_(item.id), velhas = enderecos_(l), site = l && l['Origem'] === 'site';        // a entrada pode ter sido desfeita enquanto a foto subia
+      if (!agora || agora.item !== item.item) throw new Error('Essa bike mudou na planilha. Atualize e tente de novo.');
+      var todas = !site ? velhas.concat(urls) : l['Conferir'] ? urls : urls.concat(velhas);
+      if (todas.length > FOTOS_POR_BIKE) throw new Error('Cabem ' + FOTOS_POR_BIKE + ' fotos por bike. Tire alguma antes de colocar outra.');
+      linhaDeFotos_(linha, todas, l && l['Origem'] === ESCOLHIDAS ? ESCOLHIDAS : 'loja');
+    });
+  } catch (e) {
+    apagarSoltas_(urls);        // nenhuma linha aponta para elas
+    throw e;
+  }
   return fotosDaBike_(item.id);
 }
 /** Entrada desfeita: a linha some, e não só a foto, porque o número vai ser usado de novo. */
@@ -72,12 +88,47 @@ function esquecerFotos_(id) {
   } finally {
     soltar_(trava);
   }
-  apagarDaPasta_(l);
+  apagarSoltas_(enderecos_(l));
 }
-/** "Não é essa": a linha fica, marcada, para a busca no site não trazer a mesma foto amanhã. */
-function tirarFotosDaBike(id) {
+/** Muda a lista de uma bike com a planilha travada: dois aparelhos podem mexer nas fotos ao mesmo tempo. */
+/**
+ * Bike com lista própria de fotos que ganha um anúncio: entram na ficha só as fotos que ela ainda não tinha
+ * (as que foram da ficha para o anúncio não aparecem duas vezes), e o que apontava para o anúncio antigo
+ * passa a apontar para o novo, ou sai junto com a foto.
+ */
+function fotosDoAnuncioNaFicha_(id, ficha, velhas, novas, vindas) {
+  try {
+    var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], linha = { 'ID_Consignação': String(id) };
+    if (!l || l['Conferir'] || (!l['Foto'] && l['Origem'] !== ESCOLHIDAS)) return;       // sem lista própria, a ficha já mostra as do anúncio
+    var xs = ficha.map(function (u) { return velhas.indexOf(u) < 0 ? u : novas[vindas.indexOf(u)]; }).filter(Boolean);
+    novas.forEach(function (u, i) { if (!vindas[i]) xs.push(u); });
+    linhaDeFotos_(linha, xs.slice(0, FOTOS_POR_BIKE), ESCOLHIDAS);
+    gravarNaAba_(ABA_FOTOS, ehDaBike_(id), linha);
+  } catch (e) { console.warn('Fotos da ficha: ' + e.message); }       // o anúncio foi guardado; foto repetida na ficha se tira por lá
+}
+function mudarFotos_(id, mudar) {
   exigirAcesso_();
-  apagarDaPasta_(gravarNaAba_(ABA_FOTOS, ehDaBike_(id), { 'ID_Consignação': String(id), 'Foto': '', 'Mais': '', 'Origem': 'nenhuma', 'Conferir': '' }));
+  if (!itemDoPost_(id)) throw new Error('Essa bike não está mais na planilha.');
+  var linha = { 'ID_Consignação': String(id) };
+  gravarNaAba_(ABA_FOTOS, ehDaBike_(id), linha, function () { linhaDeFotos_(linha, mudar(fotosDaBike_(id).fotos), ESCOLHIDAS); });
+}
+/** Com `endereco`, tira aquela foto. Sem, é o "não é essa" da foto do site: a linha fica, marcada, para a busca não trazer a mesma amanhã. */
+function tirarFotosDaBike(id, endereco) {
+  exigirAcesso_();
+  if (!itemDoPost_(id)) throw new Error('Essa bike não está mais na planilha.');
+  if (!endereco) {
+    apagarSoltas_(enderecos_(gravarNaAba_(ABA_FOTOS, ehDaBike_(id), { 'ID_Consignação': String(id), 'Foto': '', 'Mais': '', 'Origem': 'nenhuma', 'Conferir': '' })));
+  } else if (fotosDaBike_(id).fotos.indexOf(endereco) >= 0) {        // outro aparelho pode ter tirado antes
+    mudarFotos_(id, function (xs) { return xs.filter(function (u) { return u !== endereco; }); });
+    apagarSoltas_([endereco]);
+  }
+  return fotosDaBike_(id);
+}
+function capaDaBike(id, endereco) {
+  mudarFotos_(id, function (xs) {
+    if (xs.indexOf(endereco) < 0) throw new Error('Essa foto não está mais na ficha. Atualize e tente de novo.');
+    return [endereco].concat(xs.filter(function (u) { return u !== endereco; }));
+  });
   return fotosDaBike_(id);
 }
 function confirmarFotoDaBike(id) {

@@ -81,6 +81,14 @@ for (var de = cego.indexOf('google.script.run'), i, m, fundo; de >= 0; de = cego
 [/\bpedir\('(\w+)'/g, /\bmandar(?:Lugar)?\(\w+, '[^']*', '(\w+)'/g, /\['(\w+Post)', \[/g].forEach(function (r) { js.replace(r, function (t, n) { chamadas[n] = 1; return t; }); });
 Object.keys(chamadas).forEach(function (n) { confere('função do servidor existe', servidor[n] === 1 && !/_$/.test(n), n); });
 confere('achou os pedidos ao servidor', Object.keys(chamadas).length >= 30, Object.keys(chamadas).length);
+// resposta que chega tarde: antes de fechar ou redesenhar a folha, confere se ainda é a de quem pediu
+var fecham = 0;
+cego.replace(/\b(?:pedir|mandarLugar|withSuccessHandler)\(/g, function (t, onde) {
+  for (var i = onde + t.length, fundo = 1, dentro, fecha; fundo; i++) fundo += cego[i] === '(' ? 1 : cego[i] === ')' ? -1 : 0;
+  dentro = cego.slice(onde, i); fecha = dentro.search(/\b(?:fecharTudo|fecharFolha|redesenharFolha)\(\)/); if (fecha < 0) return t;
+  fecham++; confere('resposta atrasada não fecha a folha dos outros', /naFrente\(cfg\)|FOLHA [!=]== cfg|FOLHA\.conta !== id|!aqui\b/.test(dentro.slice(0, fecha)), dentro.slice(0, 90)); return t;
+});
+confere('achou as respostas que fecham folha', fecham >= 8, fecham);
 confere('nenhum resto de teste', !/\bdebugger\b|console\.log|\balert\(|\bTODO\b|\bFIXME\b/.test(js));
 
 // as artes: todas na paleta e com as letras pedidas ao Google

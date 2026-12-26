@@ -15,7 +15,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '5.1';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '5.2';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];
@@ -86,16 +86,19 @@ var CURIOSIDADES = [
 /** Os prontos, com a data da última vez que cada um foi postado, e se dá para escrever com a IA. */
 function listarCuriosidades() {
   exigirAcesso_();
-  var ultima = {};
-  postsDaAba_().forEach(function (p) {
-    if (p.Tipo !== CURIOSIDADE || p['Situação'] === 'Cancelado') return;
-    if (!ultima[p.Bike] || ultima[p.Bike] < p.Quando) ultima[p.Bike] = p.Quando;
-  });
+  var posts = postsDaAba_().filter(function (p) { return p.Tipo === CURIOSIDADE && !/^(Cancelado|Falhou)$/.test(p['Situação']); });
+  /** Quem muda a pergunta da capa ainda posta a mesma curiosidade: o texto de uma das telas na descrição também vale. */
+  function ultimaVez(c) {
+    return posts.reduce(function (u, p) {
+      var mesma = p.Bike === c.titulo || c.telas.some(function (t) { return p.Legenda.indexOf(t.texto) >= 0; });
+      return mesma && p.Quando > u ? p.Quando : u;
+    }, '');
+  }
   return {
     ia: !!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY'),
     prontas: CURIOSIDADES.map(function (c) {
       return { id: c.id, assunto: c.assunto, arte: c.arte, desenho: c.desenho, titulo: c.titulo, telas: c.telas, fonte: c.fonte, link: c.link, tags: c.tags,
-               postada: ultima[c.titulo] || '' };
+               postada: ultimaVez(c) };
     })
   };
 }

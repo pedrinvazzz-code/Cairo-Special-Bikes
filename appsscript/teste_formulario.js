@@ -528,5 +528,19 @@ caso('todo botão da tela chama uma função que existe, e todo el() acha o seu 
   igual([...new Set([...tela.matchAll(/\bel\('([^']+)'\)/g)].map(m => m[1]))].filter(i => !ids.has(i) && !criado(i)), []);
 });
 
+caso('número repetido na planilha: não vende, não corrige e não desfaz na linha errada', () => {
+  const g = carregar(); g.planilha.abas['Consignações'].push([102, 11, '', 1, 'Bicicleta', 'Copiada à mão', 'Beatriz Almeida', 9000, '', 'Em estoque', dia(2026, 7, 6), '', '']);
+  const antes = JSON.stringify(g.planilha.abas), r = reg(g, 102);
+  falha(() => g.registrarSaida(Object.assign({}, SAIDA, { chave: 'rep-1' })), 'está em 2 linhas da aba Consignações');
+  falha(() => g.corrigirRegistro({ id: '102', antes: r, depois: Object.assign({}, r, { valor: '1000' }) }), 'está em 2 linhas');
+  falha(() => g.registrarConferencia('102'), 'está em 2 linhas');
+  igual(JSON.stringify(g.planilha.abas), antes);
+});
+caso('situação escrita à mão com outra letra vale; a que não existe volta como está', () => {
+  const g = carregar(), c = g.planilha.abas['Consignações'];
+  [['vendido ', 'Vendido'], ['VENDIDA', 'Vendido'], ['retirada', 'Retirado'], ['em  Estoque', 'Em estoque'], ['Reservado', 'Reservado'], ['', '']].forEach(([escrito, vale]) => { c[2][9] = escrito; igual(reg(g, 102).status, vale, escrito); });
+  c[2][9] = 'em estoque'; g.registrarSaida(Object.assign({}, SAIDA, { chave: 'sit-1' })); igual(c[2][9], 'Vendido');
+});
+
 console.log(falhas ? '\n❌ ' + falhas + ' falha(s)' : '\n✅ todos passaram');
 process.exit(falhas ? 1 : 0);

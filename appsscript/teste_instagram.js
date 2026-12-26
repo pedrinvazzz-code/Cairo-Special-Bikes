@@ -121,6 +121,46 @@ caso('legenda que começa com @ ou = volta igual, e data que virou data também'
   igual(g.listarPosts().posts[0].quando, '2026-12-24T19:00'); g.passar(60); igual(g.saidos[0].legenda, '@cairo olha essa');
 });
 
+// ----------------------------------------------- trocar as fotos de um post agendado
+const NOVO = { ...PEDIDO, chave: 'post-novo-456', fotos: [FOTO, FOTO], legenda: 'Tarmac SL7, foto certa\nR$ 24.900', troca: [PEDIDO.chave] };
+const TODOS = g => { const [c, ...l] = g.abas.Posts; return l.map(x => Object.fromEntries(c.map((k, i) => [k, x[i]]))); }, SITUACOES = g => TODOS(g).map(p => p['Situação']);
+caso('o post novo entra e o velho sai da agenda, com as fotos', () => {
+  const g = agendado(); g.agendarPost(NOVO); igual(SITUACOES(g), ['Cancelado', 'Agendado']); igual(Object.keys(g.guardadas), ['post-novo-456/1.jpg', 'post-novo-456/2.jpg']);
+  g.passar(60); g.passar(60); igual([g.saidos.length, g.saidos[0].legenda], [1, NOVO.legenda]);
+});
+caso('sem pedir troca, o que já estava na agenda continua lá', () => { const g = agendado(); g.agendarPost({ ...NOVO, troca: undefined }); igual(SITUACOES(g), ['Agendado', 'Agendado']); });
+caso('resposta perdida na troca: tocar de novo não agenda outro nem reclama', () => { const g = agendado(); g.agendarPost(NOVO); igual(g.agendarPost(NOVO).repetido, true); igual(SITUACOES(g), ['Cancelado', 'Agendado']); });
+caso('o velho já saiu: não agenda o novo, para não postar a bike duas vezes', () => {
+  const g = agendado(); g.passar(60); igual(SITUACOES(g), ['Publicado']); falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:00' }), 'ia ser trocado já saiu'); igual([SITUACOES(g), Object.keys(g.guardadas)], [['Publicado'], ['post-abc-123/1.jpg']]);
+});
+caso('o velho sai enquanto as fotos novas sobem: nada é agendado e as fotos novas não ficam para trás', () => {
+  const g = agendado(), linha = g.abas.Posts[1], col = g.abas.Posts[0].indexOf('Situação'), guardar = g.guardadas; let n = 0;
+  g.guardadas = new Proxy(guardar, { set(o, k, v) { if (!n++) linha[col] = 'Publicando'; o[k] = v; return true; } });
+  falha(() => g.agendarPost(NOVO), 'ia ser trocado já saiu'); igual([SITUACOES(g), Object.keys(guardar).filter(k => /novo/.test(k))], [['Publicando'], []]);
+});
+caso('não troca post de outra bike; o que já foi cancelado ou nem existe não atrapalha', () => {
+  const g = agendado(); g.abas['Consignações'].push([104, '', 'Bicicleta', 'Scott', 'Caio Barbosa', 24900, 'Em estoque']);
+  falha(() => g.agendarPost({ ...NOVO, id: '104' }), 'nada foi agendado'); igual(SITUACOES(g), ['Agendado']);
+  g.cancelarPost(PEDIDO.chave); g.agendarPost({ ...NOVO, troca: [PEDIDO.chave, 'nada'] }); igual(SITUACOES(g), ['Cancelado', 'Agendado']);
+});
+caso('o que falhou, mas na verdade tinha saído, não é postado de novo', () => {
+  const g = agendado(); g.perderResposta = true; g.passar(60); TODOS(g); g.abas.Posts[1][g.abas.Posts[0].indexOf('Situação')] = 'Falhou';
+  falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:30' }), 'já tinha saído no Instagram'); igual([SITUACOES(g), g.saidos.length], [['Publicado'], 1]);
+});
+
+// ------------------------------- tentar de novo depois de trocar a foto ou o texto
+const TENTA2 = { ...PEDIDO, chave: 'post-tenta-222', legenda: 'segunda versão\nR$ 24.900', antes: [PEDIDO.chave] };
+caso('a primeira tentativa entrou sem a resposta chegar: vale a segunda, e sai um post só', () => {
+  const g = agendado(); g.agendarPost(TENTA2); igual(SITUACOES(g), ['Cancelado', 'Agendado']); g.agendarPost({ ...TENTA2, chave: 'post-tenta-333', legenda: 'terceira\nR$ 24.900', antes: [PEDIDO.chave, TENTA2.chave] });
+  igual(SITUACOES(g), ['Cancelado', 'Cancelado', 'Agendado']); g.passar(60); g.passar(60); igual([g.saidos.length, g.saidos[0].legenda], [1, 'terceira\nR$ 24.900']);
+});
+caso('a primeira tentativa nem chegou a entrar: a segunda entra normalmente', () => { const g = carregar(); g.agendarPost(TENTA2); igual(SITUACOES(g), ['Agendado']); });
+caso('entrou sem ninguém saber e foi cancelado na agenda: avisa a tela, que manda com outra chave', () => {
+  const g = agendado(); igual(g.agendarPost(PEDIDO).cancelado, false); g.cancelarPost(PEDIDO.chave); const r = g.agendarPost(PEDIDO); igual([r.repetido, r.cancelado, SITUACOES(g)], [true, true, ['Cancelado']]);
+  g.agendarPost({ ...PEDIDO, chave: 'post-tenta-222', antes: [PEDIDO.chave] }); igual(SITUACOES(g), ['Cancelado', 'Agendado']);
+});
+caso('a primeira tentativa já saiu: recusa, em vez de postar as duas versões', () => { const g = agendado(); g.passar(60); falha(() => g.agendarPost({ ...TENTA2, quando: '2026-12-24T20:30' }), 'nada foi agendado'); igual(SITUACOES(g), ['Publicado']); });
+
 // ----------------------------------------------------- nunca sair duas vezes
 caso('resposta perdida ao publicar: descobre que saiu e não repete', () => {
   const g = agendado(); g.perderResposta = true; g.passar(60); igual([g.post()['Situação'], g.saidos.length], ['Publicando', 1]);
@@ -208,10 +248,19 @@ caso('fotos: bike que não existe no estoque não passa, capa fora da lista vira
   const g = carregar({ ia: () => lido({ item: '102', capa: 9 }) }); let r = g.lerFotos({ fotos: [FOTO] }); igual([r.item, r.capa], ['', 1]);
   r = g.lerFotos({ fotos: [FOTO], id: '101' }); igual(r.item, '101'); falha(() => g.lerFotos({ fotos: [FOTO], id: '102' }), 'não está mais em estoque');
 });
+caso('fotos de outra bike: o que a IA leu no quadro volta limpo, e só com foto e com a bike certa na mão', () => {
+  const g = carregar({ ia: () => lido({ outra: '  Specialized   Diverge ' + 'x'.repeat(60) }) }); let r = g.lerFotos({ fotos: [FOTO], id: '101' }); igual([r.outra.slice(0, 19), r.outra.length], ['Specialized Diverge', 45]);
+  igual([/- outra: se em alguma foto dá para LER no quadro/.test(g.pedidos[0].system), g.pedidos[0].output_config.format.schema.properties.outra], [true, { type: 'string' }]);
+  igual(g.lerFotos({ texto: 'Bicicleta Tarmac\nR$ 24900', id: '101' }).outra, ''); igual(carregar({ ia: () => lido({ item: '', outra: 'Trek' }) }).lerFotos({ fotos: [FOTO] }).outra, ''); igual(carregar({ ia: () => lido() }).lerFotos({ fotos: [FOTO] }).outra, '');
+});
 caso('fotos: sem acesso ou arquivo estranho não gasta crédito; formato quebrado tenta mais uma vez', () => {
   const s = carregar({ acesso: false }); falha(() => s.lerFotos({ fotos: [FOTO] }), 'não tem acesso'); const g = carregar(); [undefined, {}, { texto: ' ' }, { fotos: ['/9j/<x>'] }, { texto: 'Tarmac', fotos: ['<x>'] }].forEach(f => falha(() => g.lerFotos(f), '')); igual(s.pedidos.length + g.pedidos.length, 0);
   const q = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'schema_enforcement_failed', content: [] } : lido() }); igual([q.lerFotos({ fotos: [FOTO] }).item, q.pedidos.length], ['101', 2]);
   falha(() => carregar({ ia: () => ({ stop_reason: 'max_tokens', content: [] }) }).lerFotos({ fotos: [FOTO] }), 'parou no meio');
+});
+caso('instruções da IA: o jeito da loja vai junto, sem travessão e sem o estado da bike, que é a pessoa quem marca', () => {
+  const g = carregar({ ia: () => lido() }); g.lerFotos({ fotos: [FOTO] }); const s = g.pedidos[0].system;
+  igual([/COMO A LOJA ESCREVE/.test(s), /Grupo Shimano Dura Ace Di2 2x12v\n/.test(s), /quem viu a bike marca isso no app/.test(s), /[\u2013\u2014]/.test(s)], [true, true, true, false]);
 });
 caso('descrição colada: vai inteira para a IA, com ou sem fotos', () => {
   const g = carregar({ ia: () => lido({ capa: 0, pecas: ['Pneus x'] }) }); let r = g.lerFotos({ texto: 'Bicicleta Tarmac\nTamanho 54 cm\nR$ 24900' }), c = g.pedidos[0].messages[0].content;
@@ -299,6 +348,13 @@ caso('textos prontos: com fonte, curtos, e só com desenho que o app sabe fazer'
 });
 caso('lista: marca o que já foi postado, menos o cancelado, e não chama a IA', () => {
   const g = curiosa(), da = id => g.listarCuriosidades().prontas.find(c => c.id === id); igual([da('corrente').postada, da('chuva').postada, g.listarCuriosidades().ia, g.pedidos.length], ['2026-12-24T19:00', '', true, 0]); g.cancelarPost('curio-abc-123'); g.cancelarPost('curio-abc-123-fb'); igual(da('corrente').postada, ''); g.agendarPost({ ...PEDIDO, nome: 'Corrente de bike estica?' }); igual(da('corrente').postada, ''); falha(() => carregar({ acesso: false }).listarCuriosidades(), 'não tem acesso');
+});
+caso('lista: trocar a pergunta da capa não faz o app esquecer que já postou; post que falhou não conta como postado', () => {
+  const uma = carregar().CURIOSIDADES.find(c => c.id === 'pneu'), legenda = ['Pneu largo é mais lento?', ...uma.telas.map(t => t.texto), '#ciclismo'].join('\n\n');
+  const g = curiosa({ pedido: { nome: 'Pneu largo é mais lento?', legenda } }), da = id => g.listarCuriosidades().prontas.find(c => c.id === id).postada; igual([da('pneu'), da('chuva'), da('corrente')], ['2026-12-24T19:00', '', '']);
+  const outra = curiosa({ pedido: { nome: 'Outra pergunta', legenda: 'Texto que não tem nada das prontas.' } }); igual(outra.listarCuriosidades().prontas.filter(c => c.postada).length, 0);
+  const cols = g.abas.Posts[0], muda = v => g.abas.Posts.slice(1).forEach((l, i) => { l[cols.indexOf('Situação')] = v[i]; }); muda(['Falhou', 'Falhou']); igual(da('pneu'), ''); muda(['Falhou', 'Publicado']); igual(da('pneu'), '2026-12-24T19:00');
+  muda(['Publicado', 'Publicado']); g.abas.Posts[2][cols.indexOf('Quando')] = '2026-12-20T10:00'; igual(da('pneu'), '2026-12-24T19:00');        // a linha mais nova da aba não é a data mais nova
 });
 const escrita = o => ({ achou: true, assunto: 'Tremor', titulo: 'Por que treme?', desenho: 'bike', telas: [{ desenho: 'roda', titulo: 'A', texto: 'Um.' }, { desenho: 'nave', titulo: 'B', texto: 'Dois.' }], fonte_nome: 'Revista', fonte_link: 'http://www.Revista.com/a/?utm=1', ...o });
 const busca = (o, achou = ['https://revista.com/a'], x) => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: achou.map(url => ({ type: 'web_search_result', url })) }, { type: 'text', text: 'Pesquisei e encontrei.' }, { type: 'text', text: JSON.stringify(escrita(o)) }], ...x });

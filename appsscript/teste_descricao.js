@@ -1,0 +1,152 @@
+/**
+ * Testes da descrição do anúncio: o que a tela (Formulario.html) lê do texto da loja, os preços
+ * que acha nele e o texto que escreve quando ninguém cola um. Sem navegador e sem rede.
+ *
+ *   node appsscript/teste_descricao.js
+ *
+ * Os textos são de anúncios que a loja já publicou no Instagram e no site.
+ */
+var fs = require('fs'), path = require('path');
+var html = fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8');
+var certos = 0, erros = [];
+function igual(nome, achou, quer) { if (JSON.stringify(achou) === JSON.stringify(quer)) certos++; else erros.push(nome + '\n    achou ' + JSON.stringify(achou) + '\n    quer  ' + JSON.stringify(quer)); }
+
+/** Do começo do leitor até a parte de agendar. */
+var codigo = html.slice(html.indexOf('/**\n * As descrições da loja'), html.indexOf('// ------------------------------------------------------------ agendar\n'));
+function funcao(nome) { var i = html.indexOf('\nfunction ' + nome + '('), j = html.indexOf('{', i), n = 0; for (; j < html.length; j++) { if (html[j] === '{') n++; if (html[j] === '}' && !--n) break; } return html.slice(i, j + 1); }
+var CAMPOS = ['nome', 'tamanho', 'ano', 'material', 'quadro', 'rodas', 'freios', 'grupo', 'garfo', 'amortecedor', 'extra'];
+var ITENS = [
+  { id: '1', idBike: '11', tipo: 'Bicicleta', item: 'Bicicleta Gravel Specialized Diverge Di2', valor: 17900, marca: 'Specialized', categoria: 'Gravel' },
+  { id: '2', idBike: '12', tipo: 'Bicicleta', item: 'Bicicleta Cannondale Systemsix Hi-Mod', valor: 53900, marca: 'Cannondale', categoria: 'Speed' },
+  { id: '3', idBike: '13', tipo: 'Bicicleta', item: 'Bicicleta Trek Speed Concept', valor: 26900, marca: 'Trek', categoria: 'Triathlon' },
+  { id: '4', idBike: '14', tipo: 'Bicicleta', item: 'Bicicleta MTB Audax FS900', valor: 9900, marca: 'Audax', categoria: 'MTB', tamanho: '19' },
+  { id: '5', idBike: '15', tipo: 'Bicicleta', item: 'Bicicleta Soul', valor: 5000, marca: 'Soul Cycles', categoria: 'Speed' },
+  { id: '6', idBike: '', tipo: 'Componente', item: 'Par de rodas Roval', valor: 8500 },
+  { id: '7', idBike: '17', tipo: 'Bicicleta', item: 'Bicicleta TT Triathlon Felt IA Advanced Ultegra Di2', valor: 30000, marca: 'Felt', categoria: 'Triathlon' },
+  { id: '8', idBike: '18', tipo: 'Bicicleta', item: 'Bicicleta Specialized Tarmak SL6 12v', valor: 20000, marca: 'Specialized', categoria: 'Speed' }
+];
+/** Um formulário vazio. O dia do post decide a abertura da promoção. */
+function abrir(dia) {
+  var c = {}, el = function (k) { return c[k] || (c[k] = { value: '', textContent: '', filhos: [], children: [], classes: {}, appendChild: function (x) { this.children.push(x); }, setAttribute: function (a, v) { this[a] = v; },
+    classList: { toggle: function (n, v) { c[k].classes[n] = v; } } }); };
+  el('postDia').value = dia || '2026-12-10';
+  var corpo = 'var VALOR_MIN = 1, OPCOES = { bikes: ITENS.map(function (r) { return { id: r.idBike, marca: r.marca || "", categoria: r.categoria || "", tamanho: r.tamanho || "", material: "", ano: "" }; }) };' +
+    'var POST = { mexido: {}, escrita: false, precos: [], pecas: [], link: "", lido: false, vale: {}, leu: "" };' +
+    'function registro(id) { return ITENS.filter(function (r) { return r.id === id; })[0]; } function campoPost(k) { return el("post_" + k); }' +
+    'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost'].map(funcao).join('\n') + codigo +
+    '\nfunction faltam() { return []; } function comHora() { return []; }' +
+    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, encurtar: encurtar, naOrdem: naOrdem };';
+  return new Function('ITENS', 'el', corpo)(ITENS, el);
+}
+var RODAPE = html.slice(html.indexOf("var RODAPE_POST = '") + 19, html.indexOf("';", html.indexOf("var RODAPE_POST = '"))).replace(/\\n/g, '\n');
+
+// ---------------------------------------------------------------- as duas legendas do Instagram
+var DIVERGE = 'Bicicleta Gravel Specialized Diverge Di2\n\nTamanho 52 cm\nAno 2021\nMaterial carbono\nNota Brasil\nGrupo Shimano GRX eletrônico 1x11v\nSTIs Shimano GRX\nFreios Shimano GRX\nPedivela Shimano GRX 170 mm\nCoroa 44D (acompanha coroa original 40D)\n' +
+  'Cassete Shimano GRX 11-44D\nRodas DT Swiss G540 de alumínio\nPneus Specialized Rhombus PRO 47 mm c/ selante\nCanote Specialized de carbono\nSelim Specialized Toupe Gel\n\nR$ 17900\n\nLink para parcelamento direto no site da loja:\nhttps://cairospecialbikes.com.br/products/bicicleta-gravel-specialized-diverge-di2\n\n' + RODAPE;
+var SYSTEMSIX = 'Promoção de Natal! 🎄 💥\n\nDe: R$55900\nPor: R$53900\n\nBicicleta Cannondale Systemsix Hi-Mod\nToda revisada, impecável, poucos km rodados, único dono, nota Brasil!!!\nAcompanha manuais e todos os acessórios originais do fabricante.\n\nAno 2021, adquirida em 2023\nTamanho 58 cm\n' +
+  'Grupo shimano Dura Ace Di2 2x12v\nPedivela shimano Dura Ace 172,5 mm\nCoroas shimano Dura Ace 52/36D\nCassete shimano Dura Ace 11-30D\nRodas shimano Dura Ace C60\nPneus 700x28 Continental Grandprix 4season Duraskin 2xvectran\nCockpit Hollowgram knot (guidão, mesa e canote)\n\nPeso: 7,9 kg\n\nPreço: R$ 53900\n\n' + RODAPE;
+function lido(t, preco) { var v = abrir().lerTexto(t, preco), r = {}; CAMPOS.forEach(function (k) { if (v[k]) r[k] = v[k]; }); return r; }
+igual('legenda da Diverge', lido(DIVERGE), { nome: 'Bicicleta Gravel Specialized Diverge Di2', tamanho: '52 cm', ano: '2021', material: 'Carbono', quadro: 'Quadro em carbono', rodas: 'Rodas DT Swiss G540 de alumínio', freios: 'Freios Shimano GRX', grupo: 'Grupo Shimano GRX eletrônico 1x11v' });
+igual('legenda da SystemSix', lido(SYSTEMSIX), { nome: 'Bicicleta Cannondale Systemsix Hi-Mod', tamanho: '58 cm', ano: '2021', rodas: 'Rodas Shimano Dura Ace C60', grupo: 'Grupo Shimano Dura Ace Di2 2x12v' });
+
+// ---------------------------------------------------------------- um campo por vez, no jeito que cada anúncio escreveu
+[
+  ['tamanho', 'Tam: 54 cm', '54 cm'], ['tamanho', 'Tamanho do quadro: 17', '17"'], ['tamanho', 'Tamanho L 54 cm', 'L 54 cm'], ['tamanho', 'Bicicleta no tamanho 54, ideal para atletas de 1,70 m.', '54 cm'], ['tamanho', 'Tamanho e geometria pensados para longas distâncias.', ''],
+  ['ano', 'Ano: 2023', '2023'], ['ano', '2025', '2025'], ['ano', 'Bicicleta para triathlon Cervelo P3 2014', '2014'], ['ano', 'Ano 2021, adquirida em 2023', '2021'], ['ano', 'Peso: 2020 g', ''], ['ano', 'Ano 2099', ''],
+  ['material', 'Material do quadro: Aço', 'Aço'], ['material', 'Quadro: S-Works Tarmac SL8 FACT 12r Carbon', 'Carbono'], ['material', 'Seu quadro em fibra de carbono tem tubos aerodinâmicos.', 'Carbono'], ['material', 'Selim: Prologo, trilhos de titânio', ''],
+  ['quadro', 'Quadro & Rodas\nTamanho M', ''], ['quadro', 'Quadro: alumínio 6069', 'Quadro em alumínio'],
+  ['garfo', 'Suspensão Fox Step cast 32 boost', 'Suspensão Fox Step cast 32 boost'], ['garfo', 'Garfo: Scott Addict 40 em fibra de carbono HMF', 'N/A'], ['garfo', 'Suspensão Dupla: Combo RockShox', ''], ['garfo', 'Suspensão Lefty: a assinatura da marca', 'Suspensão Lefty'],
+  ['amortecedor', 'Suspensão Fox 32\nShock Fox Float SL', 'Shock Fox Float SL'], ['amortecedor', 'Suspensão RockShox Judy', 'N/A'], ['amortecedor', 'Bicicleta MTB Full Suspension\nSuspensão RockShox Judy', ''],
+  ['grupo', 'Câmbio dianteiro: Shimano 105 2v\nCâmbio traseiro: Shimano 105 12v', 'Câmbio Shimano 105 12v'], ['grupo', 'Grupo Shimano Dura Ace Di2 (eletrônico) 2x11v', 'Grupo Shimano Dura Ace Di2 2x11v'], ['grupo', 'Transmissão de alta performance — câmbios precisos', ''],
+  ['grupo', 'Vem com transmissão SRAM GX Eagle de 12 velocidades.', 'Grupo SRAM GX Eagle 12v'], ['grupo', 'Quem gosta de pedalar em grupo vai adorar.', ''],
+  ['freios', 'Pinças de freio: shimano ultegra', 'Freios Shimano Ultegra'], ['freios', 'Freios a disco: frenagem consistente e segura', 'Freios a disco'], ['freios', 'Bicicleta Cervelo P5 disc', 'Freios a disco'], ['freios', 'Freios: revisados', ''],
+  ['rodas', 'Rodas: Shimano R500 (robustas e duráveis)', 'Rodas Shimano R500'], ['rodas', 'Rodas Premium: Crankbrothers Cobalt 2', 'Rodas Crankbrothers Cobalt 2'], ['rodas', 'Liberdade e independência sobre duas rodas.', ''],
+  ['extra', 'Medidor de potência Quarq\nCoroa 52/36D', 'Medidor de potência Quarq'], ['extra', 'Pedivela Sram Red c/ medidor de potência Quarq', 'Medidor de potência Quarq'], ['extra', 'Canote retrátil', 'Canote retrátil'],
+  ['nome', 'Bicicleta toda revisada, pronta para pedalar!\nBicicleta Scott Foil RC 30', 'Bicicleta Scott Foil RC 30'], ['nome', 'Bicicleta MTB Audax Auge Carbon 40 imperdível!!!', 'Bicicleta MTB Audax Auge Carbon 40'], ['nome', 'A Trek Émonda é uma bicicleta de estrada leve.', '']
+].forEach(function (x) { igual(x[0] + ' em "' + x[1].replace(/\n/g, ' / ') + '"', abrir().lerTexto(x[1])[x[0]], x[2]); });
+var DUAS = 'Bicicleta Swift Racevox Comp\nR$ 14900 c/ rodas de carbono Soul Air\nR$ 12900 c/ rodas de alumínio MAVIC 30 mm';
+igual('roda do preço da planilha', [abrir().lerTexto(DUAS, 12900).rodas, abrir().lerTexto(DUAS, 14900).rodas, abrir().lerTexto(DUAS).rodas], ['Rodas de alumínio MAVIC 30 mm', 'Rodas de carbono Soul Air', 'Rodas de carbono Soul Air']);
+[DIVERGE, SYSTEMSIX, 'Rodas ' + 'Shimano Dura Ace '.repeat(9), 'Grupo Shimano Ultegra Di2 R8150 completo com todos os componentes, revisado e regulado na loja'].forEach(function (t, n) { var v = abrir().lerTexto(t); igual('nada passa de 60 letras ' + n, CAMPOS.filter(function (k) { return (v[k] || '').length > 60; }), []); });
+[null, undefined, '', '\n\n', '🔥', 'R$', '((((', 'Rodas', 'Ano', 'Tamanho:', 'Grupo :', 'a'.repeat(5000)].forEach(function (t, n) { var ok = true; try { abrir().lerTexto(t); } catch (e) { ok = e.message; } igual('texto estranho ' + n, ok, true); });
+
+// ---------------------------------------------------------------- preços: [texto, bike, preço, antigo, reclama?]
+[
+  [SYSTEMSIX, '2', '53.900', '55.900', 0], [DIVERGE, '1', '17.900', '', 0],
+  ['Diverge Promoção!!🔥🔥De: R$ 35.900,00Por:R$ 28.900,00', '1', '28.900', '35.900', 0], ['Diverge De: R$ 24900,00\nPor: R$ 22900,00', '1', '22.900', '24.900', 0],
+  ['Diverge de R$ 20.000 por R$ 17.900', '1', '17.900', '20.000', 0], ['Diverge a partir de R$ 17.900', '1', '17.900', '', 0], ['Diverge\nR$ 5,900,00', '1', '5.900', '', 0], ['Diverge\nR$ 17.900,50', '1', '17.900,50', '', 0],
+  ['Diverge\nPor R$ 24900 c/ rodas de carbono\nPor R$ 20000 c/ rodas Syncros', '1', '24.900', '', 0], ['Diverge\nR$ 20000 s/ medidor\nR$ 17900 c/ medidor', '1', '17.900', '', 0],
+  ['Diverge\nPreço:\nR$ 28900 com rodas DT Swiss\nR$ 33900 com rodas Reynolds\nR$ 37900 com rodas ARC', '1', '28.900', '', 0], ['Diverge\nPreço: R$ 69900 c/ rodas X\nR$ 64900 c/ rodas Y\nVendo sem as rodas por R$ 59900', '1', '69.900', '', 0],
+  ['Diverge\nR$ 5800 à vista\nR$ 6200 em 12x', '1', '5.800', '', 0], ['Diverge\nPor: R$ 23.000,00 em 12x no cartão ou R$17.900,00 à vista', '1', '17.900', '', 0], ['Diverge\nDe: R$ 8500 em 12x s/ juros ou\nPor: R$ 6900 à vista', '1', '6.900', '8.500', 0],
+  ['Diverge\nR$ 8500 (apenas a roda)\nR$ 10500 (c/ cassete Sram)', '1', '8.500', '', 0], ['Diverge\nValor de aquisição da bicicleta: R$ 70.000,00.\nR$ 17900', '1', '17.900', '', 0], ['Diverge custou R$ 70.000, vendo por R$ 17.900', '1', '17.900', '', 0],
+  ['Diverge\nR$ 17.900 ou 12x de R$ 1.700', '1', '17.900', '', 0], ['Diverge\n12 x sem juros de R$ 1.700\nR$ 17.900', '1', '17.900', '', 0], ['Diverge\nEntrada de R$ 5.000\nR$ 17.900', '1', '17.900', '', 0], ['Diverge sem nenhum sinal de queda, R$ 17.900', '1', '17.900', '', 0],
+  ['Diverge\nR$ 17.900\nR$ 16.900', '1', '17.900', '', 1], ['Diverge\nR$ 17900\nFrete: R$ 300', '1', '17.900', '', 0]
+].forEach(function (x) {
+  var a = abrir(); a.el('postBike').value = x[1]; a.el('postLegenda').value = x[0]; a.mudou();
+  igual('preço em "' + x[0].slice(0, 70).replace(/\n/g, ' / ') + '"', [a.el('postPreco').value, a.el('postDe').value, a.el('dicaLegenda').textContent ? 1 : 0], x.slice(2));
+});
+(function () {
+  var a = abrir(); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge\nDe: R$ 20.000\nPor: R$ 17.900\nPreço: R$ 17.900\n12x de R$ 1.700'; a.mudou(); a.el('postPreco').value = '16.500'; a.trocarPreco();
+  igual('mexer no preço muda o texto', a.el('postLegenda').value, 'Diverge\nDe: R$ 20.000\nPor: R$ 16500\nPreço: R$ 16500\n12x de R$ 1.700');
+  a = abrir('2026-12-27'); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge\nR$ 17900'; a.mudou(); a.el('postDe').value = '19.900'; a.trocarPreco();
+  igual('preço antigo põe a promoção na frente', a.el('postLegenda').value, 'Promoção Imperdível!! 🔥🔥🔥🔥🚀\n\nDe: R$19900\nPor: R$17900\n\nDiverge\nR$ 17900');
+  a = abrir(); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge sem preço'; a.mudou(); igual('texto sem preço avisa', a.el('dicaLegenda').textContent, 'A descrição está sem o preço.');
+})();
+
+// ---------------------------------------------------------------- texto de outra bike. Já saiu um anúncio assim no site da loja.
+function outra(id, t) { var a = abrir(); a.el('postBike').value = id; a.el('postLegenda').value = t; a.mudou(); return /não fala em/.test(a.el('dicaLegenda').textContent); }
+[['3', 'Bicicleta Seminova Specialized Shiv S-Works\nR$ 26900', true], ['3', 'Bicicleta Trek Speed Concept\nR$ 26900', false], ['2', 'Cannondale System Six\nR$ 53900', false], ['2', SYSTEMSIX, false], ['2', DIVERGE.replace('17900', '53900'), true], ['1', 'Linda DIVERGE\nR$ 17900', false],
+  ['7', 'Bicicleta Trek Madone Ultegra Di2, única dona, nota Brasília\nR$ 30000', true], ['7', 'Felt IA Disc\nR$ 30000', false], ['8', 'Bicicleta Specialized Tarmac SL 6\nR$ 20000', false], ['8', 'Specialized Tarmac\nR$ 20000', false], ['8', 'Specialized Allez 12v\nR$ 20000', true],
+  ['5', 'Bicicleta Soul 1R1\nR$ 5000', false], ['5', 'Bicicleta Caloi\nR$ 5000', true], ['6', 'Qualquer texto\nR$ 8500', false], ['', 'Qualquer texto\nR$ 8500', false]].forEach(function (x) { igual('fala de outra: ' + x[0] + ' com "' + x[1].slice(0, 40).replace(/\n/g, ' / ') + '"', outra(x[0], x[1]), x[2]); });
+
+// ---------------------------------------------------------------- o que a IA leu nas fotos: só desconfia com prova
+[['2', 'Specialized Diverge', true], ['2', 'Bicicleta Gravel Specialized Diverge Di2', true], ['2', 'Cannondale SuperSix EVO', true], ['2', 'Cannondale', false], ['2', 'System Six', false], ['2', 'Hi-Mod', false], ['2', 'Carbon', false],
+  ['2', 'Shimano Dura-Ace', false], ['1', 'S-Works', false], ['1', 'Diverge', false], ['5', 'Soul 1R1', false], ['5', 'Caloi', true], ['6', 'Specialized Diverge', false], ['', 'Specialized Diverge', false], ['2', '', false], ['2', undefined, false]].forEach(function (x) {
+  var a = abrir(); a.el('postBike').value = x[0]; igual('nas fotos: ' + x[0] + ' com "' + x[1] + '"', !!a.leuOutra(x[1]), x[2]);
+});
+
+// ---------------------------------------------------------------- o tamanho da planilha e o do texto
+var mesmo = new Function('sem', funcao('mesmoTamanho') + '; return mesmoTamanho;')(new Function(funcao('sem') + '; return sem;')());
+[['L', 'L 54 cm', true], ['54', 'L 54 cm', true], ['54 cm', '54', true], ['54cm', '54 cm', true], ['17', '17"', true], ['L (54)', '54 cm', true], ['m', 'M', true], ['56', '56,5 cm', false], ['M', '61 cm', false], ['M', '54 cm', false], ['L', 'XL', false], ['58', '52 cm', false], ['5', '54 cm', false], ['', '54 cm', false], ['cm', '54 cm', false]].forEach(function (x) {
+  igual('tamanho: "' + x[0] + '" e "' + x[1] + '"', mesmo(x[0], x[1]), x[2]);
+});
+
+// ---------------------------------------------------------------- o que não deixa agendar: preço que não é o da planilha
+[
+  ['preço certo nos dois lugares', '53.900', '', 'Bicicleta Cannondale\nR$ 53900', ''], ['promoção', '53.900', '55.900', 'De: R$ 55900\nPor: R$ 53900', ''], ['texto sem preço nenhum', '53.900', '', 'Bicicleta Cannondale', ''],
+  ['sem as rodas, com o preço da bike junto', '53.900', '', 'R$ 53900\nSem as rodas por R$ 40000', ''],
+  ['preço do post de outra bike', '17.900', '', 'R$ 17900', 'O preço do post é R$ 17.900 e o da planilha é R$ 53.900. Acerte um dos dois antes de anunciar.'],
+  ['texto de outra bike', '53.900', '', 'R$ 17900', 'A descrição fala em R$ 17900, que não é o preço do post. Acerte um dos dois.'],
+  ['preço antigo menor que o atual', '53.900', '50.000', 'De: R$ 50000\nPor: R$ 53900', 'O preço antigo precisa ser maior que o atual.'], ['sem preço', '', '', 'Bicicleta', 'Falta o preço no post.'], ['sem descrição', '53.900', '', ' ', 'Falta a descrição.']
+].forEach(function (x) {
+  var a = abrir(); a.POST.foto = {}; a.POST.escrita = true; a.el('postBike').value = '2'; a.el('postPreco').value = x[1]; a.el('postDe').value = x[2]; a.el('postLegenda').value = x[3]; a.conferirPreco();
+  var f = a.falta(); igual('agendar: ' + x[0], f ? f[0] : '', x[4]);
+});
+
+// ---------------------------------------------------------------- o que o app escreve sozinho
+function escrever(dia, id, campos, pecas, vale, link, de) {
+  var a = abrir(dia); a.el('postBike').value = id; CAMPOS.forEach(function (k) { a.campo(k).value = campos[k] || ''; });
+  a.POST.pecas = pecas || []; a.POST.lido = true; a.POST.link = link || ''; (vale || []).forEach(function (i) { a.POST.vale[i] = true; });
+  a.el('postPreco').value = ITENS[id - 1].valor.toLocaleString('pt-BR'); a.el('postDe').value = de || ''; a.conferirPreco(); a.montar(); return a;
+}
+var DA_DIVERGE = { nome: 'Bicicleta Gravel Specialized Diverge Di2', tamanho: '52 cm', ano: '2021', material: 'Carbono', quadro: 'Quadro em carbono', rodas: 'Rodas DT Swiss G540 de alumínio', freios: 'Freios Shimano GRX', grupo: 'Grupo Shimano GRX eletrônico 1x11v', garfo: 'N/A', amortecedor: 'N/A', extra: 'N/A' };
+// fora de ordem, repetindo o que já está na arte e com o que tem linha própria
+var PECAS = ['Selim Specialized Toupe Gel', 'Freio dianteiro Shimano GRX', 'Pneus Specialized Rhombus Pro 47 mm', 'Peso: 8,9 kg', 'Quadro em carbono', 'Cassete Shimano GRX 11-44D', 'Canote Specialized de carbono', 'STIs Shimano GRX', 'Coroa Shimano GRX 44D', 'Fita de guidão nova', 'Pedivela Shimano GRX 170 mm', 'Rodas DT Swiss'];
+igual('descrição na ordem da loja', escrever('2026-12-27', 1, DA_DIVERGE, PECAS, [0, 1, 4, 5], 'https://cairospecialbikes.com.br/products/x').el('postLegenda').value,
+  'Bicicleta Gravel Specialized Diverge Di2\nToda revisada, impecável, nota Brasil!!!\n\nAno 2021\nTamanho 52 cm\nMaterial carbono\nGrupo Shimano GRX eletrônico 1x11v\nSTIs Shimano GRX\nPedivela Shimano GRX 170 mm\nCoroa Shimano GRX 44D\nCassete Shimano GRX 11-44D\n' +
+  'Freios Shimano GRX\nRodas DT Swiss G540 de alumínio\nPneus Specialized Rhombus Pro 47 mm\nCanote Specialized de carbono\nSelim Specialized Toupe Gel\nFita de guidão nova\nNão acompanha pedal!\n\nPeso: 8,9 kg\n\nR$ 17900\n\nLink para parcelamento direto no site da loja:\nhttps://cairospecialbikes.com.br/products/x\n\n' + RODAPE);
+[['2026-12-01', 'Promoção de Natal! 🎄 💥'], ['2026-12-25', 'Promoção de Natal! 🎄 💥'], ['2026-12-26', 'Promoção Imperdível!! 🔥🔥🔥🔥🚀'], ['2027-03-02', 'Promoção Imperdível!! 🔥🔥🔥🔥🚀']].forEach(function (x) {
+  igual('abertura em ' + x[0], escrever(x[0], 2, { nome: 'Bicicleta Cannondale Systemsix Hi-Mod' }, [], [], '', '55.900').el('postLegenda').value.split(RODAPE)[0], x[1] + '\n\nDe: R$55900\nPor: R$53900\n\nBicicleta Cannondale Systemsix Hi-Mod\n\nPreço: R$ 53900\n\n');
+});
+// o que o app escreve, ele mesmo lê de volta sem perder nada nem reclamar
+(function () {
+  var a = escrever('2026-12-10', 1, DA_DIVERGE, PECAS, [0, 2, 3], 'https://cairospecialbikes.com.br/products/x', '19.900'), t = a.el('postLegenda').value, v = a.lerTexto(t);
+  igual('vai e volta', ['nome', 'tamanho', 'ano', 'material', 'quadro', 'rodas', 'freios', 'grupo'].map(function (k) { return v[k]; }), ['nome', 'tamanho', 'ano', 'material', 'quadro', 'rodas', 'freios', 'grupo'].map(function (k) { return DA_DIVERGE[k]; }));
+  igual('sem reclamação', a.el('dicaLegenda').textContent, ''); a.mudou(); igual('nem depois de a pessoa mexer', a.el('dicaLegenda').textContent, '');
+  igual('os botões somem quando a pessoa escreve', a.el('soVoce').classes.oculto, true);
+})();
+igual('sem travessão nem elogio inventado', /[\u2013\u2014]|convite|experiência|performance/i.test(escrever('2026-12-10', 1, DA_DIVERGE, PECAS).el('postLegenda').value), false);
+// a planilha não diz se a bike de trilha tem suspensão: o app pergunta em vez de escrever N/A
+(function () { var a = abrir(), g = function (id) { a.el('postBike').value = id; var v = a.daPlanilha(); return [v.garfo, v.amortecedor]; }; igual('suspensão pela planilha', [g('1'), g('2'), g('4')], [['N/A', 'N/A'], ['N/A', 'N/A'], ['', '']]); })();
+
+if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }
+console.log(certos + ' conferências da descrição passaram');

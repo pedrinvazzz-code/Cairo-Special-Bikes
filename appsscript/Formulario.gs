@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.1';
+var VERSAO = '5.2';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -140,6 +140,17 @@ function acharLinhaPorId_(aba, colId, alvo) {
     if (String(linhas[i][colId - 1]).trim() === String(alvo).trim()) return i + 2;
   }
   return null;
+}
+/** Linha copiada à mão deixa duas bikes com o mesmo número: gravar na primeira que aparecer venderia a errada. */
+function linhaDaConsignacao_(aba, cols, id) {
+  var c = cols['ID_Consignação'], iguais = dados_(aba).filter(function (l) { return String(l[c - 1]).trim() === String(id).trim(); }).length;
+  if (iguais > 1) throw new Error('O número ' + id + ' está em ' + iguais + ' linhas da aba ' + ABAS.consignacoes + '. Deixe um número para cada item na planilha e tente de novo.');
+  return iguais ? acharLinhaPorId_(aba, c, id) : null;
+}
+/** Quem preenche a planilha à mão escreve "vendido " ou "Vendida": é a mesma situação. O que não for nenhuma das três volta como está. */
+function situacao_(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim(), n = semAcento_(s);
+  return n === 'em estoque' ? 'Em estoque' : /^vendid[oa]$/.test(n) ? 'Vendido' : /^retirad[oa]$/.test(n) ? 'Retirado' : s;
 }
 
 /**
@@ -265,7 +276,7 @@ function registro_(linha, cols) {
     idBike:  String(v('ID_Bike')).trim(),
     idComp:  String(v('ID_Componente')).trim(),
     valor:   numero_(v('Valor (R$)')),
-    status:  String(v('Status')).trim(),
+    status:  situacao_(v('Status')),
     entrada: dataIso_(v('Data Entrada')),
     saida:   dataIso_(v('Data Saída')),
     loja:    String(v('Loja')).trim(),
@@ -598,10 +609,10 @@ function fecharSaida_(f) {
     var abaCons = aba_('consignacoes');
     var cols = colunas_(abaCons);
     exigir_('consignacoes', cols, ['ID_Consignação', 'Status', 'Data Entrada', 'Data Saída', 'Valor (R$)', 'Loja', 'Observações']);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.idCons);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.idCons);
     if (!linha) throw new Error('Consignação ' + f.idCons + ' não encontrada.');
 
-    var atual = String(abaCons.getRange(linha, cols['Status']).getValue()).trim();
+    var atual = situacao_(abaCons.getRange(linha, cols['Status']).getValue());
     if (atual !== 'Em estoque') {
       throw new Error('A consignação ' + f.idCons + ' já está como "' + atual + '".');
     }
@@ -697,7 +708,7 @@ function corrigirRegistro(f) {
     limitar_(f.depois);
     var abaCons = aba_('consignacoes');
     var cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
 
     var valores = abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0];
@@ -860,7 +871,7 @@ function apagarEntrada_(f) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
     var r = registro_(abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], cols);
     var colFk = f.bike ? 'ID_Bike' : 'ID_Componente';
@@ -914,7 +925,7 @@ function reabrir_(f) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], f.id);
+    var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
     var r = registro_(abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], cols);
     if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Situação inválida: ' + f.status);
@@ -947,9 +958,9 @@ function registrarConferencia(id) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
-    var linha = acharLinhaPorId_(abaCons, cols['ID_Consignação'], id);
+    var linha = linhaDaConsignacao_(abaCons, cols, id);
     if (!linha) throw new Error('Consignação ' + id + ' não encontrada.');
-    var status = String(abaCons.getRange(linha, cols['Status']).getValue()).trim();
+    var status = situacao_(abaCons.getRange(linha, cols['Status']).getValue());
     if (status !== 'Em estoque') throw new Error('A consignação ' + id + ' não está em estoque.');
     if (conferencias_()[String(id)] === hojeIso_()) return 'Já conferido hoje.';
     registrarHistorico_(String(id), [{ campo: 'conferência', antes: '', depois: 'ainda na loja' }]);

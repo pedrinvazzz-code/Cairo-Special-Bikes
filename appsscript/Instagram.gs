@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.2';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -108,6 +108,7 @@ function acharPost_(id) {
  * planilha travada, porque o acionador pode pegar o post no mesmo segundo.
  */
 function mudarPost_(id, novo, so) { return mudarPosts_([id], novo, so)[0]; }
+function anotarPost_(aba, cols, p, novo) { for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c])); }
 /** Vários de uma vez: confere todos antes de gravar o primeiro, então ou mudam juntos ou não muda nenhum. */
 function mudarPosts_(ids, novo, so) {
   var trava = travar_();
@@ -122,7 +123,7 @@ function mudarPosts_(ids, novo, so) {
       return p;
     });
     novo['Mexido em'] = agora_();
-    ps.forEach(function (p) { for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c])); });
+    ps.forEach(function (p) { anotarPost_(aba, cols, p, novo); });
     return ps;
   } finally {
     soltar_(trava);
@@ -196,16 +197,24 @@ function itemDoPost_(id) {
 }
 
 /**
- * f: { chave, id, nome, legenda, quando, fotos, onde, curiosidade }. A chave vem da
- * tela e vira o ID do post: tocar de novo porque a resposta se perdeu não agenda duas
+ * f: { chave, id, nome, legenda, quando, fotos, onde, curiosidade, troca, antes }. A chave vem
+ * da tela e vira o ID do post: tocar de novo porque a resposta se perdeu não agenda duas
  * vezes. Cada rede de `onde` ganha uma linha. Curiosidade não tem bike nem preço.
+ * troca: posts da agenda que este substitui. antes: chaves que este mesmo formulário já mandou,
+ * com outra foto ou outro texto, e que podem ter entrado sem a resposta chegar.
  */
 function agendarPost(f) {
   exigirAcesso_();
   var chave = String((f && f.chave) || ''), onde = conferirOnde_(f && f.onde);
   if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
   var faltam = onde.filter(function (r) { return !acharPost_(chave + REDES[r].fim); });
-  if (!faltam.length) return { id: chave, repetido: true };
+  var troca = [].concat(f.troca || []).map(String), bike = f.curiosidade ? '' : String(f.id || '');
+  [].concat(f.antes || []).forEach(function (c) { for (var r in REDES) troca.push(c + REDES[r].fim); });
+  if (!faltam.length) {
+    postsDaTroca_(troca, bike, true).forEach(function (p) { try { cancelarPost(p.ID); } catch (e) { console.warn('Post trocado: ' + e.message); } });
+    // entrou, ninguém ficou sabendo, e alguém cancelou na agenda: a tela manda de novo com outra chave
+    return { id: chave, repetido: true, cancelado: onde.some(function (r) { return acharPost_(chave + REDES[r].fim)['Situação'] === 'Cancelado'; }) };
+  }
 
   faltam.forEach(function (r) { REDES[r].chaves.forEach(prop_); });
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), fotos = conferirFotos_(f.fotos), item = null, nome = limparLinha_(f.nome, 80);
@@ -215,12 +224,19 @@ function agendarPost(f) {
     item = itemDoPost_(f.id);
     if (!item) throw new Error('Escolha a bike do post.');
     if (item.status !== 'Em estoque') throw new Error('Essa bike não está mais em estoque.');
+    if (f.preco !== undefined && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, f.preco, legenda);
   }
+  var velhos = postsDaTroca_(troca, bike);
+  velhos.forEach(conferirSeSaiu_);
   faltam.forEach(function (r) { guardarFotos_(chave + REDES[r].fim, fotos); });
   var trava = travar_();
   try {
     var aba = abaPosts_(true), cols = colunas_(aba);
     exigirColunasPosts_(cols);
+    // o que ia ser trocado pode ter saído enquanto as fotos subiam
+    try { velhos = postsDaTroca_(troca, bike); }
+    catch (e) { faltam.forEach(function (r) { apagarFotos_(chave + REDES[r].fim, 1, fotos.length); }); throw e; }
+    velhos.forEach(function (p) { anotarPost_(aba, cols, p, { 'Situação': 'Cancelado', 'Aviso': '', 'Mexido em': agora_() }); });
     faltam.forEach(function (r) {
       var id = chave + REDES[r].fim, linha = [];
       if (acharPost_(id)) return;
@@ -234,7 +250,25 @@ function agendarPost(f) {
   } finally {
     soltar_(trava);
   }
+  velhos.forEach(function (p) { apagarFotos_(p.ID, 1, Number(p.Fotos)); });
   return { id: chave };
+}
+/**
+ * Os posts que o novo substitui e que ainda não saíram. Se algum já saiu, ou é de outra bike, recusa: agendar
+ * outro seria postar duas vezes. O que já foi cancelado, ou nem chegou a entrar, não atrapalha.
+ */
+function postsDaTroca_(ids, bike, semRecusar) {
+  var ps = !ids.length ? [] : postsDaAba_().filter(function (p) { return ids.indexOf(p.ID) >= 0 && p['Situação'] !== 'Cancelado'; });
+  var podem = ps.filter(function (p) { return p['ID_Consignação'] === bike && MEXIVEL.indexOf(p['Situação']) >= 0; });
+  if (!semRecusar && podem.length < ps.length) throw new Error('O post que ia ser trocado já saiu, então nada foi agendado. Confira na agenda. Se ainda quiser este também, toque de novo.');
+  return podem;
+}
+/** Falhou no meio: pode ter saído sem a resposta chegar. */
+function conferirSeSaiu_(p) {
+  var antes = redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p);
+  if (!antes || !antes.saiu) return;
+  saiu_(p, antes.link);
+  throw new Error('Esse post já tinha saído no ' + REDES[redeDe_(p)].nome + '.');
 }
 function exigirColunasPosts_(cols) {
   var falta = COLUNAS_POSTS.filter(function (c) { return !cols[c]; });
@@ -247,13 +281,9 @@ var MEXIVEL = ['Agendado', 'Falhou'];
 function corrigirPost(id, f) {
   exigirAcesso_();
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), p = acharPost_(id);
-  // falhou no meio: pode ter saído sem a resposta chegar. E o contêiner guarda a legenda velha
-  var antes = p && (redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p));
-  if (antes && antes.saiu) {
-    saiu_(p, antes.link);
-    throw new Error('Esse post já tinha saído no ' + REDES[redeDe_(p)].nome + '.');
-  }
+  if (p) conferirSeSaiu_(p);        // e o contêiner guarda a legenda velha
   var item = p && itemDoPost_(p['ID_Consignação']);
+  if (item && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, item.valor, legenda);
   mudarPost_(id, { 'Quando': quando, 'Legenda': legenda, 'Valor': String(item ? item.valor : ''), 'Situação': 'Agendado', 'Contêiner': '', 'Tentativas': 0, 'Aviso': '' }, MEXIVEL);
   return true;
 }
@@ -305,6 +335,9 @@ function guardarFotos_(id, fotos, segundaVez) {
 function apagarFotos_(id, de, ate) {
   var nomes = [];
   for (var i = de; i <= ate; i++) nomes.push(id + '/' + i + '.jpg');
+  apagarArquivos_(nomes);
+}
+function apagarArquivos_(nomes) {
   if (!nomes.length) return;
   try {
     UrlFetchApp.fetch(pastaFotos_() + 'posts', { method: 'delete', contentType: 'application/json', headers: cracha_(),
@@ -579,30 +612,54 @@ var INSTRUCOES_FOTO =
   'palavras dela.\n' +
   '2. Do cadastro, para o que a descrição não diz.\n' +
   '3. Das fotos, para o que não está em nenhum dos dois, e só marca e modelo que dão para ' +
-  'ler na peça. Se dá para ver a peça mas não o modelo, escreva só o tipo, como "Freios a disco".\n' +
+  'ler na peça. Se dá para ver a peça mas não o modelo, escreva só o tipo, como "Freios a disco". ' +
+  'Tamanho, ano e material não saem da foto: ela não mostra isso com certeza.\n' +
   'Se não está em lugar nenhum, devolva texto vazio: o app avisa e a pessoa digita. Quem ' +
   'compra confia no anúncio, então um campo vazio é melhor que um palpite.\n\n' +
+
+  // linhas de anúncios que a loja publicou: estrada, gravel, triathlon e trilha
+  'COMO A LOJA ESCREVE\n' +
+  'O tipo da peça, a marca, o modelo e a medida, sem elogio, sem explicação e sem dois-pontos:\n' +
+  'Grupo Shimano Dura Ace Di2 2x12v\n' +
+  'Coroas Shimano Dura Ace 52/36D\n' +
+  'Cassete Shimano GRX 11-44D\n' +
+  'Rodas Roval CL50\n' +
+  'Pneus Specialized Rhombus Pro 47 mm\n' +
+  'Canote Specialized de carbono\n' +
+  'Suspensão Fox 32 SC Boost\n' +
+  'Shock Fox Float SL\n' +
+  'A descrição pode vir em texto corrido, ou como "Câmbio traseiro: Shimano XT - 12 velocidades - ' +
+  'Mecânico". Passe para o jeito acima: "Câmbio Shimano XT 12v".\n\n' +
 
   'OS CAMPOS (até 36 letras cada, em português do Brasil)\n' +
   '- item: o número do cadastro que é esta bike. Vazio se nenhum bate, ou se mais de um ' +
   'poderia ser: o preço é conferido por ele, e a pessoa escolhe na lista se você não souber.\n' +
+  '- outra: se em alguma foto dá para LER no quadro uma marca ou um modelo que não é o da ' +
+  'descrição nem o do cadastro, o que está escrito lá, como "Specialized Diverge". A pessoa pode ter ' +
+  'escolhido as fotos de outra bike. Só vale letra lida no quadro: cor, formato, roda, pneu, selim e roupa ' +
+  'não contam. Vazio se é a mesma, se não dá para ler ou na dúvida.\n' +
   '- capa: o número da foto que mostra a bike inteira, de lado, mais limpa. 0 sem fotos.\n' +
   '- bike: na foto da capa, o retângulo que contém a bicicleta inteira, em pixels da imagem, ' +
   'de pneu a pneu e do ponto mais alto até o chão. Tudo 0 sem fotos.\n' +
   '- nome: tipo, marca e modelo, como "Bicicleta Cannondale SystemSix Hi-Mod" ou ' +
   '"Bicicleta Gravel Specialized Diverge Di2". Sem ano, tamanho nem peças. Até 45 letras.\n' +
-  '- tamanho: como "58 cm", "17\\"" ou "M". Nunca pela foto.\n' +
-  '- ano: o do modelo, só o número. Em "Ano 2021, adquirida em 2023" é 2021. Nunca pela foto.\n' +
-  '- material: o do quadro, uma palavra, como "Carbono". Nunca pela foto.\n' +
+  '- tamanho: como "58 cm", "17\\"", "M" ou "L 54 cm", sem a faixa de altura de quem pedala.\n' +
+  '- ano: o do modelo, só o número. Em "Ano 2021, adquirida em 2023" é 2021.\n' +
+  '- material: o do quadro, uma palavra, como "Carbono".\n' +
   '- quadro: o material do quadro por extenso, como "Quadro em carbono".\n' +
-  '- rodas: como "Rodas DT Swiss G540 de alumínio".\n' +
+  '- rodas: como "Rodas DT Swiss G540 de alumínio". Se a descrição oferece a bike com mais de um ' +
+  'par de rodas, cada um com seu preço, as do primeiro.\n' +
   '- freios: como "Freios Shimano GRX" ou "Freios a disco hidráulico".\n' +
-  '- grupo: como "Grupo Shimano GRX eletrônico 1x11v".\n' +
+  '- grupo: como "Grupo Shimano GRX eletrônico 1x11v", com as marchas no fim. Se só o câmbio ' +
+  'está escrito, "Câmbio Shimano XT 12v", pelo traseiro.\n' +
   '- garfo: a suspensão dianteira. "N/A" se o garfo é rígido, como em toda bike de estrada.\n' +
   '- amortecedor: o traseiro. "N/A" se o quadro não tem.\n' +
-  '- extra: medidor de potência, ciclocomputador ou canote retrátil. "N/A" se nada fala nisso.\n' +
+  '- extra: medidor de potência, ciclocomputador ou canote retrátil. "N/A" se nada fala nisso. ' +
+  'O medidor costuma vir na linha do grupo ou do pedivela: tire de lá e ponha aqui.\n' +
   '- pecas: só quando não há descrição. As outras peças que você leu nas fotos ou no cadastro, ' +
-  'uma por item, como "Pneus Continental GP 5000 700x28" ou "Pedivela Shimano GRX 170 mm".\n' +
+  'uma por item, cada uma começando pelo tipo, porque o app põe na ordem da loja por essa palavra. ' +
+  'O que já está nos outros campos fica de fora. Conservação, revisão, quilometragem, dono e nota ' +
+  'fiscal também: quem viu a bike marca isso no app.\n' +
   '- conferir: os campos que saíram da aparência na foto, sem estar escritos em lugar nenhum. ' +
   'A pessoa vai olhar esses com mais atenção.\n\n' +
 
@@ -611,7 +668,7 @@ var INSTRUCOES_FOTO =
 function objeto_(props) { return { type: 'object', properties: props, required: Object.keys(props), additionalProperties: false }; }
 
 function esquemaFotos_() {
-  var t = { type: 'string' }, n = { type: 'integer' }, p = { item: t, capa: n };
+  var t = { type: 'string' }, n = { type: 'integer' }, p = { item: t, outra: t, capa: n };
   CAMPOS_ARTE.forEach(function (c) { p[c] = t; });
   p.pecas = { type: 'array', items: t };
   p.conferir = { type: 'array', items: { type: 'string', enum: CAMPOS_ARTE } };
@@ -660,6 +717,7 @@ function lerFotos(f) {
   var r = { conferir: lido.conferir || [], bike: lido.bike || null, item: '', capa: lido.capa >= 1 && lido.capa <= fotos.length ? lido.capa : 1 };
   if (lista.some(function (c) { return c.id === String(lido.item).trim(); })) r.item = String(lido.item).trim();
   if (f.id) r.item = String(f.id);
+  r.outra = fotos.length && r.item ? limparLinha_(lido.outra, 45) : '';
   CAMPOS_ARTE.forEach(function (c) { r[c] = limparLinha_(lido[c], 60); });
   r.pecas = texto ? [] : (lido.pecas || []).slice(0, 14).map(function (x) { return limparLinha_(x, 90); }).filter(Boolean);
   r.link = texto || !r.item ? '' : linkDoSite_(r.nome, itemDoPost_(r.item));

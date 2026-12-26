@@ -18,7 +18,7 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
@@ -41,7 +41,7 @@ var CONTAS = [
   { id: 'site', nome: 'Site da loja', site: ['Abrir a Shopify', 'https://dev.shopify.com/'], serve: 'Cria a bike na Shopify, como rascunho.', certo: 'O app cria o produto como rascunho.',
     campos: [['SHOPIFY_LOJA', 'Endereço da loja', /^[a-z0-9][a-z0-9-]*$/, 'É o começo do endereço xxxx.myshopify.com'], ['SHOPIFY_CLIENT_ID', 'Client ID', /^[\w-]{16,}$/, 'O Client ID não parece inteiro.'],
              ['SHOPIFY_CLIENT_SECRET', 'Client secret', /^[\w-]{16,}$/, 'O Client secret não parece inteiro.', true]],
-    passos: ['Quem cria o aplicativo precisa ser da organização da loja, com a função App developer. Acesso de colaborador não basta.', 'Em dev.shopify.com, crie o aplicativo. Em Versions, marque write_products, write_inventory, read_locations e write_publications e toque em Release.',
+    passos: ['Quem cria o aplicativo precisa ser da organização da loja, com a função App developer. Acesso de colaborador não basta.', 'Em dev.shopify.com, crie o aplicativo. Em Versions, marque write_products, write_files, write_inventory, read_locations e write_publications e toque em Release.',
              'Em Install app, instale na loja. Em Settings, copie o Client ID e o Client secret.'] },
   { id: 'mercadolivre', nome: 'Mercado Livre', site: ['Abrir o Mercado Livre', 'https://developers.mercadolivre.com.br/'], serve: 'Consulta a tarifa, publica e pausa anúncios.', certo: 'O app consulta a tarifa, publica e pausa.',
     campos: [['ML_APP_ID', 'ID do aplicativo', /^\d{6,25}$/, 'O ID do aplicativo tem só algarismos.'], ['ML_SECRET', 'Chave secreta', /^\w{16,}$/, 'A chave secreta não parece inteira.', true],

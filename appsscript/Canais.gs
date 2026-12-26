@@ -11,7 +11,7 @@
  *
  *   SHOPIFY_LOJA            o começo do endereço xxxx.myshopify.com
  *   SHOPIFY_CLIENT_ID       do app criado em dev.shopify.com, com as permissões
- *   SHOPIFY_CLIENT_SECRET   write_products, write_inventory, read_locations e write_publications
+ *   SHOPIFY_CLIENT_SECRET   write_products, write_files, write_inventory, read_locations e write_publications
  *   ML_APP_ID               do app criado em developers.mercadolivre.com.br
  *   ML_SECRET
  *   ML_RETORNO              o endereço deste app, igual ao cadastrado no Mercado Livre
@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -253,36 +253,52 @@ var PROIBIDO = new RegExp([
 ].join('|'), 'i');
 
 /**
- * A descrição sem preço, link e contato. Onde o preço é outro, "Por: R$ 53.900" no
+ * A descrição sem preço, link, contato e hashtag. Onde o preço é outro, "Por: R$ 53.900" no
  * texto derruba a conta inteira; e marketplace nenhum gosta de contato no anúncio.
  */
 function textoLimpo_(t, valorC, simples) {
   var valor = String(Math.floor(valorC / 100)), pontos = valor.replace(/\B(?=(\d{3})+$)/g, '[.,\\s]?');
   var doValor = new RegExp('(^|[^\\d.,])' + pontos + '(?![\\d]|[.,]\\d{3})');      // "53.900" sozinho também é preço
-  function proibida(l) { return PROIBIDO.test(l) || (valor.length > 4 && doValor.test(l)); }
+  // "Part No. 94924-0058" parece telefone, e levava a linha do quadro junto
+  function proibida(l) { return PROIBIDO.test(l.replace(/\b(?:part no|p\/n|sku|ref|c[óo]d(?:igo)?)\.?\s*:?\s*[\w-]*\d[\w-]*/gi, '')) || (valor.length > 4 && doValor.test(l)); }
   var s = String(t || '').replace(/\r/g, '').split('\n').filter(function (l) {
-    return !proibida(l) && !/^\s*(promo[çc][ãa]o\b|(de|por|pre[çc]o|valor)\s*:|link\b.*(site|parcela))/i.test(l);
+    return !proibida(l) && !/^\W*(promo[çc][ãa]o\b|oferta\b.{0,40}$|black friday|(de|por|pre[çc]o|valor)\s*:|link\b.*(site|parcela))|^\s*(#\S+\s*)+$/i.test(l);
   }).join('\n');
   // o Mercado Livre só aceita texto simples: sem emoji
   if (simples) s = s.replace(/[^\n\x20-\x7e\u00a0-\u00ff\u2013\u2014\u2018-\u201d\u2022\u2026]/g, '');
   return s.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Os preços que a descrição diz, fora o "De:" e as parcelas. Se diz algum, um tem que ser o da planilha. */
+/** O que não é o preço da bike: parcela, e quanto ela custou ou custa nova. A tela tem a mesma regra, com o mesmo nome. */
+var OUTRO_VALOR = /\d\s*(?:x|vezes|parcelas)\s*(?:sem juros\s*|s\/ juros\s*|iguais\s*)?(?:de\s*)?$|parcelas?\s*(?:de\s*)?$|aquisi|custou|custa nov|nov[ao] custa|tabela|de mercado|desconto|economi|(?:frete|entrada|sinal)\s*(?:de\s*)?:?\s*$/i;
+
+/**
+ * Os preços que a descrição diz, fora o antigo da promoção. Se diz algum, um tem que ser o da planilha. "Por: R$ 20.000" tem
+ * que ser ele, a não ser que seja uma opção da mesma bike: "R$ 20.000 c/ rodas de alumínio", "R$ 23.000 em 12x".
+ */
 function conferirPrecoNoTexto_(t, valorC) {
-  var ditos = [], por = [];
-  String(t || '').split('\n').forEach(function (l) {
-    if (/^\s*de\s*:/i.test(l)) return;
-    var m, re = /(\d{1,2}\s*x\s*(?:de\s*)?)?R\$\s*(\d[\d.,]*)/gi;
-    while ((m = re.exec(l))) {
-      if (m[1]) continue;
-      var c = Math.round(numero_(m[2].replace(/[.,]+$/, '')) * 100);
-      ditos.push(c);
-      if (/^\s*por\s*:/i.test(l)) por.push(c);
-    }
-  });
+  var ditos = [], por = [], fim = 0, m, re = /R\$\s*(\d(?:[\d.,]*\d)?)/gi;
+  t = String(t || '');
+  while ((m = re.exec(t))) {
+    var antes = t.slice(Math.max(fim, t.lastIndexOf('\n', m.index) + 1), m.index), depois = t.slice(re.lastIndex).split('\n')[0];
+    fim = re.lastIndex;
+    if (OUTRO_VALOR.test(antes) || (/(^|[^a-zà-ÿ])de\s*:?\s*$/i.test(antes) && !/(partir|acima|abaixo|valor|pre[çc]o|perto|cerca|oferta|proposta)s?\s+de\s*:?\s*$/i.test(antes))) continue;
+    var c = Math.round(numero_(m[1].replace(/(\d),(\d{3}),(\d\d)$/, '$1.$2,$3')) * 100);
+    ditos.push(c);
+    if (/por\s*:?\s*$/i.test(antes) && !/sem as rodas/i.test(antes) && !/^\s*\(?(c\/|com\s|s\/|sem\s|cada\s|[àa] vista|em \d+\s*x|no (pix|cart))/i.test(depois)) por.push(c);
+  }
   var errado = por.filter(function (c) { return c !== valorC; })[0] || (ditos.length && ditos.indexOf(valorC) < 0 ? ditos[0] : 0);
   if (errado) throw new Error('A descrição fala em ' + reais_(errado) + ' e a planilha em ' + reais_(valorC) + '. Acerte um dos dois antes de anunciar.');
+}
+
+/**
+ * O preço do post é o da planilha, e a descrição não fala em outro. O Instagram.gs passa por aqui
+ * antes de mandar qualquer coisa: sem isso o post saía com um preço que os outros lugares recusavam.
+ */
+function conferirAnuncio_(item, preco, descricao) {
+  var valorC = centavos_(item.valor, 'O valor da bike'), c = Math.round(Number(preco) * 100) || 0;
+  if (c !== valorC) throw new Error('O preço do post é ' + reais_(c) + ' e o da planilha é ' + reais_(valorC) + '. Acerte um dos dois antes de anunciar.');
+  conferirPrecoNoTexto_(descricao, valorC);
 }
 
 /** "Bicicleta Cannondale Systemsix Hi-Mod Tam 58 2021", até onde couber, sem cortar palavra. */
@@ -343,7 +359,19 @@ function conferirVisto_(visto, c) {
   }
 }
 
-/** f: { chave, id, nome, tamanho, ano, descricao, preco, fotos, arte }. Guarda uma vez, serve para todos os lugares. */
+/**
+ * Neste lugar ainda estão as fotos ou o texto de antes. Fica no fim do Aviso, junto do que mais houver (preço,
+ * venda), e só sai quando alguém troca: nenhum outro aviso pode apagar este.
+ */
+var MUDOU = 'FOTOS: As fotos ou o texto mudaram no app. Troque neste lugar também.';
+function fotosVelhas_(a) { return !!a && a['Aviso'].indexOf(MUDOU) >= 0; }
+function semFotos_(a) { return a['Aviso'].replace(MUDOU, '').trim(); }
+function comFotos_(a, aviso) { return fotosVelhas_(a) ? (aviso + ' ' + MUDOU).trim() : aviso; }
+
+/**
+ * f: { chave, id, nome, tamanho, ano, descricao, preco, fotos, arte, vindas }. Guarda uma vez, serve para todos os lugares.
+ * vindas: de que endereço veio cada foto (da ficha ou do anúncio antigo), ou vazio para a que saiu do aparelho agora.
+ */
 function salvarKit(f) {
   exigirAcesso_();
   var chave = String((f && f.chave) || '');
@@ -351,18 +379,41 @@ function salvarKit(f) {
   var item = itemDoPost_(f.id), pasta = 'kit-' + String(f.id).replace(/[^\w-]/g, '') + '-' + chave;
   if (!item) throw new Error('Escolha a bike do anúncio.');
   if (item.status !== 'Em estoque') throw new Error('Essa bike não está mais em estoque.');
-  var valorC = centavos_(item.valor, 'O valor da bike');
-  if (Math.round(Number(f.preco) * 100) !== valorC) throw new Error('O preço do post é ' + reais_(Math.round(Number(f.preco) * 100) || 0) + ' e o da planilha é ' + reais_(valorC) + '. Acerte um dos dois antes de anunciar.');
-  conferirPrecoNoTexto_(f.descricao, valorC);
+  conferirAnuncio_(item, f.preco, f.descricao);
   var descricao = conferirLegenda_(f.descricao), fotos = conferirFotos_(f.fotos), eh = function (l) { return l['ID_Consignação'] === item.id; };
   var ja = lerAba_(ABA_KITS).filter(eh)[0];
   if (!ja || ja['Pasta'] !== pasta) {
+    var ficha = typeof fotosDaBike_ === 'function' ? fotosDaBike_(item.id).fotos : null, velhas = ja ? fotosDoKit_(ja).fotos : [];
     guardarFotos_(pasta, f.arte ? fotos.concat(conferirFotos_([f.arte])) : fotos);
     gravarNaAba_(ABA_KITS, eh, { 'ID_Consignação': item.id, 'Pasta': pasta, 'Nome': limparLinha_(f.nome || item.item, 80), 'Tamanho': limparLinha_(f.tamanho, 20),
                                  'Ano': limparLinha_(f.ano, 10), 'Descrição': descricao, 'Fotos': fotos.length, 'Arte': f.arte ? 'sim' : 'não' });
-    // o site e o Mercado Livre copiam as fotos aos poucos: só apaga as antigas depois de um dia
-    if (ja && ja['Pasta'] && ja['Mexido em'] < agora_(-1440)) apagarFotos_(ja['Pasta'], 1, (Number(ja['Fotos']) || 0) + 1);
+    if (ficha) fotosDoAnuncioNaFicha_(item.id, ficha, velhas, fotosDoKit_(lerAba_(ABA_KITS).filter(eh)[0]).fotos, f.vindas || []);
+    if (ja) avisarQueMudou_(item.id);
+    if (ja && Number(ja['Fotos'])) guardarFila_(filaDeApagar_().concat([[ja['Pasta'], Number(ja['Fotos']) + 1, agora_(1440)]]).slice(-100));
   }
+  return listarAnuncios();
+}
+/** Fotos trocadas: [pasta, quantas, quando]. O site e o Mercado Livre copiam aos poucos, então só são apagadas um dia depois. */
+function filaDeApagar_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FOTOS_APAGAR')) || []; } catch (e) { return []; } }
+function guardarFila_(l) { PropertiesService.getScriptProperties().setProperty('FOTOS_APAGAR', JSON.stringify(l)); }
+/** O anúncio como foi guardado, para abrir de novo no formulário. */
+function abrirKit(id) {
+  exigirAcesso_();
+  var k = paraAnunciar_(id).kit;
+  return { fotos: fotosDoKit_(k).fotos, texto: k['Descrição'], nome: k['Nome'], tamanho: k['Tamanho'], ano: k['Ano'], crua: k['Arte'] !== 'sim' };
+}
+/** Guardaram o anúncio de novo: onde ele já existe, as fotos continuam as de antes até alguém trocar. */
+function avisarQueMudou_(id) {
+  lerAba_(ABA_ANUNCIOS).forEach(function (a) {
+    if (a['ID_Consignação'] !== String(id) || fotosVelhas_(a) || !canalDaLinha_(a)) return;
+    if (a['Situação'] === 'No ar' || (a['ID no canal'] && /^(Rascunho|Fora do ar)$/.test(a['Situação']))) gravarAnuncio_(id, canalDaLinha_(a).id, { 'Aviso': (a['Aviso'] + ' ' + MUDOU).trim() });
+  });
+}
+/** A pessoa trocou as fotos naquele lugar. */
+function jaTroquei(id, canal) {
+  exigirAcesso_();
+  var a = anuncioDe_(id, canal);
+  if (fotosVelhas_(a)) gravarAnuncio_(id, canal, { 'Aviso': semFotos_(a) });
   return listarAnuncios();
 }
 
@@ -526,6 +577,13 @@ function shopify_(consulta, variaveis, tentativa) {
   return d.data;
 }
 
+function textoDoSite_(p) {
+  return textoLimpo_(p.kit['Descrição'], p.valorC).split(/\n{2,}/).map(function (b) {
+    return '<p>' + b.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>') + '</p>';
+  }).join('\n');
+}
+function fotoDoSite_(k, i) { return k['Nome'] + ', foto ' + (i + 1); }
+
 /** Rascunho no site, para alguém olhar antes. f: { id, preco, mesmoAssim }. */
 function criarNoSite(f) {
   exigirAcesso_();
@@ -537,9 +595,6 @@ function criarNoSite(f) {
   var lugar = shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes[0];
   if (!lugar) throw new Error('A loja não tem um local de estoque na Shopify.');
   var cod = codigo_(f.id), endereco = semAcento_(k['Nome']).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) + '-' + cod.toLowerCase();
-  var html = textoLimpo_(k['Descrição'], p.valorC).split(/\n{2,}/).map(function (b) {
-    return '<p>' + b.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>') + '</p>';
-  }).join('\n');
   reservar_(f.id, 'site', c);
   try {
     // pelo endereço: repetir a chamada atualiza o mesmo produto em vez de criar outro
@@ -547,8 +602,8 @@ function criarNoSite(f) {
                      'product { id handle status variants(first: 1) { nodes { id price } } } userErrors { field message } } }', {
       identifier: { handle: endereco },
       input: {
-        title: titulo_(k, 100), handle: endereco, descriptionHtml: html, status: 'DRAFT', productType: 'Bicicleta', vendor: marcaDe_(p.item) || 'Cairo Special Bikes', tags: ['app-cairo'],
-        files: fotos.map(function (u, i) { return { originalSource: u, contentType: 'IMAGE', alt: k['Nome'] + ', foto ' + (i + 1) }; }),
+        title: titulo_(k, 100), handle: endereco, descriptionHtml: textoDoSite_(p), status: 'DRAFT', productType: 'Bicicleta', vendor: marcaDe_(p.item) || 'Cairo Special Bikes', tags: ['app-cairo'],
+        files: fotos.map(function (u, i) { return { originalSource: u, contentType: 'IMAGE', alt: fotoDoSite_(k, i) }; }),
         productOptions: [{ name: 'Title', values: [{ name: 'Default Title' }] }],
         variants: [{ optionValues: [{ optionName: 'Title', name: 'Default Title' }], price: decimal_(c.preco), sku: cod, inventoryPolicy: 'DENY', inventoryItem: { tracked: true },
                      inventoryQuantities: [{ locationId: lugar.id, name: 'available', quantity: 1 }] }]
@@ -568,6 +623,30 @@ function adotarDoSite(id, link) {
   if (String(link).indexOf(SITE + '/products/') !== 0 || linkDoSite_(p.kit['Nome'], p.item) !== link) throw new Error('Esse link não é dessa bike.');
   gravarAnuncio_(id, 'site', { 'Situação': 'No ar', 'Link': link, 'Aviso': '' }, c);
   return listarAnuncios();
+}
+
+/** As fotos e o texto de agora no produto que o app criou no site, sem mexer em preço, estoque nem situação. */
+function trocarNoSite(id) {
+  exigirAcesso_();
+  var a = anuncioDe_(id, 'site'), p = paraAnunciar_(id);
+  if (!a || !a['ID no canal']) throw new Error('O app não criou o anúncio dessa bike no site. Troque pela Shopify.');
+  fotosNoSite_(a['ID no canal'], p);
+  gravarAnuncio_(id, 'site', { 'Aviso': semFotos_(a) });
+  return listarAnuncios();
+}
+/** Entram as novas e só depois saem as antigas: se cair no meio sobra foto, e a próxima tentativa limpa o que sobrou. */
+function fotosNoSite_(produto, p) {
+  var k = p.kit, la = shopify_('query fotos($id: ID!) { product(id: $id) { media(first: 100) { nodes { id } } } }', { id: produto }).product;
+  if (!la) throw recusa_('O produto não existe mais na Shopify.');
+  shopify_('mutation novas($product: ProductUpdateInput!, $media: [CreateMediaInput!]) { productUpdate(product: $product, media: $media) { product { id } userErrors { field message } } }', {
+    product: { id: produto, title: titulo_(k, 100), descriptionHtml: textoDoSite_(p) },
+    media: fotosDoLugar_(k, canal_('site')).map(function (u, i) { return { originalSource: u, mediaContentType: 'IMAGE', alt: fotoDoSite_(k, i) }; })
+  });
+  if (!la.media.nodes.length) return;
+  try {
+    shopify_('mutation velhas($files: [FileUpdateInput!]!) { fileUpdate(files: $files) { files { id } userErrors { field message } } }',
+             { files: la.media.nodes.map(function (m) { return { id: m.id, referencesToRemove: [produto] }; }) });
+  } catch (e) { throw new Error('As fotos novas entraram no site, mas as antigas ainda estão lá. Tente de novo em um minuto. ' + e.message); }
 }
 
 function statusNoSite_(produto, status) {
@@ -752,10 +831,10 @@ function publicarNoMercadoLivre(f) {
   };
   anuncio[(eu.tags || []).indexOf('user_product_seller') >= 0 ? 'family_name' : 'title'] = titulo;
 
-  reservar_(f.id, 'mercadolivre', c);
-  var item;
+  var antes = reservar_(f.id, 'mercadolivre', c), item, aviso = '';
   try {
     item = procurarMl_(eu.id, tem.SELLER_SKU);          // uma tentativa anterior pode ter dado certo sem a resposta chegar
+    if (item && antes && k['Mexido em'] > antes['Mexido em']) aviso = MUDOU;      // e com as fotos que valiam naquela hora
     if (!item) {
       ml_('post', '/items/validate', anuncio);
       item = ml_('post', '/items', anuncio);
@@ -765,7 +844,7 @@ function publicarNoMercadoLivre(f) {
     if (!/^MLB\d+$/.test(item.id)) throw new Error('O Mercado Livre não devolveu o código do anúncio.');
   } catch (e) { anotarFalha_(f.id, 'mercadolivre', e); throw e; }
 
-  gravarAnuncio_(f.id, 'mercadolivre', { 'Situação': 'No ar', 'ID no canal': item.id, 'Link': item.permalink || '', 'Aviso': '' });
+  gravarAnuncio_(f.id, 'mercadolivre', { 'Situação': 'No ar', 'ID no canal': item.id, 'Link': item.permalink || '', 'Aviso': aviso });
   var ruim = Math.round(Number(item.price) * 100) !== c.preco || item.currency_id !== 'BRL' ? 'O Mercado Livre publicou com outro preço (R$ ' + item.price + ').'
            : item.shipping && item.shipping.free_shipping ? 'O Mercado Livre pôs frete grátis, que sairia do bolso da loja.' : '';
   if (ruim) {
@@ -803,7 +882,7 @@ function acertarPreco(f) {
     conferirVisto_(f.preco, c);
     if (codigo) precoNoSite_(codigo, c.preco);
   }
-  gravarAnuncio_(f.id, canal.id, { 'Aviso': '' }, c);
+  gravarAnuncio_(f.id, canal.id, { 'Aviso': comFotos_(a, '') }, c);
   return listarAnuncios();
 }
 
@@ -831,13 +910,13 @@ function tirar_(id, so) {
     var c = canalDaLinha_(a);
     if (!c || a['ID_Consignação'] !== String(id) || NO_AR.indexOf(a['Situação']) < 0 || (so && c.id !== so)) return;
     if (!a['ID no canal']) { sobrou.push(c.nome); return; }
-    try { pausar_(a, c.id); gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': '' }); }
-    catch (e) { sobrou.push(c.nome); gravarAnuncio_(id, c.id, { 'Aviso': 'Não consegui tirar do ar: ' + e.message.slice(0, 200) }); }
+    try { pausar_(a, c.id); gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); }
+    catch (e) { sobrou.push(c.nome); gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, 'Não consegui tirar do ar: ' + e.message.slice(0, 200)) }); }
   });
   return sobrou;
 }
 
-/** Rascunho para o ar, ou de volta depois de tirado. O preço é acertado antes de aparecer. */
+/** Rascunho para o ar, ou de volta depois de tirado. O preço é acertado antes de aparecer, e no site as fotos também. */
 function porNoAr(f) {
   exigirAcesso_();
   var canal = canal_(f && f.canal), a = anuncioDe_(f.id, canal.id), p = paraAnunciar_(f.id), aviso = '';
@@ -847,7 +926,9 @@ function porNoAr(f) {
   if (canal.id === 'mercadolivre') {
     var d = ml_('put', '/items/' + a['ID no canal'], { price: c.preco / 100, status: 'active' });
     if (Math.round(Number(d.price) * 100) !== c.preco) { ml_('put', '/items/' + a['ID no canal'], { status: 'paused' }); throw new Error('O Mercado Livre não aceitou o preço. O anúncio continua pausado.'); }
+    aviso = comFotos_(a, '');
   } else {
+    if (fotosVelhas_(a)) fotosNoSite_(a['ID no canal'], p);
     precoNoSite_(a['ID no canal'], c.preco);
     aviso = naLojaVirtual_(a['ID no canal']);
     statusNoSite_(a['ID no canal'], 'ACTIVE');
@@ -898,14 +979,19 @@ function cuidarAnuncios_() {
           else if (la !== no) aviso = 'PREÇO: no site está ' + reais_(la) + ', diferente do que o app publicou.';
         }
       }
-      if (aviso !== a['Aviso'] && (aviso || /^(VENDEU|PREÇO)/.test(a['Aviso']))) gravarAnuncio_(id, c.id, { 'Aviso': aviso });
+      if (aviso !== semFotos_(a) && (aviso || /^(VENDEU|PREÇO)/.test(a['Aviso']))) gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, aviso) });
     } catch (e) { console.warn(c.nome + ': ' + e.message); }
   });
+  var agora = agora_(), venceram = filaDeApagar_().filter(function (x) { return x[2] < agora; }).slice(0, 5);
+  venceram.forEach(function (x) { apagarFotos_(x[0], 1, x[1]); });
+  if (venceram.length) guardarFila_(filaDeApagar_().filter(function (x) { return !venceram.some(function (v) { return v[0] === x[0]; }); }));
   // fotos de bike que saiu há mais de um mês não servem para mais nada
   var velha = agora_(-43200).slice(0, 10);
   kits.filter(function (k) { var i = itens[k['ID_Consignação']]; return Number(k['Fotos']) > 0 && i && i.status !== 'Em estoque' && i.saida && i.saida < velha; }).slice(0, 3).forEach(function (k) {
+    var id = k['ID_Consignação'], ficha = typeof fotosDaBike_ === 'function' ? fotosDaBike_(id).fotos : null;
     apagarFotos_(k['Pasta'], 1, Number(k['Fotos']) + 1);
-    gravarNaAba_(ABA_KITS, function (l) { return l['ID_Consignação'] === k['ID_Consignação']; }, { 'Fotos': 0, 'Arte': 'não' });
+    gravarNaAba_(ABA_KITS, function (l) { return l['ID_Consignação'] === id; }, { 'Fotos': 0, 'Arte': 'não' });
+    if (ficha) fotosDoAnuncioNaFicha_(id, ficha, fotosDoKit_(k).fotos, [], []);
   });
 }
 

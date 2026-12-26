@@ -328,6 +328,7 @@ window.addEventListener('load', function () {
     width: max-content; max-width: calc(100vw - 32px); text-align: center; line-height: 1.35;
   }
   .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
+  :root .toast.naFolha { left: 50%; }
 
   .oculto { display: none !important; }
   /* ------------------------------------------------------------ ficha */
@@ -360,7 +361,7 @@ window.addEventListener('load', function () {
   .dono-chip small { color: var(--fraco); font-size: 13px; }
 
   main svg:not(.p-roda), .folha svg, .toast svg { stroke-width: 1.5; }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, .soltar { outline: 2px solid var(--tinta); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   }
@@ -506,7 +507,7 @@ window.addEventListener('load', function () {
   .fotos { display: flex; gap: 8px; margin: 0 -20px; padding: 0 20px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; } .fotos::-webkit-scrollbar { display: none; }
   .fotos .foto { flex: 0 0 100%; scroll-snap-align: start; } .fotos .foto:not(:only-child) { flex-basis: 90%; } .fotos button.foto { padding: 0; border: none; cursor: pointer; }
   .sobreFoto { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font-size: 14px; line-height: 1.35; color: var(--grafite); } .sobreFoto .linkBt { flex: none; }
-  .ehEssa { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; gap: 8px; align-items: center; margin: 10px 0 4px; font-size: 14px; line-height: 1.35; } .ehEssa button { min-height: 44px; padding: 0; border: none; border-radius: var(--r-campo); font: inherit; font-weight: 500; cursor: pointer; }
+  .ehEssa { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; gap: 8px; align-items: center; margin: 12px 0; font-size: 14px; line-height: 1.35; } .ehEssa button { min-height: 44px; padding: 0; border: none; border-radius: var(--r-campo); font: inherit; font-weight: 500; cursor: pointer; }
   .bikePreco { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 6px 0 0; } .bikePreco b { font-size: 28px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .bikePreco .selo-dias { font-size: 15px; }
   .bikeSpec { margin: 3px 0 0; font-size: 15px; line-height: 1.4; color: var(--grafite); }
   .bike .acoes { margin-top: 16px; } .bike h3 { margin: 26px 0 0; font-size: 17px; font-weight: 500; }
@@ -521,7 +522,7 @@ window.addEventListener('load', function () {
   .fotoEntrada { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 148px; padding: 16px 18px; overflow: hidden; border: none; border-radius: var(--r-card); background: #232326; color: #F4F4F4; font: inherit; text-align: left; cursor: pointer; }
   .fotoEntrada .foto { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; } .fotoEntrada .foto.ilustra img { left: auto; width: auto; height: 132%; margin: -5% -4% 0 auto; object-fit: contain; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
   .fotoEntrada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(75deg, rgba(20,20,22,.82) 18%, rgba(20,20,22,.3) 55%, rgba(20,20,22,0) 78%); }
-  .fotoEntrada + input + .cartao { margin-top: 18px; }
+  .fotoEntrada ~ .cartao { margin-top: 18px; }
   .fotoEntrada b, .fotoEntrada small { position: relative; z-index: 1; } .fotoEntrada b { font-size: 16px; font-weight: 500; } .fotoEntrada small { margin-top: 1px; font-size: 14px; color: #D4D4D8; }
   .campoBusca.comFoto { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 14px; align-content: center; padding-top: 8px; padding-bottom: 8px; padding-left: 8px; } .campoBusca.comFoto .foto { grid-row: 1 / 3; align-self: center; border-radius: var(--r-mini); } .campoBusca.comFoto .nm { align-self: end; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .campoBusca.comFoto small { align-self: start; margin: 0; }
   .escolhido { display: none; }
@@ -707,17 +708,22 @@ window.addEventListener('load', function () {
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #161618; background: #FFF; border: none; border-radius: var(--r-campo); cursor: pointer; } .comFoto .escolherFoto { display: none; }
   .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte input { flex: 1 1 120px; } #postModo { margin-top: 12px; } .ajustesArte:not(.comFoto *) { display: none; }
   .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: none; border-radius: var(--r-mini); overflow: hidden; }
-  .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); } .mini .tirar { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; }
+  .mini img { display: block; width: 100%; height: 100%; object-fit: cover; } .mini .ver[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); } .mini .tirar { position: absolute; top: -13px; right: -13px; width: 44px; height: 44px; padding: 0; background: none; border: none; } .mini .tirar svg { position: absolute; top: 17px; right: 17px; width: 22px; height: 22px; padding: 5px; color: #FFF; background: rgba(0,0,0,.65); border-radius: 50%; } .maisFotos { aspect-ratio: 1; font-size: 13px !important; } .folha .maisFotos { background: var(--campo2); } .mini.saindo img { opacity: .4; }
+  /* no celular, miniatura menor que isto deixava o meio da foto dentro do toque do X: escolher a capa tirava a foto */
+  @media (max-width: 599px) { .minis { grid-template-columns: repeat(4, minmax(0, 1fr)); } } @media (max-width: 359px) { .minis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* no notebook, a tira toma o lugar da foto grande: o formulário não cresce e a tela continua sem rolar */
+  @media (min-width: 1000px) and (max-height: 960px) { .fotoEntrada.comFotos { height: 72px; } .comFotos ~ .minis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   #barraPost .dentro, #barraCurio .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar, #curioAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--campo2); }
   #postLegenda, #legendaAgenda { height: 230px; } #postLegenda:placeholder-shown { height: 136px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input[type=checkbox] { flex: none; position: relative; width: 22px; height: 22px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; border: none; border-radius: calc(var(--r-mini) - 2px); background: none; box-shadow: inset 0 0 0 1.5px var(--prata); cursor: inherit; } .marcar input[type=checkbox]:checked { background: var(--carbono); box-shadow: none; } .marcar input[type=checkbox]:checked::after { content: ''; position: absolute; inset: 3px; background: var(--sobre-carbono); -webkit-mask: var(--certo) center / contain no-repeat; mask: var(--certo) center / contain no-repeat; } .marcar input[type=checkbox]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
   .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post > .foto { width: 60px; aspect-ratio: 3 / 2; } .it.post:has(> .foto) { grid-template-columns: 60px minmax(0, 1fr) auto; } .it.post > img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: var(--r-mini); } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; margin: -2px 0 9px; font-size: 13px; white-space: normal; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: var(--r-campo); } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   .rede + .rede { border-top: var(--fio) solid var(--linha); } .rede { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px 0; } .rede .marcar { flex: 1 1 200px; align-items: center; min-height: 48px; margin: 0; padding: 6px 0; } .rede .marcar small { margin-top: 1px; } .rede input:disabled { opacity: .5; } .rede:has(input:disabled) .marcar { color: var(--grafite); cursor: default; }
   .rede .segmento { flex: 1 1 100%; margin: 0 0 10px 34px; } .rede > button:not(.segmento *) { min-height: 44px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .cartao > .dica:last-child { margin-bottom: 0; }
-  .palco { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--campo); border-radius: var(--r-campo); -webkit-overflow-scrolling: touch; } .palco::-webkit-scrollbar { display: none; } .palco canvas { flex: none; display: block; width: 88%; aspect-ratio: 1; scroll-snap-align: start; } .palco canvas + canvas { margin-left: -1px; } .palco:empty::before { content: ''; width: 100%; aspect-ratio: 1; }
+  .palco { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--papel); border-radius: var(--r-campo); -webkit-overflow-scrolling: touch; } .palco::-webkit-scrollbar { display: none; } .palco canvas { flex: none; display: block; width: 88%; aspect-ratio: 1; scroll-snap-align: start; } .palco canvas + canvas { margin-left: -1px; } .palco p { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; aspect-ratio: 1 / .88; margin: 0; font-size: 14px; color: var(--grafite); }
   .passos { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; } .passos button { width: 44px; height: 44px; padding: 12px; color: var(--tinta); background: none; border: none; cursor: pointer; } .passos button:disabled { opacity: .25; } .passos svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .passos span { min-width: 84px; text-align: center; }
-  .artes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; } .artes button { padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .artes canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; background: var(--campo); border-radius: var(--r-campo); } .artes button[aria-pressed="true"] canvas { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
+  .artes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; } .artes button { padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .artes canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; background: var(--papel); border-radius: var(--r-campo); } .artes button[aria-pressed="true"] canvas { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
   @media (min-width: 600px) { .artes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-  .assuntos { display: flex; flex-wrap: wrap; gap: 8px; } .assuntos button { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .assuntos small { display: block; font-size: 12px; font-weight: 400; color: var(--grafite); } .assuntos button[aria-pressed="true"], .assuntos button[aria-pressed="true"] small { color: var(--sobre-carbono); background: var(--carbono); }
+  .soVoce.assuntos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } #soVoce .assuntos button { padding: 6px 4px; text-align: center; } #soVoceTx { margin: 12px 0 8px; } @media (max-width: 359px) { .soVoce.assuntos { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 1440px) { .soVoce.assuntos { grid-template-columns: repeat(6, minmax(0, 1fr)); } #soVoce .assuntos button { font-size: 13px; } }
+  .assuntos { display: flex; flex-wrap: wrap; gap: 8px; } .assuntos button { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .assuntos .dica { width: 100%; margin: 0; } .assuntos i { height: 44px; background: var(--papel); border-radius: var(--r-campo); } .assuntos small { display: block; font-size: 12px; font-weight: 400; color: var(--grafite); } .assuntos button[aria-pressed="true"], .assuntos button[aria-pressed="true"] small { color: var(--sobre-carbono); background: var(--carbono); }
   .escrever { display: flex; gap: 8px; } .escrever input { flex: 1; min-width: 0; } .escrever button, .doisBt button { flex: none; min-height: 46px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: pointer; } .escrever button:disabled { opacity: .5; } .doisBt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .doisBt:not(:has(button:not(.oculto))) { display: none; }
   #curioTexto { height: 104px; } #curioLegenda { height: 200px; } #curioLink { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--grafite); text-decoration: none; } .estadoPost.ruim { color: var(--vermelho-tx); }
   .it.lugar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 13px 0; }
@@ -731,12 +737,13 @@ window.addEventListener('load', function () {
   .folha .segmento { margin: 0 0 16px; }
   #telaPost .cartao > .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: pointer; }
   main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
-  .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--grafite); } .estadoPost:empty { min-height: 0; margin: 0; } .estadoPost button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; }
+  .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--grafite); } .estadoPost:empty { min-height: 0; margin: 0; } .estadoPost button, #dicaPreco button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; }
   .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
   .camposPost .conferir input { border-color: var(--tinta); } .camposPost .falta input { border-color: var(--vermelho); } .camposPost .falta .dica { color: var(--vermelho-tx); } #telaPost .titulo .p-frase { margin-top: 4px; } #telaPost .cartao > .bt { margin-top: 12px; }
   .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-campo); -webkit-touch-callout: default; }
   /* ================================================================ dobras: o que já vem resolvido cabe numa linha */
   .dobras { margin-top: 28px; padding: 0 16px; background: var(--papel); border-radius: var(--r-card); } .dobras details:not(.oculto) ~ details { border-top: var(--fio) solid var(--linha); }
+  #postLimpar:not(.oculto) { display: block; margin: 6px 0 0 16px; }
   .dobras summary { display: flex; align-items: center; gap: 10px; min-height: 56px; list-style: none; cursor: pointer; } .dobras summary::-webkit-details-marker { display: none; } .dobras summary h2 { flex: none; margin: 0; font-size: 15px; font-weight: 500; }
   .dobras .res { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; text-align: right; white-space: nowrap; text-overflow: ellipsis; color: var(--grafite); } .dobras .res.ruim { color: var(--vermelho-tx); }
   .dobras summary svg { flex: none; width: 18px; height: 18px; margin-right: -3px; fill: none; stroke: var(--grafite); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .dobras [open] > summary svg { transform: rotate(180deg); }
@@ -855,7 +862,7 @@ window.addEventListener('load', function () {
     body.fixa { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
     .fixa #telaHistorico > * { flex: none; } .fixa #telaHistorico > #corpoHistorico { position: relative; flex: 1 1 0; align-content: start; min-height: 0; margin: 0 -3px; padding: 0 3px calc(20px + env(safe-area-inset-bottom)); overflow: hidden auto; }
     .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; }
-    .fixa main > .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 3px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .fixa main > .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 4px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .fixa .hj { flex: 1; min-height: 0; } 
     .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo, .fixa .p-meta { flex: none; } .fixa .p-cols { flex: 1 0 0; min-height: 168px; grid-auto-rows: minmax(0, 1fr); }
     .fixa .linhas { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: hidden; } .fixa .linhas.cheia > * { flex: 1 1 auto; align-content: center; } .fixa .adesivos { display: flex; flex-direction: row; align-content: space-evenly; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 92px; } .fixa .miolo .partes, .fixa .miolo .rodinhas, .fixa .miolo .adesivos { flex: 1 1 0; min-height: 0; overflow: hidden; }
@@ -891,7 +898,7 @@ window.addEventListener('load', function () {
     /* a coluna da prévia tem a largura da arte, que tem a altura que sobra: tudo nela começa e termina na mesma linha */
     #ofAnuncio, #barraPost { --lado: clamp(280px, calc(100dvh - 400px), 454px); } #postVista { max-width: var(--lado); } #curioNova, #barraCurio { --lado: clamp(300px, calc((100dvh - 256px) / 1.28), 454px); }
     .fixa.oficina main { padding-bottom: 0; } .fixa #ofAnuncio:not(.oculto), .fixa #ofCuriosidade:not(.oculto), .fixa #postNovo:not(.oculto), .fixa #curioNova:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postVista { flex: none; } .fixa .duas { flex: 1; grid-template-columns: var(--lado) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
-    .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; margin: 0 -3px; padding: 0 3px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .artes button { font-size: 13px; }
+    .fixa .ladoArte, .fixa .ladoTexto { position: static; min-height: 0; margin: -4px -4px 0; padding: 4px 4px 20px; overflow: hidden auto; } .fixa .ladoTexto { padding-bottom: 96px; } .fixa .artes button { font-size: 13px; }
     #barraPost, #barraCurio { padding: 0 32px; background: none; pointer-events: none; } #barraPost .dentro, #barraCurio .dentro { box-sizing: border-box; position: relative; width: auto; max-width: none; margin: 0 var(--fora); padding: 22px 3px 20px calc(var(--lado) + 43px); } #barraPost .dentro::before, #barraCurio .dentro::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 calc(var(--lado) + 39px); background: linear-gradient(to top, var(--barra) 70%, var(--barra0)); } #barraPost button, #barraCurio button { pointer-events: auto; }
   }
 </style>
@@ -980,6 +987,7 @@ window.addEventListener('load', function () {
       <div class="titulo"><h2>O item</h2></div>
       <button type="button" class="fotoEntrada" id="fotoEntrada" onclick="el('arquivoEntrada').click()"><b>Foto do item</b><small id="fotoEntradaTx">Tirar ou escolher</small></button>
       <input type="file" id="arquivoEntrada" class="oculto" multiple aria-label="Fotos do item" onchange="fotosDaEntrada(this)">
+      <div class="minis" id="minisEntrada"></div>
       <div class="cartao">
         <label for="descricao">Descrição</label>
         <input id="descricao" required placeholder="ex: Bicicleta road Specialized Tarmac SL7">
@@ -1199,6 +1207,7 @@ window.addEventListener('load', function () {
         <div class="cartao">
           <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post e o texto de cada anúncio, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
           <p class="dica" id="dicaLegenda" role="status"></p>
+          <div id="soVoce" class="oculto"><p class="dica" id="soVoceTx">Toque no que vale para esta bike.</p><div class="assuntos soVoce" id="soVoceBt" role="group" aria-labelledby="soVoceTx"></div></div>
           <button type="button" class="bt oculto" id="lerDescricao" onclick="lerFoto()">Preencher a arte com este texto</button>
         </div>
       </div>
@@ -1227,39 +1236,40 @@ window.addEventListener('load', function () {
         </div>
         </details>
       </div>
+      <button type="button" class="linkBt oculto" id="postLimpar" onclick="recomecarPost(this)">Começar de novo</button>
       </div></div>
     </div>
     <div id="postAnuncios" class="oculto" aria-live="polite"></div>
     </div>
     <div id="ofCuriosidade" class="oculto" role="tabpanel" aria-labelledby="of_curiosidade">
-    <div id="curioNova">
+    <div id="curioNova" inert>
       <div class="duas"><div class="ladoArte">
-      <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()" onpointerdown="CURIO.pulando = 0" onwheel="CURIO.pulando = 0" onkeydown="CURIO.pulando = 0"></div>
-      <div class="passos"><button type="button" id="telaAntes" aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="telaQual" role="status"></span><button type="button" id="telaDepois" aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
+      <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()" onpointerdown="CURIO.pulando = 0" onwheel="CURIO.pulando = 0" onkeydown="CURIO.pulando = 0"><p role="status"><span class="pensando" aria-hidden="true"><i></i><i></i><i></i></span>Carregando as curiosidades</p></div>
+      <div class="passos"><button type="button" id="telaAntes" disabled aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="telaQual" role="status"></span><button type="button" id="telaDepois" disabled aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
       <div class="artes" id="curioArtes" role="group" aria-label="Arte"></div>
       <p class="estadoPost" id="estadoCurio" role="status"></p>
       </div><div class="ladoTexto">
       <div class="secao">
         <div class="titulo"><h2>Assunto</h2></div>
         <div class="cartao">
-          <div class="assuntos" id="curioAssuntos" role="group" aria-label="Assuntos prontos"></div>
-          <div id="curioIa" class="oculto"><label for="curioAssunto">Outro assunto</label><div class="escrever"><input id="curioAssunto" type="text" maxlength="200" autocomplete="off" placeholder="Por que a bike treme na descida" onkeydown="if (event.key === 'Enter') { event.preventDefault(); escreverCurio(); }"><button type="button" id="curioEscrever" onclick="escreverCurio()">Escrever com IA</button></div><p class="dica">A IA pesquisa na internet e só aceita o que tem fonte.</p></div>
+          <div class="assuntos" id="curioAssuntos" role="group" aria-label="Assuntos prontos"><i style="width: 119px"></i><i style="width: 133px"></i><i style="width: 117px"></i><i style="width: 134px"></i><i style="width: 124px"></i><i style="width: 95px"></i><i style="width: 110px"></i><i style="width: 116px"></i><i style="width: 109px"></i><i style="width: 114px"></i><i style="width: 101px"></i></div>
+          <div id="curioIa"><label for="curioAssunto">Outro assunto</label><div class="escrever"><input id="curioAssunto" type="text" maxlength="200" autocomplete="off" placeholder="Por que a bike treme na descida" onkeydown="if (event.key === 'Enter') { event.preventDefault(); escreverCurio(); }"><button type="button" id="curioEscrever" onclick="escreverCurio()">Escrever com IA</button></div><p class="dica">A IA pesquisa na internet e só aceita o que tem fonte.</p></div>
         </div>
       </div>
       <div class="dobras">
         <details id="dobraTextos"><summary><h2>Textos da arte</h2><span class="res" id="curioTelaTitulo"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
           <label for="curioTitulo" id="curioTituloRotulo">Pergunta da capa</label><input id="curioTitulo" type="text" maxlength="90" autocomplete="off" oninput="mudouCurio()">
-          <div id="curioCampoTexto"><label for="curioTexto">Texto</label><textarea id="curioTexto" maxlength="220" oninput="mudouCurio()"></textarea></div>
+          <div id="curioCampoTexto" class="oculto"><label for="curioTexto">Texto</label><textarea id="curioTexto" maxlength="220" oninput="mudouCurio()"></textarea></div>
           <label for="curioDesenho">Desenho</label><select id="curioDesenho" onchange="mudouCurio()"></select>
-          <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" onclick="tirarTela()">Tirar esta tela</button></div>
+          <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" class="oculto" onclick="tirarTela()">Tirar esta tela</button></div>
         </div>
         </details>
         <details id="dobraFonte"><summary><h2>Fonte e descrição</h2><span class="res" id="resFonte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
           <label for="curioFonte">De onde veio a informação</label><input id="curioFonte" type="text" maxlength="40" autocomplete="off" placeholder="Vai na última tela" oninput="mudouCurio()">
-          <a id="curioLink" class="oculto" target="_blank" rel="noopener">Abrir a fonte</a>
-          <label for="curioLegenda">Descrição do post</label><textarea id="curioLegenda" maxlength="2200" oninput="CURIO.legendaMexida = true"></textarea>
+          <a id="curioLink" target="_blank" rel="noopener">Abrir a fonte</a>
+          <label for="curioLegenda">Descrição do post</label><textarea id="curioLegenda" maxlength="2200" oninput="CURIO.atual.legenda = this.value"></textarea>
         </div>
         </details>
         <details id="dobraOndeCurio"><summary><h2>Onde sai</h2><span class="res" id="resOndeCurio"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao" id="ondeCurio"></div></details>
@@ -1314,7 +1324,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.2, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1445,6 +1455,7 @@ function problemaValor(t, obrigatorio) {
   var n = lerValor(t);
   if (isNaN(n)) return 'Valor ilegível. Digite só números: 24900 ou 24.900,00.';
   if (n < VALOR_MIN || n > VALOR_MAX) return 'O valor precisa estar entre R$ 10 e R$ 1.000.000.';
+  if (Math.abs(n * 100 - Math.round(n * 100)) > 1e-4) return 'Use até dois números depois da vírgula, como em 24.900,50.';
   return '';
 }
 
@@ -1474,6 +1485,7 @@ function pontos() {
 }
 
 function aplicarOpcoes(d) {
+  var ontem = OPCOES && OPCOES.hoje !== d.hoje && OPCOES.hoje;
   OPCOES = d;
   opcoes(el('categoriaBike'), d.categoriasBike, 'Escolha');
   opcoes(el('tamanho'), d.tamanhos, 'Escolha');
@@ -1517,8 +1529,8 @@ function aplicarOpcoes(d) {
   if (postEscolhido) post.value = postEscolhido;
 
   // só se estiver vazia: a atualização automática apagava a data escolhida
-  if (!el('dataEntrada').value) el('dataEntrada').value = d.hoje;
-  if (!el('dataSaida').value) el('dataSaida').value = d.hoje;
+  // virou o dia com o app aberto: a data de hoje anda junto, menos em formulário já começado
+  [['dataEntrada', 'descricao'], ['dataSaida', 'item']].forEach(function (c) { if (!el(c[0]).value || (ontem && el(c[0]).value === ontem && !el(c[1]).value)) el(c[0]).value = d.hoje; });
   ['dataEntrada', 'dataSaida'].forEach(function (id) { el(id).max = d.hoje; el(id).min = '2020-01-01'; });
   mostrarConta();
   atualizarRotulos();
@@ -1561,6 +1573,7 @@ function trocar(qual) {
   ABA = qual;
   marcarMenu();
   if (!OPCOES) return;  // ainda abrindo: abre quando os dados chegarem
+  if (GRAVADA) limparFormulario(GRAVADA.tela);
   var form = qual === 'entrada' || qual === 'saida';
   el('telaOk').classList.add('oculto');
   for (var k in TELA) el(TELA[k]).classList.toggle('oculto', k !== qual);
@@ -1769,10 +1782,20 @@ function registro(id) {
 var tempoToast;
 function aviso(txt) {
   var t = el('toast');
-  t.textContent = txt; t.classList.add('visivel');
+  t.textContent = txt; lugarDoAviso(); t.classList.add('visivel');
   clearTimeout(tempoToast);
   // texto comprido fica mais tempo na tela
   tempoToast = setTimeout(function () { t.classList.remove('visivel'); }, Math.max(2600, 1000 + txt.length * 60));
+}
+/** Tocaram de novo no botão que tinha reclamado: o que o aviso dizia já não vale. */
+function calarAviso() { clearTimeout(tempoToast); el('toast').classList.remove('visivel'); }
+/** Uma folha abriu ou fechou com um aviso na tela. */
+function moverAviso() { if (el('toast').classList.contains('visivel')) lugarDoAviso(); }
+/** Com folha aberta, o aviso fica no meio dela e logo acima dos botões, para não tapar nenhum. */
+function lugarDoAviso() {
+  var t = el('toast'), f = el('folha');
+  t.classList.toggle('naFolha', !!FOLHA);
+  t.style.bottom = FOLHA ? (f.offsetTop + f.offsetHeight > innerHeight + 1 ? (innerHeight - f.offsetHeight) / 2 : 0) + el('rodapeFolha').offsetHeight + 12 + 'px' : '';
 }
 
 // ================================================================= fotos
@@ -1830,13 +1853,35 @@ function trocarFotos(id, fotos, conferir) {
   if (fotos.length) OPCOES.fotos[id] = [fotos[0], conferir ? 1 : 0]; else delete OPCOES.fotos[id];
 }
 /** Lê, reduz e devolve em base64, uma de cada vez: várias fotos de celular abertas juntas derrubam a página. */
-var FICHA_FOTOS = 8;
-function prepararFotos(arquivos) {
-  var fila = Promise.resolve([]);
-  [].slice.call(arquivos, 0, FICHA_FOTOS).forEach(function (a) {
-    fila = fila.then(function (xs) { return abrirArquivo(a).then(function (i) { xs.push(reduzir(i, 1280, i.naturalWidth, i.naturalHeight).toDataURL('image/jpeg', .82)); return xs; }, function () { return xs; }); });
+var FICHA_FOTOS = 8, FOTOS_POR_BIKE = 12;
+function prepararFotos(arquivos, livres) {
+  var fila = Promise.resolve([]), cabem = livres === undefined ? FICHA_FOTOS : livres;
+  [].slice.call(arquivos, 0, cabem).forEach(function (a) {
+    fila = fila.then(function (xs) { return abrirArquivo(a).then(function (i) { xs.push(reduzir(i, 1280, i.naturalWidth, i.naturalHeight).toDataURL('image/jpeg', .82)); return xs; }).catch(function () { xs.ruins = (xs.ruins || 0) + 1; return xs; }); });
   });
-  return fila;
+  return fila.then(function (xs) { xs.sobraram = Math.max(0, arquivos.length - cabem); return xs; });
+}
+/** O que dizer quando nem tudo entrou. Vazio quando entrou. */
+function faltouFoto(xs) {
+  return xs.ruins ? fotosRuins(xs.ruins) : !xs.sobraram ? '' : xs.length ? (xs.length === 1 ? 'Só coube a primeira foto.' : 'Só couberam as ' + xs.length + ' primeiras fotos.') : 'Não cabe mais foto. Tire alguma antes.';
+}
+function fotosRuins(n) { return (n === 1 ? 'Uma foto não abriu' : n + ' fotos não abriram') + '. Use imagens JPG ou PNG.'; }
+/** A tira de fotos da entrada, da ficha e da Oficina: tocar numa foto faz dela a capa, o X tira, "Mais" acrescenta. o: { nome, capa, maximo, usar, tirar, mais, saindo }. */
+function tiraDeFotos(caixa, fotos, o) {
+  mantendoLugar(caixa, function () {
+    caixa.innerHTML = '';
+    fotos.forEach(function (src, n) {
+      var d = criar('div', 'mini'), v = criar('button', 'ver'), i = criar('img'), x = criar('button', 'tirar');
+      v.type = x.type = 'button'; v.id = o.nome + n; x.id = o.nome + 'X' + n; i.src = src; i.alt = '';
+      v.setAttribute('aria-label', 'Foto ' + (n + 1) + ': usar como capa'); v.setAttribute('aria-pressed', n === o.capa); v.onclick = function () { o.usar(n); };
+      x.setAttribute('aria-label', 'Tirar foto ' + (n + 1)); x.onclick = function () { o.tirar(n); };
+      x.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+      if (n === o.saindo) d.classList.add('saindo');
+      v.appendChild(i); d.appendChild(v); d.appendChild(x); caixa.appendChild(d);
+    });
+    if (!fotos.length || fotos.length >= o.maximo) return;
+    var m = criar('button', 'maisFotos', 'Mais'); m.type = 'button'; m.id = o.nome + 'Mais'; m.setAttribute('aria-label', 'Escolher mais fotos'); m.onclick = o.mais; caixa.appendChild(m);
+  });
 }
 function semCabecalho(u) { return u.split(',')[1]; }
 
@@ -1866,7 +1911,7 @@ function mostrarFolha(cfg) {
   }
   cfg.desenhar(el('corpoFolha'), '');
   el('veu').classList.add('aberto');
-  el('folha').classList.add('aberta');
+  el('folha').classList.add('aberta'); el('folha').inert = false; moverAviso();
   document.body.style.overflow = 'hidden';
   fundoParado(true);
   (cfg.volta && el(cfg.volta) || el('folha')).focus({ preventScroll: true });
@@ -1880,9 +1925,9 @@ function fecharFolha() {
   if (!FOLHA) return;
   if (FOLHA.aoFechar) FOLHA.aoFechar();
   if (PILHA.length) { mostrarFolha(PILHA.pop()); return; }
-  FOLHA = null;
+  FOLHA = null; moverAviso();
   el('veu').classList.remove('aberto');
-  el('folha').classList.remove('aberta');
+  el('folha').classList.remove('aberta'); el('folha').inert = true;        // enquanto some, não recebe mais toque
   document.body.style.overflow = '';
   fundoParado(false);
   el('campoFolha').blur();
@@ -1911,6 +1956,12 @@ function filtrarFolha() {
 function fecharTudo() {
   PILHA = [];
   fecharFolha();
+}
+/** A resposta chegou: a folha que fez o pedido ainda está na frente? Quem já saiu dela não é puxado de volta, e voltar a ela mostraria o de antes. */
+function naFrente(cfg) {
+  if (FOLHA === cfg) return true;
+  PILHA = PILHA.filter(function (x) { return x !== cfg; });
+  return false;
 }
 document.addEventListener('keydown', function (e) {
   var caixa = FOLHA ? el('folha') : MENU ? el('menu') : null;
@@ -2192,7 +2243,7 @@ function desenharLista() {
 
 /** Há quantos dias está na loja; fechado, o dia em que saiu. Parado leva a palavra para quem ouve a tela, não só a cor. */
 function seloDias(r) {
-  if (r.status !== 'Em estoque') return criar('span', 'selo-dias', dataBR(r.saida));
+  if (r.status !== 'Em estoque') return criar('span', 'selo-dias', r.saida ? dataBR(r.saida) : 'sem data');
   if (r.dias === null) return criar('span', 'selo-dias', 'sem data');
   if (r.dias < 0) return criar('span', 'selo-dias atencao', 'entrada no futuro?');
   var s = criar('span', 'selo-dias' + (r.dias >= LIMITE_PARADO ? ' critico' : ''));
@@ -2201,13 +2252,16 @@ function seloDias(r) {
   return s;
 }
 
+/** Preço vazio ou escrito por extenso na planilha chega como zero: "R$ 0" pareceria de graça. */
+function precoDe(r) { return r.valor ? 'R$ ' + brl(r.valor) : 'Sem preço'; }
+
 /** Foto, nome, preço e tempo de loja. O dono só aparece quando foi ele que a busca achou. */
 function cartao(r, termo) {
   var b = criar('button', 'reg'); b.type = 'button';
   b.appendChild(fotoDe(r));
   var nome = criar('b', 'nm'), l2 = criar('span', 'l2');
   destacar(nome, r.item || '(sem descrição)', termo);
-  l2.appendChild(criar('span', '', 'R$ ' + brl(r.valor)));
+  l2.appendChild(criar('span', '', precoDe(r)));
   l2.appendChild(seloDias(r));
   b.appendChild(nome); b.appendChild(l2);
   if (termo && sem(r.dono).indexOf(sem(termo)) >= 0) { var dono = criar('span', 'dono'); destacar(dono, r.dono, termo); b.appendChild(dono); }
@@ -2218,38 +2272,54 @@ function cartao(r, termo) {
 // =========================================================== ficha da bike
 /** Tudo de uma bike num lugar só. O que está na tela aparece na hora; contato, fotos e histórico vêm da planilha logo depois. */
 function abrirDetalhe(id) {
-  var r = registro(id), d = null, erro = '', subindo = 0, partes = {}, cfg;
+  var r = registro(id), d = null, erro = '', subindo = 0, editando = false, tirando = '', mudando = false, partes = {}, cfg;
   if (!r) return;
   function botao(classe, texto, fazer) { var b = criar('button', classe, texto); b.type = 'button'; b.onclick = fazer; return b; }
   function chegou(x) { d = x; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharLista(); }
-  function falhou(e) { subindo = 0; aviso(traduzir(e)); encher(); }
+  function falhou(e) { subindo = 0; mudando = false; aviso(traduzir(e)); encher(); }
 
   function pintarFotos() {
-    var c = partes.fotos, capa = capaDe(r), fotos = d ? d.fotos : capa ? [capa[0]] : [], tipo = estudioDe(r.tipo, cadastroDe(r).categoria, r.item), faixa = criar('div', 'fotos'), pe = criar('div', 'sobreFoto');
-    c.innerHTML = '';
-    (fotos.length ? fotos : ['']).forEach(function (u) { faixa.appendChild(quadroFoto(u, tipo, 1080)); });
-    faixa.setAttribute('role', 'img'); faixa.setAttribute('aria-label', fotos.length ? plural(fotos.length, 'foto', 'fotos') + ' de ' + r.item : 'Desenho ilustrativo: ainda sem foto');
-    if (fotos.length > 1) faixa.tabIndex = 0;                // as setas do teclado passam as fotos
-    c.appendChild(faixa);
-    if (d && d.conferir) {
-      var q = criar('div', 'ehEssa');
-      q.appendChild(criar('span', '', 'Foto do site da loja. É esta bike?'));
-      q.appendChild(botao('primario', 'Sim', function () { pedir('confirmarFotoDaBike', [r.id], chegouFotos, falhou); }));
-      q.appendChild(botao('secundario', 'Não', function () { pedir('tirarFotosDaBike', [r.id], chegouFotos, falhou); }));
-      c.appendChild(q); return;
-    }
-    pe.appendChild(criar('span', '', subindo ? 'Guardando ' + plural(subindo, 'foto', 'fotos') + '…' : !fotos.length ? 'Imagem ilustrativa, ainda sem foto' : (d ? plural(fotos.length, 'foto', 'fotos') : '') + (d && d.origem === 'site' ? ' do site da loja' : '')));
-    if (!subindo) pe.appendChild(botao('linkBt', fotos.length ? 'Trocar fotos' : 'Adicionar foto', function () { partes.campo.click(); }));
-    c.appendChild(pe);
+    var c = partes.fotos, capa = capaDe(r), fotos = d ? d.fotos : capa ? [capa[0]] : [], tipo = estudioDe(r.tipo, cadastroDe(r).categoria, r.item);
+    mantendoLugar(c, function () {
+      var faixa = criar('div', 'fotos'), pe = criar('div', 'sobreFoto'), vendo = Math.max(0, fotos.indexOf(tirando));
+      c.innerHTML = '';
+      (fotos.length ? fotos : ['']).forEach(function (u) { faixa.appendChild(quadroFoto(u, tipo, 1080)); });
+      faixa.setAttribute('role', 'img'); faixa.setAttribute('aria-label', fotos.length ? plural(fotos.length, 'foto', 'fotos') + ' de ' + r.item : 'Desenho ilustrativo: ainda sem foto');
+      if (fotos.length > 1) faixa.tabIndex = 0;                // as setas do teclado passam as fotos
+      c.appendChild(faixa);
+      if (vendo) faixa.scrollLeft = faixa.children[vendo].offsetLeft - faixa.firstChild.offsetLeft;
+      if (d && d.conferir) {
+        c.appendChild(pergunta('Foto do site da loja. É esta bike?', 'Sim', function () { pedir('confirmarFotoDaBike', [r.id], chegouFotos, falhou); }, function () { pedir('tirarFotosDaBike', [r.id], chegouFotos, falhou); }));
+        return;
+      }
+      if (editando) {
+        var tira = criar('div', 'minis'); c.appendChild(tira); tira.inert = !!(subindo || mudando);
+        tiraDeFotos(tira, fotos.map(function (u) { return naLargura(u, 240); }), { nome: 'ficFoto', capa: 0, maximo: FOTOS_POR_BIKE, saindo: tirando ? vendo : -1,
+          usar: function (n) { if (n) mudarFoto('capaDaBike', fotos[n], 'Capa trocada'); }, tirar: function (n) { tirando = fotos[n]; encher(); el('naoTirar').focus({ preventScroll: true }); }, mais: function () { partes.campo.click(); } });
+        if (tirando) {
+          // a do anúncio sai da ficha, mas o anúncio que está no ar continua com ela
+          c.appendChild(pergunta('Tirar esta foto?', 'Tirar', function () { var u = tirando; mudarFoto('tirarFotosDaBike', u, /\/posts\/(?!item-)/.test(u) ? 'Foto tirada da ficha. No anúncio ela continua.' : 'Foto tirada'); }, function () { tirando = ''; encher(); }));
+          return;
+        }
+      }
+      pe.appendChild(criar('span', '', subindo ? 'Guardando ' + plural(subindo, 'foto', 'fotos') + '…' : mudando ? 'Guardando…' : editando ? 'Toque numa foto para ela virar a capa.' : !fotos.length ? 'Imagem ilustrativa, ainda sem foto' : (d ? plural(fotos.length, 'foto', 'fotos') : '') + (d && d.origem === 'site' ? ' do site da loja' : '')));
+      if (!subindo && !mudando && (d || !fotos.length)) { var b = botao('linkBt', editando ? 'Pronto' : fotos.length ? 'Editar fotos' : 'Adicionar foto', function () { if (!fotos.length) { partes.campo.click(); return; } editando = !editando; encher(); }); b.id = 'fichaFotosBt'; pe.appendChild(b); }
+      c.appendChild(pe);
+    });
   }
-  function chegouFotos(x) { subindo = 0; if (d) { d.fotos = x.fotos; d.conferir = x.conferir; d.origem = x.origem; } trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharEstoque(); }
+  function pergunta(texto, sim, aoSim, aoNao) {
+    var q = criar('div', 'ehEssa'), s = criar('span', '', texto), n = botao('secundario', 'Não', aoNao); n.id = 'naoTirar'; s.setAttribute('role', 'status');
+    [s, botao('primario', sim, aoSim), n].forEach(function (x) { q.appendChild(x); }); return q;
+  }
+  function chegouFotos(x) { subindo = 0; mudando = false; if (d) { d.fotos = x.fotos; d.conferir = x.conferir; d.origem = x.origem; } if (!x.fotos.length) editando = false; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharEstoque(); }
+  function mudarFoto(funcao, u, feito) { tirando = ''; mudando = true; encher(); pedir(funcao, [r.id, u], function (x) { chegouFotos(x); aviso(feito); }, falhou); }
   function subir(campo) {
-    var arqs = [].slice.call(campo.files); campo.value = '';
-    if (!arqs.length) return;
-    subindo = Math.min(arqs.length, FICHA_FOTOS); encher();
-    prepararFotos(arqs).then(function (xs) {
-      if (!xs.length) throw new Error('As fotos não abriram. Use imagens JPG ou PNG.');
-      pedir('salvarFotosDaBike', [{ id: r.id, chave: novaChave(), fotos: xs.map(semCabecalho) }], function (x) { chegouFotos(x); aviso(xs.length === 1 ? 'Foto guardada' : 'Fotos guardadas'); }, falhou);
+    var arqs = [].slice.call(campo.files), livres = Math.min(FICHA_FOTOS, FOTOS_POR_BIKE - (d ? d.fotos.length : 0)); campo.value = '';
+    if (!arqs.length || subindo || mudando) return;
+    subindo = Math.min(arqs.length, livres); encher();
+    prepararFotos(arqs, livres).then(function (xs) {
+      if (!xs.length) throw new Error(faltouFoto(xs));
+      pedir('salvarFotosDaBike', [{ id: r.id, chave: novaChave(), fotos: xs.map(semCabecalho) }], function (x) { chegouFotos(x); aviso(faltouFoto(xs) || (xs.length === 1 ? 'Foto guardada' : 'Fotos guardadas')); }, falhou);
     }).catch(falhou);
   }
 
@@ -2297,7 +2367,7 @@ function abrirDetalhe(id) {
   function encher() { if (FOLHA !== cfg) return; r = registro(id) || r; pintarFotos(); pintarGente(); pintarAnuncios(); pintarPassado(); }
 
   cfg = {
-    titulo: r.item || 'Consignação ' + r.id, alta: true, larga: true,
+    titulo: r.item || 'Consignação ' + r.id, alta: true, larga: true, encher: encher,
     desenhar: function (corpo) {
       r = registro(id) || r;
       var f = criar('div', 'bike'), lado = criar('div', 'ladoInfo'), cad = cadastroDe(r);
@@ -2306,8 +2376,8 @@ function abrirDetalhe(id) {
 
       var p = criar('p', 'bikePreco'), selo = seloDias(r);
       if (r.status === 'Em estoque' && r.dias !== null && r.dias >= 0) selo.appendChild(document.createTextNode(' na loja'));
-      else if (r.status !== 'Em estoque') selo.insertBefore(document.createTextNode(r.status === 'Vendido' ? 'Vendida em ' : 'Retirada em '), selo.firstChild);
-      p.appendChild(criar('b', '', 'R$ ' + brl(r.valor))); p.appendChild(selo); lado.appendChild(p);
+      else if (r.status !== 'Em estoque') selo.insertBefore(document.createTextNode(({ Vendido: 'Vendida', Retirado: 'Retirada' }[r.status] || (r.status ? 'Situação  + r.status + ' : 'Sem situação na planilha')) + (r.saida ? ' em ' : ', ')), selo.firstChild);
+      p.appendChild(criar('b', '', precoDe(r))); p.appendChild(selo); lado.appendChild(p);
       var spec = [cad.categoria, cad.tamanho && 'tamanho ' + cad.tamanho, cad.material && String(cad.material).toLowerCase(), cad.ano].filter(Boolean).join(', ');
       if (spec) lado.appendChild(criar('p', 'bikeSpec', spec));
 
@@ -2345,17 +2415,95 @@ function abrirDetalhe(id) {
   pedir('fichaDaBike', [r.id], chegou, function (e) { erro = traduzir(e); encher(); });
   if (temCanais() && !ANUN.dados) lerAnuncios(encher);
 }
-/** Abre um post novo com a bike já escolhida e as fotos da ficha. Sem conseguir baixar, a pessoa escolhe as fotos como sempre. */
+/** Abre um post novo com a bike já escolhida e as fotos da ficha. */
 function anunciarBike(id, d) {
-  verVista('novo'); fecharTudo(); ir('post'); el('postBike').value = id; atualizarRotulo('postBike'); escolherBikePost();
-  function levar(x) {
-    var us = x.conferir ? [] : x.origem === 'site' ? x.fotos.slice(1) : x.fotos;       // a primeira do site já é uma arte
-    if (!us.length || POST.fotos.length) return;
-    Promise.all(us.map(function (u, n) {
-      return fetch(naLargura(u, 1600)).then(function (y) { if (!y.ok) throw new Error(y.status); return y.blob(); }).then(function (b) { return new File([b], 'foto-' + (n + 1) + '.jpg', { type: b.type || 'image/jpeg' }); });
-    })).then(function (arqs) { if (!POST.fotos.length && el('postBike').value === String(id)) escolherFotos({ files: arqs, value: '' }); }).catch(function (e) { console.warn('Fotos da ficha: ' + e.message); });
+  var tem = el('postBike').value;
+  function abrir() { verVista('novo'); fecharTudo(); ir('post'); }
+  if (tem === String(id) && !POST.refaz && postMexido()) return abrir();       // continua de onde parou
+  trocarDeAnuncio((tem || POST.refaz) && postMexido(), function () {
+    if (tem || POST.refaz) limparPost();                    // fotos escolhidas antes de dizer a bike ficam; as de outra bike, não
+    abrir(); el('postBike').value = id; atualizarRotulo('postBike'); escolherBikePost();
+    if (POST.fotos.length || POST.abrindo) return;
+    function levar(x) { trazerDaFicha(fotosDeAnuncio(x), id); }
+    if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { console.warn('Ficha: ' + e.message); });
+  });
+}
+/** As fotos da ficha que servem para anunciar: a primeira do site já é uma arte, e as que ninguém confirmou podem ser de outra bike. */
+function fotosDeAnuncio(x) { return x.conferir ? [] : x.origem === 'site' ? x.fotos.slice(1) : x.fotos; }
+/** Baixa fotos que o app já guarda, para o formulário usar como se tivessem saído do aparelho. As que não abrem ficam de fora, e a conta vai em faltaram. */
+function baixarFotos(us, id) {
+  return Promise.all(us.map(function (u, n) {
+    return fetch(naLargura(u, 1600)).then(function (y) { if (!y.ok) throw new Error(y.status); return y.blob(); }).then(function (b) {
+      var a = new File([b], 'foto-' + (n + 1) + '.jpg', { type: b.type || 'image/jpeg' }); a.vem = u; a.de = String(id); return a;
+    }).catch(function (e) { console.warn('Foto que não veio: ' + e.message); return null; });
+  })).then(function (xs) { var vieram = xs.filter(Boolean); vieram.faltaram = xs.length - vieram.length; return vieram; });
+}
+/** Se a pessoa escolher outras enquanto estas não chegam, valem as dela. */
+function trazerDaFicha(us, id) {
+  var destino = POST.fotos;
+  if (!us.length) return;
+  POST.abrindo++; lerFoto();
+  baixarFotos(us, id).then(function (arqs) {
+    if (POST.fotos !== destino) return;                     // o formulário já é de outra bike
+    POST.abrindo--;
+    if (POST.fotos.length || POST.abrindo || el('postBike').value !== String(id)) { if (!POST.abrindo) lerFoto(); return; }
+    if (arqs.faltaram) aviso(arqs.length ? fotosFora(arqs.faltaram, 'da ficha') : 'As fotos da ficha não vieram. Confira o sinal ou escolha no aparelho.');
+    if (arqs.length) escolherFotos({ files: arqs, value: '' }); else lerFoto();
+  });
+}
+function fotosFora(n, donde) { return n === 1 ? 'Uma foto ' + donde + ' não abriu e ficou de fora.' : n + ' fotos ' + donde + ' não abriram e ficaram de fora.'; }
+/** Alguém já trabalhou no formulário? O que o próprio app trouxe não conta. */
+function postMexido() {
+  return !!(POST.tocou || POST.fotos.some(function (f) { return !f.vem; }) || (POST.escrita && el('postLegenda').value !== POST.trouxe) || Object.keys(POST.mexido).some(function (k) { return POST.mexido[k] === true; }));
+}
+/** No formulário cabe um anúncio só. perde: há outro pela metade, e quem decide é a pessoa. */
+function trocarDeAnuncio(perde, segue) {
+  if (!perde) return segue();
+  var r = registro(el('postBike').value);
+  abrirFolha({ titulo: 'Tem um anúncio pela metade', desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', (r ? 'O anúncio de ' + r.item : 'Ele') + ' ainda não foi guardado. Começando outro, o que você fez nele se perde.'));
+  }, rodape: function (q) {
+    acoesDe(q, [['Continuar o que comecei', function () { verVista('novo'); fecharTudo(); ir('post'); }], ['Descartar e abrir este', segue]]);
+  } });
+}
+/**
+ * Abre de novo um anúncio já guardado, para trocar foto ou texto. p: { posts, quando, legenda } de um post da agenda
+ * que ainda não saiu: ele sai de lá quando este entrar. b: o botão tocado.
+ */
+function refazerAnuncio(id, p, b) {
+  var era = b.textContent, cfg = FOLHA;
+  function falhou(e) { b.disabled = false; b.textContent = era; aviso(traduzir(e)); }
+  if (POST.refaz && el('postBike').value === String(id) && postMexido()) { verVista('novo'); fecharTudo(); ir('post'); return; }
+  b.disabled = true; b.textContent = 'Abrindo…';
+  if (!ANUN.dados) return lerAnuncios(function () { if (FOLHA !== cfg) return; if (!ANUN.dados) return falhou(new Error(ANUN.erro)); b.disabled = false; b.textContent = era; refazerAnuncio(id, p, b); });
+  function abrir(k) {
+    baixarFotos(k.fotos, id).then(function (arqs) {
+      if (FOLHA !== cfg) return;                            // desistiu enquanto as fotos vinham
+      if (k.fotos.length && !arqs.length) return falhou(new Error('As fotos desse anúncio não abriram. Confira o sinal e tente de novo.'));
+      b.disabled = false; b.textContent = era;
+      trocarDeAnuncio(postMexido(), function () { verVista('novo'); fecharTudo(); ir('post'); encherPost(id, k, p); if (arqs.faltaram) aviso(fotosFora(arqs.faltaram, 'do anúncio') + ' Confira antes de guardar.'); if (arqs.length) escolherFotos({ files: arqs, value: '' }); else lerFoto(); });
+    }).catch(falhou);
   }
-  if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { console.warn('Ficha: ' + e.message); });
+  if (kitDe(id)) pedir('abrirKit', [id], abrir, falhou);
+  else pedir('fichaDaBike', [id], function (x) { abrir({ fotos: fotosDeAnuncio(x) }); }, falhou);
+}
+/** Põe no formulário o que foi guardado, com o preço de hoje da planilha. */
+function encherPost(id, k, p) {
+  var r = registro(id), posts = (p && p.posts) || [], onde = {}, site = lugarDe(kitDe(id), 'site'), agora = diaIso(new Date()) + 'T' + horaIso(new Date());
+  limparPost();
+  posts.forEach(function (x) { onde[x.rede || 'instagram'] = true; });
+  if (site && site.cuidado && estaNoAr(site)) onde.site = true;
+  POST.refaz = { onde: onde, troca: posts.map(function (x) { return { id: x.id, rede: x.rede || 'instagram' }; }) };
+  el('postBike').value = id; atualizarRotulo('postBike');
+  el('postLegenda').value = (p && p.legenda) || k.texto || ''; POST.escrita = !!el('postLegenda').value.trim();
+  ['nome', 'tamanho', 'ano'].forEach(function (c) { if (k[c]) { campoPost(c).value = k[c]; POST.mexido[c] = 'app'; } });
+  textosDaPlanilha();
+  if (r && r.valor >= VALOR_MIN && lerValor(el('postPreco').value) !== r.valor) { el('postPreco').value = brl(r.valor); trocarPreco(); }
+  POST.trouxe = el('postLegenda').value;
+  if (k.crua) mudarModo(true);
+  if (POST.agenda) sugerirQuando();
+  if (p && p.quando > agora) { el('postDia').value = p.quando.slice(0, 10); el('postHora').value = p.quando.slice(11, 16); POST.quandoMexido = true; }
+  desenharOnde();
 }
 
 // --------------------------------------------------------- mensagem pronta
@@ -2426,39 +2574,93 @@ function abrirRecado(id, quem, assunto, d) {
   if (!d) pedir('fichaDaBike', [id], function (x) { d = x; if (FOLHA === cfg) { if (el('recadoTel').value) tel = el('recadoTel').value; redesenharFolha(); } }, function (e) { d = { dono: {} }; if (FOLHA === cfg) redesenharFolha(); aviso(traduzir(e)); });
 }
 function anotarComprador(id, d) {
-  abrirFolha({ titulo: 'Quem comprou', desenhar: function (corpo) {
+  var cfg = { titulo: 'Quem comprou', desenhar: function (corpo) {
     var ln = criar('label', '', 'Nome'), n = criar('input'), lt = criar('label', '', 'WhatsApp'), t = criar('input'), dica = criar('p', 'dica'), a = criar('div', 'acoes'), b = criar('button', 'primario', 'Guardar');
     ln.htmlFor = n.id = 'anotarNome'; n.maxLength = 80; n.autocomplete = 'off'; lt.htmlFor = t.id = 'anotarTel'; t.type = 'tel'; t.maxLength = 40; t.placeholder = 'opcional'; t.autocomplete = 'off'; dica.setAttribute('role', 'alert'); b.type = 'button';
     b.onclick = function () {
+      n.removeAttribute('aria-invalid'); t.removeAttribute('aria-invalid');
       if (!n.value.trim()) { dica.textContent = 'Falta o nome de quem comprou.'; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+      if (problemaTelefone(t.value)) { dica.textContent = problemaTelefone(t.value); t.setAttribute('aria-invalid', 'true'); t.focus(); return; }
       b.disabled = true; b.innerHTML = '<span class="giro"></span>Guardando…';
-      pedir('salvarCompradorDaBike', [id, n.value, t.value], function (c) { d.comprador = c; fecharFolha(); aviso('Comprador guardado'); }, function (e) { b.disabled = false; b.textContent = 'Guardar'; dica.textContent = traduzir(e); });
+      pedir('salvarCompradorDaBike', [id, n.value, t.value], function (c) { d.comprador = c; if (naFrente(cfg)) fecharFolha(); else if (FOLHA && FOLHA.encher) FOLHA.encher(); aviso('Comprador guardado'); }, function (e) { b.disabled = false; b.textContent = 'Guardar'; dica.textContent = traduzir(e); });
     };
     a.appendChild(b); [ln, n, lt, t, dica, a].forEach(function (x) { corpo.appendChild(x); });
-  } });
+  } };
+  abrirFolha(cfg);
 }
 
 // --------------------------------------------------- foto na hora da entrada
+/** As fotos desta entrada. `fila` é o que ainda está abrindo: quem registra antes disso leva a foto junto, e ela não sobra para a próxima. */
 var FOTOS_ENTRADA = [], AVISAR = null;
-function fotoDaEntrada() { return quadroFoto(FOTOS_ENTRADA[0] || '', estudioDe(TIPO, el(TIPO === 'Bicicleta' ? 'categoriaBike' : 'categoriaComp').value, el('descricao').value), 1080); }
+function fotoDaEntrada(fotos) { return quadroFoto((fotos || FOTOS_ENTRADA)[0] || '', estudioDe(TIPO, el(TIPO === 'Bicicleta' ? 'categoriaBike' : 'categoriaComp').value, el('descricao').value), 1080); }
 function desenharFotoEntrada() {
-  var b = el('fotoEntrada'), n = FOTOS_ENTRADA.length, velha = b.querySelector('.foto');
+  var b = el('fotoEntrada'), xs = FOTOS_ENTRADA, velha = b.querySelector('.foto');
   if (velha) velha.remove();
-  b.insertBefore(fotoDaEntrada(), b.firstChild);
-  el('fotoEntradaTx').textContent = n ? plural(n, 'foto escolhida', 'fotos escolhidas') : 'Tirar ou escolher';
+  b.insertBefore(fotoDaEntrada(), b.firstChild); b.classList.toggle('comFotos', !!xs.length);
+  el('fotoEntradaTx').textContent = xs.abrindo ? 'Abrindo…' : xs.length ? plural(xs.length, 'foto escolhida', 'fotos escolhidas') : 'Tirar ou escolher';
+  tiraDeFotos(el('minisEntrada'), xs, { nome: 'entFoto', capa: 0, maximo: FICHA_FOTOS,
+    usar: function (n) { xs.unshift(xs.splice(n, 1)[0]); desenharFotoEntrada(); },
+    tirar: function (n) { xs.splice(n, 1); desenharFotoEntrada(); if (!xs.length) b.focus({ preventScroll: true }); },
+    mais: function () { el('arquivoEntrada').click(); } });
 }
 function fotosDaEntrada(campo) {
-  var arqs = [].slice.call(campo.files); campo.value = '';
+  var arqs = [].slice.call(campo.files), lote = FOTOS_ENTRADA;
+  campo.value = '';
   if (!arqs.length) return;
-  el('fotoEntradaTx').textContent = 'Abrindo…';
-  prepararFotos(arqs).then(function (xs) { if (xs.length) FOTOS_ENTRADA = xs; else aviso('As fotos não abriram. Use imagens JPG ou PNG.'); desenharFotoEntrada(); });
+  lote.abrindo = (lote.abrindo || 0) + 1; desenharFotoEntrada();
+  lote.fila = (lote.fila || Promise.resolve()).then(function () { return prepararFotos(arqs, FICHA_FOTOS - lote.length); }).then(function (xs) {
+    [].push.apply(lote, xs); lote.abrindo--;
+    if (faltouFoto(xs)) aviso(faltouFoto(xs));
+    if (lote === FOTOS_ENTRADA) desenharFotoEntrada();
+  });
 }
-/** A entrada já está gravada quando a foto começa a subir: sem sinal, perde-se a foto, não o registro. */
+/** Foto arrastada da pasta ou colada: entra no campo de fotos da tela aberta, como se tivesse sido escolhida nele. */
+(function () {
+  var daqui = false, tempo;
+  function campo() {
+    if (FOLHA) return el('folha').querySelector('input[type=file]');
+    return ABA === 'entrada' && el('formEntrada').offsetParent ? el('arquivoEntrada') : ABA === 'post' && POST.vista === 'novo' && !el('postNovo').inert ? el('arquivoFoto') : null;
+  }
+  function mostrar(c) {
+    var alvo = c && (FOLHA ? el('folha').querySelector('.fotos') : c.id === 'arquivoFoto' ? el('arte') : c.previousElementSibling), antes = document.querySelector('.soltar');
+    if (antes && antes !== alvo) antes.classList.remove('soltar');
+    if (alvo) alvo.classList.add('soltar');
+    clearTimeout(tempo); if (alvo) tempo = setTimeout(mostrar, 600);        // o navegador não avisa quando o arquivo sai da janela
+  }
+  function receber(arqs) {
+    var c = campo();
+    if (!c) { aviso('Para colocar a foto, abra a bike no Estoque, o Registrar entrada ou a Oficina de posts.'); return; }
+    if (!arqs.length) { aviso('Não consegui pegar essa foto. Salve no aparelho e escolha pelo botão.'); return; }
+    c.files = arqs; c.dispatchEvent(new Event('change'));
+  }
+  function arquivo(e) { return !!e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+  function texto(e) { return !!e.target.closest && !!e.target.closest('input, textarea'); }
+  document.addEventListener('dragstart', function () { daqui = true; });
+  document.addEventListener('dragend', function () { daqui = false; });
+  document.addEventListener('dragover', function (e) {
+    if (!arquivo(e) && texto(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = arquivo(e) && !daqui ? 'copy' : 'none';
+    if (arquivo(e) && !daqui) mostrar(campo());
+  });
+  document.addEventListener('drop', function (e) {
+    if (!arquivo(e) && texto(e)) return;
+    e.preventDefault(); mostrar();
+    if (arquivo(e) && !daqui) receber(e.dataTransfer.files);
+    daqui = false;
+  });
+  // planilha e editor de texto copiam uma imagem junto com o texto: aí vale o texto
+  document.addEventListener('paste', function (e) { var d = e.clipboardData; if (d && d.files.length && !d.getData('text')) { e.preventDefault(); receber(d.files); } });
+})();
+/** A entrada já está gravada quando a foto começa a subir: sem sinal, perde-se a foto, não o registro. Entrada desfeita no meio devolve as fotos ao formulário. */
 function guardarFotosDaEntrada(id) {
-  var fotos = FOTOS_ENTRADA; FOTOS_ENTRADA = [];
-  if (!fotos.length) return;
-  pedir('salvarFotosDaBike', [{ id: id, chave: novaChave(), fotos: fotos.map(semCabecalho) }], function (x) { trocarFotos(id, x.fotos, x.conferir); aviso(fotos.length === 1 ? 'Foto guardada' : 'Fotos guardadas'); },
-        function (e) { aviso('A entrada valeu, mas a foto não foi guardada. Coloque pela ficha do item. ' + traduzir(e)); });
+  var lote = GRAVADA.fotos = FOTOS_ENTRADA; FOTOS_ENTRADA = [];
+  function desfeita() { return FOTOS_ENTRADA === lote; }
+  (lote.fila || Promise.resolve()).then(function () {
+    if (!lote.length || desfeita()) return;
+    if (GRAVADA && GRAVADA.fotos === lote) { el('fotoOk').innerHTML = ''; el('fotoOk').appendChild(fotoDaEntrada(lote)); }
+    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave(), fotos: lote.map(semCabecalho) }], function (x) { if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto guardada' : 'Fotos guardadas'); },
+          function (e) { if (!desfeita()) aviso('A entrada valeu, mas a foto não foi guardada. Coloque pela ficha do item. ' + traduzir(e)); });
+  });
 }
 function avisarDepois() { if (AVISAR) { if (registro(AVISAR.id)) abrirRecado(AVISAR.id, 'dono', AVISAR.assunto); else aviso('A lista ainda está atualizando. Tente de novo em instantes.'); } }
 
@@ -2521,7 +2723,7 @@ function desenharRevisao(corpo) {
   c.appendChild(criar('h3', '', r.item || '(sem descrição)'));
   c.appendChild(criar('div', 'sub', (r.dono || 'sem proprietário') + ', entrou em ' + dataBR(r.entrada)));
   var l = criar('div', 'rev-linha');
-  l.appendChild(criar('b', '', 'R$ ' + brl(r.valor)));
+  l.appendChild(criar('b', '', precoDe(r)));
   l.appendChild(seloDias(r));
   c.appendChild(l);
   if (dataEstimada(r.entrada)) {
@@ -2533,10 +2735,10 @@ function desenharRevisao(corpo) {
   var ac = criar('div', 'acoes');
   var aqui = criar('button', 'primario', 'Sim, ainda está aqui'); aqui.type = 'button';
   aqui.onclick = function () {
-    aqui.disabled = true; aqui.innerHTML = '<span class="giro"></span>Registrando…';
+    var cfg = FOLHA, rev = REV; aqui.disabled = true; aqui.innerHTML = '<span class="giro"></span>Registrando…';
     google.script.run
       .withSuccessHandler(function () {
-        CONFERENCIAS[r.id] = OPCOES.hoje; REV.conferidos++; REV.i++; redesenharFolha();
+        CONFERENCIAS[r.id] = OPCOES.hoje; rev.conferidos++; rev.i++; if (FOLHA === cfg) redesenharFolha();
       })
       .withFailureHandler(function (e) { aqui.disabled = false; aqui.textContent = 'Sim, ainda está aqui'; aviso(traduzir(e)); })
       .registrarConferencia(r.id);
@@ -2582,7 +2784,9 @@ function mostrarAtualizado() {
   el('cfgAtualizado').textContent = textoAtualizado();
   if (el('painelAtualizar')) rotularRecarga(el('painelAtualizar'));
 }
-setInterval(mostrarAtualizado, 30000);
+setInterval(function () { mostrarAtualizado(); virarODia(); }, 30000);
+/** O computador da loja passa a noite com o app na tela: sem isto, de manhã a data de hoje seria recusada como futura. */
+function virarODia() { if (OPCOES && !document.hidden && !FOLHA && hojeIso() > OPCOES.hoje && Date.now() - ULTIMA > 3e5) atualizarAgora(true); }
 function rotularRecarga(b) {
   b.lastChild.textContent = textoAtualizado();
   b.classList.toggle('fresco', Date.now() - ULTIMA < 3e5);
@@ -2623,7 +2827,9 @@ function desfazer() {
     b.disabled = false;
     DESFAZER = null;
     aviso('↩ ' + msg);
-    trocar(ABA);
+    if (GRAVADA && GRAVADA.fotos) { FOTOS_ENTRADA = GRAVADA.fotos; desenharFotoEntrada(); }
+    GRAVADA = null;          // desfeito: os dados ficam no formulário para corrigir
+    if (!el('telaOk').classList.contains('oculto')) trocar(ABA);
     lerPlanilha(function () {
       if (d.tipo === 'saida' && !el('item').value) { el('item').value = d.dados.id; atualizarRotulos(); }
     }, function () { aviso('Desfeito, mas a lista não atualizou. Toque em Atualizar no Dashboard.'); });
@@ -2990,12 +3196,12 @@ function abrirCorrecao(id) {
 }
 
 function salvarCorrecao(antes, dep) {
-  var b = el('salvarCorrecao');
+  var b = el('salvarCorrecao'), cfg = FOLHA;
   function falhou(txt) {
+    var p = FOLHA === cfg && el('resumoMudancas');
     b.disabled = false; b.textContent = 'Salvar correção';
-    if (!el('resumoMudancas')) return;
-    el('resumoMudancas').textContent = txt;
-    el('resumoMudancas').classList.add('erroCampo');
+    if (!p) return aviso('A correção de #' + antes.id + ' não foi salva. ' + txt);
+    p.textContent = txt; p.classList.add('erroCampo');
   }
   var pv = problemaValor(dep.valor, true);
   if (pv) { falhou(pv); return; }
@@ -3007,8 +3213,7 @@ function salvarCorrecao(antes, dep) {
     .withSuccessHandler(function (msg) {
       // corrigido de dentro da revisão dos parados: volta para ela, no próximo item
       var naRevisao = PILHA.length && PILHA[PILHA.length - 1].desenhar === desenharRevisao;
-      if (naRevisao) { fecharFolha(); REV.i++; redesenharFolha(); }
-      else fecharTudo();
+      if (naFrente(cfg)) { if (naRevisao) { fecharFolha(); REV.i++; redesenharFolha(); } else fecharTudo(); }
       aviso('✓ ' + msg);
       recarregarOpcoes();
     })
@@ -3106,7 +3311,7 @@ function guardarRascunho() {
     var campos = {}, tem = false;
     CAMPOS_ENTRADA.forEach(function (id) { campos[id] = el(id).value; if (campos[id] && id !== 'dataEntrada') tem = true; });
     try {
-      if (tem) localStorage.setItem('rascunho', JSON.stringify({ quando: Date.now(), chave: CHAVE.entrada, tipo: TIPO, campos: campos }));
+      if (tem) localStorage.setItem('rascunho', JSON.stringify({ quando: Date.now(), chave: CHAVE.entrada, tipo: TIPO, campos: campos, fotos: FOTOS_ENTRADA.length }));
       else localStorage.removeItem('rascunho');
     } catch (e) { /* aparelho sem armazenamento: segue sem rascunho */ }
   }, 300);
@@ -3128,7 +3333,7 @@ function retomarRascunho() {
   CHAVE.entrada = r.chave || CHAVE.entrada;
   alternarDono(); mostrarValor('valor', 'valorFmt');
   var d = new Date(r.quando);
-  el('textoRascunho').textContent = 'Rascunho das ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' recuperado';
+  el('textoRascunho').textContent = 'Rascunho das ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' recuperado' + (r.fotos ? '. Escolha a foto de novo.' : '');
   el('rascunho').classList.remove('oculto');
 }
 
@@ -3151,6 +3356,18 @@ function sucesso(msg, resumo) {
   el('tituloOk').focus({ preventScroll: true });
 }
 
+/** O que acabou de ir para a planilha. Enquanto existe, o formulário guarda os dados para o Desfazer; sair da tela de pronto por qualquer caminho limpa, para um segundo toque não gravar de novo. */
+var GRAVADA = null;
+function limparFormulario(tela) {
+  GRAVADA = null;
+  if (tela === 'entrada') limparEntrada();
+  else {
+    el('formSaida').reset();
+    el('dataSaida').value = OPCOES.hoje;
+    escolherStatus('Vendido'); preencherValor();
+  }
+  atualizarRotulos();
+}
 function limparEntrada() {
   el('formEntrada').reset(); FOTOS_ENTRADA = [];
   el('dataEntrada').value = OPCOES.hoje;
@@ -3160,16 +3377,7 @@ function limparEntrada() {
   CHAVE.entrada = novaChave();
 }
 
-function voltar() {
-  if (ABA === 'entrada') limparEntrada();
-  else {
-    el('formSaida').reset();
-    el('dataSaida').value = OPCOES.hoje;
-    escolherStatus('Vendido'); preencherValor();
-  }
-  atualizarRotulos();
-  trocar(ABA);
-}
+function voltar() { limparFormulario(ABA); trocar(ABA); }
 
 function irOutra() {
   voltar();
@@ -3186,6 +3394,8 @@ function problemaData(v, inicio, antes) {
   if (v > OPCOES.hoje) return 'A data está no futuro.';
   return v < inicio ? antes : '';
 }
+/** Vazio pode; número faltando pedaço, não: só se descobriria na hora de mandar a mensagem. */
+function problemaTelefone(t) { return String(t || '').trim() && !telefoneLimpo(t) ? 'Confira o telefone: são 10 ou 11 números, com o DDD.' : ''; }
 function mesmoNome(a, b) { return sem(a).replace(/\s+/g, ' ').trim() === sem(b).replace(/\s+/g, ' ').trim(); }
 
 /** O primeiro problema, na ordem da tela: [mensagem, campo]. */
@@ -3200,6 +3410,7 @@ function problemaEntrada() {
     // mesmo nome de quem já existe: escolher na lista, não duplicar
     var igual = OPCOES.donos.filter(function (p) { return mesmoNome(p.nome, nome); })[0];
     if (igual) return ['Já existe o proprietário "' + igual.nome + '". Escolha na lista em vez de cadastrar de novo.', 'donoNovo'];
+    if (problemaTelefone(el('donoContato').value)) return [problemaTelefone(el('donoContato').value), 'donoContato'];
   }
   var pv = problemaValor(el('valor').value, true);
   if (pv) return [pv, 'valor'];
@@ -3237,7 +3448,7 @@ function enviarEntrada() {
     .withSuccessHandler(function (r) {
       ocupado(false);
       DESFAZER = { tipo: 'entrada', dados: r };
-      AVISAR = { id: r.id, assunto: 'chegou' };
+      AVISAR = { id: r.id, assunto: 'chegou' }; GRAVADA = { tela: 'entrada' };
       sucesso(r.msg, resumo); guardarFotosDaEntrada(r.id);
       esquecerRascunho(); CHAVE.entrada = novaChave();
       recarregarOpcoes();
@@ -3254,6 +3465,8 @@ function enviarSaida() {
   if (pv) { erro('avisoSaida', pv, 'valorSaida'); return; }
   var entrou = antes && antes.entrada, pd = problemaData(el('dataSaida').value, entrou || '2020-01-01', entrou ? 'O item entrou em ' + dataBR(entrou) + ': a saída não pode ser antes.' : 'A data precisa ser de 2020 em diante.');
   if (pd) { erro('avisoSaida', pd, 'dataSaida'); return; }
+  var pt = status === 'Vendido' && problemaTelefone(el('compradorContato').value);
+  if (pt) { erro('avisoSaida', pt, 'compradorContato'); return; }
   var cheio = status === 'Vendido' && precoDeAnuncio(antes, lerValor(el('valorSaida').value));
   if (cheio && AVISADO !== cheio) { AVISADO = cheio; erro('avisoSaida', cheio, 'valorSaida'); return; }
   limparErro();
@@ -3265,7 +3478,7 @@ function enviarSaida() {
     .withSuccessHandler(function (msg) {
       ocupado(false);
       DESFAZER = antes ? { tipo: 'saida', dados: { id: antes.id, status: status, valor: antes.valor, loja: antes.loja, obs: antes.obs } } : null;
-      AVISAR = antes ? { id: antes.id, assunto: status } : null;
+      AVISAR = antes ? { id: antes.id, assunto: status } : null; GRAVADA = { tela: 'saida' };
       sucesso(msg, resumo);
       CHAVE.saida = novaChave();
       recarregarOpcoes();   // o item sai da lista de estoque na hora
@@ -3950,8 +4163,12 @@ function desenharArte(c, h, d, f, p, logo) {
   return coube;
 }
 
-/** fotos: { arq, mini } na ordem em que entraram. foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. */
-var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, abriu: false, crua: false, agenda: null, vendoAgenda: false };
+/**
+ * fotos: { arq, mini, vem, de } na ordem em que entraram; vem e de só nas que o app trouxe da ficha ou do anúncio salvo (endereço e bike).
+ * foto: a capa aberta. escrita: a descrição é da pessoa, e o app não mexe nela. refaz: { troca, onde } quando é um anúncio já guardado
+ * sendo mudado. antes: chaves que este formulário já mandou para a agenda.
+ */
+var POST = { vista: 'novo', aba: 'anuncio', fotos: [], capa: 0, foto: null, p: { x: 0, y: 0, k: 1 }, alt: 1080, bike: null, logo: null, icones: null, mexido: {}, pedido: 0, escrita: false, precos: [], pecas: [], link: '', abrindo: 0, abriu: false, crua: false, vale: {}, agenda: null, vendoAgenda: false, refaz: null, antes: [], kit: {}, trouxe: '', outra: '' };
 /** campo da arte, rótulo na tela, exemplo */
 var CAMPOS_POST = [
   ['nome', 'Nome na arte', 'Bicicleta Cannondale SystemSix'], ['tamanho', 'Tamanho', '58 cm'], ['ano', 'Ano', '2021'], ['material', 'Material', 'Carbono'],
@@ -3981,7 +4198,7 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 function pedir(nome, dados, ok, falha) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
+  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -4033,23 +4250,34 @@ function daPlanilha() {
   if (!r) return {};
   (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
   var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
+  // bike de trilha e elétrica costumam ter suspensão, e a planilha não diz qual: fica vazio e o app pede
+  var na = /mtb|mountain|trilha|downhill|enduro|full|el[ée]tric|e-?bike/i.test(b.categoria + ' ' + r.item) ? '' : 'N/A';
   return { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
-           quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: 'N/A', amortecedor: 'N/A', extra: 'N/A' };
+           quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: na, amortecedor: na, extra: 'N/A' };
 }
 /** Preenche com a planilha e com a descrição. O que a pessoa digitou no campo fica. */
 function textosDaPlanilha() {
-  var r = registro(el('postBike').value), v = daPlanilha(), t = POST.escrita ? lerTexto(el('postLegenda').value) : {};
+  var r = registro(el('postBike').value), v = daPlanilha(), t = POST.escrita ? lerTexto(el('postLegenda').value, r && r.valor) : {};
   CAMPOS_POST.forEach(function (c) { if (!POST.mexido[c[0]]) { campoPost(c[0]).value = t[c[0]] || v[c[0]] || ''; notaPost(c[0]); } });
   POST.link = ''; POST.pecas = []; POST.lido = false;
   el('postPreco').value = r && r.valor >= VALOR_MIN ? brl(r.valor) : ''; el('postDe').value = '';
   if (POST.escrita) precosDoTexto();
   conferirPreco(); montarDescricao(); pintarPost();
 }
-/** Trocar de bike recomeça os textos. */
+/** Trocar de bike recomeça os textos. As fotos que vieram da ficha da outra bike saem; as que a pessoa escolheu no aparelho ficam. */
 function escolherBikePost() {
-  POST.mexido = {}; POST.chave = '';
+  var n = POST.fotos.length, i;
+  POST.mexido = {}; POST.vale = {}; esquecerEnvio();
+  for (i = n; i--;) if (deOutraBike(POST.fotos[i])) POST.fotos.splice(i, 1);
+  n -= POST.fotos.length;
+  if (n) { POST.capa = 0; if (POST.fotos.length) usarCapa(0); else semFoto(); aviso(n === 1 ? 'A foto da outra bike saiu.' : 'As ' + n + ' fotos da outra bike saíram.'); }
+  if (POST.refaz) { POST.refaz = null; desenharOnde(); }
   textosDaPlanilha(); lerFoto();
 }
+function deOutraBike(f) { return !!f.de && f.de !== el('postBike').value; }
+/** O que já foi mandado daqui não tem mais a ver com o que está no formulário. */
+function esquecerEnvio() { POST.chave = POST.mandou = ''; POST.antes = []; POST.kit = {}; }
+function semFoto() { POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); }
 
 function reduzir(img, max, w, h) {
   var c = criar('canvas'), k = Math.min(1, max / Math.max(w, h)), x = c.getContext('2d');
@@ -4076,15 +4304,15 @@ function escolherFotos(campo) {
   POST.abrindo++; lerFoto();
   arqs.slice(0, livres).forEach(function (arq) {
     fila = fila.then(function () { return POST.fotos === destino && abrirArquivo(arq); }).then(function (i) {
-      if (!i || POST.fotos !== destino) return;
+      if (!i || POST.fotos !== destino || deOutraBike(arq)) return;
       var m = reduzir(i, 1280, i.naturalWidth, i.naturalHeight);
-      POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82) });
+      POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82), vem: arq.vem || '', de: arq.de || '' });
       desenharMinis(); if (POST.fotos.length === 1) return usarCapa(0);
     }).catch(function () { ruins++; });
   });
   fila.then(function () {
     if (POST.fotos !== destino) return;
-    if (ruins) aviso(ruins === 1 ? 'Uma foto não abriu. Use imagens JPG ou PNG.' : ruins + ' fotos não abriram. Use imagens JPG ou PNG.');
+    if (ruins) aviso(fotosRuins(ruins));
     if (!--POST.abrindo) lerFoto();
   });
 }
@@ -4104,25 +4332,13 @@ function ondeEsta(q, f) {
 }
 function tirarFoto(n) {
   POST.fotos.splice(n, 1); POST.tocou = true;
-  if (!POST.fotos.length) { POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); lerFoto(); return; }
+  if (!POST.fotos.length) { semFoto(); lerFoto(); return; }
   if (n === POST.capa) usarCapa(0); else if (n < POST.capa) POST.capa--;
-  desenharMinis();
+  desenharMinis(); if (POST.outra) lerFoto();
 }
 function desenharMinis() {
-  var caixa = el('postFotos');
-  mantendoLugar(caixa, function () {
-    caixa.innerHTML = '';
-    POST.fotos.forEach(function (f, n) {
-      var d = criar('div', 'mini'), v = criar('button', 'ver'), i = criar('img'), x = criar('button', 'tirar');
-      v.type = x.type = 'button'; v.id = 'mini' + n; i.src = f.mini; i.alt = '';
-      v.setAttribute('aria-label', 'Foto ' + (n + 1) + ': usar como capa'); v.setAttribute('aria-pressed', n === POST.capa); v.onclick = function () { POST.tocou = true; usarCapa(n); };
-      x.setAttribute('aria-label', 'Tirar foto ' + (n + 1)); x.onclick = function () { tirarFoto(n); };
-      x.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
-      v.appendChild(i); d.appendChild(v); d.appendChild(x); caixa.appendChild(d);
-    });
-    if (!POST.fotos.length || POST.fotos.length >= FOTOS_MAX) return;
-    var m = criar('button', 'maisFotos', 'Mais'); m.type = 'button'; m.setAttribute('aria-label', 'Escolher mais fotos'); m.onclick = function () { el('arquivoFoto').click(); }; caixa.appendChild(m);
-  });
+  tiraDeFotos(el('postFotos'), POST.fotos.map(function (f) { return f.mini; }), { nome: 'mini', capa: POST.capa, maximo: FOTOS_MAX, tirar: tirarFoto,
+    usar: function (n) { POST.tocou = true; usarCapa(n); }, mais: function () { el('arquivoFoto').click(); } });
 }
 
 /** Encaixa a bike entre as faixas. Sem saber onde ela está, encaixa a foto inteira. */
@@ -4188,6 +4404,7 @@ function estadoPost(txt, lendo, denovo, falta, calado) {
 /** Manda a descrição e as fotos reduzidas. A IA diz qual é a bike, qual foto vira capa e o que vai na arte. O que a pessoa já fez fica. */
 function lerFoto() {
   var n = ++POST.pedido, id = el('postBike').value, texto = POST.escrita ? el('postLegenda').value.trim() : '', fotos = POST.fotos.length;
+  POST.outra = '';
   if (!fotos && !texto && !POST.abrindo) return estadoPost(id ? 'Agora escolha as fotos e cole a descrição. A IA preenche a arte.' : 'Escolha as fotos e cole a descrição. A IA reconhece a bike e preenche a arte.');
   if (texto) textosDaPlanilha();
   POST.lido = false; POST.leu = '';
@@ -4197,9 +4414,10 @@ function lerFoto() {
     if (n !== POST.pedido) return;                            // já trocou de foto, de bike ou de texto
     if (d.item && !id) { el('postBike').value = d.item; atualizarRotulo('postBike'); textosDaPlanilha(); }
     receberTextos(d, texto);
+    POST.outra = fotos ? leuOutra(d.outra) || !texto && leuOutra(d.nome) || '' : '';
     POST.link = d.link || ''; POST.pecas = d.pecas || []; POST.lido = true; POST.leu = texto; montarDescricao();
     var capa = Math.min(fotos, d.capa || 1) - 1, troca = Promise.resolve();
-    if (fotos && capa !== POST.capa && !POST.tocou) troca = usarCapa(capa, d.bike);
+    if (fotos && capa !== POST.capa && !POST.tocou && !POST.refaz) troca = usarCapa(capa, d.bike);
     else if (fotos && capa === POST.capa) { ondeEsta(d.bike, POST.fotos[capa]); if (!POST.ajustou) enquadrar(); }
     pintarPost();
     troca.then(function () { if (n === POST.pedido) prontoPost(texto && texto === el('postLegenda').value.trim()); });
@@ -4212,31 +4430,119 @@ function lerFoto() {
     estadoPost((/respondeu \d{3}|parou no meio|JSON/.test(x) ? 'A IA não conseguiu ler agora.' : traduzir(e)) + ' Dá para preencher à mão.', false, true);
   });
 }
+/** "L" e "L 54 cm" são o mesmo tamanho, e "54" também. "M" e "61 cm" não: o m de cm não conta. */
+function mesmoTamanho(a, b) {
+  function partes(v) { return sem(String(v || '')).replace(/cm\b|pol\w*/g, ' ').match(/[a-z]+|\d+(?:[.,]\d+)?/g) || []; }
+  function cabe(x, y) { return x.length && x.every(function (p) { return y.indexOf(p) >= 0; }); }
+  a = partes(a); b = partes(b);
+  return !!(cabe(a, b) || cabe(b, a));
+}
 /** Tamanho, ano e material: a descrição vale mais que a planilha, e a planilha mais que a foto. */
 function receberTextos(d, texto) {
-  var plan = daPlanilha(), liso = function (v) { return sem(String(v || '')).replace(/[^a-z0-9]/g, ''); };
+  var plan = daPlanilha(), r = registro(el('postBike').value), liso = function (v) { return sem(String(v || '')).replace(/[^a-z0-9]/g, ''); };
   CAMPOS_POST.forEach(function (c) {
     var k = c[0], i = campoPost(k), firme = /^(tamanho|ano|material)$/.test(k), escrito = texto && liso(texto).indexOf(liso(d[k])) >= 0;
-    if (POST.mexido[k]) return;
+    if (POST.mexido[k] || (k === 'rodas' && r && rodaDoPreco(texto, r.valor))) return;
     if (d[k] && !(firme && i.value && !escrito)) i.value = d[k];
     else if (!d[k] && /^(garfo|amortecedor)$/.test(k)) i.value = '';
     if (!i.value.trim() && k !== 'extra') notaPost(k, 'falta', 'Não achei. Digite aqui.');
-    else if (firme && plan[k] && liso(plan[k]) !== liso(i.value)) notaPost(k, 'conferir', 'Na planilha está ' + plan[k] + '.');
+    else if (firme && plan[k] && liso(plan[k]) !== liso(i.value) && !(k === 'tamanho' && mesmoTamanho(plan[k], i.value))) notaPost(k, 'conferir', 'Na planilha está ' + plan[k] + '.');
     else if ((d.conferir || []).indexOf(k) >= 0 && !escrito) notaPost(k, 'conferir', 'A IA deduziu pela foto. Confira.');
     else notaPost(k);
   });
 }
-/** As linhas da descrição que começam pelo nome da peça. Aparece na hora, e é o que fica se a IA não responder. */
-function lerTexto(t) {
-  var v = {}, comeco = { grupo: /^grupo\b/i, freios: /^freios?\b/i, rodas: /^rodas?\b/i, quadro: /^quadro\b/i, garfo: /^suspensão dianteira\b/i, amortecedor: /^(amortecedor|suspensão traseira)\b/i, extra: /^medidor\b/i };
-  t.split('\n').forEach(function (l) {
-    var m; l = l.trim().slice(0, 60);
-    if (!v.nome && /^(bicicleta|bike)\b/i.test(l)) v.nome = l;
-    if ((m = /^tamanho:?\s+(.+)/i.exec(l))) v.tamanho = v.tamanho || m[1];
-    if ((m = /^ano:?\s+(\d{4})/i.exec(l))) v.ano = v.ano || m[1];
-    if ((m = /^material:?\s+(.+)/i.exec(l))) { v.material = v.material || m[1][0].toUpperCase() + m[1].slice(1); v.quadro = v.quadro || 'Quadro em ' + m[1].toLowerCase(); }
-    for (var k in comeco) if (!v[k] && comeco[k].test(l)) v[k] = l;
+/**
+ * As descrições da loja vêm de três jeitos: "Rodas Roval CL50", "Rodas: Roval CL50" e texto corrido. As regras daqui
+ * saíram de 255 anúncios dela. O que é explicação fica de fora, e o que não dá para saber fica vazio.
+ */
+var MATERIAL_DE = [[/carbon|\bhmx?f?\b/i, 'Carbono'], [/alum[ií]n|\balloy\b/i, 'Alumínio'], [/tit[âa]n/i, 'Titânio'], [/\ba[çc]o\b|cromo/i, 'Aço']];
+function materialDe(t) { var m = MATERIAL_DE.filter(function (x) { return x[0].test(t || ''); })[0]; return m ? m[1] : ''; }
+/** Garfo com mola é suspensão; sem, é rígido e vai como N/A. */
+var MOLA = /rock\s?shox|\bfox\b|lefty|manitou|marzocchi|suntour|x-?fusion|\brst\b|proshock|\b(?:judy|reba|recon|sid|pike)\b|future shock|step.?cast|curso|trava|lockout/i;
+/** O que a linha precisa ter para não ser só elogio: marca, número, material ou tipo. */
+var DIZ_ALGO = /\d|[A-ZÀ-Ý]|carbon|alum[ií]n|disco|hidr[áa]ul|mec[âa]nic|v-?brake/;
+var ACERTOS = [[/\bshimano\b/gi, 'Shimano'], [/\bsram\b/g, 'Sram'], [/\bdt swiss\b/gi, 'DT Swiss'], [/\bdura[- ]ace\b/gi, 'Dura Ace'], [/\bultegra\b/gi, 'Ultegra'], [/\bfuture shock\b/gi, 'Future Shock'], [/\brock\s?shox\b/gi, 'RockShox'], [/\bqu?arq\b/gi, 'Quarq'],
+  [/(\d+)\s*x\s*(\d+)\s*v(?:elocidades?)?\b/gi, '$1x$2v'], [/,?(?:\s+de)?\s+(\d+)\s*(?:velocidades|v|spd)\b/gi, ' $1v'], [/,\s*(\d+x\d+v)\b/g, ' $1'], [/(Di2|AXS|eTap)(?:\s+ou)?\s+\(?eletr[ôo]nico\)?/gi, '$1'], [/hydraulic disc(?: brakes?)?/gi, 'disco hidráulico']];
+/** Tira a explicação e encurta até caber na arte, sem deixar palavra pela metade. */
+function encurtar(v, max) {
+  var corte = [/,[^,]*$/, /\s+(?:que|com|e|c\/)\s.*$/i], i, n;
+  function fim() { v = v.replace(/\s+/g, ' ').replace(/[\s,.:;!+&-]+$/, '').replace(/(?:\s(?:de|da|do|em|e|com|c\/|p\/|para|no|na))+$/i, '').trim(); }
+  v = v.split(/\s+[\u2013\u2014-]\s+|;|\.\s|(?:^|\s+)para\s+(?=[a-zà-ÿ])/)[0];
+  ACERTOS.forEach(function (x) { v = v.replace(x[0], x[1]); });
+  v = v.replace(/\s*\([^()]*\)?/g, '');
+  for (fim(), i = 0; v.length > max && i < corte.length; i++) if ((n = v.replace(corte[i], '')).length > 8) { v = n; fim(); }
+  if (v.length > max) { v = v.slice(0, max + 1).replace(/\s+\S*$/, ''); fim(); }
+  return v;
+}
+/** campo: como a linha começa. O que vem depois é o texto da peça. */
+var LINHA_DE = {
+  tamanho: /^(?:quadro )?tam(?:anho)?(?: do quadro)?(?=[\s:.])\.?/i, material: /^material(?: do quadro)?(?=[\s:])/i, quadro: /^quadro(?=[\s:])/i,
+  grupo: /^(?:grupo|groupset|transmiss[ãa]o)(?=[\s:])/i, freios: /^(?:pin[çc]as? de )?freios?(?=[\s:])/i, rodas: /^(?:par de )?rodas?(?: dianteira)?(?=[\s:])/i,
+  amortecedor: /^(?:shock(?: \(amortecedor\))?|amortecedor|suspens[ãa]o traseira)(?=[\s:])/i, garfo: /^(?:suspens[ãa]o(?: dianteira)?|garfo)(?=[\s:])(?!\s*(?:dupla|traseira))/i,
+  extra: /^medidor(?: de pot[êe]ncia)?(?=[\s:]|$)/i, cambio: /^c[âa]mbios?(?: dianteiro e traseiro| traseiro)?(?: e (?:trocador|passador|alavanca)(?:es|s)?)?(?=[\s:])(?!\s*dianteiro)/i
+};
+/** "Rodas Premium: Crankbrothers Cobalt 2" fala da Crankbrothers; "Suspensão Lefty: a assinatura da marca", da Lefty. */
+function valorDaLinha(r) {
+  var m;
+  r = r.replace(/^[\s:.\u2013\u2014-]+/, ''); m = /^([^:]{2,24}):\s*(\S.*)$/.exec(r);
+  return m ? (/^[A-ZÀ-Ý\d]/.test(m[2]) && !materialDe(m[1]) ? m[2] : m[1]) : r;
+}
+/** O nome é a primeira linha que começa por Bicicleta e não é elogio nem frase. */
+function nomeNoTexto(l) {
+  var n = '';
+  l.some(function (x) {
+    if (!/^(?:bicicleta|bike|e-bike)\s/i.test(x) || /^\S+\s+(?:e|em|toda|todo|muito|bem|super|revisad\S*|impec\S*|conservad\S*|est[áa]|com|c\/|\d{4})(?:\s|$)/i.test(x)) return false;
+    x = x.replace(/\s+[\u2013\u2014-]\s.*$/, '').replace(/[,.]?\s*(?:tam(?:anho)?\.?:?\s*\S+(?:\s?cm)?|imperd[ií]vel|impec[áa]vel)\s*!*$/i, '').replace(/\s*\(?\b(?:19|20)\d\d\)?(?=\s|$)/, '').replace(/[\s!.,:;-]+$/, '');
+    if (x.length > 60 || x.split(' ').length < 2 || /\s(?:que|foi|n[ãa]o|[ée] uma?|projetad\S+|desenvolvid\S+|com foco|de alta performance)(?:\s|$)/i.test(x)) return false;
+    n = x; return true;
   });
+  return n;
+}
+/** "R$ 28900 com rodas X" e "R$ 33900 com rodas Y" são a mesma bike: vale a roda do preço da planilha. Sem preço, a primeira. */
+function rodaDoPreco(t, preco) {
+  var r = '';
+  String(t || '').replace(/(R\$\s*\d(?:[\d.,]*\d)?)\s*\(?(?:c\/|com)\s*rodas\s+([^\n]+)/gi, function (x, p, roda) { if (!r && (!preco || valorDito(p) === preco)) r = roda; });
+  return r;
+}
+function lerTexto(t, preco) {
+  var v = {}, tem = {}, todo, m, daOpcao = preco ? rodaDoPreco(t, preco) : '';
+  // marcador de lista e emoji no começo da linha não dizem nada
+  var l = String(t || '').split('\n').map(function (x) { return x.replace(/^[^0-9A-Za-zÀ-ÿ#(]+/, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  function acha(r) { return r.exec(todo) || []; }
+  l.forEach(function (x) {
+    var k, r;
+    if (/R\$/.test(x) || x.length > 220) return;
+    for (k in LINHA_DE) if (tem[k] === undefined && (r = LINHA_DE[k].exec(x))) {
+      r = valorDaLinha(x.slice(r[0].length));
+      if (/^(?:&|\+|e\s)/i.test(r) || /^(?:nov|revisad|origina|trocad)[a-z]*$/i.test(r)) return;
+      if (k === 'garfo') r = /^garfo/i.test(x) ? (MOLA.test(r) ? 'Garfo ' + encurtar(r, 34) : 'N/A') : DIZ_ALGO.test(encurtar(r, 30)) ? 'Suspensão ' + encurtar(r, 30) : 'Suspensão dianteira';
+      else if (k === 'grupo' && /^transm/i.test(x) && !/shimano|sram|campagnolo|microshift|sensah|\d/i.test(r)) return;
+      else if (k !== 'extra' && !DIZ_ALGO.test(encurtar(r, 60))) return;
+      tem[k] = r; return;
+    }
+  });
+  todo = l.filter(function (x) { return !/R\$/.test(x); }).join('\n');
+  v.nome = nomeNoTexto(l);
+  v.ano = acha(/(?:^|\n)(?:ano|modelo)(?:\s*\/?\s*modelo|\s+do modelo|\s+de fabrica[çc][ãa]o)?\s*:?\s*((?:19|20)\d\d)\b/i)[1] || acha(/(?:^|\n)((?:19|20)\d\d)(?=\n|$)/)[1] || acha(/\bano:?\s+((?:19|20)\d\d)\b/i)[1] || acha(/(?:^|\n)(?:bicicleta|bike)\s[^\n]*?\b(20\d\d)\b/i)[1] || '';
+  if (Number(v.ano) > new Date().getFullYear() + 1) v.ano = '';
+  v.tamanho = encurtar(tem.tamanho || acha(/\btamanho:?\s+(\d{2}(?:[.,]5)?(?:\s?cm)?|[2-3]?X{0,3}[SML]{1,2})(?=[\s,.;(]|$)/i)[1] || '', 20);
+  if (/^\d{2}([.,]5)?$/.test(v.tamanho)) v.tamanho += parseFloat(v.tamanho) < 30 ? '"' : ' cm';
+  v.material = materialDe(tem.material) || materialDe(tem.quadro) || materialDe(acha(/\bquadro (?:[a-zà-ÿ]+ ){0,3}(?:em|de) (?:fibra de )?\S+/i)[0]) || (/^tudo em carbono/im.test(todo) || /carbon/i.test(v.nome) ? 'Carbono' : '');
+  v.quadro = v.material ? 'Quadro em ' + v.material.toLowerCase() : tem.quadro ? 'Quadro ' + encurtar(tem.quadro, 34) : '';
+  // o medidor costuma vir na linha do grupo ou do pedivela
+  m = /(?:c\/|com) *medidor de pot[êe]ncia(?: +([A-Z][\w-]+(?: [A-Z][\w-]+)?))?/.exec(todo);
+  v.extra = tem.extra !== undefined || m ? ('Medidor de potência ' + encurtar(tem.extra || (m && m[1]) || '', 24)).trim() : /canote retr[áa]til|dropper/i.test(todo) ? 'Canote retrátil' : '';
+  m = acha(/\b(?:grupo|transmiss[ãa]o)\b[^.,;\n]{0,30}?\b((?:Shimano|SRAM|Sram)(?: (?!de |com |e |que )[\w-]+){1,3}(?: de \d+ velocidades)?)/);
+  v.grupo = tem.grupo ? 'Grupo ' + encurtar(tem.grupo.replace(/\s*(?:c\/|com)\s*medidor.*$/i, ''), 34) : m[1] ? 'Grupo ' + encurtar(m[1], 34) : tem.cambio ? 'Câmbio ' + encurtar(tem.cambio, 34) : '';
+  if (!/\dv\b|\dx\d/.test(v.grupo) && (m = /\b(\d+(?:x\d+)?)\s*(?:v\b|velocidades)/i.exec(tem.grupo || tem.cambio)) && v.grupo.length < 36) v.grupo += ' ' + m[1] + 'v';
+  v.freios = tem.freios ? ('Freios ' + encurtar(tem.freios, 35)).replace(/^Freios disco/i, 'Freios a disco') : /disco hidr[áa]ul|hidr[áa]ulicos? a disco/i.test(todo) ? 'Freios a disco hidráulico' : /(?:^|\n)(?:rotor|disco)|freios? a disco/i.test(todo) || /\bdis[ck]o?\b/i.test(v.nome) ? 'Freios a disco' : '';
+  // "c/ rodas de carbono" no preço diz menos que "Rodas de carbono Soul Air 440" na lista
+  if (tem.rodas && sem(daOpcao).split(' ').every(function (p) { return sem(tem.rodas).indexOf(p) >= 0; })) daOpcao = '';
+  m = daOpcao || tem.rodas || rodaDoPreco(t) || acha(/\brodas ((?:de carbono )?[A-Z][\w-]+(?: (?!de |com |e |que )[\w-]+){0,3})/)[1];
+  v.rodas = m ? 'Rodas ' + encurtar(m, 35) : '';
+  v.garfo = tem.garfo || '';
+  // quem fala da suspensão da frente fala da de trás, quando tem
+  v.amortecedor = tem.amortecedor ? 'Shock ' + encurtar(tem.amortecedor, 34) : tem.garfo && !/\bfull\b|dupla|\bfs\b/i.test(todo) ? 'N/A' : '';
   return v;
 }
 
@@ -4245,48 +4551,91 @@ function lerTexto(t) {
 var RODAPE_POST = 'A Cairo Special Bikes®️ é uma empresa de compra e venda de bikes e afins.\nOs nossos produtos tem procedência verificada;\nRealizamos negociações seguras;\nAtendimento personalizado;\nPreços atrativos;\nServiços de entrega;\nAvaliamos a sua bike na negociação.\nMaiores informações, podem ser obtidas pelo Instagram @cairospecialbikes, WhatsApp (34) 99115-9746 ou pelo site www.cairospecialbikes.com.br';
 function promocao(de, p) {
   var dia = el('postDia').value.slice(5);
-  return (dia >= '12-01' && dia <= '12-25' ? 'Promoção de Natal! 🎄 💥' : 'Promoção! 💥') + '\n\nDe: R$' + precoCru(de) + '\nPor: R$' + precoCru(p) + '\n\n';
+  return (dia >= '12-01' && dia <= '12-25' ? 'Promoção de Natal! 🎄 💥' : 'Promoção Imperdível!! 🔥🔥🔥🔥🚀') + '\n\nDe: R$' + precoCru(de) + '\nPor: R$' + precoCru(p) + '\n\n';
 }
 /** Como a loja escreve: 53900, sem ponto. */
 function precoCru(n) { return n % 1 ? n.toFixed(2).replace('.', ',') : String(n); }
+/** A ordem das peças nos anúncios da loja, contada neles. O que não está aqui vai depois do selim. */
+var ORDEM_LOJA = [/^(?:suspens|garfo)/i, /^(?:shock|amortecedor)/i, /^grupo/i, /^(?:sti|passador|trocador|alavanca|manete)/i, /^c[âa]mbio/i, /^pedivela/i, /^medidor/i, /^coroa/i, /^cassete/i, /^corrente/i, /^(?:movimento|central)/i, /^(?:freio|pin[çc]a)/i, /^(?:rotor|disco)/i,
+  /^roda/i, /^(?:aro|cubo)/i, /^pneu/i, /^cockpit/i, /^guid/i, /^(?:mesa|avan[çc]o)/i, /^(?:aerobar|clip|pads|arm)/i, /^canote/i, /^selim/i];
+function naOrdem(l) {
+  function lugar(x) { for (var i = 0; i < ORDEM_LOJA.length; i++) if (ORDEM_LOJA[i].test(x)) return i; return i; }
+  return l.map(function (x, i) { return [lugar(x), i, x]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+}
+/** O que só quem viu a bike sabe. Vira a linha embaixo do nome, como a loja faz; "Sem pedal" fecha a lista de peças. */
+var SO_VOCE = [['Toda revisada', 'toda revisada'], ['Impecável', 'impecável'], ['Poucos km', 'poucos km rodados'], ['Único dono', 'único dono'], ['Nota Brasil', 'nota Brasil'], ['Sem pedal', '']];
+SO_VOCE.forEach(function (x, i) {
+  var b = criar('button', '', x[0]); b.type = 'button';
+  b.onclick = function () { POST.vale[i] = !POST.vale[i]; montarDescricao(); };
+  el('soVoceBt').appendChild(b);
+});
+/** Só aparece enquanto é o app que escreve. */
+function mostrarSoVoce() {
+  el('soVoce').classList.toggle('oculto', POST.escrita || !el('postLegenda').value);
+  [].forEach.call(el('soVoceBt').children, function (b, i) { b.setAttribute('aria-pressed', !!POST.vale[i]); });
+}
 /** Enquanto ninguém escreve a descrição, ela acompanha os campos. */
 function montarDescricao() {
-  if (POST.escrita) return conferirLegenda();
+  if (POST.escrita) { mostrarSoVoce(); return conferirLegenda(); }
   function v(k, antes) { var x = campoPost(k).value.trim(); return !x || x === 'N/A' ? '' : (antes || '') + x; }
   var p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), tem = p >= VALOR_MIN;
-  el('postLegenda').value = !el('postBike').value && !POST.lido ? '' : (tem && de > p ? promocao(de, p) : '') + [v('nome'),
-    [v('tamanho', 'Tamanho '), v('ano', 'Ano '), v('material', 'Material ').toLowerCase().replace('m', 'M'), v('grupo'), v('freios'), v('rodas'), v('garfo'), v('amortecedor'), v('extra')].concat(POST.pecas).filter(Boolean).join('\n'),
-    tem ? (de > p ? 'Preço: ' : '') + 'R$ ' + precoCru(p) : '', POST.link ? 'Link para parcelamento direto no site da loja:\n' + POST.link : '', RODAPE_POST].filter(Boolean).join('\n\n');
-  conferirLegenda();
+  var arte = ['grupo', 'freios', 'rodas', 'garfo', 'amortecedor', 'extra'].map(function (k) { return v(k); }).filter(Boolean), comeco = function (x) { return sem(x).split(/[\s:]/)[0].replace(/s$/, ''); };
+  // a IA às vezes repete na lista de peças o que já está na arte
+  var pecas = naOrdem(arte.concat(POST.pecas.filter(function (x) { return !/^(?:peso|quadro|material|tamanho|ano)\b/i.test(x) && !arte.some(function (a) { return comeco(a) === comeco(x); }); })));
+  var bom = SO_VOCE.map(function (x, i) { return POST.vale[i] ? x[1] : ''; }).filter(Boolean).join(', ');
+  el('postLegenda').value = !el('postBike').value && !POST.lido ? '' : (tem && de > p ? promocao(de, p) : '') + [[v('nome'), bom && bom[0].toUpperCase() + bom.slice(1) + '!!!'].filter(Boolean).join('\n'),
+    [v('ano', 'Ano '), v('tamanho', 'Tamanho '), v('material', 'Material ').toLowerCase().replace('m', 'M')].concat(pecas, POST.vale[5] ? 'Não acompanha pedal!' : '').filter(Boolean).join('\n'),
+    POST.pecas.filter(function (x) { return /^peso\b/i.test(x); })[0], tem ? (de > p ? 'Preço: ' : '') + 'R$ ' + precoCru(p) : '', POST.link ? 'Link para parcelamento direto no site da loja:\n' + POST.link : '', RODAPE_POST].filter(Boolean).join('\n\n');
+  mostrarSoVoce(); conferirLegenda();
 }
 function mudouDescricao() {
   POST.escrita = !!el('postLegenda').value.trim();
   if (POST.escrita) precosDoTexto();
-  conferirPreco(); conferirLegenda();
+  mostrarSoVoce(); conferirPreco(); conferirLegenda();
 }
 /** Colar a descrição inteira troca a que o app montou e já preenche a arte. */
 function colarDescricao(ev) {
   var t = ((ev.clipboardData && ev.clipboardData.getData('text')) || '').trim();
+  var c = el('postLegenda'), liso = function (x) { return x.replace(/\s+/g, ' ').trim(); }, resto = c.value.slice(0, c.selectionStart) + c.value.slice(c.selectionEnd);
   if (t.length < 60) return;
+  if (POST.escrita && liso(resto).indexOf(liso(t)) >= 0) { ev.preventDefault(); aviso('Esse texto já está na descrição.'); return; }
   if (!POST.escrita) { ev.preventDefault(); el('postLegenda').value = t.slice(0, 2200); }
   setTimeout(function () { mudouDescricao(); lerFoto(); });
 }
 var PRECOS = /R\$\s*\d(?:[\d.,]*\d)?/gi;
-/** Os preços da descrição vão para os campos. Sem nenhum, fica o da planilha. */
-/** "12x de R$ 5.120" é parcela, não é o preço nem o "De:" de uma promoção. */
-function semParcela(t) { return t.replace(/\d{1,2}\s*x\s*(?:de\s*)?R\$\s*\d[\d.,]*/gi, ''); }
+/** A loja já escreveu "R$ 5,900,00". */
+function valorDito(v) { return lerValor(v.replace(/(\d),(\d{3}),(\d\d)$/, '$1.$2,$3')); }
+/** O que não é o preço da bike: parcela, e quanto ela custou ou custa nova. */
+var OUTRO_VALOR = /\d\s*(?:x|vezes|parcelas)\s*(?:sem juros\s*|s\/ juros\s*|iguais\s*)?(?:de\s*)?$|parcelas?\s*(?:de\s*)?$|aquisi|custou|custa nov|nov[ao] custa|tabela|de mercado|desconto|economi|(?:frete|entrada|sinal)\s*(?:de\s*)?:?\s*$/i;
+/**
+ * Os preços que a descrição diz. de: o antigo, da promoção. opcao: "R$ 13900 c/ rodas de alumínio", "R$ 6200 em 12x".
+ * É outro preço da mesma bike, e vale junto com o principal.
+ */
+function precosNoTexto(t) {
+  var saem = [], fim = 0, m, antes, depois;
+  PRECOS.lastIndex = 0;
+  while ((m = PRECOS.exec(t))) {
+    antes = t.slice(Math.max(fim, t.lastIndexOf('\n', m.index) + 1), m.index); fim = PRECOS.lastIndex; depois = t.slice(fim).split('\n')[0];
+    if (OUTRO_VALOR.test(antes)) continue;
+    saem.push({ dito: m[0], valor: valorDito(m[0]), de: /(?:^|[^a-zà-ÿ])de\s*:?\s*$/i.test(antes) && !/(?:partir|acima|abaixo|valor|pre[çc]o|perto|cerca|oferta|proposta)s?\s+de\s*:?\s*$/i.test(antes),
+      opcao: /^\s*\(?(?:c\/|com\s|s\/|sem\s|cada\s|[àa] vista|em \d+\s*x|no (?:pix|cart))/i.test(depois) || /sem as rodas/i.test(antes) });
+  }
+  return saem;
+}
+/** Os preços da descrição vão para os campos: entre vários, o da planilha; se nenhum é o dela, o primeiro. Sem nenhum, fica o que estava. */
 function precosDoTexto() {
-  var t = semParcela(el('postLegenda').value), n = function (m) { return m ? lerValor(m[1]) : NaN; }, r = '\\s*:?\\s*R\\$\\s*(\\d(?:[\\d.,]*\\d)?)';
-  var de = n(new RegExp('(?:^|\\s)de' + r, 'i').exec(t)), todos = (t.match(PRECOS) || []).map(function (v) { return lerValor(v); }), p = n(new RegExp('(?:^|\\s)(?:por|preço|valor)' + r, 'i').exec(t)) || todos.filter(function (v) { return v !== de; })[0];
-  if (p >= VALOR_MIN) el('postPreco').value = brl(p);
-  el('postDe').value = de >= VALOR_MIN ? brl(de) : '';
+  var r = registro(el('postBike').value), todos = precosNoTexto(el('postLegenda').value), de = todos.filter(function (x) { return x.de; })[0], venda = todos.filter(function (x) { return !x.de; });
+  var p = venda.filter(function (x) { return r && x.valor === r.valor; })[0] || venda[0];
+  if (p && p.valor >= VALOR_MIN) el('postPreco').value = brl(p.valor);
+  el('postDe').value = de && de.valor >= VALOR_MIN ? brl(de.valor) : '';
 }
 /** Mexer no preço corrige a descrição também. */
 function trocarPreco() {
-  var p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), t = el('postLegenda'), a = POST.precos;
+  var p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), t = el('postLegenda'), a = POST.precos, lido = t.value.trim() === POST.leu;
   if (POST.escrita) {
-    t.value = t.value.replace(PRECOS, function (v) { var x = lerValor(v), novo = x === a[0] ? p : x === a[1] ? de : NaN; return novo >= VALOR_MIN ? v.replace(/\d.*/, precoCru(novo)) : v; });
+    t.value = t.value.replace(PRECOS, function (v) { var x = valorDito(v), novo = x === a[0] ? p : x === a[1] ? de : NaN; return novo >= VALOR_MIN && novo !== x ? v.replace(/\d.*/, precoCru(novo)) : v; });
     if (de > p && !(a[1] >= VALOR_MIN)) t.value = promocao(de, p) + t.value;
+    if (lido) POST.leu = t.value.trim();        // só o preço mudou, e fui eu: não há o que ler de novo
   }
   conferirPreco(); montarDescricao();
 }
@@ -4294,14 +4643,56 @@ function trocarPreco() {
 function conferirPreco() {
   var r = registro(el('postBike').value), p = lerValor(el('postPreco').value), de = lerValor(el('postDe').value), difere = r && p >= VALOR_MIN && p !== r.valor;
   POST.precos = [p, de];
-  el('dicaPreco').textContent = de <= p ? 'O preço antigo precisa ser maior que o atual.' : difere ? 'Na planilha está R$ ' + brl(r.valor) + '.' : '';
+  el('dicaPreco').textContent = de <= p ? 'O preço antigo precisa ser maior que o atual.' : difere ? 'Na planilha está R$ ' + brl(r.valor) + '. ' : '';
+  if (difere && !(de <= p) && r.valor >= VALOR_MIN) {
+    var b = criar('button', '', 'Usar esse'); b.type = 'button';
+    b.onclick = function () { el('postPreco').value = brl(r.valor); trocarPreco(); el('postPreco').focus({ preventScroll: true }); }; el('dicaPreco').appendChild(b);
+  }
   return !difere && !(de <= p);
 }
+/** Palavras que não dizem qual é a bike. As fracas, de versão e de peça, só valem quando não há outra. */
+var COMUM = /^(?:bicicletas?|bikes?|e-?bike|seminova|usada|nova|eletrica|de|da|do|e|em|com|c|p|para|road|mtb|speed|gravel|triathlon|triatlo|tt|estrada|urbana|infantil|carbono?|aluminio|disc|disco|di2|axs|aro|tam|tamanho|cm|quadro|full|suspension|hardtail|ht|rodas?|zero|km|novas?|novos?|impecavel|imperdivel|preco|oportunidade|edicao|customizada|\d{1,2}v?|\dx\d{1,2}v?|(?:19|20)\d\d)$/;
+var FRACA = /^(?:expert|comp|pro|sport|elite|works|s-works|sworks|sl|team|race|custom|evo|advanced|cf|cfr|slx|ltd|hi-mod|mod|boost|premium|shimano|sram|dura|ace|dura-ace|ultegra|105|tiagra|sora|claris|deore|xtr?|grx|gx|nx|sx|eagle|force|rival|red|apex|roval|zipp|reynolds|dt|swiss|rockshox|fox|lefty|medidor|potencia)$/;
+function marcaDaBike(r) { var b = r && (OPCOES.bikes || []).filter(function (x) { return x.id === r.idBike; })[0]; return b ? sem(b.marca) : ''; }
+/** Uma letra trocada, a mais ou a menos. */
+function quaseIgual(a, b) {
+  var n = Math.max(a.length, b.length), i = 0, j = 0;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  while (i < n && a[i] === b[i]) i++;
+  while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return n - i - j <= 1;
+}
+/**
+ * Já saiu anúncio da loja com o texto de outra bike. Se a descrição não fala do modelo escolhido, avisa. Letra errada na
+ * planilha não conta, e palavra curta só vale inteira: o "ia" de Felt IA está dentro de quase todo texto.
+ */
+function falaDeOutra(t) {
+  var r = registro(el('postBike').value), marca = marcaDaBike(r), liso = function (x) { return sem(x).replace(/[^a-z0-9]/g, ''); }, texto = liso(t), ditas = sem(t).split(/[^a-z0-9]+/), ps, m;
+  function diz(p) {
+    p = liso(p);
+    return p.length > 3 && texto.indexOf(p) >= 0 || ditas.some(function (w, i) {
+      return [w, w + (ditas[i + 1] || '')].some(function (x) { return x === p || p.length > 4 && !COMUM.test(x) && quaseIgual(x, p); });
+    });
+  }
+  if (!r || r.tipo !== 'Bicicleta') return '';
+  ps = sem(r.item).split(/[^a-z0-9-]+/).filter(function (p) { return p.length > 1 && !COMUM.test(p) && marca.split(' ').indexOf(p) < 0; });
+  m = ps.filter(function (p) { return !FRACA.test(p); }); if (!m.length) m = ps.length ? ps : marca ? [marca.split(' ')[0]] : [];
+  return m.length && !m.some(diz) ? 'A descrição não fala em ' + r.item + '. Confira se é o texto desta bike.' : '';
+}
+/** O que a IA leu nas fotos, se for mesmo de outra bike. Só a marca certa, a versão ou o nome de uma peça não provam nada. */
+function leuOutra(x) {
+  var r = registro(el('postBike').value), meu = r ? sem(r.item + ' ' + marcaDaBike(r)) : '';
+  return x && falaDeOutra(x) && sem(x).split(/[^a-z0-9]+/).some(function (p) { return p.length > 1 && !COMUM.test(p) && !FRACA.test(p) && meu.indexOf(p) < 0; }) ? x : '';
+}
 /** Devolve o problema da descrição, ou ''. */
+function precoErrado() {
+  var vs = precosNoTexto(el('postLegenda').value), a = POST.precos, tem = vs.some(function (v) { return v.valor === a[0]; }), x = vs.filter(function (v) { return v.valor !== a[0] && v.valor !== a[1] && !(v.opcao && tem); }).pop();
+  return x ? 'A descrição fala em ' + x.dito + ', que não é o preço do post.' : '';
+}
 function conferirLegenda() {
-  var t = semParcela(el('postLegenda').value), vs = t.match(PRECOS) || [], x = '';
-  vs.forEach(function (v) { if (POST.precos.indexOf(lerValor(v)) < 0) x = 'A descrição fala em ' + v + ', que não é o preço do post.'; });
-  if (t && !vs.length) x = 'A descrição está sem o preço.';
+  var t = el('postLegenda').value, x = precoErrado();
+  if (t && !precosNoTexto(t).length) x = 'A descrição está sem o preço.';
+  if (POST.escrita) x = falaDeOutra(t) || x;
   if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Não achei essa bike no site pelo nome e pelo preço, então foi sem o link do parcelamento.';
   el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita || el('postLegenda').value.trim() === POST.leu);
   return x;
@@ -4327,10 +4718,15 @@ function sugerirQuando() {
 /** O que impede agendar: [frase, campo]. */
 function faltaPost() {
   var quando = el('postDia').value + 'T' + el('postHora').value;
+  if (POST.abrindo) return ['Espere as fotos terminarem de abrir.'];
   if (!POST.foto) return ['Escolha as fotos da bike primeiro.', document.querySelector('.escolherFoto')];
   if (!registro(el('postBike').value)) return ['Escolha a bike do post.', el('postBikeBusca')];
-  if (!(lerValor(el('postPreco').value) >= VALOR_MIN)) return ['Falta o preço no post.', el('postPreco')];
+  var r = registro(el('postBike').value), p = lerValor(el('postPreco').value);
+  if (!(p >= VALOR_MIN)) return ['Falta o preço no post.', el('postPreco')];
+  if (lerValor(el('postDe').value) <= p) return ['O preço antigo precisa ser maior que o atual.', el('postDe')];
+  if (p !== r.valor) return ['O preço do post é R$ ' + brl(p) + ' e o da planilha é R$ ' + brl(r.valor) + '. Acerte um dos dois antes de anunciar.', el('postPreco')];
   if (!el('postLegenda').value.trim()) return ['Falta a descrição.', el('postLegenda')];
+  if (precoErrado()) return [precoErrado() + ' Acerte um dos dois.', el('postLegenda')];
   if (faltam().length) return ['Falta ' + nomesPost(faltam()) + '. Digite, ou escreva N/A se a bike não tem.', campoPost(faltam()[0])];
   if (!comHora('Anuncio').length) return;
   if (quando.length !== 16) return ['Escolha o dia e a hora.', el('postDia')];
@@ -4340,17 +4736,18 @@ function faltaPost() {
 function nomesPost(ks) { return ks.map(function (k) { return CAMPOS_POST.filter(function (c) { return c[0] === k; })[0][1].toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' e $1'); }
 /** Terminou de preencher: diz o que falta. sozinho: acabou de ler a descrição da pessoa, então pode agendar sem toque se não houver nenhuma dúvida. */
 function prontoPost(sozinho) {
-  var r = registro(el('postBike').value), f = faltam(), duvidas = el('camposPost').querySelectorAll('.conferir').length, onde = marcadas('Anuncio'), botao = comHora('Anuncio').length ? 'Agendar' : 'Anunciar', ja;
+  var r = registro(el('postBike').value), f = faltam(), duvidas = el('camposPost').querySelectorAll('.conferir').length, onde = marcadas('Anuncio'), botao = verboPost(), ja;
+  if (r && POST.outra) return estadoPost(fotosDeOutra() + ' Confira antes de ' + botao.toLowerCase() + '.');
   if (f.length > 2 && !POST.escrita) return estadoPost('Só as fotos não dizem tudo. Cole a descrição ou digite o que falta.', false, false, f[0], true);
   if (f.length) return estadoPost('Não achei ' + nomesPost(f) + '.', false, false, f[0]);
   if (POST.abriu && !duvidas && !el('dobraArte').contains(document.activeElement)) el('dobraArte').open = POST.abriu = false;   // o app abriu, o app fecha
   if (!r) return estadoPost('Não deu para saber qual bike do estoque é esta. Escolha na lista.');
   if (!POST.fotos.length) return estadoPost('Textos preenchidos. Agora escolha as fotos.');
-  if (!onde.length) return estadoPost(duvidas ? 'Tudo preenchido, com ' + (duvidas === 1 ? 'um texto' : duvidas + ' textos') + ' para conferir na arte.' : 'Tudo preenchido. Confira antes de postar.');
-  ja = POST.agenda.posts.filter(function (p) { return p.bike === r.id && /^(Agendado|Publicando|Publicado)$/.test(p.situacao); })[0];
+  if (!onde.length && !POST.refaz) return estadoPost(duvidas ? 'Tudo preenchido, com ' + (duvidas === 1 ? 'um texto' : duvidas + ' textos') + ' para conferir na arte.' : 'Tudo preenchido. Confira antes de postar.');
+  ja = onde.length && POST.agenda.posts.filter(function (p) { return p.bike === r.id && /^(Agendado|Publicando|Publicado)$/.test(p.situacao) && !(POST.refaz && (!comHora('Anuncio').length || POST.refaz.troca.some(function (x) { return x.id === p.id; }))); })[0];
   if (ja) return estadoPost('Essa bike já tem um post ' + (ja.situacao === 'Publicado' ? 'publicado' : 'agendado') + '. Confira antes de agendar outro.');
   if (duvidas) return estadoPost((duvidas === 1 ? 'Um texto da arte precisa' : duvidas + ' textos da arte precisam') + ' de conferência. Depois é só tocar em ' + botao + '.');
-  if (sozinho && !semHora().length && !POST.tocou && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) return agendar();
+  if (sozinho && !semHora().length && !POST.tocou && !POST.refaz && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) return agendar();
   estadoPost('Tudo preenchido. Confira e toque em ' + botao + '.');
 }
 /** As outras fotos saem cortadas no formato da capa, como o Instagram faria. */
@@ -4380,16 +4777,28 @@ function redes() {
 /** qual: Anuncio ou Curio. Cada aba lembra a sua escolha neste aparelho; sem escolha, só as redes com hora marcada. */
 function escolhas(qual) { try { return JSON.parse(guardado('onde' + qual)) || {}; } catch (e) { return {}; } }
 function marcadas(qual) {
-  var e = escolhas(qual);
-  return redes().filter(function (r) { return r.ligado && !(r.direto && qual === 'Curio') && (r.id in e ? e[r.id] : !r.direto); });
+  var refaz = qual === 'Anuncio' && POST.refaz, e = refaz ? refaz.onde : escolhas(qual);
+  return redes().filter(function (r) { return podeMarcar(r, qual) && (r.id in e ? e[r.id] : !r.direto && !refaz); });
 }
+/** Mudando um anúncio que já está num lugar: no site o app troca lá dentro; no Mercado Livre, ou no que alguém pôs à mão, quem troca é a pessoa. */
+function jaLa(canal) { var c = POST.refaz && lugarDe(kitDe(el('postBike').value), canal); return c && estaNoAr(c) ? c : null; }
+function podeMarcar(r, qual) { var c = r.direto && jaLa(r.id); return r.ligado && !(r.direto && qual === 'Curio') && !(c && !(r.id === 'site' && c.cuidado)); }
 function comHora(qual) { return marcadas(qual).filter(function (r) { return !r.direto; }).map(function (r) { return r.id; }); }
 function semHora() { return marcadas('Anuncio').filter(function (r) { return r.direto; }).map(function (r) { return r.id; }); }
+/** O que o botão faz agora. */
+function verboPost() { return comHora('Anuncio').length ? 'Agendar' : POST.refaz && semHora().every(jaLa) ? 'Guardar' : 'Anunciar'; }
 function tipoMl() { return guardado('mlTipo') || 'gold_pro'; }
 function desenharOnde() {
   ['Anuncio', 'Curio'].forEach(function (qual) {
-    var c = el('onde' + qual), rs = redes().filter(function (r) { return !(r.direto && qual === 'Curio'); }), sim = marcadas(qual).map(function (r) { return r.id; }), ligadas = rs.filter(function (r) { return r.ligado; });
-    function marcar(ids, v) { var e = escolhas(qual); ids.forEach(function (i) { e[i] = v; }); guardar('onde' + qual, JSON.stringify(e)); desenharOnde(); }
+    var c = el('onde' + qual), rs = redes().filter(function (r) { return !(r.direto && qual === 'Curio'); }), sim = marcadas(qual).map(function (r) { return r.id; }), ligadas = rs.filter(function (r) { return podeMarcar(r, qual); }), refaz = qual === 'Anuncio' && POST.refaz;
+    // mudando um anúncio, a escolha vale só para ele: não é o que este aparelho lembra
+    function marcar(ids, v) { var e = refaz ? refaz.onde : escolhas(qual); ids.forEach(function (i) { e[i] = v; }); if (!refaz) guardar('onde' + qual, JSON.stringify(e)); desenharOnde(); }
+    function explica(r, on) {
+      if (!r.ligado) return 'Ainda não está ligado ao app.';
+      if (r.direto && jaLa(r.id)) return podeMarcar(r, qual) ? 'Troca as fotos e o texto do anúncio que já está lá.' : 'Já está lá com as fotos antigas. Depois de guardar, troque por lá.';
+      if (refaz && refaz.troca.some(function (x) { return x.rede === r.id; })) return on ? 'Sai no lugar do post que já estava na agenda.' : 'O post que está na agenda fica como está, com as fotos antigas.';
+      return r.id === 'site' ? 'Entra no ar assim que você tocar no botão, pelo preço da planilha.' : r.id === 'mercadolivre' ? 'Entra no ar no toque, com a tarifa somada: a loja recebe o valor da planilha.' : 'Sai no dia e na hora marcados.';
+    }
     function linha(id, nome, baixo, marcada, pode, muda) {
       var d = criar('div', 'rede'), l = criar('label', 'marcar'), i = criar('input'), s = criar('span', '', nome);
       i.type = 'checkbox'; i.id = 'onde' + qual + '_' + id; i.checked = marcada; i.disabled = !pode; i.onchange = function () { muda(i.checked); };
@@ -4401,7 +4810,7 @@ function desenharOnde() {
       var todas = linha('todas', 'Marcar todas', '', ligadas.length > 0 && sim.length === ligadas.length, ligadas.length > 0, function (v) { marcar(ligadas.map(function (r) { return r.id; }), v); }).querySelector('input');
       todas.indeterminate = sim.length > 0 && sim.length < ligadas.length;
       rs.forEach(function (r) {
-        var on = sim.indexOf(r.id) >= 0, d = linha(r.id, r.nome, !r.ligado ? 'Ainda não está ligado ao app.' : r.id === 'site' ? 'Entra no ar assim que você tocar no botão, pelo preço da planilha.' : r.id === 'mercadolivre' ? 'Entra no ar no toque, com a tarifa somada: a loja recebe o valor da planilha.' : 'Sai no dia e na hora marcados.', on, r.ligado, function (v) { marcar([r.id], v); }), b;
+        var on = sim.indexOf(r.id) >= 0, d = linha(r.id, r.nome, explica(r, on), on, podeMarcar(r, qual), function (v) { marcar([r.id], v); }), b;
         if (!r.ligado) { b = criar('button', '', 'Como ligar'); b.type = 'button'; b.setAttribute('aria-label', 'Como ligar: ' + r.nome); b.onclick = function () { ir('config/contas'); abrirLigacao(r.id); }; d.appendChild(b); }
         if (on && r.id === 'mercadolivre') {
           b = criar('div', 'segmento'); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Tipo de anúncio no Mercado Livre');
@@ -4419,19 +4828,47 @@ function irAoCampo(e, opc) { var d = e.closest('details'); if (d) d.open = true;
 /** O que cada linha fechada conta: dá para conferir o post inteiro sem abrir nada. */
 function resumir() {
   function por(id, texto, ruim) { el(id).textContent = texto; el(id).classList.toggle('ruim', !!ruim); }
-  function lugares(qual) { var l = marcadas(qual).map(function (r) { return r.nome; }), n = redes().filter(function (r) { return r.ligado && !(r.direto && qual === 'Curio'); }).length; return !POST.agenda ? '' : !l.length ? 'Nenhum lugar' : l.length === n && n > 2 ? 'Todos os lugares' : l.length > 2 ? l.length + ' lugares' : l.join(' e '); }
+  function lugares(qual) { var l = marcadas(qual).map(function (r) { return r.nome; }), n = redes().filter(function (r) { return podeMarcar(r, qual); }).length; return !POST.agenda ? '' : !l.length ? (qual === 'Anuncio' && POST.refaz ? 'Só guardar no app' : 'Nenhum lugar') : l.length === n && n > 2 ? 'Todos os lugares' : l.length > 2 ? l.length + ' lugares' : l.join(' e '); }
   function quando(c) { var d = el(c + 'Dia').value, h = el(c + 'Hora').value; return d && h ? quandoTexto(d + 'T' + h) : 'Escolha o dia'; }
   var f = POST.lido ? faltam() : [], n = el('camposPost').querySelectorAll('.conferir').length;
-  por('resOnde', lugares('Anuncio'), POST.agenda && !marcadas('Anuncio').length); por('resOndeCurio', lugares('Curio'), POST.agenda && !marcadas('Curio').length);
+  por('resOnde', lugares('Anuncio'), POST.agenda && !POST.refaz && !marcadas('Anuncio').length); por('resOndeCurio', lugares('Curio'), POST.agenda && !marcadas('Curio').length);
   por('resQuando', quando('post')); por('resQuandoCurio', quando('curio'));
   por('resArte', POST.crua && !f.length ? 'Não vão na foto' : f.length ? (f.length > 2 ? 'Faltam ' + f.length + ' textos' : 'Falta ' + nomesPost(f)) : n ? n + ' para conferir' : !faltam().length ? 'Preenchidos' : 'A IA preenche', f.length);
+  el('postLimpar').classList.toggle('oculto', !POST.fotos.length && !POST.escrita && !POST.refaz && !el('postBike').value);
   por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
 }
 function rotuloAgendar() {
   resumir();
   var b = el('botaoAgendar');
   b.classList.toggle('oculto', !marcadas('Anuncio').length && !temCanais());
-  if (!POST.indo) b.textContent = comHora('Anuncio').length ? agendarPara('postDia') : 'Anunciar';
+  if (!POST.indo) b.textContent = verboPost() === 'Agendar' ? agendarPara('postDia') : verboPost();
+  el('postVista').children[0].textContent = POST.refaz ? 'Mudar anúncio' : 'Novo';
+  if (!el('postLimpar').dataset.sim) el('postLimpar').textContent = POST.refaz ? 'Desistir da mudança' : 'Começar de novo';
+}
+/** Dois toques quando há trabalho a perder. O primeiro vale por pouco tempo, para um toque sem querer mais tarde não apagar tudo. */
+function recomecarPost(b) {
+  var refazia = !!POST.refaz;
+  function faz() { delete b.dataset.sim; limparPost(); if (POST.agenda) sugerirQuando(); if (refazia) verVista('anuncios'); else { window.scrollTo(0, 0); document.querySelector('.escolherFoto').focus({ preventScroll: true }); } }
+  if (!postMexido()) return faz();
+  setTimeout(function () { delete b.dataset.sim; rotuloAgendar(); }, 5000);
+  duasVezes(b, 'Toque de novo para apagar', faz);
+}
+/**
+ * O mesmo pedido, mandado de novo, leva a mesma chave, e o servidor não faz duas vezes. Mudou foto, texto ou hora: chave nova, e as
+ * anteriores vão em x.antes, para o servidor tirar a que tiver entrado sem a resposta chegar. x: POST, POST.kit ou CURIO.
+ */
+function chaveDe(x, prefixo, pedido) {
+  var t = pedido.join('|'), h = 5381, i;
+  for (i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i);
+  h = h + '/' + t.length;
+  if (x.chave && x.mandou === h) return x.chave;
+  x.antes = x.chave && !x.entrou ? (x.antes || []).concat(x.chave) : []; x.entrou = false; x.mandou = h;
+  return (x.chave = prefixo + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+}
+/** Agenda d. Se já tinha entrado e alguém cancelou na agenda, manda de novo como um post novo. */
+function mandarPost(x, prefixo, d, ok, falha) {
+  d.chave = chaveDe(x, prefixo, [d.id, d.nome, d.legenda, d.quando, d.onde].concat(d.fotos)); d.antes = x.antes;
+  pedir('agendarPost', [d], function (r) { if (r.cancelado) { x.mandou = ''; mandarPost(x, prefixo, d, ok, falha); } else ok(); }, falha);
 }
 function agendarPara(campo) { var d = el(campo).value; return 'Agendar' + (d ? ' para ' + (d === hojeIso() ? 'hoje' : d === somarDias(hojeIso(), 1) ? 'amanhã' : dataBR(d).slice(0, 5)) : ''); }
 /**
@@ -4448,6 +4885,7 @@ function porNosLugares(id, canais, andando, fim) {
     function entrou(r, preco) { ANUN.dados = r; ditos.push(c.nome + ': no ar por ' + dinheiro(preco) + '.'); proximo(); }
     function noAr(r) { ANUN.dados = r; c = lugarDe(kitDe(id), canal); pedir('porNoAr', [{ id: id, canal: canal, preco: c.preco }], function (n) { entrou(n, c.preco); }, falhou); }
     if (!c || !c.preco) return falta((c && c.falta) || 'Falta o preço deste lugar.');
+    if (canal === 'site' && c.cuidado && fotosVelhas(c) && (c.situacao === 'No ar' || jaLa(canal))) { andando(c.nome); return pedir('trocarNoSite', [id], function (r) { ANUN.dados = r; ditos.push(c.nome + ': fotos e texto trocados.'); proximo(); }, falhou); }
     if (/^(No ar|Criando)$/.test(c.situacao)) return proximo();
     andando(c.nome);
     if (c.cuidado && /^(Rascunho|Fora do ar)$/.test(c.situacao)) return noAr(ANUN.dados);
@@ -4460,19 +4898,37 @@ function porNosLugares(id, canais, andando, fim) {
   }
   proximo();
 }
+function fotosDeOutra() { return 'Pelas fotos, parece ser ' + POST.outra + ', e o anúncio é da ' + registro(el('postBike').value).item + '.'; }
+/** O texto ou as fotos parecem de outra bike. Pode ser só o jeito de escrever, ou a IA que leu errado, então quem decide é a pessoa. */
+function perguntarBike() {
+  var t = el('postLegenda').value, x = POST.escrita && POST.certeza !== t ? falaDeOutra(t).replace(/ Confira.*/, '') : '', frase = x || POST.outra && fotosDeOutra();
+  if (!frase) return false;
+  abrirFolha({ titulo: x ? 'É o texto desta bike?' : 'As fotos são desta bike?', desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', frase));
+  }, rodape: function (q) {
+    acoesDe(q, [[x ? 'Conferir o texto' : 'Conferir as fotos', function () { fecharTudo(); irAoCampo(x ? el('postLegenda') : el('postFotos').querySelector('button')); }],
+                [(x ? 'É desta bike, ' : 'São desta bike, ') + verboPost().toLowerCase(), function () { if (x) POST.certeza = t; else POST.outra = ''; fecharTudo(); agendar(); }]]);
+  } });
+  return true;
+}
 /** Agenda nas redes marcadas, guarda fotos e texto para os outros lugares, e anuncia nos que o app alcança. */
 function agendar() {
-  var f = faltaPost(), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), d, dito = '', faltas = [];
+  var f = faltaPost(), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), refaz = POST.refaz, d, dito = '', faltas = [];
   if (POST.indo) return;
+  calarAviso();
   if (f) { aviso(f[0]); if (f[1]) irAoCampo(f[1]); return; }
+  if (perguntarBike()) return;
   function fim() { POST.indo = false; b.disabled = false; rotuloAgendar(); el('postNovo').inert = false; }
-  function falha(e) { var t = (dito ? dito + ' Falta guardar para os outros lugares: ' : '') + traduzir(e); fim(); estadoPost(t); aviso(t); }
+  function falha(e) {
+    var t = traduzir(e);
+    if (/ia ser trocado|já tinha saído/.test(t)) { POST.antes = []; if (refaz) refaz.troca = []; lerAgenda(); }      // o antigo já foi: da próxima vez, este entra como um post a mais
+    t = (dito ? dito + ' Falta guardar para os outros lugares: ' : '') + t; fim(); estadoPost(t); aviso(t);
+  }
   POST.indo = true; b.disabled = true; b.textContent = onde.length ? 'Agendando…' : 'Guardando…'; el('postNovo').inert = true; estadoPost('Mandando as fotos', true);
-  POST.chave = POST.chave || 'post-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-  d = { chave: POST.chave, id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, quando: el('postDia').value + 'T' + el('postHora').value, onde: onde };
+  d = { id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, preco: lerValor(el('postPreco').value), quando: el('postDia').value + 'T' + el('postHora').value, onde: onde };
   function pronto() {
     var id = d.id; fim(); if (onde.length) irAoDia(d.quando.slice(0, 10)); limparPost(); verVista(temCanais() ? 'anuncios' : 'agenda');
-    if (dito) aviso(dito);
+    if (dito || refaz) aviso(dito || 'Anúncio guardado com as mudanças.');
     // a agenda é relida antes, para o post novo aparecer junto dos outros lugares
     if (temCanais()) lerAgenda(function () {
       if (ABA !== 'post' || POST.vista !== 'anuncios' || FOLHA) return;
@@ -4484,7 +4940,9 @@ function agendar() {
     if (!temCanais()) return pronto();
     b.textContent = 'Guardando…';
     fotosLimpas().then(function (limpas) {
-      pedir('salvarKit', [{ chave: d.chave, id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: d.legenda, preco: lerValor(el('postPreco').value), fotos: limpas, arte: arte }],
+      var k = { id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: d.legenda, preco: lerValor(el('postPreco').value), fotos: limpas.fotos, vindas: limpas.vindas, arte: arte };
+      k.chave = chaveDe(POST.kit, 'post-', [k.id, k.nome, k.tamanho, k.ano, k.descricao, k.preco, arte].concat(k.fotos));
+      pedir('salvarKit', [k],
             function (r) {
               ANUN.dados = r;
               porNosLugares(d.id, direto.slice(), function (nome) { b.textContent = 'Anunciando…'; estadoPost('Anunciando: ' + nome, true); }, function (ditos, fs) {
@@ -4496,25 +4954,23 @@ function agendar() {
   montarFotos().then(function (fotos) {
     d.fotos = fotos;
     if (!onde.length) return guardarTudo(POST.crua ? '' : fotos[0]);
-    pedir('agendarPost', [d], function (r) {
-      dito = r.repetido ? 'Esse post já estava na agenda. Confira se está como você quer.' : 'Agendado para ' + quandoTexto(d.quando) + '.';
-      guardarTudo(POST.crua ? '' : fotos[0]);
-    }, falha);
+    d.troca = refaz ? refaz.troca.filter(function (x) { return onde.indexOf(x.rede) >= 0; }).map(function (x) { return x.id; }) : [];
+    mandarPost(POST, 'post-', d, function () { dito = 'Agendado para ' + quandoTexto(d.quando) + '.'; guardarTudo(POST.crua ? '' : fotos[0]); }, falha);
   }).catch(falha);
 }
-/** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. */
+/** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. vindas: de onde o app trouxe cada uma, ou ''. */
 function fotosLimpas() {
-  var saem = [], ordem = POST.fotos.slice(), fila = Promise.resolve();
+  var saem = [], vindas = [], ordem = POST.fotos.slice(), fila = Promise.resolve();
   if (POST.capa) ordem.unshift(ordem.splice(POST.capa, 1)[0]);
   ordem.forEach(function (f) {
     fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
       var c = criar('canvas'), k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), x = c.getContext('2d');
       c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
       x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
-      saem.push(c.toDataURL('image/jpeg', .86).split(',')[1]);
+      saem.push(c.toDataURL('image/jpeg', .86).split(',')[1]); vindas.push(f.vem);
     });
   });
-  return fila.then(function () { return saem; });
+  return fila.then(function () { return { fotos: saem, vindas: vindas }; });
 }
 // ------------------------------------------------------------- anúncios
 //
@@ -4539,15 +4995,19 @@ function lerAnuncios(depois) {
 /** O que precisa de alguém neste lugar, em uma frase, ou ''. */
 function problemaDe(c) {
   if (c.tirar) return 'A bike já foi fechada: tire o anúncio.';
-  if (c.situacao === 'Falhou' || /^(VENDEU|PREÇO)/.test(c.aviso)) return c.aviso.replace(/^PREÇO: /, '').replace(/^./, function (l) { return l.toUpperCase(); });
+  var a = (c.aviso || '').replace(/ ?FOTOS: .*$/, '');
+  if (c.situacao === 'Falhou' || /^(VENDEU|PREÇO)/.test(a)) return a.replace(/^PREÇO: /, '').replace(/^./, function (l) { return l.toUpperCase(); });
   if (c.problema === 'baixo') return 'No preço anunciado, a loja recebe menos que o valor da planilha.';
   if (c.problema === 'mudou') return 'O preço da planilha mudou.';
   if (c.problema) return 'Não deu para ler o preço anunciado na planilha.';
-  return estaNoAr(c) ? c.aviso : '';
+  return !estaNoAr(c) ? '' : a || (fotosVelhas(c) ? FOTOS_VELHAS : '');
 }
+/** O anúncio foi guardado de novo, e neste lugar ainda estão as fotos ou o texto de antes. */
+var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar também.';
+function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.1';
+var VERSAO_TELA = '5.2';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -4606,9 +5066,10 @@ function desenharAnuncios() {
 /** Com uma rede só, dizer qual é não ajuda ninguém. */
 /** Uma bike, todos os lugares, com o preço de cada um. */
 function abrirAnuncio(id) {
-  var k = kitDe(id);
-  if (!k) { lerAnuncios(function () { if (kitDe(id)) abrirAnuncio(id); }); return; }
-  abrirFolha({ titulo: k.nome, alta: true, desenhar: function (corpo) {
+  var k = kitDe(id), aba = ABA;
+  if (!k) { lerAnuncios(function () { if (kitDe(id) && ABA === aba && !FOLHA) abrirAnuncio(id); }); return; }
+  abrirFolha({ titulo: k.nome, alta: true, anuncio: id, desenhar: function (corpo) {
+    k = kitDe(id) || k;                            // quem volta de um lugar vê o que mudou nele
     corpo.appendChild(criar('p', 'p-frase', k.status === 'Em estoque' ? 'Na planilha, ' + dinheiro(k.valor) + '. Toque em um lugar para anunciar.' : 'Bike fechada na planilha. Tire os anúncios que sobraram.'));
     if (POST.agenda) redes().forEach(function (r) {
       var post = POST.agenda.posts.filter(function (p) { return p.bike === k.id && p.situacao !== 'Cancelado' && (p.rede || 'instagram') === r.id; }).sort(function (a, b) { return a.quando < b.quando ? 1 : -1; })[0];
@@ -4618,8 +5079,16 @@ function abrirAnuncio(id) {
       var ruim = problemaDe(c), baixo = ruim || c.falta || (c.taxa ? 'Taxa de ' + String(c.taxa).replace('.', ',') + '%, a loja recebe ' + dinheiro(c.recebe) : 'Sem taxa');
       linhaLugar(corpo, c.nome, baixo, c.preco ? dinheiro(c.preco) : '', c.situacao || 'Não anunciado', ruim || c.falta ? 'ruim' : c.situacao === 'No ar' ? 'sim' : '', function () { abrirLugar(id, c.canal); });
     });
+  }, rodape: k.status !== 'Em estoque' ? null : function (r) {
+    acoesDe(r, [['Trocar fotos ou texto', function (b) {
+      // se há um post esperando a hora, é nele que as fotos novas também entram
+      var g = grupos().filter(function (x) { return x.posts[0].bike === k.id && /^(Agendado|Falhou)$/.test(x.situacao); }).sort(function (a, z) { return a.quando < z.quando ? -1 : 1; })[0];
+      refazerAnuncio(id, g && { posts: mexiveis(g), quando: g.quando, legenda: g.legenda }, b);
+    }]]);
+    r.querySelector('button').className = 'secundario';
   } });
 }
+function mexiveis(g) { return g.posts.filter(function (p) { return /^(Agendado|Falhou)$/.test(p.situacao); }); }
 function linhaLugar(corpo, nome, baixo, preco, situacao, sinal, abre) {
   var b = criar('button', 'it lugar'), nm = criar('span', 'nm', nome), v = criar('span', 'vl', preco);
   b.type = 'button'; b.onclick = abre; if (baixo) nm.appendChild(criar('small', sinal === 'ruim' ? 'ruim' : '', baixo)); v.appendChild(criar('small', sinal ? 'sim' : '', situacao));
@@ -4640,16 +5109,22 @@ function acoesDe(r, xs) {
   xs.forEach(function (x, i) { var b = criar(typeof x[1] === 'string' ? 'a' : 'button', i ? 'secundario' : 'primario', x[0]); if (typeof x[1] === 'string') { b.href = x[1]; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = function () { x[1](b); }; } a.appendChild(b); });
   r.appendChild(a);
 }
-/** Um pedido ao servidor a partir de uma folha: trava o botão, e volta para a bike com o resultado. */
+/** Um pedido ao servidor a partir de uma folha: trava o botão, e volta para a bike com o resultado. Quem já foi ver outra coisa fica onde está e recebe só o aviso, com o nome da bike. */
 function mandarLugar(b, indo, nome, dados, id, canal, dito, outro) {
-  var era = b.textContent;
+  var era = b.textContent, cfg = FOLHA, k = kitDe(id);
+  function rever() {
+    var aqui = naFrente(cfg), volta = (aqui || FOLHA && FOLHA.anuncio === id) && !!kitDe(id);
+    if (aqui || volta) fecharTudo();
+    desenharAnuncios(); avisarNoMenu(); if (volta) abrirAnuncio(id);
+    return aqui;
+  }
   [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo;
   pedir(nome, dados, function (r) {
-    if (outro && outro(r)) return;
-    ANUN.dados = r; fecharTudo(); desenharAnuncios(); avisarNoMenu(); if (kitDe(id)) abrirAnuncio(id); aviso(dito);
+    if (outro && outro(r, FOLHA === cfg)) return;
+    ANUN.dados = r; aviso(rever() || !k ? dito : k.nome + ': ' + dito);
   }, function (e) {
     var t = traduzir(e); b.textContent = era;
-    lerAnuncios(function () { fecharTudo(); if (kitDe(id)) { abrirAnuncio(id); abrirLugar(id, canal, t); } else aviso(t); });
+    lerAnuncios(function () { if (rever() && kitDe(id)) abrirLugar(id, canal, t); else aviso(k ? k.nome + ', ' + lugarDe(k, canal).nome + ': ' + t : t); });
   });
 }
 function duasVezes(b, texto, faz) { if (b.dataset.sim) return faz(b); b.dataset.sim = 1; b.textContent = texto; }
@@ -4678,12 +5153,20 @@ function abrirLugar(id, canal, erroDito) {
     xs.push(['Já anunciei', function (b) { mandarLugar(b, 'Anotando…', 'marcarAnuncio', [{ id: id, canal: canal, noAr: true, preco: c.preco, link: campo ? campo.value.trim() : '' }], id, canal, 'Anotado: no ar em ' + c.nome + '.'); }]);
     if (ONDE[canal]) xs.push(['Abrir ' + (canal === 'marketplace' ? 'o Marketplace' : c.nome), ONDE[canal]]);
   }
+  if (fotosVelhas(c) && estaNoAr(c) && c.situacao !== 'Criando') {
+    if (canal === 'site' && c.cuidado && lig.site) xs.unshift(['Trocar no site agora', function (b) { mandarLugar(b, 'Trocando…', 'trocarNoSite', [id], id, canal, 'Fotos e texto trocados no site.'); }]);
+    else { corpoKit = true; xs.unshift(['Já troquei por lá', function (b) { mandarLugar(b, 'Anotando…', 'jaTroquei', [id, canal], id, canal, 'Anotado: ' + c.nome + ' está em dia.'); }]); }
+  }
   if (c.falta && /Cadastre a taxa|^Taxa de/.test(c.falta)) xs = [['Cadastrar a taxa', function () { fecharTudo(); ir('config/lugares'); editarTaxa(canal); }]];
 
-  function cotar(b) { b.disabled = true; b.textContent = 'Consultando a tarifa…'; pedir('cotarMercadoLivre', [id], function (q) { fecharFolha(); abrirMl(k, q); }, function (e) { b.disabled = false; b.textContent = 'Tentar de novo'; aviso(traduzir(e)); }); }
+  function cotar(b) {
+    var cfg = FOLHA; b.disabled = true; b.textContent = 'Consultando a tarifa…';
+    pedir('cotarMercadoLivre', [id], function (q) { if (FOLHA !== cfg) return; fecharFolha(); abrirMl(k, q); }, function (e) { b.disabled = false; b.textContent = 'Tentar de novo'; if (FOLHA === cfg) aviso(traduzir(e)); });
+  }
   function criarSite(b, mesmo) {
-    mandarLugar(b, 'Criando…', 'criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: mesmo }], id, canal, 'Rascunho criado. Confira e toque em Pôr no ar.', function (r) {
+    mandarLugar(b, 'Criando…', 'criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: mesmo }], id, canal, 'Rascunho criado. Confira e toque em Pôr no ar.', function (r, aqui) {
       if (!r.jaTem) return false;
+      if (!aqui) { aviso(k.nome + ': já existe um anúncio igual no site, e o app não criou outro. Abra a bike em Anúncios para dizer se é ela.'); return true; }
       fecharFolha();
       abrirFolha({ titulo: 'Essa bike já está no site', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Achei um produto com o mesmo nome e o mesmo preço. Se for ela, o app só anota o link, sem criar outro.')); }, rodape: function (r2) {
         acoesDe(r2, [['É ela, usar esse', function (b2) { mandarLugar(b2, 'Anotando…', 'adotarDoSite', [id, r.jaTem], id, canal, 'Anotado: no ar no site.'); }], ['Ver no site', r.jaTem], ['É outra, criar mesmo assim', function (b2) { criarSite(b2, true); }]]);
@@ -4695,12 +5178,14 @@ function abrirLugar(id, canal, erroDito) {
   abrirFolha({ titulo: c.nome, alta: true, desenhar: function (corpo) {
     if (erroDito || ruim) { var a = criar('p', 'alerta', erroDito || ruim); a.setAttribute('role', 'alert'); corpo.appendChild(a); }
     if (c.falta) corpo.appendChild(criar('p', 'alerta calmo', c.falta));
+    if (fotosVelhas(c) && estaNoAr(c) && ruim !== FOTOS_VELHAS) corpo.appendChild(criar('p', 'alerta calmo', FOTOS_VELHAS));
     if (c.preco) mostrarPreco(corpo, c, k.valor);
     if (estaNoAr(c) && c.anunciado && c.anunciado !== c.preco) corpo.appendChild(criar('p', 'p-frase', 'Anunciado hoje por ' + dinheiro(c.anunciado) + '.'));
     if (c.situacao === 'Rascunho') corpo.appendChild(criar('p', 'p-frase', 'Está pronto na Shopify, mas os clientes ainda não veem.'));
     if (c.situacao === 'Criando') corpo.appendChild(criar('p', 'alerta calmo', c.aviso || 'O anúncio está sendo criado. Confira de novo em alguns minutos.'));
-    if (c.api && corpoKit) corpo.appendChild(criar('p', 'alerta calmo', 'A conta ' + (canal === 'site' ? 'do site' : 'do Mercado Livre') + ' ainda não está ligada ao app. Enquanto isso, dá para copiar daqui e anunciar por lá.'));
-    if (corpoKit) campo = mostrarKit(corpo, id, canal);
+    if (c.situacao === 'Fora do ar' && c.cuidado && fotosVelhas(c) && canal !== 'site') corpo.appendChild(criar('p', 'alerta calmo', 'As fotos ou o texto mudaram no app, e o ' + c.nome + ' volta com os de antes. Depois de pôr no ar, troque por lá.'));
+    if (c.api && corpoKit && !c.cuidado) corpo.appendChild(criar('p', 'alerta calmo', 'A conta ' + (canal === 'site' ? 'do site' : 'do Mercado Livre') + ' ainda não está ligada ao app. Enquanto isso, dá para copiar daqui e anunciar por lá.'));
+    if (corpoKit) campo = mostrarKit(corpo, id, canal, fotosVelhas(c));
     else if (canal === 'site' && lig.site && k.temArte && !estaNoAr(c)) { corpo.appendChild(criar('h4', 'rotuloFotos', 'Fotos do anúncio')); escolhaFotos(corpo, c); }
   }, rodape: xs.length ? function (r) { acoesDe(r, xs); } : null });
 }
@@ -4729,8 +5214,8 @@ function escolhaFotos(corpo, c, depois) {
 function anotarModo(canal, m) {
   (ANUN.taxas || []).concat([].concat.apply([], ((ANUN.dados && ANUN.dados.kits) || []).map(function (k) { return k.canais; }))).forEach(function (c) { if (c.canal === canal) c.modo = m; });
 }
-/** Título, preço, texto e fotos, cada um com o seu botão. Devolve o campo do link. */
-function mostrarKit(corpo, id, canal) {
+/** Título, preço, texto e fotos, cada um com o seu botão. Devolve o campo do link. ja: o anúncio já existe, e isto é para trocar o que está lá. */
+function mostrarKit(corpo, id, canal, ja) {
   var caixa = criar('div'), l = criar('label', '', 'Link do anúncio, se quiser guardar'), i = criar('input'); caixa.appendChild(criar('p', 'p-frase', 'Preparando título, texto e fotos…')); corpo.appendChild(caixa);
   l.htmlFor = i.id = 'linkLugar'; i.type = 'url'; i.placeholder = 'https://'; i.autocomplete = 'off';
   pedir('kitDoCanal', [id, canal], function (q) {
@@ -4756,10 +5241,10 @@ function mostrarKit(corpo, id, canal) {
       blobs.then(function (bs) {
         var arqs = bs.map(function (b, n) { return new File([b], 'bike-' + id + '-' + (n + 1) + '.jpg', { type: 'image/jpeg' }); });
         function descer() { arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); }); aviso('Fotos salvas em Downloads.'); }
-        if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: arqs })) navigator.share({ files: arqs }).catch(function (e) { if (e.name !== 'AbortError') descer(); }); else descer();
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: arqs })) navigator.share({ files: arqs }).catch(function (e) { if (!/^(AbortError|InvalidStateError)$/.test(e.name)) descer(); }); else descer();
       }).catch(function () { aviso('Não deu para baixar as fotos. Confira o sinal e tente de novo.'); }).then(function () { s.disabled = false; s.textContent = 'Salvar fotos'; });
     };
-    if (canal !== 'whatsapp') { caixa.appendChild(l); caixa.appendChild(i); }
+    if (canal !== 'whatsapp' && !ja) { caixa.appendChild(l); caixa.appendChild(i); }
   }, function (e) { caixa.innerHTML = ''; var p = criar('p', 'alerta', traduzir(e)); p.setAttribute('role', 'alert'); caixa.appendChild(p); });
   return i;
 }
@@ -4826,7 +5311,7 @@ function desenharTaxas() {
 /** Um lugar de venda: que fotos ele recebe e quanto cobra. */
 function editarTaxa(canal) {
   var t = (ANUN.taxas || []).filter(function (x) { return x.canal === canal; })[0], i, j, er;
-  if (!t) { pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; editarTaxa(canal); }, function (e) { aviso(traduzir(e)); }); return; }
+  if (!t) { pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; if (ABA === 'config' && !FOLHA) editarTaxa(canal); }, function (e) { aviso(traduzir(e)); }); return; }
   function campo(corpo, id, rotulo, valor, dica) { var l = criar('label', '', rotulo), x = criar('input'); l.htmlFor = x.id = id; x.type = 'text'; x.inputMode = 'decimal'; x.autocomplete = 'off'; x.value = valor; x.placeholder = dica; corpo.appendChild(l); corpo.appendChild(x); return x; }
   abrirFolha({ titulo: t.nome, desenhar: function (corpo) {
     corpo.appendChild(criar('h4', 'rotuloFotos', 'Fotos')); escolhaFotos(corpo, t, desenharTaxas);
@@ -4838,9 +5323,9 @@ function editarTaxa(canal) {
     er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
   }, rodape: canal === 'site' ? null : function (r) {
     acoesDe(r, [['Salvar taxa', function (b) {
-      b.disabled = true; b.textContent = 'Salvando…';
-      pedir('salvarTaxa', [{ canal: canal, taxa: i.value, fixo: j.value }], function (ts) { ANUN.taxas = ts; fecharTudo(); desenharTaxas(); lerAnuncios(); aviso('Taxa de ' + t.nome + ' salva. Os preços já mudaram.'); },
-            function (e) { b.disabled = false; b.textContent = 'Salvar taxa'; er.textContent = traduzir(e); er.classList.remove('oculto'); i.focus(); });
+      var cfg = FOLHA; b.disabled = true; b.textContent = 'Salvando…';
+      pedir('salvarTaxa', [{ canal: canal, taxa: i.value, fixo: j.value }], function (ts) { ANUN.taxas = ts; if (naFrente(cfg)) fecharTudo(); desenharTaxas(); lerAnuncios(); aviso('Taxa de ' + t.nome + ' salva. Os preços já mudaram.'); },
+            function (e) { if (FOLHA !== cfg) return aviso('A taxa de ' + t.nome + ' não foi salva. ' + traduzir(e)); b.disabled = false; b.textContent = 'Salvar taxa'; er.textContent = traduzir(e); er.classList.remove('oculto'); i.focus(); });
     }]]);
   } });
 }
@@ -4869,15 +5354,15 @@ function contasMudaram(cs) { CONTAS = cs; desenharContas(); lerAgenda(); if (tem
 /** Uma conta: como pegar a chave, onde colar e o que está acontecendo com ela. */
 function abrirLigacao(id) {
   var c = contaDe(id), campos = {}, er, ja, link = '';
-  if (!c) { lerContas(function () { if (contaDe(id) && ABA === 'config') abrirLigacao(id); }); return; }
+  if (!c) { lerContas(function () { if (contaDe(id) && ABA === 'config' && !FOLHA) abrirLigacao(id); }); return; }
   ja = c.estado !== 'falta';
   function digitou() { return Object.keys(campos).some(function (k) { return campos[k].value.trim() !== campos[k].era; }); }
   function mandar(b, indo, nome, dados, dito) {
-    var era = b.textContent; [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo; if (er) er.classList.add('oculto');
+    var era = b.textContent, cfg = FOLHA; [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo; if (er) er.classList.add('oculto');
     pedir(nome, dados, function (cs) {
-      var n = cs.filter(function (x) { return x.id === id; })[0]; contasMudaram(cs); fecharTudo();
-      if (n.estado === 'entrar' || n.estado === 'erro') abrirLigacao(id); else aviso(dito || c.nome + ': ' + n.texto);
-    }, function (e) { [].forEach.call(b.parentNode.children, function (x) { x.disabled = false; }); b.textContent = era; er.textContent = traduzir(e); er.classList.remove('oculto'); er.scrollIntoView({ block: 'nearest' }); });
+      var n = cs.filter(function (x) { return x.id === id; })[0], aqui = naFrente(cfg); contasMudaram(cs); if (aqui) fecharTudo();
+      if (aqui && (n.estado === 'entrar' || n.estado === 'erro')) abrirLigacao(id); else aviso(dito || c.nome + ': ' + n.texto);
+    }, function (e) { if (FOLHA !== cfg) return aviso(c.nome + ': ' + traduzir(e)); [].forEach.call(b.parentNode.children, function (x) { x.disabled = false; }); b.textContent = era; er.textContent = traduzir(e); er.classList.remove('oculto'); er.scrollIntoView({ block: 'nearest' }); });
   }
   function guardar_(b) { var v = {}; for (var k in campos) v[k] = campos[k].value; mandar(b, 'Conferindo…', 'salvarConta', [{ id: id, valores: v }]); }
   function rodape(r) {
@@ -4918,9 +5403,11 @@ function abrirLigacao(id) {
 document.addEventListener('visibilitychange', function () { if (!document.hidden && FOLHA && FOLHA.conta === 'mercadolivre' && (contaDe('mercadolivre') || {}).estado === 'entrar') FOLHA.voltei(); });
 
 function limparPost() {
-  mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.chave = ''; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  var refazia = POST.refaz;
+  POST.refaz = null; POST.trouxe = ''; esquecerEnvio(); POST.pedido++;
+  mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.vale = {}; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
-  textosDaPlanilha(); desenharMinis(); lerFoto();
+  textosDaPlanilha(); desenharMinis(); lerFoto(); if (refazia) desenharOnde();
 }
 
 // ------------------------------------------------------------- agenda
@@ -4938,7 +5425,7 @@ function verVista(v, lida) {
   [].forEach.call(el('postVista').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
   el('postNovo').classList.toggle('oculto', v !== 'novo'); el('postAnuncios').classList.toggle('oculto', v !== 'anuncios'); el('postAgenda').classList.toggle('oculto', v !== 'agenda'); el('curioNova').classList.toggle('oculto', v !== 'curio');
   barrasPost();
-  window.scrollTo(0, 0);
+  if (ABA === 'post') window.scrollTo(0, 0);
   if (v === 'agenda') { if (lida) desenharAgenda(); else lerAgenda(); }
   if (v === 'anuncios') { desenharAnuncios(); lerAnuncios(); }
   if (v === 'curio') abrirCurio();
@@ -5162,6 +5649,7 @@ function doDia(gs, hoje) {
 }
 /** Abre a criação. Vindo do calendário, com o dia já preenchido. */
 function comecarPost(v, dia) {
+  if (v === 'novo' && POST.refaz && !postMexido()) limparPost();        // só tinha aberto um anúncio salvo para olhar
   if (dia) {
     var hora = horaPara(dia), c = v === 'curio';
     (c ? CURIO : POST).quandoMexido = true; el(c ? 'curioDia' : 'postDia').value = dia; el(c ? 'curioHora' : 'postHora').value = hora;
@@ -5228,13 +5716,15 @@ function moverPara(g, dia, voltando) {
 
 /** A folha de um post, com as redes dele juntas: um dia, uma hora e uma descrição valem para todas. */
 function abrirPostAgenda(g) {
-  var mexem = g.posts.filter(function (p) { return /^(Agendado|Falhou)$/.test(p.situacao); }), links = g.posts.filter(function (p) { return p.link; }), dia, hora, texto, caixas = {}, p0 = g.posts[0];
-  function manda(passos, dito, b, dia) {
-    b.disabled = true;
+  var mexem = mexiveis(g), links = g.posts.filter(function (p) { return p.link; }), dia, hora, texto, caixas = {}, p0 = g.posts[0];
+  function manda(passos, indo, dito, b, dia) {
+    var cfg = FOLHA, era = b.textContent, bs = [].slice.call(b.parentNode.children);
+    function travar(sim) { bs.forEach(function (y) { y.disabled = sim; }); b.textContent = sim ? indo : era; }
+    travar(true);
     (function proximo() {
       var p = passos.shift();
-      if (!p) { fecharTudo(); if (dia) irAoDia(dia); CAL.feito = null; aviso(dito); lerAgenda(); return; }
-      pedir(p[0], p[1], proximo, function (e) { b.disabled = false; aviso(traduzir(e)); lerAgenda(); });
+      if (!p) { if (naFrente(cfg)) { fecharTudo(); if (dia) irAoDia(dia); } CAL.feito = null; aviso(dito); lerAgenda(); return; }
+      pedir(p[0], p[1], proximo, function (e) { travar(false); aviso((FOLHA === cfg ? '' : g.nome + ': ') + traduzir(e)); lerAgenda(); });
     })();
   }
   function campo(corpo, tipo, id, rotulo, valor) {
@@ -5260,10 +5750,15 @@ function abrirPostAgenda(g) {
       var q = dia.value + 'T' + hora.value, fora = mexem.filter(function (p) { return caixas[p.id] && !caixas[p.id].checked; });
       if (fora.length === mexem.length) { aviso('Deixe pelo menos uma rede marcada. Para desistir do post, use Cancelar post.'); return; }
       // o que sai de uma rede só é cancelado depois que o resto foi gravado
-      manda(mexem.filter(function (p) { return fora.indexOf(p) < 0; }).map(function (p) { return ['corrigirPost', [p.id, { quando: q, legenda: texto.value }]]; }).concat(fora.map(function (p) { return ['cancelarPost', [p.id]]; })), 'Agendado para ' + quandoTexto(q) + '.', s, dia.value);
+      manda(mexem.filter(function (p) { return fora.indexOf(p) < 0; }).map(function (p) { return ['corrigirPost', [p.id, { quando: q, legenda: texto.value }]]; }).concat(fora.map(function (p) { return ['cancelarPost', [p.id]]; })), 'Salvando…', 'Agendado para ' + quandoTexto(q) + '.', s, dia.value);
     };
-    x.onclick = function () { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Toque de novo para cancelar'; return; } manda(mexem.map(function (p) { return ['cancelarPost', [p.id]]; }), 'Post cancelado.', x); };
-    a.appendChild(s); a.appendChild(x);
+    x.onclick = function () { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Toque de novo para cancelar'; return; } manda(mexem.map(function (p) { return ['cancelarPost', [p.id]]; }), 'Cancelando…', 'Post cancelado.', x); };
+    a.appendChild(s);
+    if (!g.curiosidade && temCanais() && (registro(p0.bike) || {}).status === 'Em estoque') {
+      var f = criar('button', 'secundario', 'Trocar as fotos'); f.type = 'button'; a.appendChild(f);
+      f.onclick = function () { refazerAnuncio(p0.bike, { posts: mexem.filter(function (p) { return !caixas[p.id] || caixas[p.id].checked; }), quando: dia.value + 'T' + hora.value, legenda: texto.value }, f); };
+    }
+    a.appendChild(x);
   } : null });
 }
 
@@ -5360,15 +5855,23 @@ function desenharInicio() {
 el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
 el('postSozinho').checked = guardado('postSozinho') !== 'nao';
 
-/** No celular abre o compartilhar, com o Instagram na lista. Onde o Google bloquear isso, a imagem abre para salvar com o dedo. */
+/** No celular abre o compartilhar, com o Instagram na lista. Onde o Google bloquear isso, a imagem abre para salvar com o dedo, a não ser que a pessoa já tenha ido fazer outra coisa. */
+function entregar(arqs, barra, mostrar) {
+  function abrir() { if (!FOLHA && !el(barra).classList.contains('oculto')) mostrar(); }
+  if (!matchMedia('(pointer: coarse)').matches) {
+    arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); });
+    aviso(arqs.length === 1 ? 'Imagem salva em Downloads.' : 'Imagens salvas em Downloads.'); return;
+  }
+  if (!navigator.canShare || !navigator.canShare({ files: arqs })) return abrir();
+  // desistiu, ou tocou de novo com o compartilhar já aberto
+  navigator.share({ files: arqs }).catch(function (e) { if (!/^(AbortError|InvalidStateError)$/.test(e.name)) abrir(); });
+}
 function salvarPost() {
   if (!POST.foto) { aviso('Escolha as fotos da bike primeiro.'); document.querySelector('.escolherFoto').focus(); return; }
   var nome = (sem(campoPost('nome').value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post') + '.jpg';
   el('arte').toBlob(function (b) {
-    var arq = new File([b], nome, { type: 'image/jpeg' }), dedo = matchMedia('(pointer: coarse)').matches;
-    if (!dedo) { baixar(b, nome); aviso('Imagem salva em Downloads.'); return; }
-    if (!navigator.canShare || !navigator.canShare({ files: [arq] })) return mostrarImagem(b, nome);
-    navigator.share({ files: [arq] }).catch(function (e) { if (e.name !== 'AbortError') mostrarImagem(b, nome); });
+    if (!b) return aviso('A imagem não ficou pronta. Tente de novo.');        // aparelho sem memória
+    entregar([new File([b], nome, { type: 'image/jpeg' })], 'barraPost', function () { mostrarImagem(b, nome); });
   }, 'image/jpeg', .93);
 }
 function baixar(b, nome) {
@@ -6309,9 +6812,9 @@ Object.keys(ARTES).forEach(function (a) {
 });
 function emBranco() { return { id: 'branco', assunto: 'Escrever eu', arte: 'oficina', titulo: '', desenho: 'roda', fonte: '', link: '', telas: [1, 2, 3].map(function () { return { desenho: 'roda', titulo: '', texto: '' }; }) }; }
 
-/** Letras e textos só são baixados por quem abre esta aba. */
+/** Letras e textos só são baixados por quem abre esta aba. Reabrir confere de novo o que já saiu. */
 function abrirCurio() {
-  if (CURIO.letras) return pintarCurio();
+  if (CURIO.letras) { pintarCurio(); return lerCurios(); }
   CURIO.letras = new Promise(function (ok) {
     var l = criar('link'); l.rel = 'stylesheet'; l.href = LETRAS_ARTE.url; l.onerror = ok; setTimeout(ok, 8000);
     l.onload = function () { Promise.all(LETRAS_ARTE.usa.map(function (f) { return document.fonts.load(f, 'Aãç'); })).then(ok, ok); };
@@ -6320,16 +6823,45 @@ function abrirCurio() {
   [CURIO.letras, POST.pronta].forEach(function (x) { if (x) x.then(function () { CURIO.miniDe = ''; pintarCurio(); }); });
   lerCurios();
 }
+/** Depois da primeira vez só entra o que é novo: o texto que a pessoa mexeu fica como ela deixou. */
 function lerCurios() {
-  function comecar() { CURIO.prontas.push(emBranco()); usarCurio(CURIO.prontas.filter(function (c) { return !c.postada; })[0]); }
-  pedir('listarCuriosidades', [], function (r) { CURIO.prontas = r.prontas; CURIO.ia = r.ia; CURIO.erro = ''; comecar(); },
-        function (e) { CURIO.prontas = []; CURIO.erro = traduzir(e); comecar(); });
+  var n = CURIO.leitura = (CURIO.leitura || 0) + 1, b = el('curioDeNovo');
+  if (b) { b.disabled = true; b.textContent = 'Tentando…'; }
+  pedir('listarCuriosidades', [], function (r) {
+    var tem = CURIO.prontas || [], novas;
+    if (n !== CURIO.leitura) return;
+    novas = r.prontas.filter(function (s) {
+      var c = tem.filter(function (x) { return x.id === s.id; })[0];
+      if (c) c.postada = s.postada;
+      return !c;
+    });
+    CURIO.prontas = novas.concat(tem.length ? tem : emBranco()); CURIO.ia = r.ia; CURIO.erro = '';
+    if (!CURIO.atual || (novas.length && !escreveuCurio(CURIO.atual))) proximaCurio(); else desenharAssuntos();
+  }, function (e) {
+    if (n !== CURIO.leitura || (CURIO.prontas && !CURIO.erro)) return;     // já tem a lista: fica com ela
+    CURIO.erro = traduzir(e);
+    if (CURIO.prontas) return desenharAssuntos();
+    CURIO.prontas = [emBranco()]; proximaCurio();
+  });
 }
+function escreveuCurio(c) { return !!(c.titulo + c.telas.map(function (t) { return t.titulo + t.texto; }).join('')).trim(); }
+/** A primeira que ainda não saiu. A em branco nunca sai, então sempre existe uma. */
+function proximaCurio() { usarCurio(CURIO.prontas.filter(function (c) { return !c.postada; })[0]); }
+/** A que acabou de ser agendada sai da frente: a escrita à mão volta a ficar em branco, a da IA deixa a lista. */
+function curioFoi(d, quando) {
+  var i = CURIO.prontas.indexOf(d);
+  if (d.id === 'branco') CURIO.prontas[i] = emBranco(); else if (d.id === 'ia') CURIO.prontas.splice(i, 1); else d.postada = quando;
+  proximaCurio();
+}
+/** Sem texto na tela, ou com ele a caminho da agenda, não há o que tocar. */
+function travarCurio() { el('curioNova').inert = !CURIO.atual || !!CURIO.indo; }
 function desenharAssuntos() {
   var c = el('curioAssuntos'); el('curioIa').classList.toggle('oculto', !CURIO.ia);
   mantendoLugar(c, function () {
     c.innerHTML = '';
-    if (CURIO.erro) c.appendChild(criar('p', 'dica', CURIO.erro));
+    if (CURIO.erro) {
+      var p = criar('p', 'dica', 'As prontas não vieram. ' + CURIO.erro), de = criar('button', '', 'Tentar de novo'); de.type = 'button'; de.id = 'curioDeNovo'; de.onclick = lerCurios; c.appendChild(p); c.appendChild(de);
+    }
     CURIO.prontas.forEach(function (x) {
       var b = criar('button', '', x.assunto); b.type = 'button'; b.setAttribute('aria-pressed', x === CURIO.atual); b.onclick = function () { usarCurio(x); };
       if (x.postada) b.appendChild(criar('small', '', (x.postada > diaIso(new Date()) + 'T' + horaIso(new Date()) ? 'agendada para ' : 'saiu em ') + dataBR(x.postada.slice(0, 10)).slice(0, 5))); c.appendChild(b);
@@ -6337,16 +6869,16 @@ function desenharAssuntos() {
   });
 }
 function usarCurio(c) {
-  CURIO.atual = c; CURIO.legendaMexida = false; CURIO.chave = ''; CURIO.tela = 0; CURIO.pulando = Date.now() + 1500; if (c.id === 'branco') el('dobraTextos').open = true;
+  CURIO.atual = c; travarCurio(); CURIO.chave = CURIO.mandou = ''; CURIO.tela = 0; CURIO.pulando = Date.now() + 1500; if (c.id === 'branco') el('dobraTextos').open = true;
   estadoCurio(''); desenharAssuntos(); montarLegenda(); pintarCurio(); el('palco').scrollLeft = 0; desenharEditor();
 }
 function estadoCurio(txt, lendo, ruim) {
   var s = el('estadoCurio'); s.textContent = ''; s.classList.toggle('ruim', !!ruim); if (lendo) s.appendChild(pontos()); if (txt) s.appendChild(criar('span', '', txt));
 }
-/** A descrição repete o conteúdo: é o que a busca do Instagram lê. Se a pessoa mexeu nela, o app não mexe mais. */
+/** A descrição repete o conteúdo: é o que a busca do Instagram lê. Se a pessoa mexeu nela, fica a dela, mesmo indo olhar outro assunto e voltando. */
 function montarLegenda() {
-  var c = CURIO.atual; if (CURIO.legendaMexida) return;
-  el('curioLegenda').value = !c.titulo ? '' : [c.titulo].concat(c.telas.map(function (t) { return t.texto; }), c.fonte ? 'Fonte: ' + c.fonte : '', ('#ciclismo #bike #curiosidades #cairospecialbikes ' + (c.tags || '')).trim()).filter(Boolean).join('\n\n');
+  var c = CURIO.atual;
+  el('curioLegenda').value = c.legenda !== undefined ? c.legenda : !c.titulo ? '' : [c.titulo].concat(c.telas.map(function (t) { return t.texto; }), c.fonte ? 'Fonte: ' + c.fonte : '', ('#ciclismo #bike #curiosidades #cairospecialbikes ' + (c.tags || '')).trim()).filter(Boolean).join('\n\n');
 }
 
 // ------------------------------------------------------------- a prévia
@@ -6369,6 +6901,7 @@ function pintarProxima() {
 /** Pinta agora: as telas pedidas ou, sem pedido, todas. */
 function desenharTelas(so) {
   var d = CURIO.atual, p = el('palco'), n = d.telas.length + 1, ruins, k;
+  if (p.firstChild && p.firstChild.tagName === 'P') p.textContent = '';        // era a espera
   while (p.children.length > n) p.lastChild.remove();
   while (p.children.length < n) { var c = criar('canvas'); c.width = c.height = 1080; c.setAttribute('role', 'img'); p.appendChild(c); }
   if (so) for (k in so) delete CURIO.sujas[k]; else CURIO.sujas = {};
@@ -6438,7 +6971,8 @@ function escreverCurio() {
   CURIO.escrevendo = true; b.disabled = true; b.textContent = 'Escrevendo…'; estadoCurio('A IA está pesquisando. Demora um pouco', true);
   pedir('escreverCuriosidade', [t], function (c) {
     fim(); c.id = 'ia'; c.arte = CURIO.atual.arte; c.assunto = c.assunto || t; i.value = '';
-    CURIO.prontas.unshift(c); usarCurio(c); estadoCurio('Escrito pela IA, com base em ' + c.fonte + '. Leia as telas antes de agendar.'); el('palco').scrollIntoView({ block: 'center' });
+    CURIO.prontas.unshift(c); if (CURIO.indo) { desenharAssuntos(); return aviso('A IA terminou. O texto está em Assunto.'); }
+    usarCurio(c); estadoCurio('Escrito pela IA, com base em ' + c.fonte + '. Leia as telas antes de agendar.'); el('palco').scrollIntoView({ block: 'center' });
   }, function (e) { fim(); estadoCurio(traduzir(e)); aviso(traduzir(e)); });
 }
 
@@ -6462,37 +6996,43 @@ function rotuloCurio() { resumir(); el('curioAgendar').classList.toggle('oculto'
 function montarCurio() {
   return Promise.all([CURIO.letras, POST.pronta]).then(function () { desenharTelas(); return [].slice.call(el('palco').children); });
 }
+/** Um pedido por vez: enquanto agenda ou prepara as imagens, os dois botões e a tela esperam. */
+function ocuparCurio(qual, texto) {
+  CURIO.indo = !!texto;
+  el('curioAgendar').disabled = el('curioSalvar').disabled = CURIO.indo; el('curioSalvar').textContent = 'Salvar imagens';
+  if (texto) el(qual).textContent = texto; else rotuloCurio();
+  travarCurio();
+}
 function agendarCurio() {
-  var f = faltaCurio(true), b = el('curioAgendar'), onde = comHora('Curio'), d = CURIO.atual, quando = el('curioDia').value + 'T' + el('curioHora').value;
+  var f = faltaCurio(true), onde = comHora('Curio'), d = CURIO.atual, quando = el('curioDia').value + 'T' + el('curioHora').value;
   if (CURIO.indo) return;
+  calarAviso();
   if (f) return acusarCurio(f);
-  function fim() { CURIO.indo = false; b.disabled = false; rotuloCurio(); el('curioNova').inert = false; }
-  function falha(e) { fim(); estadoCurio(traduzir(e)); aviso(traduzir(e)); }
-  CURIO.indo = true; b.disabled = true; b.textContent = 'Agendando…'; el('curioNova').inert = true; estadoCurio('Mandando as telas', true);
-  CURIO.chave = CURIO.chave || 'curio-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  function falha(e) { ocuparCurio(); estadoCurio(traduzir(e)); aviso(traduzir(e)); }
+  ocuparCurio('curioAgendar', 'Agendando…'); estadoCurio('Mandando as telas', true);
   montarCurio().then(function (cs) {
-    pedir('agendarPost', [{ chave: CURIO.chave, curiosidade: true, nome: d.titulo.trim(), legenda: el('curioLegenda').value, quando: quando, onde: onde, fotos: cs.map(function (c) { return c.toDataURL('image/jpeg', .92).split(',')[1]; }) }], function (r) {
-      fim(); CURIO.quandoMexido = false; irAoDia(quando.slice(0, 10)); verVista('agenda'); lerCurios();
-      aviso(r.repetido ? 'Essa curiosidade já estava na agenda. Confira se está como você quer.' : 'Agendada para ' + quandoTexto(quando) + '.');
+    var q = { curiosidade: true, nome: d.titulo.trim(), legenda: el('curioLegenda').value, quando: quando, onde: onde, fotos: cs.map(function (c) { return c.toDataURL('image/jpeg', .92).split(',')[1]; }) };
+    mandarPost(CURIO, 'curio-', q, function () {
+      ocuparCurio(); CURIO.quandoMexido = false; CURIO.entrou = true; CURIO.antes = []; curioFoi(d, quando); irAoDia(quando.slice(0, 10)); verVista('agenda');
+      aviso('Agendada para ' + quandoTexto(quando) + '.');
     }, falha);
   }).catch(falha);
 }
 function salvarCurio() {
   var f = faltaCurio(), nome;
+  if (CURIO.indo) return;
   if (f) return acusarCurio(f);
+  ocuparCurio('curioSalvar', 'Preparando…');
   nome = sem(CURIO.atual.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'curiosidade';
-  montarCurio().then(function (cs) { return Promise.all(cs.map(function (c, i) { return new Promise(function (ok) { c.toBlob(function (b) { ok(new File([b], nome + '-' + (i + 1) + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', .93); }); })); }).then(function (arqs) {
-    function descer() { arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); }); }
-    function mostrar() {
+  montarCurio().then(function (cs) { return Promise.all(cs.map(function (c, i) { return new Promise(function (ok, ruim) { c.toBlob(function (b) { if (b) ok(new File([b], nome + '-' + (i + 1) + '.jpg', { type: 'image/jpeg' })); else ruim(); }, 'image/jpeg', .93); }); })); }).then(function (arqs) {
+    ocuparCurio();
+    entregar(arqs, 'barraCurio', function () {
       abrirFolha({ titulo: 'Imagens prontas', alta: true, desenhar: function (corpo) {
         corpo.appendChild(criar('p', 'p-frase', 'Segure o dedo em cada imagem e toque em salvar. Depois poste todas juntas, nesta ordem.'));
         arqs.forEach(function (a, n) { var i = criar('img', 'pronta'); i.src = URL.createObjectURL(a); i.alt = 'Tela ' + (n + 1); corpo.appendChild(i); });
       } });
-    }
-    if (!matchMedia('(pointer: coarse)').matches) { descer(); aviso('Imagens salvas em Downloads.'); return; }
-    if (!navigator.canShare || !navigator.canShare({ files: arqs })) return mostrar();
-    navigator.share({ files: arqs }).catch(function (e) { if (e.name !== 'AbortError') mostrar(); });
-  });
+    });
+  }).catch(function () { ocuparCurio(); aviso('As imagens não ficaram prontas. Tente de novo.'); });
 }
 
 montarBusca('dono', {
@@ -6501,7 +7041,7 @@ montarBusca('dono', {
 });
 montarBusca('postBike', { foto: true,
   titulo: 'Bikes em estoque', placeholder: 'Buscar bike', vazio: 'Escolha a bike',
-  sub: function (o) { var r = registro(o.value); return r ? 'R$ ' + brl(r.valor) : ''; }
+  sub: function (o) { var r = registro(o.value); return r ? precoDe(r) : ''; }
 });
 montarBusca('item', { foto: true,
   titulo: 'Item em estoque', placeholder: 'Buscar item ou proprietário', vazio: 'Escolha o item',
