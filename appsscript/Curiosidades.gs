@@ -15,7 +15,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '4.9';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '5.0';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];

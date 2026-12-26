@@ -18,7 +18,7 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '4.9';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
@@ -223,6 +223,11 @@ function prepararTudo() {
   exigirEdicao_();
   abaPosts_(true);
   if (typeof abaCanais_ === 'function') [ABA_TAXAS, ABA_KITS, ABA_ANUNCIOS].forEach(function (n) { abaCanais_(n, true); });
+  if (typeof fotosDaLoja_ === 'function') {
+    abaCanais_(ABA_FOTOS, true); abaCanais_(ABA_COMPRADORES, true);
+    try { var achou = buscarFotosNoSite(); Logger.log('OK    fotos do site: %s novas, %s para conferir', achou.achadas, achou.conferir); } catch (e) { Logger.log('AVISO fotos do site: %s', e.message); }
+    if (MailApp.getRemainingDailyQuota() < 1) Logger.log('AVISO o Google não deixa mandar mais e-mails hoje');
+  }
   Logger.log('OK    abas da planilha');
   ligarPublicador();
   CONTAS.forEach(function (c) { conferirConta(c.id); });

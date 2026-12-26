@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '4.9';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -54,7 +54,10 @@ var ABA_TAXAS = 'Taxas', ABA_KITS = 'Kits', ABA_ANUNCIOS = 'Anúncios';
 var COLUNAS_CANAIS = {
   'Taxas':    ['Canal', 'Taxa (%)', 'Valor fixo (R$)', 'Quem', 'Mexido em'],
   'Kits':     ['ID_Consignação', 'Pasta', 'Nome', 'Tamanho', 'Ano', 'Descrição', 'Fotos', 'Arte', 'Quem', 'Mexido em'],
-  'Anúncios': ['ID_Consignação', 'Canal', 'Situação', 'Preço', 'Taxa (%)', 'Valor fixo (R$)', 'Valor base', 'ID no canal', 'Link', 'Aviso', 'Quem', 'Mexido em']
+  'Anúncios': ['ID_Consignação', 'Canal', 'Situação', 'Preço', 'Taxa (%)', 'Valor fixo (R$)', 'Valor base', 'ID no canal', 'Link', 'Aviso', 'Quem', 'Mexido em'],
+  // as duas do Fichas.gs
+  'Fotos':       ['ID_Consignação', 'Foto', 'Mais', 'Origem', 'Conferir', 'Quem', 'Mexido em'],
+  'Compradores': ['ID_Consignação', 'Nome', 'Contato', 'Quem', 'Mexido em']
 };
 var NO_AR = ['Criando', 'Rascunho', 'No ar'];
 

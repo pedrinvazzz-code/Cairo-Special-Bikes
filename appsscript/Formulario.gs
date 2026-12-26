@@ -40,12 +40,13 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '4.9';
+var VERSAO = '5.0';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
     'Canais.gs':       typeof VERSAO_CANAIS === 'string' ? VERSAO_CANAIS : '',
     'Contas.gs':       typeof VERSAO_CONTAS === 'string' ? VERSAO_CONTAS : '',
+    'Fichas.gs':       typeof VERSAO_FICHAS === 'string' ? VERSAO_FICHAS : '',
     'Curiosidades.gs': typeof VERSAO_CURIOSIDADES === 'string' ? VERSAO_CURIOSIDADES : '',
     'Instagram.gs':    typeof VERSAO_INSTAGRAM === 'string' ? VERSAO_INSTAGRAM : ''
   };
@@ -262,6 +263,7 @@ function registro_(linha, cols) {
     dono:    String(v('Proprietário')).trim(),
     donoId:  String(v('ID_Cliente')).trim(),
     idBike:  String(v('ID_Bike')).trim(),
+    idComp:  String(v('ID_Componente')).trim(),
     valor:   numero_(v('Valor (R$)')),
     status:  String(v('Status')).trim(),
     entrada: dataIso_(v('Data Entrada')),
@@ -390,6 +392,11 @@ function salvarPreferencia(chave, valor) {
   return valor;
 }
 
+/** Sem foto o estoque abre do mesmo jeito: falta do Fichas.gs ou do Supabase não pode fechar o app. */
+function fotosOuNada_() {
+  try { return typeof fotosDaLoja_ === 'function' ? fotosDaLoja_() : {}; } catch (e) { console.warn('Fotos: ' + e.message); return {}; }
+}
+
 function carregarOpcoes() {
   var abaCons = aba_('consignacoes');
   var colsCons = colunas_(abaCons);
@@ -429,6 +436,8 @@ function carregarOpcoes() {
     usuario: usuario_(),
     agora: Utilities.formatDate(new Date(), FUSO, "yyyy-MM-dd'T'HH:mm"),
     conferencias: conferencias_(),
+    fotos: fotosOuNada_(),
+    avisos: typeof avisosLigados_ === 'function' ? avisosLigados_() : null,
     donos: donos,
     registros: registros,
     bikes: bikes.filter(comId),
@@ -563,8 +572,17 @@ function registrarEntrada(f) {
  * Canal só faz sentido em venda. Em retirada a coluna Loja fica VAZIA — foi
  * justamente digitar "retirada" ali que produziu os 6 registros com o
  * movimento na coluna do canal.
+ *
+ * O comprador é opcional e vai para uma aba à parte, só depois de a venda estar
+ * gravada: se ele não entrar, a venda continua valendo e a mensagem conta.
  */
 function registrarSaida(f) {
+  var msg = fecharSaida_(f), nome = String(f.compradorNome || '').trim(), contato = String(f.compradorContato || '').trim();
+  if (f.status !== 'Vendido' || !(nome || contato)) return msg;
+  try { guardarComprador_(f.idCons, nome, contato); return msg; }
+  catch (e) { console.warn('Comprador: ' + e.message); return msg + ' Só o comprador não foi guardado: anote e tente pela ficha da bike.'; }
+}
+function fecharSaida_(f) {
   var trava = travar_();
 
   try {
@@ -833,6 +851,12 @@ function registrarHistorico_(idCons, mudancas) {
  * aí o caminho é a correção, que deixa rastro campo a campo.
  */
 function desfazerEntrada(f) {
+  var msg = apagarEntrada_(f);
+  // o número da consignação volta a ficar livre: a próxima bike não pode herdar a foto desta
+  try { if (typeof esquecerFotos_ === 'function') esquecerFotos_(f.id); } catch (e) { console.warn('Fotos: ' + e.message); }
+  return msg;
+}
+function apagarEntrada_(f) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
@@ -882,6 +906,11 @@ function desfazerEntrada(f) {
  * o canal e as observações que a tela guardou de antes da saída.
  */
 function desfazerSaida(f) {
+  var msg = reabrir_(f);
+  try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.id); } catch (e) { console.warn('Comprador: ' + e.message); }
+  return msg;
+}
+function reabrir_(f) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);

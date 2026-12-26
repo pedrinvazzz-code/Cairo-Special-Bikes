@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '4.9';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -472,6 +472,7 @@ function publicarPosts() {
   if (typeof vigiarContas_ === 'function') {
     try { vigiarContas_(); } catch (e) { console.warn('Contas: ' + e.message); }
   }
+  if (typeof cuidarFichas_ === 'function') cuidarFichas_();    // por último: conta o que as outras acharam
 }
 
 /** Reserva o próximo post vencido. "Publicando" há mais de 10 minutos: a rodada anterior caiu no meio. */

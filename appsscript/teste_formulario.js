@@ -504,11 +504,11 @@ const tela = ler('Formulario.html');
 const repetidos = xs => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
 const globais = t => [...t.matchAll(/^(?:async )?(?:function\s+([\wÀ-ú$]+)|var\s+([\wÀ-ú$]+)\s*=)/gm)].map(m => m[1] || m[2]);
 
-const GS = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs'];
+const GS = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs', 'Fichas.gs'];
 
 caso('todos os arquivos dizem a mesma versão, e é a que aparece em Configurações', () => {
   const v = GS.map(f => /^var VERSAO(?:_[A-Z]+)? = '([\d.]+)'/m.exec(ler(f))[1]).concat(/^var VERSAO_TELA = '([\d.]+)'/m.exec(tela)[1], /class="versao">Versão ([\d.]+),/.exec(tela)[1]);
-  igual([v.length, new Set(v).size], [8, 1]);
+  igual([v.length, new Set(v).size], [9, 1]);
 });
 
 caso('nenhum nome global repetido, na tela e nos arquivos do Apps Script', () => {

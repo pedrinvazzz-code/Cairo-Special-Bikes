@@ -1,7 +1,7 @@
 // Testes do Contas.gs: ligar, trocar, conferir e desligar cada serviço pelo app, e o publicador.
 // Nada sai para a internet: todos os serviços são de mentira. Rodar: node appsscript/teste_contas.js
 const fs = require('fs'), path = require('path'), { PLANILHA, PROJETO, formatDate, parseDate } = require('./teste_fuso.js');
-const ler = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs'].map(ler).join('\n');
+const ler = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), codigo = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs', 'Fichas.gs'].map(ler).join('\n');
 const INICIO = Date.UTC(2026, 11, 25, 12, 0), T = 'x'.repeat(50);
 // as chaves que cada serviço de mentira aceita
 const BOAS = {
@@ -48,7 +48,7 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
     ScriptApp: { getService: () => ({ getUrl: () => url }), getProjectTriggers: () => g.gatilhos.slice(), deleteTrigger: t => { g.gatilhos = g.gatilhos.filter(x => x !== t); },
       newTrigger: f => ({ timeBased: () => ({ everyMinutes: m => ({ create() { if (semGatilho) throw new Error('Authorization is required'); g.gatilhos.push({ getHandlerFunction: () => f, m }); } }) }) }) },
     Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'uuid-1', base64Decode: x => x, formatDate, parseDate },
-    UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) }
+    MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {} }, UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) }
   };
   Object.assign(g, new Function(...Object.keys(ctx), mexer(codigo) + '\nreturn { partesVelhas_, estadoContas, conferirConta, salvarConta, desligarConta, ligarPublicador, prepararTudo, publicarPosts, listarPosts, linkMercadoLivre, receberMercadoLivre_, prop_, CONTAS, contasRuins_, vigiarContas_ };')(...Object.values(ctx)));
   g.conta = id => g.estadoContas().find(c => c.id === id);

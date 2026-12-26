@@ -1,0 +1,260 @@
+/**
+ * Cairo Special Bikes — a ficha de cada bike: foto, contato do dono, comprador e avisos por e-mail.
+ *
+ * DE ONDE VEM A FOTO, NESTA ORDEM
+ *   1. a que a loja tirou, na entrada ou na ficha da bike
+ *   2. a do anúncio que o app já montou (aba Kits)
+ *   3. a do site da loja, achada pelo nome e pelo preço
+ * Sem nenhuma das três, a tela mostra um desenho do tipo do item e diz que é só ilustração.
+ *
+ * O QUE NÃO PODE ACONTECER
+ *   foto de outra bike       nome E preço precisam bater. Bateu só o nome, a foto entra com um
+ *                            pedido de conferência, e a pessoa diz se é ela
+ *   telefone à toa na tela   o contato do dono e o do comprador só são lidos quando alguém abre a
+ *                            ficha. A lista do estoque não leva telefone de ninguém
+ *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
+ */
+
+var VERSAO_FICHAS = '5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+
+var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
+var FICHA_FOTOS_MAX = 8;
+
+
+// ----------------------------------------------------------------- as fotos
+
+function ehDaBike_(id) { return function (l) { return l['ID_Consignação'] === String(id); }; }
+function enderecoBom_(u) { return /^https:\/\/[^\s"'<>\\]+$/.test(u || ''); }
+
+/** O que a tela precisa para desenhar o estoque: { id: [endereço da capa, 1 se falta conferir] }. */
+function fotosDaLoja_() {
+  var r = {};
+  lerAba_(ABA_KITS).forEach(function (k) { var f = Number(k['Fotos']) > 0 && fotosDoKit_(k); if (f && f.fotos.length) r[k['ID_Consignação']] = [f.fotos[0], 0]; });
+  lerAba_(ABA_FOTOS).forEach(function (l) { if (enderecoBom_(l['Foto'])) r[l['ID_Consignação']] = [l['Foto'], l['Conferir'] ? 1 : 0]; });
+  return r;
+}
+/** Todas as fotos de uma bike, a capa primeiro. */
+function fotosDaBike_(id) {
+  var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], k = lerAba_(ABA_KITS).filter(ehDaBike_(id))[0], xs = l ? [l['Foto']].concat(l['Mais'].split(' ')) : [];
+  if (k && Number(k['Fotos']) > 0) xs = xs.concat(fotosDoKit_(k).fotos);
+  return { fotos: xs.filter(function (u, i) { return enderecoBom_(u) && xs.indexOf(u) === i; }).slice(0, 12), conferir: !!(l && l['Foto'] && l['Conferir']), origem: l && l['Foto'] ? l['Origem'] : '' };
+}
+function apagarDaPasta_(l) {
+  var p = l && /\/posts\/(item-[\w-]+)\/1\.jpg/.exec(l['Foto']);
+  if (p) apagarFotos_(p[1], 1, 1 + l['Mais'].split(' ').filter(String).length);
+}
+
+/** f: { id, chave, fotos: [jpeg em base64, já reduzido no aparelho] }. A primeira vira a capa. */
+function salvarFotosDaBike(f) {
+  exigirAcesso_();
+  var chave = String((f && f.chave) || ''), item = f && itemDoPost_(f.id);
+  if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
+  if (!item) throw new Error('Essa bike não está mais na planilha.');
+  if (!Array.isArray(f.fotos) || !f.fotos.length) throw new Error('Escolha uma foto.');
+  if (f.fotos.length > FICHA_FOTOS_MAX) throw new Error('São até ' + FICHA_FOTOS_MAX + ' fotos por vez.');
+  var fotos = conferirFotos_(f.fotos), pasta = 'item-' + item.id.replace(/[^\w-]/g, '') + '-' + chave, base = pastaFotos_() + 'public/posts/' + pasta + '/';
+  var antes = lerAba_(ABA_FOTOS).filter(ehDaBike_(item.id))[0];
+  if (antes && antes['Foto'] === base + '1.jpg') return fotosDaBike_(item.id);        // a mesma foto, mandada de novo
+  guardarFotos_(pasta, fotos);
+  var urls = fotos.map(function (x, i) { return base + (i + 1) + '.jpg'; });
+  apagarDaPasta_(gravarNaAba_(ABA_FOTOS, ehDaBike_(item.id), { 'ID_Consignação': item.id, 'Foto': urls[0], 'Mais': urls.slice(1).join(' '), 'Origem': 'loja', 'Conferir': '' }, function () {
+    var agora = itemDoPost_(item.id);        // a entrada pode ter sido desfeita enquanto a foto subia
+    if (!agora || agora.item !== item.item) throw new Error('Essa bike mudou na planilha. Atualize e tente de novo.');
+  }));
+  return fotosDaBike_(item.id);
+}
+/** Entrada desfeita: a linha some, e não só a foto, porque o número vai ser usado de novo. */
+function esquecerFotos_(id) {
+  var trava = travar_(), l;
+  try {
+    l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0];
+    if (l) abaCanais_(ABA_FOTOS).deleteRow(l.linha);
+  } finally {
+    soltar_(trava);
+  }
+  apagarDaPasta_(l);
+}
+/** "Não é essa": a linha fica, marcada, para a busca no site não trazer a mesma foto amanhã. */
+function tirarFotosDaBike(id) {
+  exigirAcesso_();
+  apagarDaPasta_(gravarNaAba_(ABA_FOTOS, ehDaBike_(id), { 'ID_Consignação': String(id), 'Foto': '', 'Mais': '', 'Origem': 'nenhuma', 'Conferir': '' }));
+  return fotosDaBike_(id);
+}
+function confirmarFotoDaBike(id) {
+  exigirAcesso_();
+  gravarNaAba_(ABA_FOTOS, ehDaBike_(id), { 'Conferir': '' }, function (l) { if (!l || !l['Foto']) throw new Error('Essa bike não tem foto para conferir.'); });
+  return fotosDaBike_(id);
+}
+
+
+// ------------------------------------------------------- as fotos do site
+
+/** Palavras que não dizem qual é a bike. */
+var SEM_PESO = /^(bicicletas?|bikes?|seminov[ao]|usad[ao]|nov[ao]|road|speed|gravel|mtb|triathlon|tt|crono|estrada|original|customizada|edicao|preco|oportunidade|zero|km|disco?|tam|tamanho|aro|em|com|sem|de|da|do|para|pra|p|e|a|o)$/;
+function palavrasDoNome_(t) {
+  var v = {};
+  String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9.]+/).forEach(function (p) {
+    p = p.replace(/^\.+|\.+$/g, ''); if (p && !SEM_PESO.test(p) && !/^20[0-3]\d$/.test(p)) v[p] = true;
+  });
+  return Object.keys(v);
+}
+/** Um nome cabe dentro do outro, com pelo menos duas palavras em comum: marca e modelo. */
+function mesmoNome_(a, b) {
+  var menor = a.length <= b.length ? a : b, maior = menor === a ? b : a;
+  return menor.length >= 2 && menor.every(function (p) { return maior.indexOf(p) >= 0; });
+}
+
+/** A lista pública da loja virtual, a mesma que qualquer visitante vê. */
+function produtosDoSite_() {
+  var xs = [];
+  for (var p = 1; p <= 8; p++) {
+    var r = UrlFetchApp.fetch(SITE + '/products.json?limit=250&page=' + p, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('O site da loja não respondeu. Tente de novo mais tarde.');
+    var lote = JSON.parse(r.getContentText()).products || [];
+    lote.forEach(function (x) {
+      var fotos = (x.images || []).map(function (i) { return i.src; }).filter(enderecoBom_).slice(0, FICHA_FOTOS_MAX), v = x.variants || [];
+      if (fotos.length) xs.push({ palavras: palavrasDoNome_(x.title), precos: v.map(function (y) { return Math.round(Number(y.price) * 100); }), aVenda: v.some(function (y) { return y.available; }), fotos: fotos });
+    });
+    if (lote.length < 250) break;
+  }
+  return xs;
+}
+/** null, ou { fotos, conferir }. `sozinha`: nenhuma outra bike do estoque tem o mesmo nome. */
+function acharNoSite_(item, produtos, sozinha) {
+  var nome = palavrasDoNome_(item.item), valor = Math.round(item.valor * 100);
+  var parecidos = produtos.filter(function (p) { return mesmoNome_(nome, p.palavras); });
+  var certos = valor ? parecidos.filter(function (p) { return p.precos.indexOf(valor) >= 0; }) : [];
+  if (certos.length) return { fotos: certos[0].fotos, conferir: certos.length > 1 };          // anunciada mais de uma vez: a mais recente vem primeiro
+  var aVenda = item.status === 'Em estoque' && sozinha ? parecidos.filter(function (p) { return p.aVenda; }) : [];
+  return aVenda.length === 1 ? { fotos: aVenda[0].fotos, conferir: true } : null;
+}
+/** Só mexe em bike que ainda não tem linha na aba Fotos. Foto da loja nunca é trocada pela do site. */
+function buscarFotosNoSite() {
+  exigirAcesso_();
+  var produtos = produtosDoSite_(), aba = aba_('consignacoes'), cols = colunas_(aba), itens = dados_(aba).map(function (l) { return registro_(l, cols); }).filter(function (r) { return r.id; });
+  var estoque = itens.filter(function (r) { return r.status === 'Em estoque'; }).map(function (r) { return palavrasDoNome_(r.item).sort().join(' '); });
+  var trava = travar_(), novas = [], conferir = 0;
+  try {
+    var fotos = abaCanais_(ABA_FOTOS, true), colsF = colunas_(fotos), tem = {}, quem = Session.getActiveUser().getEmail() || '';
+    lerAba_(ABA_FOTOS).forEach(function (l) { tem[l['ID_Consignação']] = true; });
+    itens.forEach(function (r) {
+      if (tem[r.id]) return;
+      var nome = palavrasDoNome_(r.item).sort().join(' '), a = acharNoSite_(r, produtos, estoque.filter(function (n) { return n === nome; }).length === 1);
+      if (!a) return;
+      if (a.conferir) conferir++;
+      var linha = []; for (var i = 0; i < fotos.getLastColumn(); i++) linha.push('');
+      var v = { 'ID_Consignação': r.id, 'Foto': a.fotos[0], 'Mais': a.fotos.slice(1).join(' '), 'Origem': 'site', 'Conferir': a.conferir ? 'sim' : '', 'Quem': quem, 'Mexido em': agora_() };
+      for (var c in v) linha[colsF[c] - 1] = v[c];
+      novas.push(linha);
+    });
+    if (novas.length) fotos.getRange(fotos.getLastRow() + 1, 1, novas.length, novas[0].length).setNumberFormat('@').setValues(novas);
+  } finally {
+    soltar_(trava);
+  }
+  PropertiesService.getScriptProperties().setProperty('FOTOS_VISTO', String(Date.now()));
+  return { achadas: novas.length, conferir: conferir, fotos: fotosDaLoja_() };
+}
+
+
+// ------------------------------------------------- a ficha: dono e comprador
+
+/** Lido só quando alguém abre a ficha: é aqui que aparecem telefones. */
+function fichaDaBike(id) {
+  exigirAcesso_();
+  var item = itemDoPost_(id);
+  if (!item) throw new Error('Essa bike não está mais na planilha.');
+  var c = lerAba_(ABA_COMPRADORES).filter(ehDaBike_(item.id))[0], f = fotosDaBike_(item.id);
+  return { id: item.id, fotos: f.fotos, conferir: f.conferir, origem: f.origem, dono: donoDaBike_(item), comprador: c && (c['Nome'] || c['Contato']) ? { nome: c['Nome'], contato: c['Contato'] } : null,
+           historico: listarHistorico().filter(function (h) { return h.id === item.id; }).slice(0, 12) };
+}
+function donoDaBike_(item) {
+  var aba = aba_('proprietarios'), cols = colunas_(aba), linhas = dados_(aba), v = function (l, n) { return cols[n] ? String(l[cols[n] - 1]).replace(/^'/, '').trim() : ''; };
+  var l = linhas.filter(function (x) { return item.donoId ? v(x, 'ID_Cliente') === item.donoId : semAcento_(v(x, 'Nome')) === semAcento_(item.dono); })[0];
+  return l ? { id: v(l, 'ID_Cliente'), nome: v(l, 'Nome'), contato: v(l, 'Contato'), cidade: v(l, 'Cidade') } : { id: '', nome: item.dono, contato: '', cidade: '' };
+}
+/** 10 ou 11 números com DDD, com ou sem o 55 na frente. */
+function contatoValido_(t) {
+  var n = String(t || '').replace(/\D/g, '').replace(/^0+/, '').replace(/^55(?=\d{10,11}$)/, '');
+  if (!/^[1-9]\d{9,10}$/.test(n)) throw new Error('Confira o telefone: são 10 ou 11 números, com o DDD.');
+  return n;
+}
+function salvarContatoDoDono(donoId, contato) {
+  exigirAcesso_();
+  var n = contatoValido_(contato), trava = travar_();
+  try {
+    var aba = aba_('proprietarios'), cols = colunas_(aba);
+    exigir_('proprietarios', cols, ['ID_Cliente', 'Contato']);
+    var linha = donoId && acharLinhaPorId_(aba, cols['ID_Cliente'], donoId);
+    if (!linha) throw new Error('Esse proprietário não está na aba Proprietários.');
+    aba.getRange(linha, cols['Contato']).setValue(telefone_(n));
+  } finally {
+    soltar_(trava);
+  }
+  return n;
+}
+
+/** Chamada por registrarSaida, depois de a venda já estar gravada. Contato torto não segura a venda: fica como foi digitado. */
+function guardarComprador_(id, nome, contato) {
+  gravarNaAba_(ABA_COMPRADORES, ehDaBike_(id), { 'ID_Consignação': String(id), 'Nome': limparLinha_(nome, 80), 'Contato': limparLinha_(contato, 40) });
+}
+/** Pela ficha, depois da venda. */
+function salvarCompradorDaBike(id, nome, contato) {
+  exigirAcesso_();
+  var item = itemDoPost_(id);
+  if (!item || item.status !== 'Vendido') throw new Error('Essa bike não está vendida na planilha.');
+  if (!limparLinha_(nome, 80)) throw new Error('Falta o nome de quem comprou.');
+  guardarComprador_(item.id, nome, contato);
+  return { nome: limparLinha_(nome, 80), contato: limparLinha_(contato, 40) };
+}
+/** Venda desfeita: o comprador não comprou. */
+function esquecerComprador_(id) {
+  if (!lerAba_(ABA_COMPRADORES).some(ehDaBike_(id))) return;
+  gravarNaAba_(ABA_COMPRADORES, ehDaBike_(id), { 'Nome': '', 'Contato': '' });
+}
+
+
+// ---------------------------------------------------------- avisos por e-mail
+
+function avisosLigados_() { return PropertiesService.getScriptProperties().getProperty('AVISOS_EMAIL') !== 'nao'; }
+function salvarAvisos(sim) {
+  exigirAcesso_();
+  PropertiesService.getScriptProperties().setProperty('AVISOS_EMAIL', sim ? 'sim' : 'nao');
+  return avisosLigados_();
+}
+
+/** O que está pedindo gente agora: post que falhou, venda feita num site e conta que caiu. */
+function pendencias_() {
+  var xs = [];
+  postsDaAba_().forEach(function (p) {
+    if (p['Situação'] === 'Falhou') xs.push({ id: 'post ' + p.ID + ' ' + p.Quando, texto: 'O post de "' + p.Bike + '" no ' + REDES[redeDe_(p)].nome + ' não saiu. ' + p.Aviso });
+  });
+  lerAba_(ABA_ANUNCIOS).forEach(function (a) {
+    if (!/^VENDEU/.test(a['Aviso'])) return;
+    var item = itemDoPost_(a['ID_Consignação']);
+    xs.push({ id: 'venda ' + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '": ' + a['Aviso'] });
+  });
+  if (typeof estadoContas === 'function') estadoContas().forEach(function (c) { if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto }); });
+  return xs;
+}
+/** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. Vai para a conta que ligou o publicador. */
+function avisarPorEmail_() {
+  var props = PropertiesService.getScriptProperties(), ditos = [], xs = pendencias_();
+  try { ditos = JSON.parse(props.getProperty('AVISOS_DITOS')) || []; } catch (e) { /* primeira vez */ }
+  var novos = xs.filter(function (x) { return ditos.indexOf(x.id) < 0; });
+  if (novos.length && avisosLigados_()) {
+    var para = Session.getEffectiveUser().getEmail();
+    if (!para) return;
+    MailApp.sendEmail({ to: para, name: 'App da Cairo', subject: novos.length === 1 ? 'App da Cairo: uma coisa precisa de você' : 'App da Cairo: ' + novos.length + ' coisas precisam de você',
+                        body: novos.map(function (x) { return x.texto; }).join('\n\n') + '\n\nAbra o app para resolver.\nPara não receber mais, desligue os avisos em Configurações.' });
+  }
+  var agora = JSON.stringify(xs.slice(-80).map(function (x) { return x.id; }));
+  if (agora !== JSON.stringify(ditos)) props.setProperty('AVISOS_DITOS', agora);     // o que se resolveu sai da lista: se voltar, avisa de novo
+}
+
+/** Pega carona no acionador do publicador. Uma coisa que falha não segura a outra. */
+function cuidarFichas_() {
+  try { avisarPorEmail_(); } catch (e) { console.warn('Aviso por e-mail: ' + e.message); }
+  if (Date.now() - (Number(PropertiesService.getScriptProperties().getProperty('FOTOS_VISTO')) || 0) < 86400000) return;
+  PropertiesService.getScriptProperties().setProperty('FOTOS_VISTO', String(Date.now()));
+  try { buscarFotosNoSite(); } catch (e) { console.warn('Fotos do site: ' + e.message); }
+}
