@@ -41,7 +41,7 @@
  * permite àquele papel.
  */
 
-var VERSAO_AGENTE = '5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_AGENTE = '5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /**
  * Qual modelo responde. Vazio escolhe sozinho: Claude se a ANTHROPIC_API_KEY

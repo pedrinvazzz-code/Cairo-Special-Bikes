@@ -18,7 +18,7 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
