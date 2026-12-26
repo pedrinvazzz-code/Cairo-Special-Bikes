@@ -33,7 +33,7 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
     if (h.Authorization === 'Bearer ' + IG_FACE && quem === 'facebook') return g.venceu ? R(400, { error: { code: 190 } }) : /assigned/.test(u) ? R(200, { data: g.contasIg }) : /limit/.test(u) ? R(200, { data: [{ quota_usage: 2 }] }) : /accounts/.test(u) ? R(200, { data: [] }) : R(400, { error: { code: 100 } });
     if (quem === 'instagram') { if (h.Authorization !== 'Bearer ' + b.INSTAGRAM_TOKEN || g.venceu) return R(400, { error: { code: 190, message: 'x' } }); return /limit/.test(u) ? (g.semPermissao ? R(403, { error: { code: 10 } }) : R(200, { data: [{ quota_usage: 2 }] })) : R(200, { user_id: 178, username: 'cairobikes' }); }
     if (quem === 'facebook') { if (h.Authorization !== 'Bearer ' + b.FACEBOOK_TOKEN || !u.includes(b.FACEBOOK_PAGINA)) return R(400, { error: { code: 190 } }); return R(200, { name: 'Cairo Bikes', data: [] }); }
-    if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(400, 'invalid'); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
+    if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(400, 'invalid'); if (/accessScopes/.test(op.payload)) return R(200, { data: { currentAppInstallation: { accessScopes: ['write_products', 'write_files', 'write_inventory', 'read_locations', 'write_publications'].filter(x => !(g.faltaEscopo || []).includes(x)).map(handle => ({ handle })) } } }); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
     if (/oauth/.test(u)) return op.payload.client_secret === b.ML_SECRET && (op.payload.code === 'BOM' || /^REFRESH/.test(op.payload.refresh_token)) ? R(200, { access_token: 'ACESSO-1', refresh_token: 'REFRESH-1', expires_in: 21600 }) : R(400, { error: 'invalid_grant' });
     return h.Authorization === 'Bearer ACESSO-1' ? R(200, { nickname: 'CAIROBIKES' }) : R(401, {});
   };
@@ -97,6 +97,10 @@ caso('chave ruim não derruba a que funcionava', () => {
   const g = carregar({ props: { ...TODAS } }); falha(() => g.salvar('instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }), 'venceu'); igual([g.props.INSTAGRAM_TOKEN, g.prop_('INSTAGRAM_TOKEN'), g.conferirConta('instagram').find(c => c.id === 'instagram').estado], [BOAS.instagram.INSTAGRAM_TOKEN, BOAS.instagram.INSTAGRAM_TOKEN, 'ligada']);
 });
 caso('acesso conseguido com a chave recusada não fica guardado', () => { const g = carregar(); g.semPasta = true; falha(() => g.salvar('fotos'), 'posts.sql'); igual(g.cache.token_agente, undefined); });
+caso('site: diz pelo nome as permissões que faltam, e liga quando elas entram', () => {
+  const g = carregar(); g.faltaEscopo = ['write_files']; falha(() => g.salvar('site'), 'está sem write_files. Em dev.shopify.com'); g.faltaEscopo = ['write_files', 'read_locations', 'write_publications']; falha(() => g.salvar('site'), 'está sem write_files, read_locations e write_publications.'); igual(g.props, {});
+  g.faltaEscopo = []; g.salvar('site'); igual(g.props.SHOPIFY_LOJA, 'cairo');
+});
 caso('serviço fora do ar não guarda nada e explica', () => { const g = carregar(); g.fora = 'site'; igual(/myshopify|Address/.test(falha(() => g.salvar('site'), 'não respondeu')), false); igual(g.props, {}); });
 caso('pasta que não é pública é avisada', () => { const g = carregar(); g.semPublico = true; falha(() => g.salvar('fotos'), 'posts.sql'); });
 caso('token sem permissão de publicar é recusado', () => { const g = carregar(); g.semPermissao = true; falha(() => g.salvar('instagram'), 'Falta permissão'); });

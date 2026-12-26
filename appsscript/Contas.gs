@@ -109,10 +109,7 @@ function provarConta_(id) {
   if (id === 'fotos') { provarPasta_(); return ''; }
   if (id === 'instagram') { provarInstagram_(); return 'Ligado na conta @' + contaIg_().nome + '.'; }
   if (id === 'facebook') return 'Ligado na Página ' + provarFacebook_() + '.';
-  if (id === 'site') {
-    if (!shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes.length) throw new Error('A loja não tem um local de estoque na Shopify.');
-    return '';
-  }
+  if (id === 'site') { provarSite_(); return ''; }
   if (id === 'mercadolivre') return 'Ligado na conta ' + ml_('get', '/users/me').nickname + '.';
   if (id === 'ia') {
     var c = UrlFetchApp.fetch('https://api.anthropic.com/v1/models/' + MODELOS.anthropic, { muteHttpExceptions: true, headers: { 'x-api-key': prop_('ANTHROPIC_API_KEY'), 'anthropic-version': '2026-10-21' } }).getResponseCode();

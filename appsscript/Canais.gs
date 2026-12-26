@@ -634,10 +634,28 @@ function trocarNoSite(id) {
   gravarAnuncio_(id, 'site', { 'Aviso': semFotos_(a) });
   return listarAnuncios();
 }
-/** Entram as novas e só depois saem as antigas: se cair no meio sobra foto, e a próxima tentativa limpa o que sobrou. */
+/** O que o aplicativo da loja precisa poder fazer na Shopify. */
+var SHOPIFY_PRECISA = ['write_products', 'write_files', 'write_inventory', 'read_locations', 'write_publications'];
+/** Confere com um acesso novo, porque o guardado pode ser de antes de a permissão entrar. */
+function exigirPermissoes_(quais) {
+  CacheService.getScriptCache().remove('token_shopify');
+  var tem = shopify_('query { currentAppInstallation { accessScopes { handle } } }').currentAppInstallation.accessScopes.map(function (s) { return s.handle; });
+  var falta = quais.filter(function (q) { return tem.indexOf(q) < 0; });
+  if (falta.length) throw recusa_('O aplicativo da Shopify está sem ' + falta.join(', ').replace(/, ([^,]*)$/, ' e $1') + '. Em dev.shopify.com, marque em Versions, toque em Release, aprove na loja e tente de novo.');
+}
+/** Acesso, permissões e local de estoque. Não cria nem muda nada. */
+function provarSite_() {
+  exigirPermissoes_(SHOPIFY_PRECISA);
+  if (!shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes.length) throw new Error('A loja não tem um local de estoque na Shopify.');
+}
+/**
+ * Entram as novas e só depois saem as antigas: se cair no meio sobra foto, e a próxima tentativa limpa o que sobrou.
+ * Sem poder tirar, nem começa: cada tentativa deixaria o produto com mais fotos repetidas.
+ */
 function fotosNoSite_(produto, p) {
   var k = p.kit, la = shopify_('query fotos($id: ID!) { product(id: $id) { media(first: 100) { nodes { id } } } }', { id: produto }).product;
   if (!la) throw recusa_('O produto não existe mais na Shopify.');
+  if (la.media.nodes.length) exigirPermissoes_(['write_files']);
   shopify_('mutation novas($product: ProductUpdateInput!, $media: [CreateMediaInput!]) { productUpdate(product: $product, media: $media) { product { id } userErrors { field message } } }', {
     product: { id: produto, title: titulo_(k, 100), descriptionHtml: textoDoSite_(p) },
     media: fotosDoLugar_(k, canal_('site')).map(function (u, i) { return { originalSource: u, mediaContentType: 'IMAGE', alt: fotoDoSite_(k, i) }; })
@@ -1003,7 +1021,7 @@ function testarCanais() {
   function diz(nome, f) { try { Logger.log('ok   ' + nome + ': ' + f()); return true; } catch (e) { Logger.log('ERRO ' + nome + ': ' + e.message); return false; } }
   var bom = diz('conta', function () { var c = conta_(5390000, 1500, 0); if (c.preco !== 6350000 || c.recebe !== 5397500) throw new Error('a conta de exemplo não bateu'); return 'R$ 53.900 com 15% sai por R$ 63.500 e a loja recebe R$ 53.975'; });
   CANAIS.forEach(function (c) { if (c.taxa) bom = diz('taxa de ' + c.nome, function () { var t = lerTaxas_()[c.id]; if (t.erro || t.bp === null) throw new Error(t.erro || 'não cadastrada'); return porcento_(t.bp); }) && bom; });
-  bom = diz('Shopify', function () { var l = shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes; if (!l.length) throw new Error('sem local de estoque'); return 'acesso e estoque'; }) && bom;
+  bom = diz('Shopify', function () { provarSite_(); return 'acesso, permissões e estoque'; }) && bom;
   bom = diz('Mercado Livre', function () { var t = tarifaMl_(1000000, categoriaMl_('Bicicleta Speed').id, 'gold_pro'); return 'tarifa Premium de ' + porcento_(t.bp) + ' em R$ 10.000'; }) && bom;
   Logger.log(bom ? 'Tudo certo.' : 'Falta resolver o que está como ERRO.');
   return bom;
