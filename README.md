@@ -134,7 +134,11 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 
 - **Entrada e fechamento** com IDs automáticos, trava contra preenchimento simultâneo (`LockService`) e recusa de fechar um item que já saiu.
 - **Busca que ignora acento** nos seletores de proprietário e de item. "Cadastrar novo" só aparece *depois* dos resultados, para não duplicar quem já existe.
-- **Estoque:** valor em estoque, itens parados há 90 dias ou mais (a mesma fronteira da `vw_estoque_parado`), idade mediana, distribuição por faixa de dias e lista filtrável. No celular a lista vem logo depois do valor, com os números numa linha que abre; no computador, os dois ficam lado a lado. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Estoque em galeria:** cada item com a sua foto, o valor e há quantos dias está na loja, com filtros (em estoque, parados há 90 dias ou mais, sem foto, vendidos e retirados) e busca por item ou proprietário. A fronteira dos parados é a mesma da `vw_estoque_parado`, e os números (idade mediana, faixas de dias) ficam numa linha que abre. Lê a planilha, e não o banco, para mostrar o que acabou de ser cadastrado.
+- **Uma foto para cada bike:** a que a loja tira na entrada ou na ficha; na falta dela, a do anúncio já montado; e, na falta das duas, a do site da loja, achada pelo nome e pelo preço. Se só o nome bater, a ficha pergunta "É esta bike?". Sem foto nenhuma, aparece um desenho do tipo do item com o aviso de que é ilustração, porque foto genérica não pode se passar pela bike do cliente.
+- **Ficha da bike:** fotos, valor, dias na loja, especificação, contato do dono, onde está anunciada e tudo o que mudou no registro, com Fechar, Anunciar e Corrigir na mesma tela. Anunciar já leva as fotos.
+- **Mensagem pronta para o dono:** chegou, foi anunciada, hora de rever o preço, vendeu ou foi retirada. O app escreve com o nome, a bike e os dias, a pessoa confere e abre no WhatsApp. O texto não cita valor nem comissão, e o telefone que faltava na planilha é guardado ali mesmo. Na venda dá para anotar quem comprou, para agradecer depois.
+- **Telefone só quando alguém abre a ficha:** a lista do estoque não leva o contato de ninguém, e o comprador fica numa aba da planilha que o pipeline não lê.
 - **Ficha do proprietário:** tudo de um dono numa tela, que responde ao dono que liga perguntando "vendeu minha bike?".
 - **Correção de registros com concorrência otimista:** a tela envia o registro como o viu e como quer que fique, e o servidor só grava se a planilha ainda estiver como a pessoa viu. Toda alteração vai para uma aba de histórico, com quem, quando, o valor antes e o depois.
 - **Revisão dos parados:** passa pelos itens com 90 dias ou mais, um por vez (*ainda está aqui / já vendeu / dono retirou*), e sinaliza quando a data de entrada tem o padrão de estimativa da migração. A conferência fica no histórico, e o item não volta à fila por 30 dias.
@@ -154,12 +158,13 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Cada tela cabe na janela:** início, agenda, dashboard, estoque e configurações não rolam a página, do celular pequeno ao monitor grande; quando a lista é longa, só ela rola. Os formulários rolam no celular, porque são de preencher. O logo no topo volta ao início de qualquer tela.
 - **Foto crua ou com a arte:** o Mercado Livre recusa foto com texto, logo ou moldura, então para lá vão sempre as fotos cruas. Nos outros lugares, a escolha é por lugar e fica guardada. O post também pode sair só com a foto.
 - **Contas ligadas pelo próprio app:** em Configurações, Contas, quem edita a planilha cola a chave de cada serviço. O app faz uma chamada de verdade, que não publica nem gasta nada, e só guarda a chave se ela funcionar. A chave não volta para a tela. Uma vez por dia o publicador confere todas, e a que caiu aparece no início antes de um post falhar.
-- **Histórico na tela:** quem corrigiu, conferiu ou desfez o quê, por dia, com o valor antes e o depois.
+- **Histórico da loja:** entradas, vendas, retiradas e correções por dia, da mais nova para a mais antiga, com a foto da bike e filtro por tipo. Na correção aparecem quem mudou, o valor de antes e o de depois.
+- **Aviso por e-mail:** se um post não sair ou uma conta cair, quem ligou o publicador recebe um e-mail, uma vez por problema. Dá para desligar em Configurações.
 - **Um desenho só, com regra:** os cantos têm quatro nomes (painel, campo, miniatura e gráfico) e nenhum valor solto; o que fica dentro de outro acompanha a curva de fora. Os painéis se separam pelo tom, sem contorno em volta, e a linha fina aparece só entre itens de lista. Letra de uma família, numa escala de tamanhos; cinza neutro e o vermelho da marca como única cor, cheio só no botão que conclui a tela. O teste da tela recusa o que sair disso.
 - **Tela de abertura própria:** o "O" do logo é a roda de trás da bicicleta, e os raios giram nele enquanto a planilha é lida. Se a leitura falha, a mesma tela diz por quê e deixa tentar de novo. A página do atalho, com o ícone da loja, usa a mesma abertura.
 
 > [!WARNING]
-> **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os itens, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais.
+> **Dados 100% fictícios.** As capturas abaixo foram feitas com o app rodando sobre uma **base simulada, sem nenhum dado da loja**: os nomes de proprietários (como "Eduardo Dias" ou "Larissa Marques"), os telefones, os valores e as datas são **inventados** e não correspondem a clientes nem a vendas reais. As fotos das bikes são as que a loja já publica no próprio site.
 
 <p align="center">
   <img src="docs/app/inicio_computador.png" width="820" alt="Tela inicial no computador (dados fictícios)">
@@ -176,6 +181,9 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/entrada.png" width="200" alt="Registro de entrada (dados fictícios)">
 </p>
 <p align="center">
+  <img src="docs/app/ficha_bike.png" width="200" alt="Ficha da bike (dados fictícios)">
+  <img src="docs/app/mensagem.png" width="200" alt="Mensagem pronta para o dono (dados fictícios)">
+  <img src="docs/app/historico.png" width="200" alt="Histórico da loja (dados fictícios)">
   <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do proprietário (dados fictícios)">
   <img src="docs/app/correcao.png" width="200" alt="Correção de registro (dados fictícios)">
   <img src="docs/app/busca.png" width="200" alt="Busca de proprietário (dados fictícios)">
@@ -186,7 +194,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/contas.png" width="200" alt="Contas ligadas ao app (dados fictícios)">
   <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Contas · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha da bike · Mensagem para o dono · Histórico · Ficha do proprietário · Correção de registro · Busca · Revisão dos parados · Configurações · Contas · Modo escuro</sub></p>
 
 ## O assistente
 
@@ -232,11 +240,12 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
 | App (`appsscript/teste_formulario.js`) | 78 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação. O projeto, a planilha e a loja ficam em três fusos diferentes de propósito, e todos os arquivos precisam dizer a mesma versão | `node appsscript/teste_formulario.js` |
-| Assistente (`appsscript/teste_agente.js`) | 16 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
-| Posts (`appsscript/teste_instagram.js`) | 109 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
+| Assistente (`appsscript/teste_agente.js`) | 17 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
+| Posts (`appsscript/teste_instagram.js`) | 111 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
 | Anúncios (`appsscript/teste_canais.js`) | 348 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
 | Contas (`appsscript/teste_contas.js`) | 71 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
-| Tela (`appsscript/teste_tela.js`) | 23 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhum resto de teste | `node appsscript/teste_tela.js` |
+| Fichas (`appsscript/teste_fichas.js`) | 43 casos: foto do site que não é da bike, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir | `node appsscript/teste_fichas.js` |
+| Tela (`appsscript/teste_tela.js`) | 28 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhum resto de teste | `node appsscript/teste_tela.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
@@ -263,6 +272,7 @@ node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
 node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
 node ../appsscript/teste_contas.js       # testes das contas ligadas ao app (sem rede)
+node ../appsscript/teste_fichas.js       # testes das fotos, da ficha e dos avisos (sem rede)
 node ../appsscript/teste_tela.js         # regras da tela (sem rede e sem navegador)
 ```
 
@@ -310,6 +320,7 @@ appsscript/
 ├── Instagram.gs            → descrição, fotos, agenda e publicação dos posts
 ├── Curiosidades.gs         → textos dos posts de curiosidade, prontos ou escritos pela IA com fonte
 ├── Canais.gs               → preço por lugar, anúncios, Shopify e Mercado Livre
+├── Fichas.gs               → foto de cada bike, contato do dono, comprador e avisos por e-mail
 ├── Contas.gs               → ligar, conferir e desligar as contas pelo app; o publicador
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
 ├── teste_formulario.js     → testes do servidor do app
@@ -317,6 +328,7 @@ appsscript/
 ├── teste_instagram.js      → testes dos posts e das curiosidades
 ├── teste_canais.js         → testes dos anúncios e do preço
 ├── teste_contas.js         → testes das contas ligadas ao app
+├── teste_fichas.js         → testes das fotos, da ficha e dos avisos
 ├── teste_fuso.js           → o relógio dos testes, com fusos de verdade
 └── teste_tela.js           → regras da tela que nenhum outro teste enxerga
 
@@ -330,6 +342,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.0** | dez/2026 | A bike passa a aparecer: foto em cada item (da loja, do anúncio ou do site, com conferência na dúvida) e estoque em galeria; ficha da bike com fotos, dono, anúncios e mudanças; mensagem pronta de WhatsApp para o dono e registro de quem comprou; histórico da loja inteiro, por dia; lista do que ainda não foi anunciado na Oficina; aviso por e-mail quando um post ou uma conta falha; 696 testes do app |
 | **v4.9** | dez/2026 | Acabamento refeito para tirar a cara de modelo pronto: quatro cantos com nome e uma regra só, painéis que se separam pelo tom e não por contorno, cinza neutro, uma escala de letras e um seletor só no app inteiro; Início do celular com o desenho do computador, topo só com a frase e o relógio, e o aviso dentro do painel dos dias; topo do Estoque mais leve; Configurações com a linha inteira tocável; conversa sem balão na resposta; nada de travessão na tela nem no que a IA escreve, com o sinal de menos e os intervalos preservados; regra automática que recusa canto, letra ou travessão fora do padrão; 652 testes do app |
 | **v4.8** | dez/2026 | Mesma margem em todas as telas, no celular e no computador, com Configurações, Histórico e Perguntar na grade das outras; posts e datas sempre no horário da loja, mesmo que o projeto ou a planilha estejam no fuso de outro país; aviso com o nome do arquivo que ficou numa versão antiga; carrossel de curiosidades que não perde mais o campo de quem começa a digitar; botões da Oficina lado a lado no computador, sem cobrir o fim dos textos; 645 testes do app |
 | **v4.7** | dez/2026 | Curiosidades com nove artes na paleta da loja, pintadas aos poucos para não travar aparelho simples; relógio legível e pergunta, hora e próximo post numa linha só no Início; "Rodas" passa a se chamar Consignações no Dashboard; Instagram aceita o token dos dois logins da Meta; página à prova de corte ao ser servida pelo Google, com aviso se chegar incompleta; 640 testes do app |

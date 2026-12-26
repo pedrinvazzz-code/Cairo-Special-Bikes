@@ -1,9 +1,10 @@
 -- =====================================================================
--- Cairo Special Bikes — fotos dos posts do Instagram
+-- Cairo Special Bikes — fotos dos posts e das bikes
 --
 -- O Instagram não recebe a imagem: ele vai buscar num endereço público. Esta é
--- a pasta de onde ele busca. Só entra aqui foto que vai para um post, então ser
--- pública não expõe nada que já não fosse ser publicado.
+-- a pasta de onde ele busca. Aqui também fica a foto da ficha de cada bike.
+-- Só entra foto de item à venda, então ser pública não expõe nada que já não
+-- fosse ser publicado.
 --
 --   qualquer um                        -> abre a foto se tiver o endereço
 --   authenticated (usuário do agente)  -> guarda e apaga, só nesta pasta

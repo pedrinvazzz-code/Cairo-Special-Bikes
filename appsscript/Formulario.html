@@ -3132,7 +3132,7 @@ function sucesso(msg, resumo) {
   el('resumoOk').textContent = resumo || '';
   el('fotoOk').innerHTML = '';
   if (ABA === 'entrada') el('fotoOk').appendChild(fotoDaEntrada());
-  else if (AVISAR) el('fotoOk').appendChild(fotoDe(registro(AVISAR.id), 1080));
+  else if (AVISAR && registro(AVISAR.id)) el('fotoOk').appendChild(fotoDe(registro(AVISAR.id), 1080));
   el('tituloOk').textContent = ABA === 'entrada' ? 'Entrada registrada'
                              : STATUS === 'Vendido' ? 'Venda registrada' : 'Retirada registrada';
   el('botaoOutro').textContent = ABA === 'entrada' ? 'Registrar outro' : 'Fechar outro';
