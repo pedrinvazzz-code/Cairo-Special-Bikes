@@ -380,6 +380,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 | Versão | Data | Destaques |
 |---|---|---|
 | **v5.4.2** | dez/2026 | Das observações só passa para o anúncio o trecho em que todas as palavras são de peça: defeito, valor e recado ficam na planilha; 1.283 testes do app |
+| **v5.4.3** | dez/2026 | Anunciar pelo Estoque com um rascunho sem bike não mistura mais os dois: o app pergunta antes. A bike escolhida tem um X para sair do anúncio, e o texto de outra bike pode ser trocado pelo dela. Só o `Formulario.html` mudou; 1.284 testes do app |
 | **v5.4.1** | dez/2026 | O anúncio aproveita grupo, rodas, freios e estado escritos nas observações do registro, sem levar recado da loja; 1.258 testes do app |
 | **v5.4** | dez/2026 | Da entrada direto para o anúncio; bike vendida some também dos anúncios feitos fora do app, com confirmação e volta; dias e horários fixos para anunciar; 1.231 testes do app |
 | **v5.3.1** | dez/2026 | Avisos por e-mail com campo para escolher quem recebe; 1.171 testes do app |

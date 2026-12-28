@@ -506,9 +506,29 @@ const globais = t => [...t.matchAll(/^(?:async )?(?:function\s+([\wÀ-ú$]+)|var
 
 const GS = ['Formulario.gs', 'Agente.gs', 'Instagram.gs', 'Canais.gs', 'Curiosidades.gs', 'Contas.gs', 'Fichas.gs'];
 
-caso('todos os arquivos dizem a mesma versão, e é a que aparece em Configurações', () => {
-  const v = GS.map(f => /^var VERSAO(?:_[A-Z]+)? = '([\d.]+)'/m.exec(ler(f))[1]).concat(/^var VERSAO_TELA = '([\d.]+)'/m.exec(tela)[1], /class="versao">Versão ([\d.]+),/.exec(tela)[1]);
-  igual([v.length, new Set(v).size], [9, 1]);
+caso('todos os arquivos dizem a mesma versão, e a que aparece em Configurações é ela ou um conserto só da tela', () => {
+  const v = GS.map(f => /^var VERSAO(?:_[A-Z]+)? = '([\d.]+)'/m.exec(ler(f))[1]).concat(/^var VERSAO_TELA = '([\d.]+)'/m.exec(tela)[1]), dita = /class="versao">Versão ([\d.]+),/.exec(tela)[1];
+  igual([v.length, new Set(v).size], [8, 1]);
+  // um conserto que só mexe na tela sobe só o número que aparece: assim, basta colar o Formulário_visual
+  const [a, b] = [dita, v[0]].map(x => x.split('.').map(Number));
+  igual([a.slice(0, 2), a[2] >= b[2]], [b.slice(0, 2), true]);
+});
+
+caso('anunciar com um rascunho no meio sempre pergunta, com ou sem bike escolhida', () => {
+  const f = /^function anunciarBike\([\s\S]*?^}/m.exec(tela)[0];
+  const usar = (bike, mexido, refaz) => {
+    const feito = [], campo = { value: bike };
+    new Function('el', 'POST', 'postMexido', 'verVista', 'fecharTudo', 'ir', 'trocarDeAnuncio', 'limparPost', 'atualizarRotulo', 'escolherBikePost', 'fotosDeAnuncio', 'trazerDaFicha', 'trazerFotos', 'arquivosDaEntrada', 'pedir', f + '; anunciarBike("7", { fotos: [] });')(
+      () => campo, { refaz, fotos: [], abrindo: 0 }, () => mexido, () => {}, () => {}, () => feito.push('abriu'), (perde, segue) => { feito.push(perde ? 'pergunta' : 'segue'); if (!perde) segue(); },
+      () => { feito.push('limpou'); campo.value = ''; }, () => {}, () => feito.push('bike ' + campo.value), x => x.fotos, () => {}, () => {}, () => {}, () => {});
+    return feito;
+  };
+  igual(usar('', true), ['pergunta']);
+  igual(usar('3', true), ['pergunta']);
+  igual(usar('7', true), ['abriu']);
+  igual(usar('7', true, {}), ['pergunta']);
+  igual(usar('', false), ['segue', 'limpou', 'abriu', 'bike 7']);
+  igual(usar('3', false), ['segue', 'limpou', 'abriu', 'bike 7']);
 });
 
 caso('nenhum nome global repetido, na tela e nos arquivos do Apps Script', () => {

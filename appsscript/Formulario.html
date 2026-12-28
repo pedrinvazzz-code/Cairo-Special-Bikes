@@ -531,7 +531,7 @@ window.addEventListener('load', function () {
   .fotoEntrada ~ .cartao { margin-top: 18px; }
   .fotoEntrada b, .fotoEntrada small { position: relative; z-index: 1; } .fotoEntrada b { font-size: 16px; font-weight: 500; } .fotoEntrada small { margin-top: 1px; font-size: 14px; color: #D4D4D8; }
   .campoBusca.comFoto { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 14px; align-content: center; padding-top: 8px; padding-bottom: 8px; padding-left: 8px; } .campoBusca.comFoto .foto { grid-row: 1 / 3; align-self: center; border-radius: var(--r-mini); } .campoBusca.comFoto .nm { align-self: end; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .campoBusca.comFoto small { align-self: start; margin: 0; }
-  .escolhido { display: none; }
+  .escolhido { display: none; } .comTirar { position: relative; } .comTirar > .xis { display: none; position: absolute; top: 50%; right: 0; margin: -22px 0 0; } .comTirar.tem > .xis { display: block; } .comTirar.tem > .campoBusca { padding-right: 48px; } .comTirar.tem > .campoBusca::after { display: none; }
 
   /* o que aconteceu na loja, dia a dia */
   .recadoErro { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 16px; padding: 6px 16px; font-size: 14px; line-height: 1.4; background: var(--papel); border-radius: var(--r-campo); } .recadoErro .linkBt { flex: none; min-height: 44px; }
@@ -759,7 +759,7 @@ window.addEventListener('load', function () {
   .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-campo); -webkit-touch-callout: default; }
   /* ================================================================ dobras: o que já vem resolvido cabe numa linha */
   .dobras { margin-top: 28px; padding: 0 16px; background: var(--papel); border-radius: var(--r-card); } .dobras details:not(.oculto) ~ details { border-top: var(--fio) solid var(--linha); }
-  #postLimpar:not(.oculto) { display: block; margin: 6px 0 0 16px; }
+  #postLimpar:not(.oculto) { display: block; margin: 6px 0 0 16px; } #trocarDescricao:not(.oculto) { display: block; margin: 4px 0 -8px; color: var(--tinta); }
   .dobras summary { display: flex; align-items: center; gap: 10px; min-height: 56px; list-style: none; cursor: pointer; } .dobras summary::-webkit-details-marker { display: none; } .dobras summary h2 { flex: none; margin: 0; font-size: 15px; font-weight: 500; }
   .dobras .res { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; text-align: right; white-space: nowrap; text-overflow: ellipsis; color: var(--grafite); } .dobras .res.ruim { color: var(--vermelho-tx); }
   .dobras summary svg { flex: none; width: 18px; height: 18px; margin-right: -3px; fill: none; stroke: var(--grafite); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; } .dobras [open] > summary svg { transform: rotate(180deg); }
@@ -1266,6 +1266,7 @@ window.addEventListener('load', function () {
           <p class="dica" id="dicaLegenda" role="status"></p>
           <div id="soVoce" class="oculto"><p class="dica" id="soVoceTx">Toque no que vale para esta bike.</p><div class="assuntos soVoce" id="soVoceBt" role="group" aria-labelledby="soVoceTx"></div></div>
           <button type="button" class="bt oculto" id="lerDescricao" onclick="lerFoto()">Preencher a arte com este texto</button>
+          <button type="button" class="linkBt oculto" id="trocarDescricao" onclick="descricaoDaBike(this)">Usar a descrição desta bike</button>
         </div>
       </div>
       <div class="secao">
@@ -1386,7 +1387,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.4.2, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.4.3, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2070,6 +2071,11 @@ function montarBusca(idSelect, cfg) {
   b.setAttribute('role', 'combobox'); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'folha');
   b.onclick = function () { abrirBusca(idSelect); };
   sel.parentNode.insertBefore(b, sel.nextSibling);
+  if (cfg.tirar) {                                          // o X fica por cima, no lugar da lupa: um botão não pode morar dentro de outro
+    var caixa = criar('div', 'comTirar'), x = xis('Tirar a bike do anúncio');
+    x.id = idSelect + 'Tirar'; x.onclick = cfg.tirar;
+    b.parentNode.insertBefore(caixa, b); caixa.appendChild(b); caixa.appendChild(x);
+  }
   var rotulo = document.querySelector('label[for="' + idSelect + '"]');
   if (rotulo) rotulo.htmlFor = b.id;
   BUSCAS[idSelect] = cfg;
@@ -2081,6 +2087,7 @@ function atualizarRotulo(idSelect) {
   if (!sel || !b || !cfg) return;
   var o = sel.selectedOptions[0];
   b.innerHTML = '';
+  if (cfg.tirar) b.parentNode.classList.toggle('tem', !!(o && o.value));
   if (!o || !o.value) {
     b.classList.add('vazio'); b.classList.remove('comFoto'); b.appendChild(document.createTextNode(cfg.vazio));
   } else {
@@ -2517,8 +2524,9 @@ function anunciarBike(id, d, lote) {
   var tem = el('postBike').value;
   function abrir() { verVista('novo'); fecharTudo(); ir('post'); }
   if (tem === String(id) && !POST.refaz && postMexido()) return abrir();       // continua de onde parou
-  trocarDeAnuncio((tem || POST.refaz || lote) && postMexido(), function () {
-    if (tem || POST.refaz || lote) limparPost();            // fotos escolhidas antes de dizer a bike ficam; as de outra bike, não. Vindo da entrada com fotos, valem as dela
+  // rascunho sem bike escolhida também é de alguma bike, e pode não ser desta: pergunta igual
+  trocarDeAnuncio(postMexido(), function () {
+    limparPost();
     abrir(); el('postBike').value = id; atualizarRotulo('postBike'); escolherBikePost();
     if (POST.fotos.length || POST.abrindo) return;
     function levar(x) { trazerDaFicha(fotosDeAnuncio(x), id); }
@@ -2558,7 +2566,7 @@ function trocarDeAnuncio(perde, segue) {
   if (!perde) return segue();
   var r = registro(el('postBike').value);
   abrirFolha({ titulo: 'Tem um anúncio pela metade', desenhar: function (corpo) {
-    corpo.appendChild(criar('p', 'p-frase', (r ? 'O anúncio de ' + r.item : 'Ele') + ' ainda não foi guardado. Começando outro, o que você fez nele se perde.'));
+    corpo.appendChild(criar('p', 'p-frase', (r ? 'O anúncio de ' + r.item : 'O que você começou, sem escolher a bike,') + ' ainda não foi guardado. Começando outro, o que você fez nele se perde.'));
   }, rodape: function (q) {
     acoesDe(q, [['Continuar o que comecei', function () { verVista('novo'); fecharTudo(); ir('post'); }], ['Descartar e abrir este', segue]]);
   } });
@@ -4738,6 +4746,13 @@ function escolherBikePost() {
   if (POST.refaz) { POST.refaz = null; desenharOnde(); }
   textosDaPlanilha(); lerFoto();
 }
+/** O X da bike escolhida: ela sai do anúncio, e as fotos, a descrição e o que a pessoa digitou ficam. Não lê de novo, senão a IA escolheria a mesma. */
+function tirarBikePost() {
+  POST.pedido++; POST.outra = ''; POST.vale = {}; POST.valeDe = ''; esquecerEnvio();
+  if (POST.refaz) { POST.refaz = null; desenharOnde(); }
+  el('postBike').value = ''; atualizarRotulo('postBike'); textosDaPlanilha(); POST.leu = el('postLegenda').value.trim();
+  estadoPost('Agora escolha a bike do post na lista.'); resumir(); el('postBikeBusca').focus({ preventScroll: true });
+}
 function deOutraBike(f) { return !!f.de && f.de !== el('postBike').value; }
 /** O que já foi mandado daqui não tem mais a ver com o que está no formulário. */
 function esquecerEnvio() { POST.chave = POST.mandou = ''; POST.antes = []; POST.kit = {}; }
@@ -5087,6 +5102,15 @@ function montarDescricao() {
     POST.pecas.filter(function (x) { return /^peso\b/i.test(x); })[0], tem ? (de > p ? 'Preço: ' : '') + 'R$ ' + precoCru(p) : '', POST.link ? 'Link para parcelamento direto no site da loja:\n' + POST.link : '', RODAPE_POST].filter(Boolean).join('\n\n');
   mostrarSoVoce(); conferirLegenda();
 }
+/** O texto é de outra bike: sai, com o que veio dele, e o app monta o da escolhida. Dois toques, porque alguém pode ter escrito. */
+function descricaoDaBike(b) {
+  setTimeout(function () { delete b.dataset.sim; b.textContent = 'Usar a descrição desta bike'; }, 5000);
+  duasVezes(b, 'Toque de novo para trocar', function () {
+    delete b.dataset.sim; b.textContent = 'Usar a descrição desta bike';
+    POST.escrita = false; POST.trouxe = POST.leu = ''; POST.mexido = {}; POST.vale = {}; POST.valeDe = ''; esquecerEnvio();
+    textosDaPlanilha(); lerFoto();
+  });
+}
 function mudouDescricao() {
   POST.escrita = !!el('postLegenda').value.trim();
   if (POST.escrita) precosDoTexto();
@@ -5190,9 +5214,9 @@ function precoErrado() {
   return x ? 'A descrição fala em ' + x.dito + ', que não é o preço do post.' : '';
 }
 function conferirLegenda() {
-  var t = el('postLegenda').value, x = precoErrado();
+  var t = el('postLegenda').value, x = precoErrado(), outra = POST.escrita ? falaDeOutra(t) : '';
   if (t && !precosNoTexto(t).length) x = 'A descrição está sem o preço.';
-  if (POST.escrita) x = falaDeOutra(t) || x;
+  x = outra || x; el('trocarDescricao').classList.toggle('oculto', !outra);
   if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Não achei essa bike no site pelo nome e pelo preço, então foi sem o link do parcelamento.';
   el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita || el('postLegenda').value.trim() === POST.leu);
   return x;
@@ -5576,7 +5600,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.4.2';
+var VERSAO_TELA = '5.4.2';              // a dos arquivos .gs que esta tela espera. A 5.4.3 só mexeu na tela, e só ela precisa ser colada
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6171,10 +6195,13 @@ function botaoDia(dia, gs, cabem) {
   b.setAttribute('aria-label', diaPorExtenso(dia) + (dia === hoje ? ', hoje' : '') + (n ? ', ' + n + (n === 1 ? ' post' : ' posts') : ''));
   return b;
 }
+function xis(rotulo) {
+  var x = criar('button', 'xis'), v = svgNo('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  svgNo('path', { d: 'M6 6l12 12M18 6 6 18' }, v); x.type = 'button'; x.setAttribute('aria-label', rotulo); x.appendChild(v); return x;
+}
 /** O X que cancela um post. Vai por cima do dia, porque um botão não pode morar dentro de outro. */
 function xisDoPost(g) {
-  var x = criar('button', 'xis'), v = svgNo('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
-  svgNo('path', { d: 'M6 6l12 12M18 6 6 18' }, v); x.type = 'button'; x.setAttribute('aria-label', 'Cancelar ' + g.nome + ', ' + quandoTexto(g.quando)); x.title = 'Cancelar post'; x.appendChild(v);
+  var x = xis('Cancelar ' + g.nome + ', ' + quandoTexto(g.quando)); x.title = 'Cancelar post';
   x.onclick = function () { cancelarGrupo(g); }; return x;
 }
 function xisDoDia(gs, cabem) {
@@ -7765,7 +7792,7 @@ montarBusca('dono', {
   titulo: 'Proprietário', placeholder: 'Buscar pelo nome', vazio: 'Escolha o proprietário',
   criar: function (termo) { el('donoNovo').value = termo; setTimeout(function () { el('donoNovo').focus(); }, 300); }
 });
-montarBusca('postBike', { foto: true,
+montarBusca('postBike', { foto: true, tirar: tirarBikePost,
   titulo: 'Bikes em estoque', placeholder: 'Buscar bike', vazio: 'Escolha a bike',
   sub: function (o) { var r = registro(o.value); return r ? precoDe(r) : ''; }
 });
