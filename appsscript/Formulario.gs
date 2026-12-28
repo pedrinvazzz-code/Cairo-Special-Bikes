@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.3.1';
+var VERSAO = '5.4';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -1059,7 +1059,9 @@ function saidaLembrada_(id) {
 function aindaForaDoAr_(id) {
   try {
     var onde = lerAba_(ABA_ANUNCIOS).filter(function (a) { return a['ID_Consignação'] === String(id) && a['Situação'] === 'Fora do ar' && a['ID no canal']; }).map(function (a) { return a['Canal']; });
-    return onde.length ? ' O anúncio continua fora do ar (' + onde.join(' e ') + '): ponha de novo em Anúncios.' : '';
+    var feitosFora = typeof foraDaBike_ === 'function' && foraDaBike_(id).length;
+    return (onde.length ? ' O anúncio continua fora do ar (' + onde.join(' e ') + '): ponha de novo em Anúncios.' : '') +
+           (feitosFora ? ' O que foi feito fora do app também continua fora do ar: ponha de volta na ficha da bike.' : '');
   } catch (e) { console.warn('Anúncios: ' + e.message); return ''; }
 }
 function desfazerSaida(f) {

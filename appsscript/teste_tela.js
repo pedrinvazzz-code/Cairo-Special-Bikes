@@ -139,7 +139,7 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
 // O Desfazer leva o que esta tela gravou, lido antes de enviar: depois o formulário já é outro
 (function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('google.script.run') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
 // Fechar a bike por "Corrigir registro" também tira do ar na hora
-(function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true);") > 0); })();
+(function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true, antes.valor);") > 0); })();
 // Clientes: junta quem deixou bike com quem comprou só quando dá para ter certeza
 (function () {
   function pega(cab) { var a = html.indexOf(cab); return html.slice(a, html.indexOf('\n}\n', a) + 3); }
@@ -200,6 +200,32 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   x = abre(true, ['a']); x.outrasCurio(); x.pedidos[0].falha(new Error('Sem internet.')); confere('se a IA falha, volta o que havia e diz por quê', x.ver() === 'a?' && x.dica() === 'Sem internet.', x.ver() + ' ' + x.dica());
   x = abre(false, ['a!']); confere('tudo usado e sem IA: explica em vez de deixar assunto velho', x.ver() === '' && /já saíram/.test(x.dica()), x.dica());
 })();
+
+// Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade
+(function () {
+  function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
+  var NOMES = ['function horarios(', 'function horaFixa(', 'function minutos(', 'function vaga(', 'function horariosLivres(', 'function sugerirQuando(', 'function horaPara(', 'function diaIso(', 'function horaIso(', 'function meioDia(', 'function somarDias(', 'function hojeIso(', 'function ultimoDia(', 'function podeAgendar(', 'function listaDe(', 'function fixosTexto('].map(pega).join('\n');
+  function abre(agora, fixos, posts, extra) {
+    var T = new Date(agora).getTime(); function D(a) { return arguments.length ? new Date(a) : new Date(T); } D.now = function () { return T; };
+    var nos = {}, amb = Object.assign({ Date: D, Math: Math, Number: Number, POST: { agenda: { posts: (posts || []).map(function (p, i) { return { id: 'p' + i, quando: p[0], curiosidade: p[1] === 'curio', situacao: p[2] || 'Agendado' }; }), horarios: fixos } }, CURIO: {}, SEMANA: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+      guardado: function () { return ''; }, el: function (id) { return nos[id] = nos[id] || { value: '' }; }, rotuloAgendar: function () {}, rotuloCurio: function () {} }, extra);
+    vm.createContext(amb); vm.runInContext(NOMES, amb); amb.sugerirQuando();
+    amb.bike = nos.postDia.value + 'T' + nos.postHora.value; amb.curio = nos.curioDia.value + 'T' + nos.curioHora.value; return amb;
+  }
+  var TQ = [{ dia: 2, hora: '18:00' }, { dia: 4, hora: '12:30' }], x;             // 28/12/2026 é segunda
+  x = abre('2026-12-28T10:00', []); confere('sem dias fixos, tudo como antes', x.bike === '2026-12-28T18:00' && x.curio === x.bike && !x.horariosLivres(3).length, x.bike + ' ' + x.curio);
+  x = abre('2026-12-28T10:00', TQ); confere('bike no próximo horário fixo, curiosidade fora dele', x.bike === '2026-12-29T18:00' && x.curio === '2026-12-28T18:00', x.bike + ' ' + x.curio);
+  confere('os próximos três, cada um com a sua hora', Array.from(x.horariosLivres(3)).join() === '2026-12-29T18:00,2026-12-31T12:30,2027-01-05T18:00', Array.from(x.horariosLivres(3)).join());
+  x = abre('2026-12-28T10:00', TQ, [['2026-12-29T09:00'], ['2026-12-31T12:00', 'curio'], ['2027-01-05T18:00', '', 'Cancelado']]); confere('dia com bike ou curiosidade colada está ocupado; cancelado não ocupa', x.bike === '2027-01-05T18:00', x.bike);
+  x = abre('2026-12-28T10:00', TQ, [['2026-12-29T09:00', 'curio']]); confere('curiosidade de manhã não tira o horário da noite', x.bike === '2026-12-29T18:00', x.bike);
+  x = abre('2026-12-29T16:30', TQ); confere('em cima da hora, vai para o seguinte', x.bike === '2026-12-31T12:30', x.bike); confere('mas o calendário ainda mostra o de hoje', x.vaga('2026-12-29') === '18:00' && x.vaga('2026-12-28') === '' && x.vaga('2027-04-20') === '');
+  x = abre('2026-12-28T10:00', [0, 1, 2, 3, 4, 5, 6].map(function (d) { return { dia: d, hora: '08:00' }; })); confere('os sete dias marcados: a curiosidade ainda acha lugar', /^2026-12-28/.test(x.curio) && x.bike === '2026-12-29T08:00', x.bike + ' ' + x.curio);
+  x = abre('2026-12-28T10:00', TQ); x.POST.quandoMexido = true; x.el('postDia').value = 'a'; x.sugerirQuando(); confere('dia escolhido pela pessoa não muda sozinho', x.el('postDia').value === 'a'); confere('abrir um dia fixo usa a hora dele, e só para bike', x.horaPara('2026-12-31', true) === '12:30' && x.horaPara('2026-12-31') === '18:00');
+  confere('os dias por extenso', x.fixosTexto(TQ) === 'terça às 18:00 e quinta às 12:30' && x.fixosTexto([{ dia: 2, hora: '18:00' }, { dia: 4, hora: '18:00' }]) === 'terça e quinta às 18:00');
+})();
+confere('erro das funções de anúncio de fora diz o arquivo certo', /Fora\$/.test(html));
+confere('nada sai do ar sem estar marcado', html.indexOf('return a.pode && marcas[a.codigo]') > 0);
+confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio', html.indexOf('return f.arq.lote && f.arq.lote.envio;') > 0);
 
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

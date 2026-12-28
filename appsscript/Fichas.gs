@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.3.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.4';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -167,7 +167,7 @@ function produtosDoSite_() {
     var lote = JSON.parse(r.getContentText()).products || [];
     lote.forEach(function (x) {
       var fotos = (x.images || []).map(function (i) { return i.src; }).filter(enderecoBom_).slice(0, FICHA_FOTOS_MAX), v = x.variants || [];
-      if (fotos.length) xs.push({ palavras: palavrasDoNome_(x.title), precos: v.map(function (y) { return Math.round(Number(y.price) * 100); }), aVenda: v.some(function (y) { return y.available; }), fotos: fotos });
+      xs.push({ id: String(x.id || ''), endereco: String(x.handle || ''), titulo: String(x.title || ''), palavras: palavrasDoNome_(x.title), precos: v.map(function (y) { return Math.round(Number(y.price) * 100); }), aVenda: v.some(function (y) { return y.available; }), fotos: fotos });
     });
     if (lote.length < 250) break;
   }
@@ -176,7 +176,7 @@ function produtosDoSite_() {
 /** null, ou { fotos, conferir }. `sozinha`: nenhuma outra bike do estoque tem o mesmo nome. */
 function acharNoSite_(item, produtos, sozinha) {
   var nome = palavrasDoNome_(item.item), valor = Math.round(item.valor * 100);
-  var parecidos = produtos.filter(function (p) { return mesmoNome_(nome, p.palavras); });
+  var parecidos = produtos.filter(function (p) { return p.fotos.length && mesmoNome_(nome, p.palavras); });
   var certos = valor ? parecidos.filter(function (p) { return p.precos.indexOf(valor) >= 0; }) : [];
   if (certos.length) return { fotos: certos[0].fotos, conferir: certos.length > 1 };          // anunciada mais de uma vez: a mais recente vem primeiro
   var aVenda = item.status === 'Em estoque' && sozinha ? parecidos.filter(function (p) { return p.aVenda; }) : [];
@@ -219,6 +219,7 @@ function fichaDaBike(id) {
   if (!item) throw new Error('Essa bike não está mais na planilha.');
   var c = lerAba_(ABA_COMPRADORES).filter(ehDaBike_(item.id))[0], f = fotosDaBike_(item.id);
   return { id: item.id, fotos: f.fotos, conferir: f.conferir, origem: f.origem, dono: donoDaBike_(item), comprador: item.status === 'Vendido' && c && (c['Nome'] || c['Contato']) ? { nome: c['Nome'], contato: c['Contato'] } : null,
+           fora: item.status === 'Em estoque' && typeof foraDaBike_ === 'function' ? foraDaBike_(item.id).map(function (x) { return { nome: canal_(x.canal).nome, titulo: x.titulo }; }) : [],
            historico: historicoDe_(item.id, 12) };
 }
 function donoDaBike_(item) {

@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.3.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.4';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -972,11 +972,27 @@ function tirar_(id, so) {
   lerAba_(ABA_ANUNCIOS).forEach(function (a) {
     var c = canalDaLinha_(a);
     if (!c || a['ID_Consignação'] !== String(id) || NO_AR.indexOf(a['Situação']) < 0 || (so && c.id !== so)) return;
-    if (!a['ID no canal']) { sobrou.push(c.nome); return; }
-    try { if (pausar_(a, c.id)) gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); else esquecerCodigo_(id, c.id); }
+    if (!a['ID no canal'] && !adotado_(a)) { sobrou.push(c.nome); return; }
+    try {
+      if (!a['ID no canal']) a['ID no canal'] = acharAdotado_(a);
+      if (pausar_(a, c.id)) gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); else esquecerCodigo_(id, c.id);
+    }
     catch (e) { sobrou.push(c.nome); gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, 'Não consegui tirar do ar: ' + e.message.slice(0, 200)) }); }
   });
   return sobrou;
+}
+
+/** Produto que já estava no site e a pessoa disse que é dessa bike: só o endereço está anotado. */
+function adotado_(a) {
+  var c = canalDaLinha_(a);
+  return !!c && c.id === 'site' && !a['ID no canal'] && a['Link'].indexOf(SITE + '/products/') === 0 && !!PropertiesService.getScriptProperties().getProperty('SHOPIFY_CLIENT_SECRET');
+}
+/** O código fica anotado, para dar para pôr de volta se a venda cair. */
+function acharAdotado_(a) {
+  var p = shopify_('query pelo($identifier: ProductIdentifierInput!) { productByIdentifier(identifier: $identifier) { id } }', { identifier: { handle: decodeURIComponent(a['Link'].slice((SITE + '/products/').length).split(/[?#\/]/)[0]) } }).productByIdentifier;
+  if (!p) throw new Error('não achei esse produto na Shopify. Confira por lá.');
+  gravarAnuncio_(a['ID_Consignação'], 'site', { 'ID no canal': p.id });
+  return p.id;
 }
 
 /** Rascunho para o ar, ou de volta depois de tirado. O preço é acertado antes de aparecer, e no site as fotos também. */
@@ -1027,6 +1043,158 @@ function porNoAr(f) {
 }
 
 
+// ------------------------------------- vendeu: os anúncios feitos fora do app
+//
+// O app procura, mostra e só tira o que a pessoa marcar. Pelo nome dá para achar, mas não dá para ter
+// certeza: a loja pode ter duas bikes iguais. E tirar é pausar ou voltar a rascunho, nunca apagar.
+
+var FORA_POR_LUGAR = 6, FORA_GUARDA = 40;
+var FALA_DE_BIKE = /\b(bicicletas?|bikes?)\b/, FALA_DE_PECA = /\b(quadros?|framesets?|rodas?|selim|guidao|canote|grupo|garfo|suspensao|pedivela|cassete|capacetes?|sapatilhas?|pedal|pedais|pneus?|relogio|medidor|caramanhola)\b/;
+
+/** O título é desse item? O nome da planilha cabe nele (ou ele no nome), ou tem a marca e o modelo do cadastro. "System Six" e "SystemSix" valem igual. */
+function falaDe_(item, titulo) {
+  var t = palavrasDoNome_(titulo), junto = t.join(''), nome = palavrasDoNome_(item.item), cad = palavrasDoNome_(item.marca + ' ' + item.modelo);
+  function cabe(ps) { return ps.length >= 2 && ps.every(function (p) { return t.indexOf(p) >= 0 || (p.length > 2 && junto.indexOf(p) >= 0); }); }
+  return cabe(nome) || mesmoNome_(nome, t) || (!!item.modelo && cabe(cad));
+}
+/** Todos os itens, com a marca e o modelo do cadastro. */
+function itensComCadastro_() {
+  if (typeof palavrasDoNome_ !== 'function') throw new Error('Falta colar o arquivo Fichas.gs no projeto do Google.');
+  var aba = aba_('consignacoes'), cols = colunas_(aba), cad = {};
+  itens_('bicicletas', { id: 'ID_Bike', marca: 'Marca', modelo: 'Modelo' }).forEach(function (b) { if (b.id) cad[b.id] = b; });
+  return dados_(aba).map(function (l) { var r = registro_(l, cols), b = cad[r.idBike] || {}; r.marca = b.marca || ''; r.modelo = b.modelo || ''; return r; }).filter(function (r) { return r.id; });
+}
+function acharItem_(itens, id) {
+  var i = itens.filter(function (r) { return r.id === String(id); })[0];
+  if (!i) throw new Error('Essa bike não está mais na planilha.');
+  return i;
+}
+
+/** O que está à venda na loja virtual, pela lista que qualquer visitante vê. Só dá para tirar com a Shopify ligada. */
+function anunciosDoSite_(ligada) {
+  return produtosDoSite_().filter(function (p) { return p.aVenda && p.endereco; }).map(function (p) {
+    return { canal: 'site', codigo: ligada && p.id ? 'gid://shopify/Product/' + p.id : '', titulo: p.titulo, precos: p.precos, link: SITE + '/products/' + p.endereco, foto: p.fotos[0] || '' };
+  });
+}
+/** A lista pública demora a mudar: com a Shopify ligada, vale o que ela diz agora. */
+function soAtivos_(xs) {
+  var ids = xs.map(function (x) { return x.codigo; }).filter(Boolean), vivos = {};
+  if (!ids.length) return xs;
+  shopify_('query quais($ids: [ID!]!) { nodes(ids: $ids) { id ... on Product { status } } }', { ids: ids }).nodes.forEach(function (n) { if (n && n.status === 'ACTIVE') vivos[n.id] = true; });
+  return xs.filter(function (x) { return !x.codigo || vivos[x.codigo]; });
+}
+/** Os anúncios ativos da conta, menos os que o app já cuida. */
+function anunciosDoMl_(cuidados) {
+  var eu = ml_('get', '/users/me').id, ids = [], fim = Date.now() + 90000, p, r, xs = [];
+  for (p = 0; p < 1000; p += 50) {
+    r = ml_('get', '/users/' + eu + '/items/search?status=active&limit=50&offset=' + p).results || [];
+    r.forEach(function (i) { if (!cuidados[i] && ids.indexOf(i) < 0) ids.push(i); });
+    if (r.length < 50) break;
+  }
+  for (p = 0; p < ids.length; p += 20) {
+    if (Date.now() > fim) throw new Error('São muitos anúncios, e não deu tempo de ver todos.');
+    xs = xs.concat(itensMl_(ids.slice(p, p + 20)));
+  }
+  return xs.filter(function (x) { return !x.status || x.status === 'active'; }).map(function (x) {
+    return { canal: 'mercadolivre', codigo: String(x.id), titulo: String(x.title), precos: [Math.round(Number(x.price) * 100) || 0], link: String(x.permalink || ''), foto: String(x.secure_thumbnail || x.thumbnail || '').replace(/^http:/, 'https:') };
+  });
+}
+/** Vários de uma vez. Se o Mercado Livre recusar o pedido em lote, vai um por um. */
+function itensMl_(ids) {
+  var l = null;
+  try { l = ml_('get', '/items?ids=' + ids.join(',') + '&attributes=id,title,price,permalink,secure_thumbnail,thumbnail,status'); } catch (e) { if (!e.recusado) throw e; }
+  if (!Array.isArray(l)) l = ids.map(anuncioMl_);
+  return l.map(function (x) { return x && x.body ? x.body : x; }).filter(function (x) { return x && x.id && x.title; });
+}
+
+/**
+ * Bike fechada: onde ela ainda parece estar à venda. antes: o preço que estava na planilha até a venda.
+ * certo: já vem marcado na tela. Só quando nenhuma outra bike do estoque cabe no título, ele não fala de peça e o preço bate.
+ * No Mercado Livre o preço leva a taxa dentro, então basta ser parecido.
+ */
+function procurarFora(id, antes) {
+  exigirAcesso_();
+  var itens = itensComCadastro_(), item = acharItem_(itens, id), props = PropertiesService.getScriptProperties(), cuidados = {}, saida = { id: item.id, item: item.item, achados: [], viu: [], falhou: [] };
+  if (item.status === 'Em estoque') throw new Error('Essa bike está em estoque.');
+  lerAba_(ABA_ANUNCIOS).forEach(function (a) { if (a['ID no canal']) cuidados[a['ID no canal']] = true; if (a['Link'] && NO_AR.indexOf(a['Situação']) >= 0) cuidados[a['Link']] = true; });
+  var valores = [antes, item.valor].filter(function (v) { return typeof v === 'number' && v > 0; }).map(function (v) { return Math.round(v * 100); }), bike = item.tipo === 'Bicicleta';
+  function ver(canal, buscar) {
+    var xs;
+    try { xs = buscar().filter(function (x) { return !cuidados[x.codigo] && !cuidados[x.link] && falaDe_(item, x.titulo); }); if (canal === 'site') xs = soAtivos_(xs); saida.viu.push(canal); }
+    catch (e) { console.warn(canal_(canal).nome + ': ' + e.message); saida.falhou.push({ nome: canal_(canal).nome, motivo: e.message.slice(0, 200) }); return; }
+    xs.forEach(function (x) {
+      var t = semAcento_(x.titulo).toLowerCase(), outra = itens.filter(function (r) { return r.status === 'Em estoque' && falaDe_(r, x.titulo); })[0];
+      var estranho = bike ? FALA_DE_PECA.test(t) && !FALA_DE_BIKE.test(t) : FALA_DE_BIKE.test(t);
+      var bate = valores.some(function (v) { return canal === 'site' ? x.precos.indexOf(v) >= 0 : x.precos[0] >= v * .9 && x.precos[0] <= v * 1.5; });
+      x.bate = bate; x.pode = !!x.codigo; x.outra = outra ? outra.item + ', #' + outra.id : ''; x.certo = x.pode && !outra && !estranho && bate;
+    });
+    xs.sort(function (a, b) { return b.certo - a.certo || b.bate - a.bate; });
+    xs.slice(0, FORA_POR_LUGAR).forEach(function (x) {
+      saida.achados.push({ canal: x.canal, nome: canal_(x.canal).nome, codigo: x.codigo, titulo: limparLinha_(x.titulo, 120), preco: x.precos[0] / 100, link: enderecoBom_(x.link) ? x.link : '', foto: enderecoBom_(x.foto) ? x.foto : '', pode: x.pode, certo: x.certo, outra: x.outra });
+    });
+  }
+  ver('site', function () { return anunciosDoSite_(!!props.getProperty('SHOPIFY_CLIENT_SECRET')); });
+  if (props.getProperty('ML_REFRESH')) ver('mercadolivre', function () { return anunciosDoMl_(cuidados); });
+  return saida;
+}
+
+/** Os que a pessoa marcou. lista: [{ canal, codigo }]. O nome é conferido de novo aqui, no anúncio como está agora. */
+function tirarDeFora(id, lista) {
+  exigirEdicao_();
+  if (!Array.isArray(lista) || !lista.length || lista.length > 2 * FORA_POR_LUGAR) throw new Error('Marque os anúncios que são dessa bike.');
+  var item = acharItem_(itensComCadastro_(), id), saida = { tirados: [], falhou: [] };
+  if (item.status === 'Em estoque') throw new Error('Essa bike voltou ao estoque. O anúncio continua no ar.');
+  lista.forEach(function (x) {
+    var canal = x && x.canal, codigo = x && typeof x.codigo === 'string' ? x.codigo : '', la, titulo = '';
+    if (!(canal === 'site' ? /^gid:\/\/shopify\/Product\/\d+$/ : canal === 'mercadolivre' ? /^MLB\d+$/ : /^$.^/).test(codigo)) throw new Error('Não reconheci um dos anúncios. Procure de novo.');
+    try {
+      la = canal === 'site' ? shopify_('query um($id: ID!) { product(id: $id) { id title status } }', { id: codigo }).product : anuncioMl_(codigo);
+      if (!la) return;                                                       // já não existe mais: é o que se queria
+      titulo = String(la.title);
+      if (!falaDe_(item, titulo)) throw new Error('o título mudou e não fala mais dessa bike.');
+      pausar_({ 'ID no canal': codigo }, canal);
+      saida.tirados.push({ canal: canal, codigo: codigo, titulo: limparLinha_(titulo, 70) });
+    } catch (e) { saida.falhou.push({ nome: canal_(canal).nome, titulo: limparLinha_(titulo, 70), motivo: e.message.slice(0, 200) }); }
+  });
+  lembrarFora_(item.id, saida.tirados);
+  return saida;
+}
+
+/** O que saiu do ar assim fica lembrado: se a venda cair, a ficha oferece pôr de volta. Só os mais recentes. */
+function foraLembrados_() { try { var xs = JSON.parse(PropertiesService.getScriptProperties().getProperty('TIRADOS_FORA')); return Array.isArray(xs) ? xs : []; } catch (e) { return []; } }
+function foraDaBike_(id) { return foraLembrados_().filter(function (x) { return x.id === String(id); }); }
+function lembrarFora_(id, novos, saem) {
+  var trava = travar_();
+  try {
+    var xs = foraLembrados_().filter(function (x) { return !(saem || novos).some(function (n) { return n.codigo === x.codigo; }); });
+    novos.forEach(function (n) { xs.push({ id: String(id), canal: n.canal, codigo: n.codigo, titulo: n.titulo }); });
+    PropertiesService.getScriptProperties().setProperty('TIRADOS_FORA', JSON.stringify(xs.slice(-FORA_GUARDA)));
+  } finally { soltar_(trava); }
+}
+/** A venda caiu: os que saíram com ela voltam como estavam, com o preço de antes. */
+function devolverDeFora(id) {
+  exigirEdicao_();
+  var item = itemDoPost_(id), saida = { voltaram: [], falhou: [] }, prontos = [];
+  if (!item || item.status !== 'Em estoque') throw new Error('Só dá para pôr de volta com a bike em estoque.');
+  foraDaBike_(id).forEach(function (x) {
+    try {
+      if (x.canal === 'site') {
+        var la = noSiteAinda_(x.codigo);
+        if (!la) { prontos.push(x); throw new Error('esse produto foi apagado na Shopify.'); }
+        if (zerou_(la)) throw new Error('na Shopify o estoque está zero. Ponha 1 e tente de novo.');
+        statusNoSite_(x.codigo, 'ACTIVE');
+      } else {
+        if (!anuncioMl_(x.codigo)) { prontos.push(x); throw new Error('esse anúncio foi encerrado no Mercado Livre.'); }
+        if (ml_('put', '/items/' + x.codigo, { status: 'active' }).status !== 'active') throw new Error('o Mercado Livre não pôs o anúncio de volta. Confira por lá.');
+      }
+      prontos.push(x); saida.voltaram.push({ nome: canal_(x.canal).nome, titulo: x.titulo });
+    } catch (e) { saida.falhou.push({ nome: canal_(x.canal).nome, titulo: x.titulo, motivo: e.message.slice(0, 200) }); }
+  });
+  if (prontos.length) lembrarFora_(id, [], prontos);
+  return saida;
+}
+
+
 // ------------------------------------------------- o que roda sem ninguém
 
 var PAUSE_JA = 'Não consegui pausar: pause por lá AGORA.';
@@ -1062,9 +1230,9 @@ function cuidarAnuncios_() {
     } catch (e) { console.warn(a['Canal'] + ': ' + e.message); }
   });
   // bike fechada: sai do ar já, para ninguém comprar o que não existe mais
-  var abertos = lerAba_(ABA_ANUNCIOS).filter(function (a) { return NO_AR.indexOf(a['Situação']) >= 0 && a['ID no canal']; }).filter(function (a) {
+  var abertos = lerAba_(ABA_ANUNCIOS).filter(function (a) { return NO_AR.indexOf(a['Situação']) >= 0 && (a['ID no canal'] || adotado_(a)); }).filter(function (a) {
     var id = a['ID_Consignação'], i = itens[id];
-    if (i && i.status === 'Em estoque') return true;
+    if (i && i.status === 'Em estoque') return !!a['ID no canal'];
     if (!feitas[id] && Date.now() < fim) { feitas[id] = true; tirar_(id); }
     return false;
   });

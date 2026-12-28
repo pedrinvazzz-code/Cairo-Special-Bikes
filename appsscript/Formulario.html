@@ -143,7 +143,7 @@ window.addEventListener('load', function () {
   /* --------------------------------------------------------- sucesso */
   /* o título fica onde estava o da tela, e o que foi gravado vem logo abaixo, por extenso */
   .sucesso { padding: 16px 0 20px; }
-  .sucesso h1 { margin: 0 0 10px; } #fotoOk { max-width: 520px; } #fotoOk .foto { margin-bottom: 22px; border-radius: var(--r-card); } #botaoAvisar { width: 100%; max-width: 520px; margin-top: 24px; } #botaoAvisar:not(.oculto) + .aoLado { margin-top: 8px; }
+  .sucesso h1 { margin: 0 0 10px; } #fotoOk { max-width: 520px; } #fotoOk .foto { margin-bottom: 22px; border-radius: var(--r-card); } #botaoAnunciar:not(.oculto), #botaoAvisar:not(.oculto) { display: block; width: 100%; max-width: 520px; margin-top: 24px; } #botaoAvisar:not(.oculto) + .aoLado, #botaoAnunciar:not(.oculto) + #botaoAvisar { margin-top: 8px; }
   .sucesso p { margin: 0; max-width: 44ch; color: var(--grafite); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
   .sucesso .resumo { margin-bottom: 4px; color: var(--tinta); font-size: 17px; text-wrap: pretty; }
   .sucesso .resumo:empty { display: none; }
@@ -480,7 +480,13 @@ window.addEventListener('load', function () {
   .linhaChat { border-color: transparent; } main .linhaChat input { background: transparent; }
   mark { background: rgba(210,38,48,.18); } html.escuro mark { background: rgba(219,50,60,.42); }
 
-  .denovo + .denovo, #botaoAvisar:not(.oculto) + .aoLado .denovo { background: var(--campo2); color: var(--tinta); }
+  .denovo + .denovo, #botaoAvisar:not(.oculto) + .aoLado .denovo { background: var(--campo2); color: var(--tinta); } #botaoAnunciar.oculto + #botaoAvisar { background: var(--carbono); color: var(--sobre-carbono); } .denovo:disabled { opacity: .6; cursor: default; }
+  /* anúncio achado fora do app: a caixa, a foto e o nome são um alvo só, e o endereço fica no fim da linha */
+  .foraIt { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: var(--fio) solid var(--linha); } .foraIt .marcar { flex: 1; min-width: 0; align-items: center; min-height: 56px; margin: 0; line-height: 1.35; overflow-wrap: anywhere; } .foraIt .marcar.so { cursor: default; } .foraIt img, .foraIt i { flex: none; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: var(--r-mini); } .foraIt a { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; } .foraIt .marcar small.ruim { color: var(--vermelho-tx); }
+  .fora h3 { margin: 22px 0 0; font-size: 15px; font-weight: 500; } .fora .p-frase + .foraIt { margin-top: 8px; } #foraOk { background: var(--papel); } .sucesso .alerta button { min-height: 44px; margin: -12px 0; padding: 0; font: inherit; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; }
+  .fixos { margin-top: 10px; } .fixos .rede { min-height: 56px; padding: 0; flex-wrap: nowrap; } .fixos .marcar { flex: 1; min-width: 0; } .fixos .marcar span::first-letter { text-transform: uppercase; } .fixos input[type=time] { flex: none; width: 142px; margin: 0; }
+  .livresTopo { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--grafite); } .livres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; } .livres:empty { display: none; } .livres button { min-height: 52px; padding: 6px 4px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--tinta); background: var(--campo); border: none; border-radius: var(--r-campo); cursor: pointer; } .livres button small { display: block; font-size: 13px; font-weight: 400; color: var(--grafite); font-variant-numeric: tabular-nums; } .livres button[aria-pressed="true"], .livres button[aria-pressed="true"] small { color: var(--sobre-carbono); background: var(--carbono); }
+  .diaBt .vaga { font-size: 12px; line-height: 1; color: var(--grafite); font-variant-numeric: tabular-nums; } .diaBt .num:has(small) + .vaga { margin-top: 12px; }
   .idades, .mes, .dono-chip, .sugestoes button, .linhaChat { border: none; }
   .idades, .mes { border-radius: var(--r-card); } .folha { border-radius: var(--r-card) var(--r-card) 0 0; }
   .dono-chip, .toast, .fala .texto, .enviar, .denovo, .acoes button, .acoes a, .dupla-acao button, .desfazer, .maisItens, .chips button { border-radius: var(--r-campo); }
@@ -514,7 +520,7 @@ window.addEventListener('load', function () {
   .gente { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; margin-top: 8px; } .gente > div { min-width: 0; } .gente .link-dono { max-width: 100%; margin: 0; min-height: 28px; font-size: 16px; text-align: left; } .gente p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; color: var(--grafite); }
   .gente > button { min-height: 44px; padding: 0 16px; border: none; border-radius: var(--r-campo); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
   .fichaDados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 10px 0 0; } .fichaDados dt { font-size: 13px; color: var(--grafite); } .fichaDados dd { margin: 1px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; } .fichaDados .toda { grid-column: 1 / -1; }
-  .ondeEsta { display: grid; gap: 2px; margin-top: 4px; } .ondeEsta > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 15px; color: var(--tinta); text-decoration: none; } .ondeEsta small { font-size: 14px; color: var(--grafite); } .ondeEsta a small { text-decoration: underline; text-underline-offset: 3px; }
+  .ondeEsta { display: grid; gap: 2px; margin-top: 4px; } .ondeEsta > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; color: var(--tinta); text-decoration: none; } .ondeEsta small { font-size: 14px; color: var(--grafite); } .ondeEsta a small { text-decoration: underline; text-underline-offset: 3px; }
   .passado { margin: 8px 0 0; padding: 0; list-style: none; } .passado li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 5px 0; font-size: 14px; line-height: 1.45; } .passado time { color: var(--grafite); font-variant-numeric: tabular-nums; }
   .recadoTx { min-height: 148px; resize: vertical; } .recadoTx ~ .acoes, #anotarTel ~ .acoes, #contatoTel ~ .acoes { margin-top: 18px; } .folha .dica:empty { display: none; } .folha .acoes a.primario { border-radius: var(--r-campo); } .folha a[aria-disabled="true"] { opacity: .5; }
 
@@ -1234,7 +1240,7 @@ window.addEventListener('load', function () {
 
   <!-- ================================================= post do Instagram -->
   <div id="telaPost" class="oculto">
-    <div class="p-topo"><h1 id="ofTitulo">Oficina de posts</h1><button type="button" class="linkBt" id="ofAgenda" onclick="ir('post/agenda')">Ver agenda</button></div>
+    <div class="p-topo"><h1 id="ofTitulo">Oficina de posts</h1><button type="button" class="linkBt" id="ofAgenda" onclick="ir('post/agenda')">Ver agenda</button><button type="button" class="linkBt oculto" id="ofDias" onclick="abrirDiasFixos()">Dias fixos</button></div>
     <div id="ofAnuncio" role="tabpanel" aria-labelledby="of_anuncio">
     <div class="segmento" id="postVista" role="group" aria-label="Anúncio"><button type="button" data-v="novo" aria-pressed="true" onclick="verVista('novo')">Novo</button><button type="button" id="botaoAnuncios" data-v="anuncios" aria-pressed="false" onclick="verVista('anuncios')">Anúncios</button></div>
     <div id="postNovo">
@@ -1278,9 +1284,11 @@ window.addEventListener('load', function () {
         <details id="dobraOnde"><summary><h2>Onde sai</h2><span class="res" id="resOnde"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="cartao" id="ondeAnuncio"></div></details>
         <details id="postQuando" class="oculto"><summary><h2>Quando sai</h2><span class="res" id="resQuando"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
         <div class="cartao">
+          <div class="livresTopo"><span id="livresTx"></span><button type="button" class="linkBt" id="livresMudar" onclick="abrirDiasFixos()"></button></div>
+          <div class="livres" id="postLivres" role="group" aria-labelledby="livresTx"></div>
           <div class="dupla">
             <div><label for="postDia">Dia</label><input type="date" id="postDia" onchange="POST.quandoMexido = true; rotuloAgendar(); montarDescricao()"></div>
-            <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value); resumir()"></div>
+            <div><label for="postHora">Hora</label><input type="time" id="postHora" onchange="POST.quandoMexido = true; guardarHora(this.value); rotuloAgendar()"></div>
           </div>
           <label class="marcar"><input type="checkbox" id="postSozinho" onchange="guardarSozinho(this.checked)"><span>Agendar sozinho<small>Sem nenhuma dúvida, o post entra na agenda sozinho. Com site ou Mercado Livre marcados, espera o seu toque.</small></span></label>
         </div>
@@ -1377,7 +1385,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.3.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.4, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1387,6 +1395,8 @@ window.addEventListener('load', function () {
     <p class="resumo" id="resumoOk"></p>
     <p id="textoOk"></p>
     <p class="alerta oculto" id="tirarOk" role="status"></p>
+    <p class="alerta calmo oculto" id="foraOk" role="status"></p>
+    <button type="button" class="denovo oculto" id="botaoAnunciar" onclick="anunciarDepois()">Anunciar agora</button>
     <button type="button" class="denovo oculto" id="botaoAvisar" onclick="avisarDepois()">Avisar o dono no WhatsApp</button>
     <div class="aoLado"><button type="button" class="denovo" id="botaoOutro" onclick="voltar()"></button><button type="button" class="denovo" id="botaoIrOutra" onclick="irOutra()"></button></div>
     <button type="button" class="desfazer oculto" id="botaoDesfazer" onclick="desfazer()">
@@ -2343,7 +2353,7 @@ function cartao(r, termo) {
 // =========================================================== ficha da bike
 /** Tudo de uma bike num lugar só. O que está na tela aparece na hora; contato, fotos e histórico vêm da planilha logo depois. */
 function abrirDetalhe(id) {
-  var r = registro(id), d = null, erro = '', subindo = 0, editando = false, tirando = '', mudando = false, partes = {}, cfg;
+  var r = registro(id), d = null, erro = '', subindo = 0, editando = false, tirando = '', mudando = false, devolvendo = false, partes = {}, cfg;
   if (!r) return;
   function botao(classe, texto, fazer) { var b = criar('button', classe, texto); b.type = 'button'; b.onclick = fazer; return b; }
   function chegou(x) { d = x; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharLista(); }
@@ -2411,8 +2421,14 @@ function abrirDetalhe(id) {
   }
 
   function pintarAnuncios() {
-    var k = kitDe(r.id), no = k ? k.canais.filter(estaNoAr) : [], c = partes.anuncios;
+    var k = kitDe(r.id), no = k ? k.canais.filter(estaNoAr) : [], c = partes.anuncios, volta = d && d.fora || [];
     c.innerHTML = '';
+    if (volta.length) {
+      c.appendChild(criar('h3', '', 'Fora do ar desde a venda'));
+      var g = criar('div', 'gente'), t = criar('div'), b = botao('secundario', devolvendo ? 'Voltando…' : 'Pôr de volta', devolver); b.id = 'fichaVoltar'; b.disabled = devolvendo;
+      volta.forEach(function (x) { t.appendChild(criar('p', '', x.nome + ': ' + x.titulo)); });
+      g.appendChild(t); g.appendChild(b); c.appendChild(g);
+    }
     if (!no.length) return;
     c.appendChild(criar('h3', '', 'Anunciada em'));
     var l = criar('div', 'ondeEsta');
@@ -2423,6 +2439,14 @@ function abrirDetalhe(id) {
     c.appendChild(l);
   }
 
+  function devolver() {
+    devolvendo = true; encher();
+    pedir('devolverDeFora', [String(r.id)], function (x) {
+      devolvendo = false;
+      aviso((x.voltaram.length ? 'De volta no ar: ' + listaDe(x.voltaram.map(function (y) { return y.nome; })) + '. ' : '') + x.falhou.map(function (y) { return y.nome + ': ' + y.motivo; }).join(' '));
+      pedir('fichaDaBike', [r.id], chegou, function (e) { console.warn('Ficha: ' + e.message); encher(); });
+    }, function (e) { devolvendo = false; falhou(e); });
+  }
   function pintarPassado() {
     var c = partes.passado, ol = criar('ul', 'passado'), xs = d ? d.historico : [];
     c.innerHTML = '';
@@ -2461,6 +2485,7 @@ function abrirDetalhe(id) {
         }));
       }
       acoes.appendChild(botao(r.status === 'Em estoque' ? 'secundario' : 'primario', 'Corrigir registro', function () { abrirCorrecao(r.id); }));
+      if (/^(Vendido|Retirado)$/.test(r.status) && temBuscaFora()) acoes.appendChild(botao('secundario', 'Procurar anúncios', function () { abrirFora(r.id, r.valor); }));
       lado.appendChild(acoes);
 
       partes.gente = criar('div'); lado.appendChild(partes.gente);
@@ -2486,17 +2511,17 @@ function abrirDetalhe(id) {
   pedir('fichaDaBike', [r.id], chegou, function (e) { erro = traduzir(e); encher(); });
   if (temCanais() && !ANUN.dados) lerAnuncios(encher);
 }
-/** Abre um post novo com a bike já escolhida e as fotos da ficha. */
-function anunciarBike(id, d) {
+/** Abre um post novo com a bike já escolhida e as fotos da ficha. lote: as da entrada que acabou de ser gravada, que ainda estão no aparelho. */
+function anunciarBike(id, d, lote) {
   var tem = el('postBike').value;
   function abrir() { verVista('novo'); fecharTudo(); ir('post'); }
   if (tem === String(id) && !POST.refaz && postMexido()) return abrir();       // continua de onde parou
-  trocarDeAnuncio((tem || POST.refaz) && postMexido(), function () {
-    if (tem || POST.refaz) limparPost();                    // fotos escolhidas antes de dizer a bike ficam; as de outra bike, não
+  trocarDeAnuncio((tem || POST.refaz || lote) && postMexido(), function () {
+    if (tem || POST.refaz || lote) limparPost();            // fotos escolhidas antes de dizer a bike ficam; as de outra bike, não. Vindo da entrada com fotos, valem as dela
     abrir(); el('postBike').value = id; atualizarRotulo('postBike'); escolherBikePost();
     if (POST.fotos.length || POST.abrindo) return;
     function levar(x) { trazerDaFicha(fotosDeAnuncio(x), id); }
-    if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { console.warn('Ficha: ' + e.message); });
+    if (lote) trazerFotos(arquivosDaEntrada(lote), id); else if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { console.warn('Ficha: ' + e.message); });
   });
 }
 /** As fotos da ficha que servem para anunciar: a primeira do site já é uma arte, e as que ninguém confirmou podem ser de outra bike. */
@@ -2509,12 +2534,12 @@ function baixarFotos(us, id) {
     }).catch(function (e) { console.warn('Foto que não veio: ' + e.message); return null; });
   })).then(function (xs) { var vieram = xs.filter(Boolean); vieram.faltaram = xs.length - vieram.length; return vieram; });
 }
+function trazerDaFicha(us, id) { if (us.length) trazerFotos(baixarFotos(us, id), id); }
 /** Se a pessoa escolher outras enquanto estas não chegam, valem as dela. */
-function trazerDaFicha(us, id) {
+function trazerFotos(vindo, id) {
   var destino = POST.fotos;
-  if (!us.length) return;
   POST.abrindo++; lerFoto();
-  baixarFotos(us, id).then(function (arqs) {
+  vindo.then(function (arqs) {
     if (POST.fotos !== destino) return;                     // o formulário já é de outra bike
     POST.abrindo--;
     if (POST.fotos.length || POST.abrindo || el('postBike').value !== String(id)) { if (!POST.abrindo) lerFoto(); return; }
@@ -2525,7 +2550,7 @@ function trazerDaFicha(us, id) {
 function fotosFora(n, donde) { return n === 1 ? 'Uma foto ' + donde + ' não abriu e ficou de fora.' : n + ' fotos ' + donde + ' não abriram e ficaram de fora.'; }
 /** Alguém já trabalhou no formulário? O que o próprio app trouxe não conta. */
 function postMexido() {
-  return !!(POST.tocou || POST.fotos.some(function (f) { return !f.vem; }) || (POST.escrita && el('postLegenda').value !== POST.trouxe) || Object.keys(POST.mexido).some(function (k) { return POST.mexido[k] === true; }));
+  return !!(POST.tocou || POST.fotos.some(function (f) { return !f.vem && !f.arq.lote; }) || (POST.escrita && el('postLegenda').value !== POST.trouxe) || Object.keys(POST.mexido).some(function (k) { return POST.mexido[k] === true; }));
 }
 /** No formulário cabe um anúncio só. perde: há outro pela metade, e quem decide é a pessoa. */
 function trocarDeAnuncio(perde, segue) {
@@ -2724,14 +2749,44 @@ function fotosDaEntrada(campo) {
 })();
 /** A entrada já está gravada quando a foto começa a subir: sem sinal, perde-se a foto, não o registro. Entrada desfeita no meio devolve as fotos ao formulário. */
 function guardarFotosDaEntrada(id) {
-  var lote = GRAVADA.fotos = FOTOS_ENTRADA; FOTOS_ENTRADA = [];
+  var lote = GRAVADA.fotos = FOTOS_ENTRADA, chegou; FOTOS_ENTRADA = []; lote.de = String(id); lote.envio = new Promise(function (ok) { chegou = ok; });
   function desfeita() { return FOTOS_ENTRADA === lote; }
   (lote.fila || Promise.resolve()).then(function () {
-    if (!lote.length || desfeita()) return;
+    if (!lote.length || desfeita()) return chegou();
     if (GRAVADA && GRAVADA.fotos === lote) { el('fotoOk').innerHTML = ''; el('fotoOk').appendChild(fotoDaEntrada(lote)); }
-    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave(), fotos: lote.map(semCabecalho) }], function (x) { if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto guardada' : 'Fotos guardadas'); },
-          function (e) { if (!desfeita()) aviso('A entrada valeu, mas a foto não foi guardada. Coloque pela ficha do item. ' + traduzir(e)); });
+    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave(), fotos: lote.map(semCabecalho) }], function (x) { fotosSubiram(lote, x.fotos); chegou(); if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto guardada' : 'Fotos guardadas'); },
+          function (e) { fotosSubiram(lote, null); chegou(); if (!desfeita()) aviso('A entrada valeu, mas a foto não foi guardada. Coloque pela ficha do item. ' + traduzir(e)); });
   });
+}
+/** As fotos da entrada já podem estar na Oficina quando chegam à ficha: aí ganham o endereço, para não entrarem lá duas vezes. Se não chegaram, passam a ser da pessoa, e vão com o anúncio. */
+function fotosSubiram(lote, us) {
+  lote.foi = us || []; (lote.arqs || []).forEach(function (a, n) { a.vem = lote.foi[n] || ''; a.lote = null; });
+  POST.fotos.forEach(function (f) { if ((lote.arqs || []).indexOf(f.arq) >= 0) f.vem = f.arq.vem; });
+}
+function arquivoDe(u, n) {
+  var b = atob(semCabecalho(u)), i = b.length, a = new Uint8Array(i); while (i--) a[i] = b.charCodeAt(i);
+  return new File([a], 'foto-' + (n + 1) + '.jpg', { type: 'image/jpeg' });
+}
+/** As fotos da entrada como arquivos, para a Oficina abrir sem esperar a subida. */
+function arquivosDaEntrada(lote) {
+  return (lote.fila || Promise.resolve()).then(function () {
+    lote.arqs = lote.arqs || lote.map(function (u, n) { var a = arquivoDe(u, n); a.de = lote.de; a.vem = (lote.foi && lote.foi[n]) || ''; a.lote = lote.foi ? null : lote; return a; });      // pode já ter subido
+    return lote.arqs;
+  });
+}
+/** Da tela de pronto direto para o anúncio, com a bike, os dados e as fotos que acabaram de entrar. A lista pode ainda estar voltando da planilha: aí espera. */
+function anunciarDepois() {
+  var g = GRAVADA, a = AVISAR, b = el('botaoAnunciar');
+  if (!g || !a || b.disabled) return;
+  function solta() { b.disabled = false; b.textContent = 'Anunciar agora'; }
+  if (registro(a.id)) { solta(); anunciarBike(a.id, null, g.fotos && (g.fotos.length || g.fotos.fila) ? g.fotos : null); return; }
+  b.disabled = true; b.textContent = 'Abrindo…';
+  g.depois = function (veio) { solta(); g.depois = null; if (GRAVADA !== g || el('telaOk').classList.contains('oculto')) return; if (veio && registro(a.id)) anunciarDepois(); else aviso('A lista não atualizou. Confira o sinal e toque de novo.'); };
+  if (!g.lendo) lerAposEntrada(g);
+}
+function lerAposEntrada(g) {
+  g.lendo = true;
+  lerPlanilha(function () { g.lendo = false; if (g.depois) g.depois(true); }, function () { g.lendo = false; if (g.depois) g.depois(false); else aviso('Gravado, mas a lista não atualizou. Toque em Atualizar no Dashboard.'); });
 }
 function avisarDepois() { if (AVISAR) { if (registro(AVISAR.id)) abrirRecado(AVISAR.id, 'dono', AVISAR.assunto); else aviso('A lista ainda está atualizando. Tente de novo em instantes.'); } }
 
@@ -2898,6 +2953,7 @@ function desfazer() {
     b.disabled = false;
     DESFAZER = null;
     aviso('↩ ' + msg);
+    if (GRAVADA) GRAVADA.desfeita = true;
     if (GRAVADA && GRAVADA.fotos) { FOTOS_ENTRADA = GRAVADA.fotos; desenharFotoEntrada(); }
     GRAVADA = null;          // desfeito: os dados ficam no formulário para corrigir
     if (!el('telaOk').classList.contains('oculto')) trocar(ABA);
@@ -3492,7 +3548,7 @@ function salvarCorrecao(antes, dep) {
       if (naFrente(cfg)) { if (naRevisao) { fecharFolha(); REV.i++; redesenharFolha(); } else fecharTudo(); }
       aviso('✓ ' + msg);
       recarregarOpcoes();
-      if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true);
+      if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true, antes.valor);
     })
     .withFailureHandler(function (e) { falhou(traduzir(e)); })
     .corrigirRegistro({ id: antes.id, antes: antes, depois: depois });
@@ -3629,7 +3685,7 @@ function retomarRascunho() {
 function sucesso(msg, resumo) {
   el(TELA[ABA]).classList.add('oculto');
   el('barra').classList.add('oculto');
-  el('textoOk').textContent = msg; el('tirarOk').classList.add('oculto');
+  el('textoOk').textContent = msg; el('tirarOk').classList.add('oculto'); el('foraOk').classList.add('oculto');
   el('resumoOk').textContent = resumo || '';
   el('fotoOk').innerHTML = '';
   if (ABA === 'entrada') el('fotoOk').appendChild(fotoDaEntrada());
@@ -3639,6 +3695,7 @@ function sucesso(msg, resumo) {
   el('botaoOutro').textContent = ABA === 'entrada' ? 'Registrar outro' : 'Fechar outro';
   el('botaoIrOutra').textContent = ABA === 'entrada' ? 'Fechar um item' : 'Registrar entrada';
   el('botaoDesfazer').classList.toggle('oculto', !DESFAZER); el('botaoAvisar').classList.toggle('oculto', !AVISAR);
+  el('botaoAnunciar').classList.toggle('oculto', !(GRAVADA && GRAVADA.bike)); el('botaoAnunciar').disabled = false; el('botaoAnunciar').textContent = 'Anunciar agora';
   el('telaOk').classList.remove('oculto');
   entrar(el('telaOk'));
   window.scrollTo(0, 0);
@@ -3737,10 +3794,10 @@ function enviarEntrada() {
     .withSuccessHandler(function (r) {
       ocupado(false);
       DESFAZER = { tipo: 'entrada', dados: r };
-      AVISAR = { id: r.id, assunto: 'chegou' }; GRAVADA = { tela: 'entrada' };
+      AVISAR = { id: r.id, assunto: 'chegou' }; GRAVADA = { tela: 'entrada', bike: bike };
       sucesso(r.msg, resumo); guardarFotosDaEntrada(r.id);
       esquecerRascunho(); CHAVE.entrada = novaChave();
-      recarregarOpcoes();
+      lerAposEntrada(GRAVADA);
     })
     .withFailureHandler(function (e) { falhouGravar('entrada', 'avisoEntrada', e); })
     .registrarEntrada(f);
@@ -3772,7 +3829,7 @@ function enviarSaida() {
       sucesso(msg, resumo);
       CHAVE.saida = novaChave();
       recarregarOpcoes();   // o item sai da lista de estoque na hora
-      if (antes) tirarDosLugares(antes.id);
+      if (antes) tirarDosLugares(antes.id, false, antes.valor);
     })
     .withFailureHandler(function (e) { falhouGravar('saida', 'avisoSaida', e); })
     .registrarSaida({
@@ -4591,7 +4648,7 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 function pedir(nome, dados, ok, falha) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
+  else setTimeout(function () { falha(new Error('Falta colar o arquivo ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + ' no projeto do Google.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -5102,14 +5159,82 @@ function guardar(k, v) { NA_MAO[k] = String(v); try { localStorage.setItem(k, v)
 function guardarHora(h) { if (h) guardar('postHora', h); }
 function guardarSozinho(sim) { guardar('postSozinho', sim ? 'sim' : 'nao'); }
 function diaIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-/** O primeiro dia sem post, com pelo menos duas horas para alguém olhar antes. */
+/** O primeiro dia sem post, com pelo menos duas horas para alguém olhar antes. Com dias fixos, a bike vai para o próximo horário livre deles, e a curiosidade fica com os outros dias. */
 function sugerirQuando() {
-  var d = new Date(), hora = guardado('postHora') || '18:00', cheios = {}, limite = new Date(Date.now() + 7200000);
+  var hora = guardado('postHora') || '18:00', cheios = {}, limite = new Date(Date.now() + 7200000), livre = horariosLivres(1)[0], fixos = horarios();
   POST.agenda.posts.forEach(function (p) { if (p.situacao !== 'Cancelado' && p.situacao !== 'Falhou') cheios[p.quando.slice(0, 10)] = true; });
-  while (cheios[diaIso(d)] || new Date(diaIso(d) + 'T' + hora) < limite) d.setDate(d.getDate() + 1);
-  if (!POST.quandoMexido) { el('postDia').value = diaIso(d); el('postHora').value = hora; }
-  if (!CURIO.quandoMexido) { el('curioDia').value = diaIso(d); el('curioHora').value = hora; }
+  function primeiro(foge) { var d = new Date(); while (cheios[diaIso(d)] || (foge && horaFixa(diaIso(d))) || new Date(diaIso(d) + 'T' + hora) < limite) d.setDate(d.getDate() + 1); return diaIso(d); }
+  if (!POST.quandoMexido) { el('postDia').value = livre ? livre.slice(0, 10) : primeiro(); el('postHora').value = livre ? livre.slice(11) : hora; }
+  if (!CURIO.quandoMexido) { el('curioDia').value = primeiro(fixos.length < 7); el('curioHora').value = hora; }
   rotuloAgendar(); rotuloCurio();
+}
+
+// -------------------------------------------------------------- dias fixos
+/** Os dias da semana em que a loja anuncia: [{ dia, hora }], domingo é 0. Vêm com a agenda e valem para todo mundo que usa o app. */
+function horarios() { return (POST.agenda && POST.agenda.horarios) || []; }
+function horaFixa(dia) { var n = meioDia(dia).getDay(), h = horarios().filter(function (x) { return x.dia === n; })[0]; return h ? h.hora : ''; }
+function minutos(h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)); }
+/** A hora fixa desse dia, se ainda der tempo e nenhuma bike estiver nele. Curiosidade só ocupa se sair quase junto. folga: horas de antecedência. */
+function vaga(dia, folga) {
+  var h = horaFixa(dia), d = new Date(Date.now() + (folga || 0) * 3600000), troca = (POST.refaz && POST.refaz.troca) || [];
+  if (!h || !podeAgendar(dia) || dia + 'T' + h <= diaIso(d) + 'T' + horaIso(d)) return '';
+  return POST.agenda.posts.some(function (p) {
+    return p.quando.slice(0, 10) === dia && p.situacao !== 'Cancelado' && p.situacao !== 'Falhou' && !troca.some(function (x) { return x.id === p.id; }) && (!p.curiosidade || Math.abs(minutos(p.quando.slice(11, 16)) - minutos(h)) < 60);
+  }) ? '' : h;
+}
+function horariosLivres(n) {
+  var saem = [], dia = hojeIso(), fim = ultimoDia(), h;
+  if (horarios().length) for (; saem.length < n && dia <= fim; dia = somarDias(dia, 1)) if ((h = vaga(dia, 2))) saem.push(dia + 'T' + h);
+  return saem;
+}
+/** "terça e quinta às 18:00", ou cada dia com a sua hora */
+function fixosTexto(hs) {
+  var igual = hs.every(function (x) { return x.hora === hs[0].hora; });
+  return hs.length === 7 && igual ? 'todo dia às ' + hs[0].hora : listaDe(hs.map(function (x) { return SEMANA[x.dia] + (igual ? '' : ' às ' + x.hora); })) + (igual ? ' às ' + hs[0].hora : '');
+}
+/** Os próximos horários livres, a um toque. Outro dia e outra hora continuam nos campos logo abaixo. */
+function desenharLivres() {
+  var c = el('postLivres'), tem = horarios().length, xs = tem ? horariosLivres(3) : [], agora = el('postDia').value + 'T' + el('postHora').value;
+  el('livresTx').textContent = !tem ? 'Anuncia sempre nos mesmos dias?' : xs.length ? 'Próximos horários livres' : 'Nenhum horário livre até ' + dataBR(ultimoDia()).slice(0, 5);
+  el('livresMudar').textContent = tem ? 'Mudar dias' : 'Escolher dias';
+  mantendoLugar(c, function () {
+    c.innerHTML = '';
+    xs.forEach(function (q, n) {
+      var d = q.slice(0, 10), b = criar('button', '', d === hojeIso() ? 'Hoje' : d === somarDias(hojeIso(), 1) ? 'Amanhã' : SEMANA[meioDia(d).getDay()].slice(0, 3) + ', ' + dataBR(d).slice(0, 5));
+      b.type = 'button'; b.id = 'livre' + n; b.appendChild(criar('small', '', q.slice(11))); b.setAttribute('aria-pressed', q === agora); b.setAttribute('aria-label', quandoTexto(q));
+      b.onclick = function () { POST.quandoMexido = true; el('postDia').value = d; el('postHora').value = q.slice(11); rotuloAgendar(); montarDescricao(); };
+      c.appendChild(b);
+    });
+  });
+}
+function abrirDiasFixos() {
+  if (!POST.agenda) { aviso(POST.erroAgenda || 'A agenda ainda está abrindo. Tente de novo em instantes.'); return; }
+  var caixas = [], horas = [], ultima = (horarios()[0] || {}).hora || guardado('postHora') || '18:00', erro, cfg;
+  cfg = { titulo: 'Dias fixos', desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', 'Marque os dias em que a loja anuncia. Cada bike nova já vem no próximo horário livre, e dá para mudar antes de agendar.'));
+    var l = criar('div', 'fixos');
+    SEMANA.forEach(function (nome, n) {
+      var tem = horarios().filter(function (x) { return x.dia === n; })[0], d = criar('div', 'rede'), m = criar('label', 'marcar'), c = criar('input'), h = criar('input');
+      c.type = 'checkbox'; c.id = 'fixo' + n; c.checked = !!tem; h.type = 'time'; h.id = 'fixoHora' + n; h.value = tem ? tem.hora : ''; h.setAttribute('aria-label', 'Hora de ' + nome); h.classList.toggle('oculto', !tem);
+      c.onchange = function () { if (c.checked && !h.value) h.value = ultima; h.classList.toggle('oculto', !c.checked); erro.textContent = ''; };
+      h.onchange = function () { if (h.value) ultima = h.value; erro.textContent = ''; };
+      m.appendChild(c); m.appendChild(criar('span', '', nome)); d.appendChild(m); d.appendChild(h); l.appendChild(d); caixas.push(c); horas.push(h);
+    });
+    corpo.appendChild(l); erro = criar('p', 'dica'); erro.setAttribute('role', 'alert'); corpo.appendChild(erro);
+  }, rodape: function (q) {
+    acoesDe(q, [['Guardar', function (b) {
+      var xs = [], n;
+      for (n = 0; n < 7; n++) if (caixas[n].checked) { if (!horas[n].value) { erro.textContent = 'Falta a hora de ' + SEMANA[n] + '.'; horas[n].focus(); return; } xs.push({ dia: n, hora: horas[n].value.slice(0, 5) }); }
+      b.disabled = true; b.textContent = 'Guardando…';
+      pedir('salvarHorarios', [xs], function (hs) {
+        CAL.leitura++; if (POST.agenda) POST.agenda.horarios = hs;
+        if (naFrente(cfg)) fecharFolha();
+        aviso(hs.length ? 'Dias fixos: ' + fixosTexto(hs) : 'Sem dias fixos'); sugerirQuando(); desenharAgenda();
+      }, function (e) { b.disabled = false; b.textContent = 'Guardar'; if (FOLHA === cfg) erro.textContent = traduzir(e); else aviso(traduzir(e)); });
+    }]]);
+    q.querySelector('button').id = 'fixosGuardar';
+  } };
+  abrirFolha(cfg);
 }
 /** O que impede agendar: [frase, campo]. */
 function faltaPost() {
@@ -5235,7 +5360,7 @@ function resumir() {
   por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
 }
 function rotuloAgendar() {
-  resumir();
+  resumir(); desenharLivres();
   var b = el('botaoAgendar');
   b.classList.toggle('oculto', !marcadas('Anuncio').length && !temCanais());
   if (!POST.indo) b.textContent = verboPost() === 'Agendar' ? agendarPara('postDia') : verboPost();
@@ -5357,7 +5482,7 @@ function agendar() {
 }
 /** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. vindas: de onde o app trouxe cada uma, ou ''. */
 function fotosLimpas() {
-  var saem = [], vindas = [], ordem = POST.fotos.slice(), fila = Promise.resolve();
+  var saem = [], vindas = [], ordem = POST.fotos.slice(), fila = Promise.all(ordem.map(function (f) { return f.arq.lote && f.arq.lote.envio; }));      // as da entrada que ainda sobem: espera saber o endereço delas
   if (POST.capa) ordem.unshift(ordem.splice(POST.capa, 1)[0]);
   ordem.forEach(function (f) {
     fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
@@ -5404,7 +5529,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.3.1';
+var VERSAO_TELA = '5.4';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -5677,15 +5802,103 @@ function precoDeAnuncio(antes, valor) {
   return c ? dinheiro(valor) + ' é o preço de ' + c.nome + ', com a taxa dentro. A loja recebe ' + dinheiro(c.recebe) + '. Para a comissão sair certa, registre o que a loja recebe, ou toque de novo para gravar assim.' : '';
 }
 /** Fechou a bike: sai sozinha de onde o app cuida, e o resto vira lista. Pela correção não há tela de pronto: vai no aviso. */
-function tirarDosLugares(id, naCorrecao) {
+function tirarDosLugares(id, naCorrecao, valor) {
   if (!temCanais()) return;
+  var g = naCorrecao ? {} : GRAVADA, avisado = false;
+  function procurar() { procurarDepois(id, valor, g, naCorrecao, avisado); }
   pedir('tirarDoAr', [id], function (d) {
+    setTimeout(procurar);
     ANUN.dados = d; avisarNoMenu();
     var k = kitDe(id), nomes = k ? k.canais.filter(function (c) { return c.tirar; }).map(function (c) { return c.nome; }) : [];
+    avisado = !!nomes.length;
     if (nomes.length && naCorrecao) return aviso('Tire também de: ' + nomes.join(', ') + '. A lista fica em Anúncios.');
     if (!nomes.length || el('telaOk').classList.contains('oculto')) return;
     var p = el('tirarOk'), b = criar('button', '', 'Ver anúncios'); p.textContent = 'Tire também de: ' + nomes.join(', ') + '. '; b.type = 'button'; b.onclick = function () { ir('post'); verVista('anuncios'); abrirAnuncio(id); }; p.appendChild(b); p.classList.remove('oculto');
-  }, function () { /* o acionador tenta de novo a cada 5 minutos */ });
+  }, function () { procurar(); /* o que o app cuida, o acionador tenta de novo a cada 5 minutos */ });
+}
+
+// ------------------------------------------ anúncios feitos fora do app
+/** Onde ninguém alcança por código: a pessoa confere e tira. */
+var A_MAO = [['Semexe', 'https://www.semexe.com/'], ['OLX', 'https://www.olx.com.br/'], ['Marketplace do Facebook', 'https://www.facebook.com/marketplace/you/selling'], ['Grupos de WhatsApp', '']];
+function temBuscaFora() { return typeof google.script.run.procurarFora === 'function'; }
+function essa(id) { var r = registro(id); return !r || r.tipo === 'Bicicleta' ? 'dessa bike' : 'desse item'; }
+function listaDe(xs) { return xs.filter(function (x, i) { return xs.indexOf(x) === i; }).join(', ').replace(/, ([^,]*)$/, ' e $1'); }
+function acheiFora(n, id) { return n === 1 ? 'Achamos um anúncio que parece ser ' + essa(id) + ', feito fora do app.' : 'Achamos ' + n + ' anúncios que parecem ser ' + essa(id) + ', feitos fora do app.'; }
+/** Logo depois de fechar. Quem já saiu da tela de pronto recebe só o aviso, e só se houver o que conferir. */
+function procurarDepois(id, valor, g, naCorrecao, avisado) {
+  if (!temBuscaFora()) return;
+  function aqui() { return !naCorrecao && GRAVADA === g && !el('telaOk').classList.contains('oculto'); }
+  if (g.desfeita) return;
+  if (aqui()) recadoFora('Procurando outros anúncios ' + essa(id) + '…');
+  pedir('procurarFora', [String(id), valor], function (x) {
+    if (g.desfeita) return;
+    if (aqui()) return contarFora(id, x, valor);
+    if (x.achados.length) setTimeout(function () { aviso(acheiFora(x.achados.length, id) + ' Confira na ficha: ' + x.item); }, avisado ? 4500 : 0);
+  }, function (e) { console.warn('Anúncios de fora: ' + e.message); if (aqui()) recadoFora('Não deu para procurar outros anúncios agora.', 'Tentar de novo', function () { abrirFora(id, valor); }); });
+}
+function recadoFora(texto, acao, faz) {
+  var p = el('foraOk'), b; p.textContent = texto; p.classList.remove('oculto');
+  if (acao) { b = criar('button', '', acao); b.type = 'button'; b.id = 'foraVer'; b.onclick = faz; p.appendChild(document.createTextNode(' ')); p.appendChild(b); }
+}
+function contarFora(id, x, valor, tirados) {
+  var n = x.achados.length, onde = listaDe(x.viu.map(function (c) { return c === 'site' ? 'no site' : 'no Mercado Livre'; }));
+  recadoFora((tirados ? 'Fora do ar: ' + tirados + '. ' : '') + (n ? acheiFora(n, id) : (tirados ? '' : onde ? 'Nenhum outro anúncio ' + essa(id) + ' ' + onde + '. ' : 'Não deu para procurar no site agora. ') + 'Nos outros lugares, confira à mão.'), n ? 'Conferir' : 'Ver lugares', function () { abrirFora(id, valor, x); });
+}
+/** O que foi achado, para a pessoa olhar e marcar. Nada sai do ar sem estar marcado. x: a procura que acabou de ser feita; sem ela, procura agora. */
+function abrirFora(id, valor, x) {
+  var r = registro(id), erro = '', marcas = {}, indo = '', cfg;
+  function marcar() { marcas = {}; x.achados.forEach(function (a) { if (a.certo) marcas[a.codigo] = true; }); }
+  function mostrar() { if (FOLHA === cfg) mostrarFolha(cfg); }
+  function procurar() {
+    x = null; erro = ''; mostrar();
+    pedir('procurarFora', [String(id), valor], function (d) { x = d; marcar(); mostrar(); }, function (e) { erro = traduzir(e); mostrar(); });
+  }
+  function quais() { return x ? x.achados.filter(function (a) { return a.pode && marcas[a.codigo]; }) : []; }
+  function tirar() {
+    var vao = quais(); indo = 'Tirando do ar…'; mostrar();
+    pedir('tirarDeFora', [String(id), vao.map(function (a) { return { canal: a.canal, codigo: a.codigo }; })], function (d) {
+      var ruins = d.falhou.map(function (f) { return f.titulo; }), sairam = vao.filter(function (a) { return ruins.indexOf(a.titulo) < 0 || d.tirados.some(function (t) { return t.codigo === a.codigo; }); }), dito = listaDe(sairam.map(function (a) { return a.nome; }));
+      indo = ''; erro = d.falhou.map(function (f) { return f.nome + ': ' + f.motivo; }).join(' ');
+      x.achados = x.achados.filter(function (a) { return sairam.indexOf(a) < 0; });
+      var naTela = !el('telaOk').classList.contains('oculto') && AVISAR && String(AVISAR.id) === String(id), acabou = !erro && !x.achados.length;
+      if (naTela) contarFora(id, x, valor, dito);
+      if (dito && !(naTela && acabou)) aviso('Fora do ar: ' + dito + '.');                   // a tela de pronto já conta
+      if (acabou && naFrente(cfg)) fecharFolha(); else mostrar();
+    }, function (e) { indo = ''; erro = traduzir(e); mostrar(); });
+  }
+  function linha(corpo, a) {
+    var d = criar('div', 'foraIt'), l = criar(a.pode ? 'label' : 'div', 'marcar' + (a.pode ? '' : ' so')), i = criar(a.foto ? 'img' : 'i'), t = criar('span', '', a.titulo), c, s;
+    if (a.pode) { c = criar('input'); c.type = 'checkbox'; c.checked = !!marcas[a.codigo]; c.disabled = !!indo; c.onchange = function () { marcas[a.codigo] = c.checked; pintarBotao(); }; l.appendChild(c); }
+    if (a.foto) { i.src = a.foto; i.alt = ''; i.loading = 'lazy'; i.onerror = function () { i.replaceWith(criar('i')); }; }
+    t.appendChild(criar('small', '', a.nome + (a.preco ? ', ' + dinheiro(a.preco) : '')));
+    if (a.outra) t.appendChild(criar('small', 'ruim', 'Pode ser a que ainda está na loja: ' + a.outra));
+    l.appendChild(i); l.appendChild(t); d.appendChild(l);
+    if (a.link) { s = criar('a', '', 'Abrir'); s.href = a.link; s.target = '_blank'; s.rel = 'noopener'; s.setAttribute('aria-label', 'Abrir ' + a.titulo); d.appendChild(s); }
+    corpo.appendChild(d);
+  }
+  function pintarBotao() { var b = el('foraTirar'), n = quais().length; if (!b) return; b.disabled = !n || !!indo; b.textContent = indo || (n > 1 ? 'Tirar os ' + n + ' do ar' : 'Tirar do ar'); }
+  cfg = { titulo: r ? r.item : 'Outros anúncios', alta: true, desenhar: function (corpo) {
+    var f = criar('div', 'fora'), l, podem, mao = A_MAO.slice(); corpo.appendChild(f);
+    if (erro) { l = criar('p', 'alerta', erro); l.setAttribute('role', 'alert'); f.appendChild(l); }
+    if (!x) { if (!erro) { l = criar('p', 'p-frase', 'Procurando no site e no Mercado Livre…'); l.setAttribute('role', 'status'); f.appendChild(l); } return; }
+    podem = x.achados.some(function (a) { return a.pode; });
+    x.falhou.forEach(function (y) { f.appendChild(criar('p', 'alerta', y.nome + ': ' + y.motivo)); });
+    f.appendChild(criar('p', 'p-frase', !x.achados.length ? (x.viu.length ? 'Nenhum outro anúncio ' + essa(id) + ' ' + listaDe(x.viu.map(function (c) { return c === 'site' ? 'no site' : 'no Mercado Livre'; })) + '.' : 'Não deu para procurar agora.') : acheiFora(x.achados.length, id) + (podem ? ' Confira a foto e o preço, e deixe marcado só o que for ' + essa(id).slice(1) + '.' : ' Com a Shopify ligada, dá para tirar daqui. Por enquanto, abra e tire por lá.')));
+    x.achados.forEach(function (a) { linha(f, a); });
+    if (x.viu.indexOf('mercadolivre') < 0 && !x.falhou.some(function (y) { return y.nome === 'Mercado Livre'; })) mao.unshift(['Mercado Livre', ONDE.mercadolivre]);
+    f.appendChild(criar('h3', '', 'Confira à mão'));
+    l = criar('div', 'ondeEsta');
+    mao.forEach(function (m) { var e = criar(m[1] ? 'a' : 'div'); if (m[1]) { e.href = m[1]; e.target = '_blank'; e.rel = 'noopener'; } e.appendChild(criar('span', '', m[0])); if (m[1]) e.appendChild(criar('small', '', 'Abrir')); l.appendChild(e); });
+    f.appendChild(l);
+  }, rodape: function (q) {
+    var a = criar('div', 'acoes'), podem = x && x.achados.some(function (y) { return y.pode; }), b;
+    if (podem) { b = criar('button', 'primario'); b.type = 'button'; b.id = 'foraTirar'; b.onclick = tirar; a.appendChild(b); }
+    b = criar('button', podem ? 'secundario' : 'primario', podem ? 'Agora não' : x || erro ? 'Procurar de novo' : 'Procurando…'); b.type = 'button'; b.id = 'foraDeNovo'; b.disabled = !!indo || (!x && !erro); b.onclick = podem ? fecharFolha : procurar; a.appendChild(b);
+    q.appendChild(a); pintarBotao();
+  } };
+  if (x) marcar();
+  abrirFolha(cfg);
+  if (!x) procurar();
 }
 
 // ---------------------------------------------- lugares e contas, em Configurações
@@ -5818,7 +6031,7 @@ function verVista(v, lida) {
   if (v !== 'agenda') POST.aba = v === 'curio' ? 'curiosidade' : 'anuncio';
   curioso = POST.aba === 'curiosidade';
   marcarAba(el('of_anuncio'), !curioso); marcarAba(el('of_curiosidade'), curioso);
-  el('ofTitulo').textContent = v === 'agenda' ? 'Agenda de posts' : 'Oficina de posts'; el('ofAgenda').classList.toggle('oculto', v === 'agenda');
+  el('ofTitulo').textContent = v === 'agenda' ? 'Agenda de posts' : 'Oficina de posts'; el('ofAgenda').classList.toggle('oculto', v === 'agenda'); el('ofDias').classList.toggle('oculto', v !== 'agenda');
   el('ofAnuncio').classList.toggle('oculto', curioso || v === 'agenda'); el('ofCuriosidade').classList.toggle('oculto', !curioso || v === 'agenda');
   [].forEach.call(el('postVista').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
   el('postNovo').classList.toggle('oculto', v !== 'novo'); el('postAnuncios').classList.toggle('oculto', v !== 'anuncios'); el('postAgenda').classList.toggle('oculto', v !== 'agenda'); el('curioNova').classList.toggle('oculto', v !== 'curio');
@@ -5866,8 +6079,8 @@ function ultimoDia() { return somarDias(hojeIso(), 89); }
 function podeAgendar(dia) { return dia >= hojeIso() && dia <= ultimoDia(); }
 function horaIso(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 /** A hora de sempre. Hoje, se ela já passou, a próxima meia hora cheia. */
-function horaPara(dia) {
-  var h = guardado('postHora') || '18:00', d = new Date(Date.now() + 1800000);
+function horaPara(dia, bike) {
+  var h = (bike && horaFixa(dia)) || guardado('postHora') || '18:00', d = new Date(Date.now() + 1800000);
   if (dia + 'T' + h > diaIso(d) + 'T' + horaIso(d)) return h;
   d = new Date(Math.ceil(d / 1800000) * 1800000);
   return diaIso(d) === dia ? horaIso(d) : '23:55';
@@ -5999,7 +6212,7 @@ function desenharAgenda() {
 /** A capinha acompanha a altura que sobrou para cada dia. */
 function medirDias(c) { var d = c.querySelector('.cal td .diaBt'); if (d) c.style.setProperty('--capa', Math.max(14, Math.min(LARGA.matches ? 46 : 36, d.clientHeight - 24)) + 'px'); }
 function calendario(dias, hoje) {
-  var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), j = aVista(), aqui = CAL.mes === hoje.slice(0, 7) && !CAL.inteiro, tb = criar('table'), tr = criar('tr'), i, dia, td, b, foco, cabem = LARGA.matches ? 2 : 1,
+  var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), j = aVista(), aqui = CAL.mes === hoje.slice(0, 7) && !CAL.inteiro, tb = criar('table'), tr = criar('tr'), i, dia, td, b, foco, livre, cabem = LARGA.matches ? 2 : 1,
       nome = function (iso) { return MESES_LONGOS[Number(iso.slice(5, 7)) - 1]; }, vira = nome(CAL.mes) !== nome(j.ate), h = criar('h2', '', nome(CAL.mes).replace(/^./, function (l) { return l.toUpperCase(); }) + (vira ? (nome(somarMes(CAL.mes, 1)) === nome(j.ate) ? ' e ' : ' a ') + nome(j.ate) : ' '));
   h.id = 'calMes'; h.setAttribute('aria-live', 'polite'); if (!vira) h.appendChild(criar('span', '', CAL.mes.slice(0, 4))); topo.appendChild(h);
   if (CAL.dia !== hoje || !aqui) { b = criar('button', '', 'Hoje'); b.type = 'button'; b.id = 'calHoje'; b.onclick = function () { CAL.mes = ''; if (CAL.mover) mostrarDia(hoje); else irAoDia(hoje); desenharAgenda(); }; topo.appendChild(b); }
@@ -6017,6 +6230,7 @@ function calendario(dias, hoje) {
   for (i = meioDia(j.de).getDay(); i > 0; i--) tr.appendChild(criar('td'));
   for (dia = j.de; dia <= j.ate; dia = somarDias(dia, 1)) {
     td = criar('td'); b = botaoDia(dia, dias[dia], cabem); b.tabIndex = dia === foco ? 0 : -1;
+    if (!CAL.mover && (livre = vaga(dia)) && !b.querySelector('.capas')) { b.appendChild(criar('span', 'vaga', livre)); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', horário livre às ' + livre); }
     if (vira && dia.slice(8) === '01') b.firstChild.appendChild(criar('small', '', ' ' + nome(dia).slice(0, 3)));
     if (CAL.mover) b.disabled = !podeAgendar(dia) || dia === CAL.mover.dia; else { b.setAttribute('aria-pressed', dia === CAL.dia); td.setAttribute('aria-selected', dia === CAL.dia); }
     b.onclick = function () { var d = this.dataset.dia; if (CAL.mover) moverPara(CAL.mover, d); else escolherDia(d); };
@@ -6069,7 +6283,7 @@ function doDia(gs, hoje) {
     s.appendChild(d);
   }
   gs.forEach(function (g) { s.appendChild(linhaPost(g)); });
-  if (!gs.length) s.appendChild(criar('p', 'p-frase', dia < hoje ? 'Nenhum post neste dia.' : dia > ultimoDia() ? 'Ainda está longe: dá para agendar até ' + dataBR(ultimoDia()).slice(0, 5) + '.' : 'Dia livre. O que vai sair?'));
+  if (!gs.length) s.appendChild(criar('p', 'p-frase', dia < hoje ? 'Nenhum post neste dia.' : dia > ultimoDia() ? 'Ainda está longe: dá para agendar até ' + dataBR(ultimoDia()).slice(0, 5) + '.' : vaga(dia) ? 'Horário livre às ' + vaga(dia) + '. Qual bike vai sair?' : 'Dia livre. O que vai sair?'));
   if (LARGA.matches && !CAL.mover) {
     vem = grupos().filter(function (g) { return g.situacao === 'Agendado' && g.dia > dia; }).slice(0, 5);
     if (vem.length) { d = criar('div', 'depois'); d.appendChild(criar('h3', '', gs.length || dia !== hoje ? 'Depois deste dia' : 'Próximos')); vem.forEach(function (g) { d.appendChild(linhaPost(g, true)); }); s.appendChild(d); }
@@ -6085,7 +6299,7 @@ function doDia(gs, hoje) {
 function comecarPost(v, dia) {
   if (v === 'novo' && POST.refaz && !postMexido()) limparPost();        // só tinha aberto um anúncio salvo para olhar
   if (dia) {
-    var hora = horaPara(dia), c = v === 'curio';
+    var c = v === 'curio', hora = horaPara(dia, !c);
     (c ? CURIO : POST).quandoMexido = true; el(c ? 'curioDia' : 'postDia').value = dia; el(c ? 'curioHora' : 'postHora').value = hora;
     rotuloAgendar(); rotuloCurio();
   }

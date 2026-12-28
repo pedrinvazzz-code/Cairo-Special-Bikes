@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.3.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.4';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -140,6 +140,7 @@ function listarPosts() {
     redes: Object.keys(REDES).map(function (r) { return { id: r, nome: REDES[r].nome, ligado: ligada_(r) }; }),
     relogio: Date.now() - visto < 30 * 60000 || Date.now() - (Number(PropertiesService.getScriptProperties().getProperty('RELOGIO_CRIADO')) || 0) < 15 * 60000,   // recém-ligado ainda não rodou
     contasRuins: typeof contasRuins_ === 'function' ? contasRuins_() : [],
+    horarios: lerHorarios_(),
     // o calendário volta meses; a descrição, que é o que pesa, só vai nos recentes e no que ainda pode mudar
     posts: postsDaAba_().reverse().filter(function (p, i) { return i < 200 || MEXIVEL.indexOf(p['Situação']) >= 0; }).map(function (p, i) {
       return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: i < 40 || MEXIVEL.indexOf(p['Situação']) >= 0 ? p.Legenda : '', situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
@@ -161,6 +162,23 @@ function conferirOnde_(onde) {
   var certas = Object.keys(REDES).filter(function (r) { return Array.isArray(onde) && onde.indexOf(r) >= 0; });
   if (!certas.length || certas.length !== onde.length) throw new Error('Escolha onde o post vai sair.');
   return certas;
+}
+
+/** Os dias em que a loja anuncia, um horário por dia da semana (0 é domingo). Só servem de sugestão: a tela encaixa as bikes neles, e quem agenda muda se quiser. */
+function lerHorarios_() {
+  var xs;
+  try { xs = JSON.parse(PropertiesService.getScriptProperties().getProperty('HORARIOS_POSTS')); } catch (e) { return []; }
+  return Array.isArray(xs) ? xs.filter(horarioBom_).map(function (x) { return { dia: x.dia, hora: x.hora }; }) : [];
+}
+function horarioBom_(x) { return !!x && typeof x.dia === 'number' && x.dia >= 0 && x.dia <= 6 && x.dia % 1 === 0 && typeof x.hora === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora); }
+/** lista: [{ dia, hora }]. Vazia desliga. */
+function salvarHorarios(lista) {
+  exigirEdicao_();
+  if (!Array.isArray(lista) || lista.length > 7 || !lista.every(horarioBom_)) throw new Error('Confira a hora de cada dia marcado.');
+  var usados = {};
+  lista.forEach(function (x) { if (usados[x.dia]) throw new Error('Cada dia da semana tem um horário só.'); usados[x.dia] = true; });
+  PropertiesService.getScriptProperties().setProperty('HORARIOS_POSTS', JSON.stringify(lista.map(function (x) { return { dia: x.dia, hora: x.hora }; }).sort(function (a, b) { return a.dia - b.dia; })));
+  return lerHorarios_();
 }
 
 function conferirQuando_(quando) {
