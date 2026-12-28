@@ -141,4 +141,33 @@ if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice
 (function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('google.script.run') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
 // Fechar a bike por "Corrigir registro" também tira do ar na hora
 (function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true);") > 0); })();
+// Clientes: junta quem deixou bike com quem comprou só quando dá para ter certeza
+(function () {
+  function pega(cab) { var a = html.indexOf(cab); return html.slice(a, html.indexOf('\n}\n', a) + 3); }
+  function linha(cab) { var a = html.indexOf(cab); return html.slice(a, html.indexOf('\n', a)); }
+  function b(id, donoId, dono, status, item) { return { id: id, donoId: donoId, dono: dono, status: status, item: item || 'Bike ' + id, valor: 1000, dias: 3, entrada: '2026-10-01', saida: status === 'Em estoque' ? '' : '2026-11-0' + id }; }
+  var amb = { OPCOES: { donos: [{ id: '1', nome: 'Beatriz Almeida' }, { id: '2', nome: 'Caio Barbosa' }, { id: '3', nome: 'Zé' }, { id: '4', nome: 'José Lima' }, { id: '5', nome: 'jose  lima' }] },
+    REGISTROS: [b('1', '1', 'Beatriz Almeida', 'Vendido', 'Trek Domane'), b('2', '2', 'Caio Barbosa', 'Vendido'), b('3', '', 'BEATRIZ ALMEIDA ', 'Em estoque'), b('4', '2', 'Caio Barbosa', 'Vendido'), b('5', '9', 'Fora Daqui', 'Em estoque'), b('6', '', '', 'Vendido'), b('7', '2', 'Caio Barbosa', 'Vendido'), b('8', '3', 'Zé', 'Vendido')] };
+  amb.registro = function (id) { return amb.REGISTROS.filter(function (r) { return r.id === String(id); })[0]; };
+  vm.createContext(amb);
+  vm.runInContext(['var CLI = {', 'function nomeLimpo('].map(linha).concat(['function sem(', 'function telefoneLimpo('].map(function (c) { var l = linha(c); return /\}\s*$/.test(l) ? l : pega(c); }), ['function telefoneBR(', 'function juntarClientes(', 'function achadoPor('].map(pega)).join('\n'), amb);
+  function ver(compradores, donos) { amb.CLI.dados = { donos: donos || [{ id: '1', contato: '34999990000', cidade: 'Uberlândia' }], compradores: compradores }; return amb.juntarClientes(); }
+  function quem(xs, nome) { return xs.filter(function (c) { return c.nome === nome; }); }
+  function n(xs) { return xs.map(function (c) { return c.nome + ':' + c.itens.length + '/' + c.compras.length; }).sort().join(' '); }
+  var x = ver([]);
+  confere('cada dono é uma pessoa, e a linha sem número vai pelo nome', n(x) === 'Beatriz Almeida:2/0 Caio Barbosa:3/0 Fora Daqui:1/0 José Lima:0/0 Zé:1/0 jose  lima:0/0', n(x));
+  confere('dono fora da aba Proprietários também aparece', quem(x, 'Fora Daqui')[0].naPlanilha === false);
+  x = ver([{ bike: '2', nome: 'Beatriz', contato: '(34) 99999-0000' }]); confere('mesmo telefone e mesmo primeiro nome: é a mesma pessoa', quem(x, 'Beatriz Almeida')[0].compras.length === 1, n(x));
+  x = ver([{ bike: '2', nome: 'Marcos', contato: '34999990000' }]); confere('mesmo telefone com outro nome fica separado', quem(x, 'Marcos').length === 1 && !quem(x, 'Beatriz Almeida')[0].compras.length, n(x));
+  x = ver([{ bike: '2', nome: 'beatriz  almeida', contato: '' }]); confere('nome completo igual, sem telefone: junta', quem(x, 'Beatriz Almeida')[0].compras.length === 1, n(x));
+  x = ver([{ bike: '2', nome: 'Beatriz Almeida', contato: '34911112222' }]); confere('nome igual com outro telefone fica separado', quem(x, 'Beatriz Almeida').length === 2, n(x));
+  x = ver([{ bike: '2', nome: 'Zé', contato: '' }]); confere('só o primeiro nome não basta', quem(x, 'Zé').length === 2, n(x));
+  x = ver([{ bike: '2', nome: 'José Lima', contato: '' }]); confere('dois donos com o mesmo nome: não escolhe por conta própria', quem(x, 'José Lima').length === 2 && quem(x, 'José Lima').filter(function (c) { return c.compras.length; })[0].id === '', n(x));
+  x = ver([{ bike: '2', nome: 'Davi Prado', contato: '' }, { bike: '4', nome: 'davi prado', contato: '34 97777-6666' }, { bike: '7', nome: 'Davi', contato: '34977776666' }]); confere('quem comprou três vezes é uma pessoa, com o telefone', quem(x, 'Davi Prado').length === 1 && quem(x, 'Davi Prado')[0].compras.length === 3 && quem(x, 'Davi Prado')[0].fone === '34977776666', n(x));
+  x = ver([{ bike: '3', nome: 'Davi', contato: '' }, { bike: '99', nome: 'Eva', contato: '' }]); confere('comprador de bike que voltou ao estoque, ou que não existe, não aparece', !quem(x, 'Davi').length && !quem(x, 'Eva').length, n(x));
+  x = ver([{ bike: '2', nome: '', contato: '34955554444' }]); confere('comprador só com telefone aparece', quem(x, 'Comprador sem nome')[0].fone === '34955554444', n(x));
+  x = ver([]); var bia = quem(x, 'Beatriz Almeida')[0];
+  confere('a busca acha por nome, telefone, cidade e bike, e diz por quê', [amb.achadoPor(bia, 'almeida bea'), amb.achadoPor(bia, '99999-0000'), amb.achadoPor(bia, '+55 34 99999'), amb.achadoPor(bia, 'uberlandia'), amb.achadoPor(bia, 'domane trek'), amb.achadoPor(bia, 'beatriz trek')].join('|') === '|(34) 99999-0000||Uberlândia|Trek Domane|Trek Domane' || amb.achadoPor(bia, '99999-0000'), [amb.achadoPor(bia, 'almeida bea'), amb.achadoPor(bia, '99999-0000'), amb.achadoPor(bia, '+55 34 99999'), amb.achadoPor(bia, 'uberlandia'), amb.achadoPor(bia, 'domane trek')].join('|'));
+  confere('a busca não inventa', amb.achadoPor(bia, 'scott') === null && amb.achadoPor(bia, '11 98888') === null);
+})();
 console.log(Object.keys(regras).length + ' regras da tela passaram');

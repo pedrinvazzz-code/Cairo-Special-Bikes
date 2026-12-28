@@ -11,7 +11,7 @@
  *   foto de outra bike       nome E preço precisam bater. Bateu só o nome, a foto entra com um
  *                            pedido de conferência, e a pessoa diz se é ela
  *   telefone à toa na tela   o contato do dono e o do comprador só são lidos quando alguém abre a
- *                            ficha. A lista do estoque não leva telefone de ninguém
+ *                            ficha ou a tela Clientes. A lista do estoque não leva telefone de ninguém
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
@@ -245,6 +245,49 @@ function salvarContatoDoDono(donoId, contato) {
     soltar_(trava);
   }
   return n;
+}
+
+/**
+ * A tela Clientes: telefone e cidade de cada dono, e quem comprou o quê. Vai para a tela só quando
+ * alguém abre Clientes ou a ficha de uma pessoa. Os nomes e as bikes a tela já tem.
+ */
+function clientesDaLoja() {
+  exigirAcesso_();
+  var aba = aba_('proprietarios'), cols = colunas_(aba), v = function (l, n) { return cols[n] ? String(l[cols[n] - 1]).replace(/^'/, '').trim() : ''; };
+  exigir_('proprietarios', cols, ['ID_Cliente', 'Nome']);
+  return {
+    donos: dados_(aba).map(function (l) { return { id: v(l, 'ID_Cliente'), contato: v(l, 'Contato'), cidade: v(l, 'Cidade') }; }).filter(function (d) { return d.id && (d.contato || d.cidade); }),
+    compradores: lerAba_(ABA_COMPRADORES).filter(function (c) { return c['Nome'] || c['Contato']; }).map(function (c) { return { bike: c['ID_Consignação'], nome: c['Nome'], contato: c['Contato'] }; })
+  };
+}
+/**
+ * Telefone e cidade, pela ficha do cliente. A mesma pessoa pode ter deixado bikes e comprado outras: muda nos dois lugares.
+ * f: { donoId, compras: [consignações], contato, cidade }. Vazio apaga; o que não veio fica como está.
+ */
+function salvarContatoDoCliente(f) {
+  exigirAcesso_(); pedido_(f);
+  var tem = function (c) { return f[c] !== undefined && f[c] !== null; }, compras = (f.compras || []).map(String), mudou = false;
+  var n = tem('contato') && String(f.contato).trim() ? contatoValido_(f.contato) : '', cidade = limparLinha_(f.cidade, 60);
+  if (f.donoId) {
+    var trava = travar_();
+    try {
+      var aba = aba_('proprietarios'), cols = colunas_(aba);
+      exigir_('proprietarios', cols, ['ID_Cliente'].concat(tem('contato') ? 'Contato' : [], tem('cidade') ? 'Cidade' : []));
+      var linha = acharLinhaPorId_(aba, cols['ID_Cliente'], f.donoId);
+      if (!linha) throw new Error('Esse cliente não está mais na aba Proprietários. Atualize a tela.');
+      if (tem('contato')) aba.getRange(linha, cols['Contato']).setValue(telefone_(n));
+      if (tem('cidade')) aba.getRange(linha, cols['Cidade']).setValue(texto_(cidade));
+      mudou = true;
+    } finally {
+      soltar_(trava);
+    }
+  }
+  if (tem('contato')) lerAba_(ABA_COMPRADORES).forEach(function (c) {
+    if (compras.indexOf(c['ID_Consignação']) < 0 || !(c['Nome'] || c['Contato'])) return;
+    gravarNaAba_(ABA_COMPRADORES, ehDaBike_(c['ID_Consignação']), { 'Contato': n }); mudou = true;
+  });
+  if (!mudou) throw new Error('Essa pessoa não está mais na planilha. Atualize a tela.');
+  return { contato: n, cidade: cidade };
 }
 
 /** Chamada por registrarSaida, depois de a venda já estar gravada. Contato torto não segura a venda: fica como foi digitado. */
