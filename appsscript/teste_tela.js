@@ -113,7 +113,6 @@ estilo.replace(/font-family:\s*([^;}]+)/g, function (t, v) { confere('uma letra 
 confere('marcação sem travessão', !/[–—]/.test(marcacao.replace(/<!--[\s\S]*?-->/g, '')));
 blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'texto') confere('texto sem travessão nem ponto do meio', !/[–—]|\S · \S/.test(p[1].slice(1, -1)), p[1].slice(0, 80)); }); });
 
-if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 // Agenda no computador: o Desfazer da mudança de dia lê esta variável só na hora do toque, e ela já foi trocada por outra lista antes disso
 (function () {
   var a = html.indexOf('function doDia('), corpo = html.slice(a, html.indexOf('\n}\n', a));
@@ -170,4 +169,37 @@ if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice
   confere('a busca acha por nome, telefone, cidade e bike, e diz por quê', [amb.achadoPor(bia, 'almeida bea'), amb.achadoPor(bia, '99999-0000'), amb.achadoPor(bia, '+55 34 99999'), amb.achadoPor(bia, 'uberlandia'), amb.achadoPor(bia, 'domane trek'), amb.achadoPor(bia, 'beatriz trek')].join('|') === '|(34) 99999-0000||Uberlândia|Trek Domane|Trek Domane' || amb.achadoPor(bia, '99999-0000'), [amb.achadoPor(bia, 'almeida bea'), amb.achadoPor(bia, '99999-0000'), amb.achadoPor(bia, '+55 34 99999'), amb.achadoPor(bia, 'uberlandia'), amb.achadoPor(bia, 'domane trek')].join('|'));
   confere('a busca não inventa', amb.achadoPor(bia, 'scott') === null && amb.achadoPor(bia, '11 98888') === null);
 })();
+
+// Colar a descrição no instante em que a leitura das fotos volta: o que a pessoa colou fica
+(function () {
+  var a = html.indexOf('function colarDescricao('), fila = [], caixa = { value: 'TEXTO DO APP', selectionStart: 0, selectionEnd: 0 }, leu = [], t = 'Bicicleta Cannondale SystemSix Hi-Mod, tamanho 58, toda revisada, único dono.';
+  var amb = { POST: { escrita: false, pedido: 3 }, el: function () { return caixa; }, setTimeout: function (f) { fila.push(f); }, mudouDescricao: function () {}, lerFoto: function () { leu.push(caixa.value); }, aviso: function () {} };
+  vm.createContext(amb); vm.runInContext(html.slice(a, html.indexOf('\n}\n', a) + 3), amb);
+  amb.colarDescricao({ clipboardData: { getData: function () { return t; } }, preventDefault: function () {} });
+  confere('colar vale na hora e descarta a leitura que ainda vinha', amb.POST.escrita === true && amb.POST.pedido === 4 && caixa.value === t && !leu.length);
+  fila[0](); confere('e só então a IA lê, com o texto colado', leu.join() === t);
+})();
+
+// Curiosidades: três sugestões por vez, o que saiu não volta, e a IA só pensa quando falta
+(function () {
+  function no() { return { className: '', textContent: '', disabled: false, filhos: [], classList: { toggle: function () {}, add: function () {} }, setAttribute: function () {}, appendChild: function (x) { this.filhos.push(x); } }; }
+  function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
+  function abre(ia, prontas, ideias) {
+    var nos = {}, amb = { pedidos: [], CURIO: { prontas: prontas.map(function (t) { return { id: t, titulo: t + '?', postada: /!/.test(t) ? '2026-12-01T10:00' : '' }; }).concat({ id: 'branco', titulo: '' }), ideias: (ideias || []).map(function (p) { return { pergunta: p }; }), mostra: [], ia: ia },
+      el: function (id) { return nos[id] = nos[id] || no(); }, criar: function (t, c, x) { var n = no(); n.tag = t; n.textContent = x || ''; return n; }, mantendoLugar: function (c, f) { c.filhos = []; f(); }, pontos: no, traduzir: function (e) { return e.message; },
+      pedir: function (nome, dados, ok, falha) { amb.pedidos.push({ nome: nome, vistos: Array.from(dados[0]), ok: ok, falha: falha }); } };
+    vm.createContext(amb); vm.runInContext(['function sugestoesCurio(', 'function encherSugestoes(', 'function outrasCurio(', 'function pedirIdeias(', 'function desenharAssuntos('].map(pega).join('\n'), amb);
+    amb.desenharAssuntos(); amb.ver = function () { return nos.curioAssuntos.filhos.map(function (n) { return n.tag === 'i' ? '_' : n.textContent; }).join(' '); }; amb.dica = function () { return nos.curioDica.textContent; }; return amb;
+  }
+  var x = abre(false, ['a', 'b!', 'c', 'd', 'e', 'f']), v = [x.ver()]; x.outrasCurio(); v.push(x.ver()); x.outrasCurio(); v.push(x.ver());
+  confere('sem a IA: três por vez, a que saiu não aparece, e depois da última volta ao começo', v.join(' | ') === 'a? c? d? | e? f? | a? c? d?' && !x.pedidos.length, v.join(' | '));
+  x.CURIO.prontas[2].postada = '2026-12-28T10:00'; x.desenharAssuntos(); confere('a que acabou de sair dá lugar a outra, sem mexer nas vizinhas', x.ver() === 'a? d? e?', x.ver());
+  x = abre(true, ['a', 'b', 'c', 'd'], ['x?']); x.outrasCurio(); confere('com a IA: mostra o que tem e pede mais quando faltam', x.ver() === 'd? x? _' && x.pedidos.length === 1 && x.pedidos[0].vistos.join() === 'a?,b?,c?,d?,x?', x.ver() + ' ' + x.pedidos.length);
+  x.outrasCurio(); confere('tocar de novo enquanto ela pensa não pede duas vezes', x.pedidos.length === 1);
+  x.pedidos[0].ok([{ pergunta: 'n1?' }, { pergunta: 'n2?' }]); confere('as novas entram nos lugares vazios', x.ver() === 'd? x? n1?', x.ver());
+  x = abre(true, ['a']); x.outrasCurio(); x.pedidos[0].falha(new Error('Sem internet.')); confere('se a IA falha, volta o que havia e diz por quê', x.ver() === 'a?' && x.dica() === 'Sem internet.', x.ver() + ' ' + x.dica());
+  x = abre(false, ['a!']); confere('tudo usado e sem IA: explica em vez de deixar assunto velho', x.ver() === '' && /já saíram/.test(x.dica()), x.dica());
+})();
+
+if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

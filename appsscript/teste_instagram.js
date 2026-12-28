@@ -82,7 +82,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate, parseDate },
     UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) },
   };
-  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, remarcarPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
+  Object.assign(g, new Function(...Object.keys(ctx), codigo + '\nreturn { agendarPost, corrigirPost, remarcarPost, cancelarPost, listarPosts, publicarPosts, lerFotos, testarInstagram, listarCuriosidades, escreverCuriosidade, sugerirAssuntos, mesmoAssunto_, CURIOSIDADES, DESENHOS };')(...Object.values(ctx)));
   g.passar = min => { g.relogio += min * 60000; g.publicarPosts(); };
   g.post = i => { const [c, ...l] = g.abas.Posts; return Object.fromEntries(c.map((k, j) => [k, l[i || 0][j]])); };
   g.mudar = (col, v) => { const m = g.abas['Consignações']; m[1][m[0].indexOf(col)] = v; };
@@ -378,6 +378,27 @@ caso('IA: pausa no meio continua de onde parou, somando as buscas; formato quebr
 });
 caso('IA: assunto vazio e conta sem acesso não gastam crédito; texto vazio não passa', () => {
   const g = carregar({ ia: () => busca() }), s = carregar({ acesso: false, ia: () => busca() }); falha(() => g.escreverCuriosidade('  '), 'Escreva o assunto'); falha(() => s.escreverCuriosidade('tremor'), 'não tem acesso'); igual([g.pedidos.length, s.pedidos.length], [0, 0]); falha(() => carregar({ ia: () => busca({ telas: [{ desenho: 'roda', titulo: 'A', texto: ' ' }] }) }).escreverCuriosidade('tremor'), 'incompleto');
+});
+
+const IDEIAS = [{ assunto: 'Guidão largo', pergunta: 'Qual a largura certa do guidão?' }, { assunto: 'Corrente', pergunta: 'A corrente da bike estica?' }, { assunto: 'Vela', pergunta: 'Dá para encerar a corrente em casa — e vale a pena?' }, { assunto: 'Guidão', pergunta: 'Qual é a largura certa do guidão?' }, { assunto: '', pergunta: 'Capacete tem data de validade?' }, { assunto: 'Nada', pergunta: ' ' }];
+caso('sugestões: não repetem as prontas, as que já saíram nem elas mesmas, e ficam guardadas para todos', () => {
+  const g = curiosa({ ia: () => ({ ideias: IDEIAS }), pedido: { nome: 'Capacete vence?' } }), n = g.sugerirAssuntos(['Bike de aço é ruim?']);
+  igual(n, [{ assunto: 'Guidão largo', pergunta: 'Qual a largura certa do guidão?' }, { assunto: 'Vela', pergunta: 'Dá para encerar a corrente em casa, e vale a pena?' }, { assunto: 'Capacete tem data de validade?', pergunta: 'Capacete tem data de validade?' }]);
+  const p = g.pedidos[0], t = p.messages[0].content; igual([!p.tools, p.output_config.format.type, /Mês: dezembro/.test(t), /Tarmac/.test(t), t.includes('Capacete vence?'), t.includes('Corrente de bike estica?'), t.includes('Bike de aço é ruim?'), /24\.?900|R\$/.test(t)], [true, 'json_schema', true, true, true, true, true, false]);
+  igual([g.listarCuriosidades().ideias, g.pedidos.length], [n, 1]);
+});
+caso('sugestões: a que virou texto ou já foi postada sai da fila; cabem doze; fila estragada não derruba a tela', () => {
+  const g = carregar({ props: DUAS, ia: p => p.tools ? busca({ titulo: 'Guidão largo ou estreito?' }) : { ideias: IDEIAS } }); g.sugerirAssuntos(); g.escreverCuriosidade('Qual a largura certa do guidão?'); igual(g.listarCuriosidades().ideias.map(i => i.assunto), ['Vela', 'Capacete tem data de validade?']);
+  g.agendarPost({ ...CURIOSA, nome: 'Capacete tem data de validade?' }); igual(g.listarCuriosidades().ideias.map(i => i.assunto), ['Vela']);
+  let k = 0; const peca = ['selim', 'pedal', 'aro', 'cubo', 'raio', 'garfo'], h = carregar({ ia: () => { k++; return { ideias: peca.map(x => ({ assunto: x, pergunta: x + ' ' + 'abcdef'[k] + 'xyz serve?' })) }; } }); h.sugerirAssuntos(); h.sugerirAssuntos(); h.sugerirAssuntos(); igual([h.listarCuriosidades().ideias.length, h.listarCuriosidades().ideias[0].pergunta], [12, 'selim dxyz serve?']);
+  h.props.CURIOSIDADES_IDEIAS = '{quebrado'; igual(h.listarCuriosidades().ideias, []); h.props.CURIOSIDADES_IDEIAS = '{"a":1}'; igual(h.listarCuriosidades().ideias, []);
+});
+caso('sugestões: sem acesso, sem IA ou sem nada novo, diz o que houve', () => {
+  const s = carregar({ acesso: false, ia: () => ({ ideias: IDEIAS }) }); falha(() => s.sugerirAssuntos(), 'não tem acesso'); igual(s.pedidos.length, 0); const n = carregar({ props: { ...PROPS, ANTHROPIC_API_KEY: '' } }); falha(() => n.sugerirAssuntos(), 'ligue a IA'); igual(n.pedidos.length, 0);
+  const g = carregar({ ia: () => ({ ideias: [{ assunto: 'Pneu', pergunta: 'Pneu mais largo anda devagar?' }] }) }); falha(() => g.sugerirAssuntos(), 'assunto novo'); igual(g.listarCuriosidades().ideias, []);
+});
+caso('mesmo assunto com outras palavras de ligação é o mesmo; palavra em comum só não basta', () => {
+  const g = carregar(); igual([['Por que a corrente estica?', 'Corrente de bike estica?'], ['Existe peso mínimo para bike de corrida?', 'Qual o peso mínimo da bike de corrida?'], ['Corrente de bike estica?', 'Quando trocar a corrente?'], ['Pneu mais largo anda mais devagar?', 'Qual a pressão certa do pneu largo?'], ['Aro 700 e aro 29 são do mesmo tamanho?', 'Qual aro escolher?']].map(x => g.mesmoAssunto_(...x)), [true, true, false, false, false]);
 });
 
 console.log((FACE ? 'login do Facebook: ' : 'login do Instagram: ') + (falhas ? '❌ ' + falhas + ' falha(s)' : '✅ todos passaram'));
