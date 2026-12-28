@@ -1386,7 +1386,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.4.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.4.2, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -5013,17 +5013,29 @@ function lerTexto(t, preco) {
 }
 
 /** No celular se escreve tudo minúsculo. Só marca, linha e código de modelo ganham maiúscula. */
-var SIGLA = /\b(?:grx|xtr?|slx|sram|axs|nx|gx|sx|sl|sc|dt|fsa|tt|[a-z]{1,3}\d{2,3}(?!v|\d))\b/g;
+var SIGLA = /\b(?:grx|iii?|xtr?|slx|sram|axs|nx|gx|sx|sl|sc|dt|fsa|tt|[a-z]{1,3}\d{2,3}(?!v|\d))\b/g;
 var MARCA_DE_PECA = /\b(?:roval|zipp|mavic|fulcrum|swiss|campagnolo|reynolds|enve|hunt|bontrager|vision|hollowgram|specialized|cannondale|trek|giant|scott|caloi|oggi|sense|soul|magura|hope|avid|tektro|fox|lefty|crankbrothers|easton|newmen|ultegra|tiagra|sora|claris|deore|alivio|acera|altus|force|rival|red|apex|eagle|rapide|alpinist|di2|etap)\b/g;
-function nomesProprios(x) { return x !== x[0] + x.slice(1).toLowerCase() ? x : x.replace(SIGLA, function (w) { return w === 'sram' ? 'Sram' : w.toUpperCase(); }).replace(MARCA_DE_PECA, function (w) { return w === 'etap' ? 'eTap' : w[0].toUpperCase() + w.slice(1); }); }
+function nomesProprios(x) { x = x.replace(/hidraulic/gi, 'hidráulic').replace(/potencia/gi, 'potência'); return x !== x[0] + x.slice(1).toLowerCase() ? x : x.replace(SIGLA, function (w) { return w === 'sram' ? 'Sram' : w.toUpperCase(); }).replace(MARCA_DE_PECA, function (w) { return w === 'etap' ? 'eTap' : w[0].toUpperCase() + w.slice(1); }); }
 /**
- * As observações do registro, em pedaços, sem os que são recado da loja. O texto inteiro nunca vai para o anúncio nem
- * para a IA: ali pode ter o mínimo que o dono aceita, telefone ou defeito. Dele só saem as peças e o que está em SO_VOCE.
+ * As observações do registro, em pedaços, só os que falam de peça e mais nada. O texto inteiro nunca vai para o anúncio
+ * nem para a IA: ali pode ter o mínimo que o dono aceita, telefone ou defeito. Uma palavra desconhecida já descarta o
+ * pedaço: "freio a disco pegando" e "rodas Zipp 303 valem 12 mil" ficam na planilha, e o campo fica vazio.
  */
-var RECADO = /\bdon[oa]\b|propriet|client|aceita|m[íi]nimo|combin|desconto|R\$|\d{4,}-?\d{4}|\bn[ãa]o\b(?!\s+acompanha\s+peda)|\bfalt|precis|\btroc|\bfica(?:r|m)?\b|deix|lev(?:a|ou|ar)\b|devolv|retir|defeit|problem|trinc|quebr|risc|amass|\bgast|desgast|empenad|barulh|vazan|furad|torto|torta|verificar|conferir|olhar|\?/i;
+var FALA_DE_PECA = new RegExp('^(?:' + [
+  'a|o|as|os|de|da|do|em|e|c|com|para|sc|rs|rc|ht|evo|ltd|integrad[oa]s?|nov[oa]s?|bicicleta|bike',
+  'grupos?|transmissao|cambios?|dianteir[oa]s?|traseir[oa]s?|trocador(?:es)?|passador(?:es)?|alavancas?|rodas?|freios?|discos?|disc|disk|hidraulic[oa]s?|mecanic[oa]s?|aros?|perfil|tubeless|boost|suspens(?:ao|oes)|garfo|shock|amortecedor|full|medidor|potencia|quadro|tamanho|tam|ano|modelo|material|cabos?|eletronic[oa]s?|velocidades|cm|mm|polegadas',
+  'carbono?|fibra|aluminio|aco|cromo|titanio|liga|pp|p|m|g|gg|xs|s|l|xl|xxl|ii|iii',
+  'shimano|sram|campagnolo|microshift|sensah|ltwoo|dura|ace|duraace|ultegra|tiagra|sora|claris|tourney|altus|acera|alivio|deore|slx|xtr?|zee|saint|grx|cues|di|red|force|rival|apex|axs|etap|eagle|transmission|nx|gx|sx|xx|xo|sl|record|chorus|super|ekar|centaur|potenza',
+  'roval|rapide|alpinist|control|zipp|firecrest|mavic|cosmic|ksyrium|aksium|crossmax|fulcrum|racing|speed|zero|wind|dt|swiss|reynolds|enve|hunt|bontrager|aeolus|kovee|vision|metron|trimax|hollowgram|knot|syncros|capital|silverton|easton|newmen|novatec|crankbrothers|cobalt|synthesis|stans|notubes|vzan|absolute|session|corima|lightweight|cadex|ffwd|black|inc|princeton|race|face|raceface|token|sunrace|alexrims|giant|specialized|cannondale|trek|scott|caloi|oggi|sense|soul|works|canyon|cervelo|merida|bmc|pinarello|orbea|cube|focus|look|colnago|bianchi|audax|tsw|sunpeed|air|pro|elite|expert|comp|team|ultimate|select|performance|factory|signature|sport',
+  'magura|hope|avid|tektro|trp|level|guide|code|fox|rock|rockshox|sid|reba|recon|judy|pike|lyrik|zeb|float|step|cast|rhythm|lefty|ocho|brain|marzocchi|manitou|suntour|ohlins|deluxe|dps|quarq|qarq|stages|garmin|rally|assioma|favero|sigeyi|xcadey|magene|rotor|power2max|pioneer'
+].join('|') + ')$');
+function soPeca(x) {
+  if (/\?|R\$|\d{5}|\d\.\d{3}|\d\s*(?:k|mil|reais)\b/i.test(x)) return false;
+  return sem(x).split(/[^a-z0-9.\u00d7]+/).every(function (p) { return !p || FALA_DE_PECA.test(p) || (/\d/.test(p) && /^[a-z]{0,4}[\dx.\u00d7]{1,7}[a-z]{0,2}$/.test(p)); });
+}
 function daObs(r) {
-  return String((r && r.obs) || '').split(/[\n;]+|[,.](?=\s|$)|\s+e\s+(?=(?:grupo|rodas?|freios?|c[âa]mbio|suspens|garfo|shock|medidor|tod[ao] revis|impec|[úu]nico|pouc|nota|sem peda)\S*)/i)
-    .map(function (x) { return x.trim().replace(/^(?:(?:veio|est[áa]|vem) )?(?:com|c\/|tem)\s+/i, ''); }).filter(function (x) { return x && !RECADO.test(x); }).map(nomesProprios);
+  return String((r && r.obs) || '').split(/[\n;+]+|\s+[\/\u2013\u2014-]\s+|[,.](?=\s|$)|\s+e\s+(?=(?:grupo|rodas?|freios?|c[âa]mbio|suspens|garfo|shock|medidor|tod[ao] revis|impec|[úu]nico|pouc|nota|sem peda)\S*)/i)
+    .map(function (x) { return x.trim().replace(/^(?:(?:veio|est[áa]|vem|acompanha) )?(?:(?:com|c\/|tem)\s+)?/i, ''); }).filter(function (x) { return x && soPeca(x); }).map(nomesProprios);
 }
 /** "toda revisada" nas observações já deixa o botão marcado. Só vale o pedaço que diz isso e mais nada. */
 var DIZ_SO = [/^(?:tod[ao] )?revisad[ao]$/i, /^impec[áa]vel$/i, /^poucos? km(?: rodados?)?$/i, /^[úu]nico don[oa]$/i, /^(?:com )?nota (?:fiscal )?(?:do )?bras(?:il|ileira)$/i, /^(?:sem peda(?:l|is)|n[ãa]o acompanha peda(?:l|is))$/i];
@@ -5564,7 +5576,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.4.1';
+var VERSAO_TELA = '5.4.2';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];

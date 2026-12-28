@@ -177,7 +177,10 @@ var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott',
     // recado da loja não vai
     ['Dono aceita 48 mil', {}], ['Rodas Roval CL50 ficam com o dono', {}], ['Grupo Shimano 105 com defeito', {}], ['Rodas Zipp 303 não acompanham', {}], ['Precisa trocar as rodas Mavic', {}], ['Falta o grupo Sram Force', {}],
     ['Mínimo R$ 48.000, ligar 34999990000', {}], ['Rodas com pouco uso', {}], ['Rodas novas', {}], ['Freios revisados', {}], ['Quadro Specialized trincado', {}], ['Rodas Zipp 303?', {}], ['', {}],
-    ['Rodas Roval CL50, dono aceita 48 mil', { rodas: 'Rodas Roval CL50' }]
+    ['Rodas Roval CL50, dono aceita 48 mil', { rodas: 'Rodas Roval CL50' }],
+    // o que uma lista de palavras proibidas deixava passar
+    ['rodas originais roval guardadas no estoque', {}], ['grupo shimano 105 é do cunhado', {}], ['rodas emprestadas mavic', {}], ['quer 48.000 nas rodas Roval', {}], ['rodas Zipp 303 valem 12 mil', {}], ['vender sem as rodas Roval', {}], ['rodas vendidas à parte Zipp 303', {}], ['freio a disco pegando', {}], ['freios a disco ruim', {}], ['Rodas Mavic a buscar', {}], ['grupo Shimano 105 comprado do Marcos', {}], ['Rodas Roval 5000 reais', {}], ['grupo Sram Force pago 8 mil', {}], ['tamanho errado 56', {}], ['tamanho 56 pode ser 54', {}], ['Quadro Trek remendado', {}], ['suspensão fox sem revisão', {}], ['medidor com bateria ruim', {}], ['medidor vendido', {}], ['rodas Mavic 34999990000', {}], ['rodas Roval 48k', {}],
+    ['Grupo: Sram Rival AXS / rodas Zipp 303', { grupo: 'Grupo Sram Rival AXS', rodas: 'Rodas Zipp 303' }], ['acompanha medidor de potencia Quarq', { extra: 'Medidor de potência Quarq' }], ['freios shimano hidraulicos + rodas dt swiss 1600', { freios: 'Freios Shimano hidráulicos', rodas: 'Rodas DT Swiss 1600' }], ['Grupo Shimano GRX 2x11v, freio pegando', { grupo: 'Grupo Shimano GRX 2x11v' }]
   ].forEach(function (x) { var emOrdem = function (o) { return Object.keys(o).sort().map(function (k) { return k + ': ' + o[k]; }); }; igual('observação: ' + x[0], emOrdem(obs(x[0])), emOrdem(x[1])); });
   igual('o tamanho do cadastro vale mais que o das observações', obs('Tamanho 21', '4'), {});
   igual('suspensão da bike de trilha pelas observações', obs('Suspensão Fox 32 SC, tamanho 21', '4').garfo, 'Suspensão Fox 32 SC');
