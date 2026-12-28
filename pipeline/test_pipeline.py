@@ -106,8 +106,11 @@ class Mundo:
                 linhas.setdefault(r[chave], {}).update(r)
             return self.resposta(201, [])
         if metodo == 'delete':
-            for i in re.search(r'\((.*)\)', q[chave])[1].split(','):
-                linhas.pop(int(i), None)
+            ids = {int(i) for i in re.search(r'\((.*)\)', q[chave])[1].split(',')}
+            if tabela != 'consignacoes' and any(r.get(chave) in ids for r in self.banco.get('consignacoes', {}).values()):
+                return self.resposta(409, {'code': '23503', 'message': f'fk {chave}', 'details': ''})
+            for i in ids:
+                linhas.pop(i, None)
             return self.resposta(204, [])
         achadas = [linhas[k] for k in sorted(linhas)]
         if tabela == 'consignacoes' and q.get('status') == 'eq.Vendido':
@@ -250,8 +253,16 @@ def linha_da_bike_apagada_nao_leva_a_venda_junto():
 def linha_do_dono_apagada_nao_trava_a_consignacao():
     m = cheio(); m.abas['Proprietários'].pop(1); m.abas['Consignações'][1][7] = 'R$ 25.000,00'
     erro, dito = rodar(m)
-    igual(m.banco['consignacoes'][101]['valor'], 25000.0)
+    igual(m.banco['consignacoes'][101]['valor'], 25000.0); assert 1 not in m.banco['proprietarios'], dito
     assert erro and '101' in dito.split('  ✗ ')[-1], dito
+
+
+@caso
+def dono_sem_nome_nao_leva_a_consignacao_junto():
+    m = Mundo(); m.abas['Proprietários'][1][1] = ''
+    erro, dito = rodar(m)
+    igual(m.banco['consignacoes'][101]['valor'], 24900.0); igual(m.banco['consignacoes'][101]['id_cliente'], None)
+    assert erro, dito
 
 
 @caso

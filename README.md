@@ -56,7 +56,7 @@ Um modelo gerando consulta do zero decidiria sozinho o que o projeto levou meses
 Qualquer lote rejeitado derruba o job com código de saída diferente de zero, e uma etapa de verificação pós-carga confere as contagens tabela a tabela e procura sinais de valor implausível. Motivo: *execução verde não é prova de dado certo* (veja os postmortems abaixo).
 
 **5. A deleção tem trava.**
-Registro apagado na planilha precisa sumir do banco, mas uma leitura incompleta da API pareceria uma exclusão em massa. Acima de 50 exclusões numa rodada, o pipeline avisa e **não apaga**, partindo do princípio de que isso é leitura incompleta, e não exclusão real.
+Registro apagado na planilha precisa sumir do banco, mas uma leitura incompleta da API pareceria uma exclusão em massa. Acima de 50 exclusões numa rodada, o pipeline avisa e **não apaga**, partindo do princípio de que isso é leitura incompleta, e não exclusão real. E aba que não abre, ou que perdeu uma coluna essencial, interrompe a rodada antes de gravar qualquer coisa.
 
 **6. Segurança por papel no banco, não por cuidado no código.**
 RLS ligada em todas as tabelas, sem policy. As views internas têm acesso revogado explicitamente, porque view em Postgres roda com a permissão de quem a criou: ligar RLS na tabela **não** protege a view. O assistente entra com um usuário dedicado, com `SELECT` nas views e em nenhuma tabela. Se alguém escrever um comando disfarçado num campo de observação, o teto é o que o banco permite àquele papel.
@@ -121,6 +121,10 @@ Um valor com ponto só de milhar e sem centavos era lido como decimal. E o `dayf
 **A view de vendas estava aberta para a chave pública.**
 O script de segurança revogava o acesso de uma lista de views, e uma view nova ficou de fora. Pior: rodar de novo o `views.sql` recriava as views com o acesso padrão do Supabase, desfazendo as revogações.
 → Os grants foram para o fim do próprio `views.sql` (quem recria é quem fecha): primeiro se revoga tudo, depois se libera o necessário. E objeto novo passou a nascer fechado (`alter default privileges`). O antes e o depois foram validados num Postgres local que imita os papéis do Supabase.
+
+**Uma aba que não abria apagava vendas do banco.**
+Quando o Google falhava ao entregar uma aba, a extração seguia com ela vazia. As consignações que apontavam para os itens daquela aba eram descartadas no *Transform* e, em seguida, apagadas do banco por não estarem mais na fonte. Até 50 por rodada, abaixo da trava, com execução verde.
+→ Leitura com nova tentativa; aba ou coluna essencial ausente para a rodada antes de gravar; e consignação que aponta para um item apagado continua no banco, sem o vínculo, com a execução em erro até alguém arrumar a planilha.
 
 **Um `.pbix` público com a base inteira dentro.**
 Em modo Import, o arquivo do Power BI embute os dados, incluindo nome e telefone de clientes. Ele ficou público por um dia e foi removido do histórico do Git.
@@ -241,19 +245,22 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 
 | Camada | O que roda | Quando |
 |---|---|---|
-| Parsers (`pipeline/test_transform.py`) | 53 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
+| Parsers (`pipeline/test_transform.py`) | 58 casos com os formatos reais que já quebraram a base | antes de toda carga, no GitHub Actions |
 | Pós-carga (`pipeline/verificar.py`) | contagem banco × planilha por tabela, total mensal implausível, venda sem valor ou sem data | depois de toda carga; falha o job |
+| Pipeline inteiro (`pipeline/test_pipeline.py`) | 29 casos em que a carga roda do começo ao fim contra uma planilha e um banco de mentira: aba que não abre, coluna renomeada, número repetido, linha apagada que ainda tem venda, internet que cai no meio. Ou o banco fica igual à planilha, ou a execução termina em erro dizendo o quê; nome e telefone de cliente nunca aparecem no registro, que é público | antes de toda carga, no GitHub Actions |
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
 | App (`appsscript/teste_formulario.js`) | 80 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação, dois itens com o mesmo número na planilha. O projeto, a planilha e a loja ficam em três fusos diferentes de propósito, e todos os arquivos precisam dizer a mesma versão | `node appsscript/teste_formulario.js` |
+| Servidor do app (`appsscript/teste_servidor.js`) | 109 casos contra uma planilha que se comporta como a do Google nos piores dias: aba cheia, lista suspensa que recusa o valor, célula protegida, coluna renomeada, texto que vira data, gravação cortada em cada uma das chamadas, pessoa que só pode ver, produto apagado por fora. Cada função que a tela chama recebe 24 entradas tortas. Ou a gravação entra inteira, ou nada muda | `node appsscript/teste_servidor.js` |
 | Assistente (`appsscript/teste_agente.js`) | 17 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Posts (`appsscript/teste_instagram.js`) | 139 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, post trocado no mesmo minuto em que o antigo sai, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
 | Anúncios (`appsscript/teste_canais.js`) | 400 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, fotos trocadas depois de publicar, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
 | Contas (`appsscript/teste_contas.js`) | 72 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, permissão da Shopify que falta dita pelo nome, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
 | Fichas (`appsscript/teste_fichas.js`) | 60 casos: foto do site que não é da bike, foto tirada por um aparelho enquanto outro troca a capa, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir | `node appsscript/teste_fichas.js` |
 | Descrições (`appsscript/teste_descricao.js`) | 154 casos com trechos de anúncios que a loja já publicou: cada campo lido do texto corrido e do texto em ficha, o preço da bike separado de parcela, preço antigo e valor de compra, a ordem das peças na hora de escrever, o texto e as fotos que são de outra bike e o que impede o post de ser agendado | `node appsscript/teste_descricao.js` |
-| Tela (`appsscript/teste_tela.js`) | 30 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhuma resposta atrasada do servidor fecha a tela que a pessoa abriu depois, nenhum resto de teste | `node appsscript/teste_tela.js` |
+| Tela (`appsscript/teste_tela.js`) | 32 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhuma resposta atrasada do servidor fecha a tela que a pessoa abriu depois, nenhum resto de teste | `node appsscript/teste_tela.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
+| Tudo acima | os testes do app e do pipeline | a cada envio, no GitHub Actions (`testes.yml`) |
 | Segurança (`sql/seguranca.sql`) | consulta final que lista, objeto a objeto, RLS e quem consegue ler | ao aplicar o script |
 
 ---
@@ -273,7 +280,9 @@ python test_transform.py             # testes dos parsers (sem rede)
 python main.py                       # extract → transform → load → verificar
 
 python test_load.py                  # testes da carga (sem rede)
+python test_pipeline.py              # o pipeline inteiro contra planilha e banco de mentira
 node ../appsscript/teste_formulario.js   # testes do servidor do app (sem rede)
+node ../appsscript/teste_servidor.js     # gravação cortada, planilha mexida, entradas tortas (sem rede)
 node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
 node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
@@ -284,6 +293,11 @@ node ../appsscript/teste_tela.js         # regras da tela (sem rede e sem navega
 ```
 
 Banco: rodar `sql/views.sql`, `sql/seguranca.sql` e, para os posts, `sql/posts.sql` no SQL Editor do Supabase (os três são idempotentes). App: colar os arquivos de `appsscript/` num projeto do Apps Script ligado à planilha e publicar como app da Web, executando como o usuário que acessa.
+
+Dois ajustes que o código não faz sozinho:
+
+- **Supabase, Authentication:** deixar "Allow new users to sign up" desligado. O assistente entra com um usuário criado à mão, e o papel `authenticated` lê as views internas; com o cadastro aberto, quem tivesse a chave pública poderia criar uma conta e ler também.
+- **GitHub Actions:** em repositório público, o GitHub desliga o agendamento depois de 60 dias sem alteração. Se a carga parar, reativar em Actions, Cairo Bikes Sync, Enable workflow.
 
 ### Ligar as contas
 
@@ -312,7 +326,8 @@ pipeline/
 ├── extract.py · transform.py · load.py   → as três etapas
 ├── verificar.py                          → invariantes pós-carga; falha alto
 ├── main.py                               → orquestração
-├── test_transform.py                     → testes dos parsers
+├── test_transform.py · test_load.py      → testes dos parsers e da carga
+├── test_pipeline.py                      → a carga inteira contra planilha e banco de mentira
 ├── correcoes.csv · aplicar_correcoes.py  → correções na fonte, auditáveis (dry run por padrão)
 └── normalizar_dominios.py · sincronizar_status.py · comparar_meses.py · ...
 
@@ -331,6 +346,8 @@ appsscript/
 ├── Contas.gs               → ligar, conferir e desligar as contas pelo app; o publicador
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
 ├── teste_formulario.js     → testes do servidor do app
+├── teste_servidor.js       → gravação cortada no meio, planilha mexida, entradas tortas
+├── teste_google.js         → o Google de mentira que os testes usam
 ├── teste_agente.js         → testes do assistente
 ├── teste_instagram.js      → testes dos posts e das curiosidades
 ├── teste_canais.js         → testes dos anúncios e do preço
@@ -341,7 +358,8 @@ appsscript/
 └── teste_tela.js           → regras da tela que nenhum outro teste enxerga
 
 demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictícios, valores alterados)
-.github/workflows/sync.yml  → testes + pipeline a cada 2h
+.github/workflows/sync.yml    → testes + pipeline, agendado a cada 2h
+.github/workflows/testes.yml  → testes do app e do pipeline a cada envio
 ```
 
 ---
@@ -350,6 +368,7 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.2.1** | dez/2026 | Rodada de testes no servidor e no pipeline, sem função nova: gravação inteira ou nenhuma, mesmo se o Google cortar no meio; número de item apagado não volta para outra bike; aba cheia ganha linha sozinha; anúncio encerrado ou produto apagado por fora é percebido; quem só vê a planilha não mexe no site nem nas fotos; assistente certo acima de mil linhas; carga que para em vez de apagar; dias em loja contados pelo dia de Brasília |
 | **v5.2** | dez/2026 | Rodada de testes usando o app do jeito errado, com 48 falhas corrigidas. Foto errada sai com um toque na entrada, na ficha e no post, e no computador entra arrastada ou colada; anúncio e post já guardados podem trocar de foto e de texto; post com preço diferente do da planilha não entra na agenda, e texto ou foto de outra bike é perguntado antes de sair; resposta que demora não fecha a tela que a pessoa abriu depois; dois itens com o mesmo número não se confundem; o app lê e escreve a descrição na ordem que a loja usa; 952 testes do app |
 | **v5.1** | dez/2026 | O Dashboard ganha a sua caixa na tela inicial, com imagem própria e as vendas do mês: são quatro caixas, dois a dois no celular e numa fila só no computador |
 | **v5.0** | dez/2026 | A bike passa a aparecer: foto em cada item (da loja, do anúncio ou do site, com conferência na dúvida) e estoque em galeria; ficha da bike com fotos, dono, anúncios e mudanças; mensagem pronta de WhatsApp para o dono e registro de quem comprou; histórico da loja inteiro, por dia; lista do que ainda não foi anunciado na Oficina; aviso por e-mail quando um post ou uma conta falha; 696 testes do app |
