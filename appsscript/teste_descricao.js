@@ -34,8 +34,8 @@ function abrir(dia) {
     'var POST = { mexido: {}, escrita: false, precos: [], pecas: [], link: "", lido: false, vale: {}, leu: "" };' +
     'function registro(id) { return ITENS.filter(function (r) { return r.id === id; })[0]; } function campoPost(k) { return el("post_" + k); }' +
     'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost'].map(funcao).join('\n') + codigo +
-    '\nfunction faltam() { return []; } function comHora() { return []; }' +
-    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem };';
+    '\nfunction faltam() { return []; } function comHora() { return []; } function guardarMeio() {} function prontoPost() {}' +
+    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem, semLink: fraseSemLink };';
   return new Function('ITENS', 'el', corpo)(ITENS, el);
 }
 var RODAPE = html.slice(html.indexOf("var RODAPE_POST = '") + 19, html.indexOf("';", html.indexOf("var RODAPE_POST = '"))).replace(/\\n/g, '\n');
@@ -186,6 +186,14 @@ var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott',
   igual('suspensão da bike de trilha pelas observações', obs('Suspensão Fox 32 SC, tamanho 21', '4').garfo, 'Suspensão Fox 32 SC');
   var vale = function (t) { return Object.keys(abrir().vale({ obs: t })).join(); };
   [['Toda revisada, impecável e único dono.', '0,1,3'], ['nota Brasil; sem pedal; poucos km', '2,4,5'], ['não foi revisada', ''], ['Precisa ser toda revisada', ''], ['Único dono quer 48 mil', ''], ['quase impecável', ''], ['', '']].forEach(function (x) { igual('botões pelas observações: ' + x[0], vale(x[0]), x[1]); });
+})();
+
+// ---------------------------------------------------------------- promete link e não tem link
+(function () {
+  var f = abrir(), acha = function (t) { return f.semLink('Trek Madone\n' + t + '\nR$ 31500'); };
+  ['Link para parcelamento', 'Link para parcelamento direto no site da loja:', 'link pagamento no cartão', 'Peça agora pelo link do site:'].slice(0, 3).forEach(function (t) { igual('promete e não tem: ' + t, acha(t), t); });
+  ['Link para parcelamento na bio', 'Link de pagamento no direct', 'Chama no whats que mandamos o link de parcelamento', 'Peça o link de parcelamento', 'Comente que mandamos o link para parcelar', 'Grupo Shimano Link Glide', 'Parcelamos em 12x no cartão', ''].forEach(function (t) { igual('não promete: ' + t, acha(t), ''); });
+  ['https://cairospecialbikes.com.br/x', 'www.loja.com/x', 'cairospecialbikes.com.br'].forEach(function (u) { igual('tem o endereço: ' + u, acha('Link para parcelamento:\n' + u), ''); });
 })();
 
 if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }

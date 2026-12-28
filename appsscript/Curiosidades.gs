@@ -17,7 +17,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '5.4.2';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '5.5.0';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];
@@ -27,7 +27,7 @@ var CURIOSIDADES = [
   { id: 'chuva', assunto: 'Freio na chuva', arte: 'serra', desenho: 'disco', titulo: 'Por que o freio a disco segura melhor na chuva?', telas: [
       { desenho: 'roda', titulo: 'A água fica no aro', texto: 'No freio de aro, a sapata aperta o próprio aro molhado. Ela precisa tirar a água antes de começar a segurar.' },
       { desenho: 'disco', titulo: 'O disco sente menos', texto: 'A pastilha aperta um disco separado, e não o aro. Por isso a frenagem muda bem menos com o tempo.' },
-      { desenho: 'manometro', titulo: 'Seu freio é de aro?', texto: 'Na chuva, encoste de leve no freio um pouco antes. Isso enxuga o aro para a freada de verdade.' }],
+      { desenho: 'manometro', titulo: 'Seu freio é de aro?', texto: 'Dica: Na chuva, encoste de leve no freio um pouco antes. Isso enxuga o aro para a freada de verdade.' }],
     fonte: 'Cyclingnews e REI', link: 'https://www.cyclingnews.com/features/disc-brakes-vs-rim-brakes', tags: '#freioadisco #speed' },
 
   { id: 'corrente', assunto: 'Corrente estica?', arte: 'oficina', desenho: 'corrente', titulo: 'Corrente de bike estica?', telas: [

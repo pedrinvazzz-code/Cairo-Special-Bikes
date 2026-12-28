@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.4.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -98,12 +98,13 @@ function esquecerFotos_(id) {
  * (as que foram da ficha para o anúncio não aparecem duas vezes), e o que apontava para o anúncio antigo
  * passa a apontar para o novo, ou sai junto com a foto.
  */
-function fotosDoAnuncioNaFicha_(id, ficha, velhas, novas, vindas) {
+function fotosDoAnuncioNaFicha_(id, ficha, velhas, novas, vindas, giradas) {
+  giradas = giradas || [];
   try {
     var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], linha = { 'ID_Consignação': String(id) };
     if (!l || l['Conferir'] || (!l['Foto'] && l['Origem'] !== ESCOLHIDAS)) return true;       // sem lista própria, a ficha já mostra as do anúncio
-    var xs = ficha.map(function (u) { return velhas.indexOf(u) < 0 ? u : novas[vindas.indexOf(u)]; }).filter(Boolean);
-    novas.forEach(function (u, i) { if (!vindas[i]) xs.push(u); });
+    var xs = ficha.map(function (u) { var g = giradas.indexOf(u); return g >= 0 ? novas[g] : velhas.indexOf(u) < 0 ? u : novas[vindas.indexOf(u)]; }).filter(Boolean);
+    novas.forEach(function (u, i) { if (!vindas[i] && xs.indexOf(u) < 0) xs.push(u); });
     linhaDeFotos_(linha, xs.slice(0, FOTOS_POR_BIKE), ESCOLHIDAS);
     gravarNaAba_(ABA_FOTOS, ehDaBike_(id), linha);
     return true;
@@ -262,13 +263,14 @@ function clientesDaLoja() {
   };
 }
 /**
- * Telefone e cidade, pela ficha do cliente. A mesma pessoa pode ter deixado bikes e comprado outras: muda nos dois lugares.
- * f: { donoId, compras: [consignações], contato, cidade }. Vazio apaga; o que não veio fica como está.
+ * Nome, telefone e cidade, pela ficha do cliente. A mesma pessoa pode ter deixado bikes e comprado outras: muda nos dois lugares.
+ * f: { donoId, compras: [consignações], contato, cidade, nome, nomeAntes }. Vazio apaga, menos o nome; o que não veio fica como está.
  */
 function salvarContatoDoCliente(f) {
   exigirAcesso_(); pedido_(f);
   var tem = function (c) { return f[c] !== undefined && f[c] !== null; }, compras = (f.compras || []).map(String), mudou = false;
-  var n = tem('contato') && String(f.contato).trim() ? contatoValido_(f.contato) : '', cidade = limparLinha_(f.cidade, 60);
+  var n = tem('contato') && String(f.contato).trim() ? contatoValido_(f.contato) : '', cidade = limparLinha_(f.cidade, 60), nome = limparLinha_(f.nome, 80);
+  if (tem('nome') && !nome) throw new Error('Falta o nome do cliente.');
   if (f.donoId) {
     var trava = travar_();
     try {
@@ -276,6 +278,7 @@ function salvarContatoDoCliente(f) {
       exigir_('proprietarios', cols, ['ID_Cliente'].concat(tem('contato') ? 'Contato' : [], tem('cidade') ? 'Cidade' : []));
       var linha = acharLinhaPorId_(aba, cols['ID_Cliente'], f.donoId);
       if (!linha) throw new Error('Esse cliente não está mais na aba Proprietários. Atualize a tela.');
+      if (tem('nome')) mudarNomeDoDono_(aba, cols, linha, String(f.donoId).trim(), limparLinha_(f.nomeAntes, 1000), nome);      // o nome antes: é o único que pode recusar
       if (tem('contato')) aba.getRange(linha, cols['Contato']).setValue(telefone_(n));
       if (tem('cidade')) aba.getRange(linha, cols['Cidade']).setValue(texto_(cidade));
       mudou = true;
@@ -283,12 +286,37 @@ function salvarContatoDoCliente(f) {
       soltar_(trava);
     }
   }
-  if (tem('contato')) lerAba_(ABA_COMPRADORES).forEach(function (c) {
+  if (tem('contato') || tem('nome')) lerAba_(ABA_COMPRADORES).forEach(function (c) {
     if (compras.indexOf(c['ID_Consignação']) < 0 || !(c['Nome'] || c['Contato'])) return;
-    gravarNaAba_(ABA_COMPRADORES, ehDaBike_(c['ID_Consignação']), { 'Contato': n }); mudou = true;
+    var novo = {}; if (tem('contato')) novo['Contato'] = n; if (tem('nome')) novo['Nome'] = nome;
+    gravarNaAba_(ABA_COMPRADORES, ehDaBike_(c['ID_Consignação']), novo); mudou = true;
   });
   if (!mudou) throw new Error('Essa pessoa não está mais na planilha. Atualize a tela.');
-  return { contato: n, cidade: cidade };
+  var volta = { contato: n, cidade: cidade }; if (tem('nome')) volta.nome = nome;
+  return volta;
+}
+/**
+ * O nome do dono está em dois lugares: na aba dele e em cada consignação. As consignações vão primeiro: se o Google cortar
+ * no meio, tocar de novo termina o serviço. Linha antiga, sem o número do dono, só muda se ninguém mais tem aquele nome.
+ */
+function mudarNomeDoDono_(aba, cols, linha, donoId, antes, nome) {
+  var donos = dados_(aba).map(function (l) { return { id: String(l[cols['ID_Cliente'] - 1]).trim(), nome: String(l[cols['Nome'] - 1]).trim() }; });
+  var era = String(aba.getRange(linha, cols['Nome']).getValue()).trim(), outros = donos.filter(function (d) { return d.id !== donoId && d.nome; });
+  if (limparLinha_(era, 1000) !== antes && era !== nome) throw new Error('Outra pessoa mudou o nome deste cliente. Atualize a tela.');
+  if (semAcento_(nome) !== semAcento_(antes) && outros.some(function (d) { return semAcento_(d.nome) === semAcento_(nome); })) throw new Error('Já existe outro cliente chamado "' + nome + '".');
+  var sozinho = !!antes && !outros.some(function (d) { return semAcento_(d.nome) === semAcento_(antes); });
+  var cons = aba_('consignacoes'), cc = colunas_(cons), mexidas = [];
+  exigir_('consignacoes', cc, ['ID_Consignação', 'ID_Cliente', 'Proprietário']);
+  dados_(cons).forEach(function (l, i) {
+    var id = String(l[cc['ID_Cliente'] - 1]).trim(), n = String(l[cc['Proprietário'] - 1]).trim();
+    if (id ? id !== donoId : !(sozinho && semAcento_(n) === semAcento_(antes))) return;
+    if (n === nome) return;
+    cons.getRange(i + 2, cc['Proprietário']).setValue(texto_(nome));
+    if (String(l[cc['ID_Consignação'] - 1]).trim()) mexidas.push([String(l[cc['ID_Consignação'] - 1]).trim(), n]);
+  });
+  if (era !== nome) aba.getRange(linha, cols['Nome']).setValue(texto_(nome));
+  SpreadsheetApp.flush();
+  mexidas.forEach(function (m) { anotarOuAvisar_(m[0], [{ campo: 'dono', antes: m[1], depois: nome }]); });
 }
 
 /** Chamada por registrarSaida, depois de a venda já estar gravada. Contato torto não segura a venda: fica como foi digitado. */

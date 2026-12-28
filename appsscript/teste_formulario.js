@@ -83,8 +83,8 @@ caso('carregarOpcoes lista registros do mais recente ao mais antigo, com datas I
 caso('carregarOpcoes manda ao painel os dados das bikes, sem repetir nem inventar ano', () => {
   const o = carregar().carregarOpcoes();
   igual(o.bikes, [
-    { id: '11', marca: 'Specialized', categoria: 'Speed', tamanho: '54', material: 'Carbono', ano: 2022 },
-    { id: '12', marca: 'Trek', categoria: 'Speed', tamanho: 'M', material: 'Carbono', ano: 0 },   // 20023 é erro de digitação
+    { id: '11', marca: 'Specialized', categoria: 'Speed', tamanho: '54', material: 'Carbono', ano: 2022, modelo: '' },
+    { id: '12', marca: 'Trek', categoria: 'Speed', tamanho: 'M', material: 'Carbono', ano: 0, modelo: '' },   // 20023 é erro de digitação
   ]);
   igual(o.registros.map(r => r.idBike), ['12', '11']);
   igual([o.comps, o.marcas, o.categoriasBike, o.tamanhos], [[], ['Specialized', 'Trek'], ['Speed'], ['54', 'M']]);
@@ -186,6 +186,36 @@ caso('sem mudança real ("31500" vs 31500) não grava nada', () => {
   igual(g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '31500.00' }) }), 'Nada mudou.');
   igual(g.abas['Histórico de correções'], undefined);
 });
+
+// ------------------------------------------- marca, tamanho e o resto da aba do item
+const PECA = { marca: 'Trek', categoria: 'Speed', tamanho: 'M', material: 'Carbono', ano: '' };
+const peca = (g, muda, outros = {}) => { const a = reg(g, outros.id || 102); return g.corrigirRegistro({ id: a.id, antes: a, depois: Object.assign({}, a, outros.depois), itemAntes: outros.era || PECA, itemDepois: Object.assign({}, outros.era || PECA, muda) }); };
+caso('corrigir só os dados da bike: grava na aba dela, anota e não mexe na consignação', () => {
+  const g = carregar(), era = JSON.stringify(g.abas['Consignações']);
+  igual(peca(g, { tamanho: '56', ano: '2023' }), 'Consignação 102 corrigida (2 alterações).');
+  igual(g.abas['Bicicletas'][2].slice(3), ['Trek ', 'Speed', '56', 'Carbono', 2023]); igual(JSON.stringify(g.abas['Consignações']), era);
+  igual(g.listarHistorico().map(h => h.mudancas || h).length > 0, true);
+  const h = JSON.stringify(g.abas['Histórico de correções']); ['tamanho', 'ano'].forEach(c => { if (h.indexOf('"' + c + '"') < 0) throw new Error('faltou ' + c + ' em ' + h); });
+});
+caso('dados da bike e valor de uma vez contam juntos', () => {
+  const g = carregar(); igual(peca(g, { marca: 'Trek Bikes' }, { depois: { valor: '29900' } }), 'Consignação 102 corrigida (2 alterações).');
+  igual([g.abas['Bicicletas'][2][3], g.abas['Consignações'][2][7]], ['Trek Bikes', 29900]);
+});
+caso('nada mudou nos dados da bike: não grava', () => { const g = carregar(); igual(peca(g, {}), 'Nada mudou.'); igual(g.abas['Histórico de correções'], undefined); });
+caso('outra pessoa mudou o mesmo dado: recusa tudo, valor também', () => {
+  const g = carregar(); g.abas['Bicicletas'][2][5] = 'L';
+  falha(() => peca(g, { tamanho: '56' }, { depois: { valor: '29900' } }), 'alterado por outra pessoa'); igual([g.abas['Bicicletas'][2][5], g.abas['Consignações'][2][7]], ['L', 31500]);
+});
+caso('tentar de novo depois de a resposta se perder não reclama', () => { const g = carregar(), a = reg(g, 102), f = { id: '102', antes: a, depois: Object.assign({}, a), itemAntes: PECA, itemDepois: Object.assign({}, PECA, { tamanho: '56' }) }; g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nada mudou.'); });
+caso('ano torto é recusado antes de gravar qualquer coisa', () => { const g = carregar(); ['20', '1800', '2200', 'abc'].forEach(x => falha(() => peca(g, { ano: x, tamanho: '56' }, { depois: { valor: '29900' } }), 'Ano de fabricação')); igual([g.abas['Bicicletas'][2][5], g.abas['Consignações'][2][7]], ['M', 31500]); });
+caso('ano apagado fica vazio, e texto com cara de fórmula entra como texto', () => { const g = carregar(), era = { marca: 'Specialized', categoria: 'Speed', tamanho: '54', material: 'Carbono', ano: '2022' }; peca(g, { ano: '', marca: '=1+1' }, { id: 101, era }); igual([g.abas['Bicicletas'][1][7], g.abas['Bicicletas'][1][3]], ['', "'=1+1"]); });
+caso('coluna que a planilha não tem: diz qual falta e não grava', () => { const g = carregar(); falha(() => peca(g, { modelo: 'SLR', tamanho: '56' }, { era: Object.assign({ modelo: '' }, PECA) }), 'Modelo'); igual(g.abas['Bicicletas'][2][5], 'M'); });
+caso('componente muda marca e categoria na aba dele', () => {
+  const g = carregar(); g.abas['Componentes'].push([21, 'Selim', 'Em estoque', 'Fizik', 'Selim']); g.abas['Consignações'].push([103, '', 21, 1, 'Componente/Acessório', 'Selim', 'Beatriz Almeida', 700, '', 'Em estoque', new Date(2026, 7, 5), '', '']);
+  peca(g, { categoria: 'Canote' }, { id: 103, era: { marca: 'Fizik', categoria: 'Selim' } }); igual(g.abas['Componentes'][1].slice(3), ['Fizik', 'Canote']);
+});
+caso('item que sumiu da aba: avisa sem gravar', () => { const g = carregar(); g.abas['Bicicletas'].splice(2, 1); falha(() => peca(g, { tamanho: '56' }), 'não está na aba'); });
+caso('app antigo, que não manda os dados da bike, continua corrigindo', () => { const g = carregar(), a = reg(g, 102); g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '29900' }) }); igual(g.abas['Consignações'][2][7], 29900); });
 
 caso('Vendido para Retirado limpa o canal', () => {
   const g = carregar(), a = reg(g, 101);

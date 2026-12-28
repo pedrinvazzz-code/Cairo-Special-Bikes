@@ -225,7 +225,7 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
 })();
 confere('erro das funções de anúncio de fora diz o arquivo certo', /Fora\$/.test(html));
 confere('nada sai do ar sem estar marcado', html.indexOf('return a.pode && marcas[a.codigo]') > 0);
-confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio', html.indexOf('return f.arq.lote && f.arq.lote.envio;') > 0);
+confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio', html.indexOf('return a.lote && a.lote.envio;') > 0);
 
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

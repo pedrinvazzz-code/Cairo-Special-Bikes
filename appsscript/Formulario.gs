@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.4.2';
+var VERSAO = '5.5.0';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -532,7 +532,7 @@ function carregarOpcoes() {
 
   // cada aba é lida uma vez só; daqui saem as sugestões do formulário e o painel
   var bikes = itens_('bicicletas', { id: 'ID_Bike', marca: 'Marca', categoria: 'Categoria',
-                                     tamanho: 'Tamanho', material: 'Material', ano: 'Ano' });
+                                     tamanho: 'Tamanho', material: 'Material', ano: 'Ano', modelo: 'Modelo' });
   var comps = itens_('componentes', { id: 'ID_Componente', marca: 'Marca', categoria: 'Categoria' });
   bikes.forEach(function (b) { b.ano = anoValido_(b.ano); });
   var comId = function (x) { return x.id; };
@@ -784,6 +784,9 @@ var CAMPOS_CORRIGIVEIS = {
   status:  'Status',
   donoId:  'ID_Cliente'
 };
+/** O que mora na aba do item, e não na da consignação. */
+var CAMPOS_BIKE = { marca: 'Marca', modelo: 'Modelo', categoria: 'Categoria', ano: 'Ano', tamanho: 'Tamanho', material: 'Material' };
+var CAMPOS_COMP = { marca: 'Marca', categoria: 'Categoria' };
 var STATUS_VALIDOS = ['Em estoque', 'Vendido', 'Retirado'];
 var CANAIS_VALIDOS = ['Física', 'Online'];
 
@@ -799,7 +802,8 @@ function nomeDoDono_(id) {
  * Corrige uma consignação já gravada.
  *
  * Recebe o registro como a pessoa o viu (`antes`) e como ela quer que fique
- * (`depois`). Antes de gravar, confere campo a campo se a planilha ainda está
+ * (`depois`). Marca, tamanho e o resto da aba do item vêm à parte, em
+ * `itemAntes` e `itemDepois`. Antes de gravar, confere campo a campo se a planilha ainda está
  * como `antes`: se alguém mudou a mesma linha nesse meio-tempo, recusa em vez
  * de sobrescrever calado.
  *
@@ -839,13 +843,16 @@ function corrigirRegistro(f) {
     }
     var nomeDono = pedidos.donoId ? nomeDoDono_(f.depois.donoId) : null;
     if (nomeDono === atual.dono) nomeDono = null;
+    var peca = mudancasDoItem_(abaCons, cols, valores, f);          // recusa aqui, antes de qualquer gravação
 
     if (!mudancas.length) {
       // o número do dono entrou e o nome não: sem isto, a bike ficaria com o número de um e o nome de outro
       if (nomeDono !== null) mudarLinha_(abaCons, cols, linha, [['Proprietário', valores[cols['Proprietário'] - 1], texto_(nomeDono)]]);
       // a tentativa anterior gravou e caiu antes de chegar na aba do item
       var resto = propagarCorrecao_(abaCons, cols, linha, pedidos, atual);
-      return 'Nada mudou.' + resto;
+      if (!peca.mudancas.length) return 'Nada mudou.' + resto;
+      mudarLinha_(peca.aba, peca.cols, peca.linha, peca.lista);
+      return corrigida_(f.id, peca.mudancas.length) + resto + anotarOuAvisar_(f.id, peca.mudancas);
     }
 
     // o estado final, para validar o conjunto e não só cada campo
@@ -891,16 +898,52 @@ function corrigirRegistro(f) {
     mudarLinha_(abaCons, cols, linha, lista);
 
     // daqui em diante a correção já vale: o que falhar vira recado, e não erro
-    var recado = propagarCorrecao_(abaCons, cols, linha, pedidos, fim) + anotarOuAvisar_(f.id, mudancas);
+    var recado = propagarCorrecao_(abaCons, cols, linha, pedidos, fim);
+    if (peca.mudancas.length) {
+      try { mudarLinha_(peca.aba, peca.cols, peca.linha, peca.lista); mudancas = mudancas.concat(peca.mudancas); }
+      catch (e) { recado += ' Só os dados da aba do item não mudaram: ' + e.message; }
+    }
+    recado += anotarOuAvisar_(f.id, mudancas);
     if (pedidos.status && fim.status !== 'Vendido' && typeof esquecerComprador_ === 'function') {
       try { esquecerComprador_(f.id); } catch (e) { console.warn('Comprador: ' + e.message); }
     }
-    return 'Consignação ' + f.id + ' corrigida (' + mudancas.length +
-           (mudancas.length === 1 ? ' alteração).' : ' alterações).') + recado +
+    return corrigida_(f.id, mudancas.length) + recado +
            (pedidos.status && fim.status === 'Em estoque' && typeof ABA_ANUNCIOS === 'string' ? aindaForaDoAr_(f.id) : '');
   } finally {
     soltar_(trava);
   }
+}
+function corrigida_(id, n) { return 'Consignação ' + id + ' corrigida (' + n + (n === 1 ? ' alteração).' : ' alterações).'); }
+/**
+ * Marca, modelo, categoria, ano, tamanho e material. A mesma bike pode ter voltado à loja: os dados são dela, e valem para
+ * todas as passagens. Só lê e confere; quem grava é corrigirRegistro.
+ */
+function mudancasDoItem_(abaCons, cols, valores, f) {
+  var nada = { mudancas: [] };
+  if (!f.itemDepois) return nada;
+  pedido_(f.itemAntes); pedido_(f.itemDepois);
+  var id = function (col) { return cols[col] ? String(valores[cols[col] - 1]).trim() : ''; }, bike = id('ID_Bike'), comp = id('ID_Componente');
+  if (!bike && !comp) throw new Error('Este registro não aponta para nenhum item nas abas de bicicletas e componentes.');
+  var chave = bike ? 'bicicletas' : 'componentes', colId = bike ? 'ID_Bike' : 'ID_Componente', campos = bike ? CAMPOS_BIKE : CAMPOS_COMP;
+  var aba = aba_(chave), colsItem = colunas_(aba), linha = acharLinhaPorId_(aba, colsItem[colId], bike || comp), mudancas = [], lista = [];
+  if (!linha) throw new Error((bike ? 'A bike ' : 'O componente ') + (bike || comp) + ' não está na aba ' + ABAS[chave] + '.');
+  limitar_(f.itemDepois);
+  var celulas = aba.getRange(linha, 1, 1, aba.getLastColumn()).getValues()[0];
+  // ano torto na planilha chega à tela vazio: aqui ele também conta como vazio
+  var limpo = function (campo, v) { return campo === 'ano' ? String(anoValido_(v) || '') : String(v === null || v === undefined ? '' : v).trim(); };
+  for (var campo in campos) {
+    if (!(campo in f.itemDepois)) continue;
+    var antes = limpo(campo, f.itemAntes[campo]), quer = String(f.itemDepois[campo] === null || f.itemDepois[campo] === undefined ? '' : f.itemDepois[campo]).trim(), depois = limpo(campo, quer);
+    if (campo === 'ano' && quer && quer !== '0' && !depois) throw new Error('Ano de fabricação inválido: ' + quer + '.');
+    if (antes === depois) continue;
+    exigir_(chave, colsItem, [campos[campo]]);
+    var era = celulas[colsItem[campos[campo]] - 1], atual = limpo(campo, era);
+    if (atual === depois) continue;                                  // a tentativa anterior já gravou
+    if (atual !== antes) throw new Error('Este registro foi alterado por outra pessoa enquanto você corrigia. Feche e abra de novo para ver a versão atual.');
+    mudancas.push({ campo: campo, antes: antes, depois: depois });
+    lista.push([campos[campo], era, campo === 'ano' ? Number(depois) || '' : texto_(depois)]);
+  }
+  return { mudancas: mudancas, lista: lista, aba: aba, cols: colsItem, linha: linha };
 }
 /** A descrição e a situação vivem também na aba do item. */
 function propagarCorrecao_(abaCons, cols, linha, pedidos, fim) {

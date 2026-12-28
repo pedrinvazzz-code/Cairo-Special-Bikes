@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.4.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -379,8 +379,9 @@ function semFotos_(a) { return a['Aviso'].replace(MUDOU, '').trim(); }
 function comFotos_(a, aviso) { return fotosVelhas_(a) ? (aviso + ' ' + MUDOU).trim() : aviso; }
 
 /**
- * f: { chave, id, nome, tamanho, ano, descricao, preco, fotos, arte, vindas }. Guarda uma vez, serve para todos os lugares.
+ * f: { chave, id, nome, tamanho, ano, descricao, preco, fotos, arte, vindas, giradas }. Guarda uma vez, serve para todos os lugares.
  * vindas: de que endereço veio cada foto (da ficha ou do anúncio antigo), ou vazio para a que saiu do aparelho agora.
+ * giradas: o endereço da que estava deitada, nas que a pessoa girou: na ficha, a de pé fica no lugar dela.
  */
 function salvarKit(f) {
   exigirEdicao_();
@@ -398,7 +399,7 @@ function salvarKit(f) {
     guardarFotos_(pasta, f.arte ? fotos.concat(conferirFotos_([f.arte])) : fotos);
     gravarNaAba_(ABA_KITS, eh, { 'ID_Consignação': item.id, 'Pasta': pasta, 'Nome': limparLinha_(f.nome || item.item, 80), 'Tamanho': limparLinha_(f.tamanho, 20),
                                  'Ano': limparLinha_(f.ano, 10), 'Descrição': descricao, 'Fotos': fotos.length, 'Arte': f.arte ? 'sim' : 'não' });
-    if (ficha) fotosDoAnuncioNaFicha_(item.id, ficha, velhas, fotosDoKit_(lerAba_(ABA_KITS).filter(eh)[0]).fotos, f.vindas || []);
+    if (ficha) fotosDoAnuncioNaFicha_(item.id, ficha, velhas, fotosDoKit_(lerAba_(ABA_KITS).filter(eh)[0]).fotos, f.vindas || [], f.giradas || []);
     if (ja) avisarQueMudou_(item.id);
   }
   return listarAnuncios();
