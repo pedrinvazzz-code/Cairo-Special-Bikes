@@ -367,8 +367,8 @@ window.addEventListener('load', function () {
   }
 
   /* ------------------------------------------------- transição de telas */
-  .entrar { animation: aparecer .22s ease-out both; } .entrar.outra { animation-name: aparecer2; }
-  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } } @keyframes aparecer2 { from { opacity: 0; transform: translateY(6px); } }
+  .entrar { animation: aparecer .34s cubic-bezier(.2,.7,.2,1) both; } .entrar.outra { animation-name: aparecer2; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } } @keyframes aparecer2 { from { opacity: 0; transform: translateY(12px); } }
 
   /* ------------------------------------------- atualizado há / recarregar */
 
@@ -439,7 +439,7 @@ window.addEventListener('load', function () {
   }
   @media (min-resolution: 2dppx) { :root { --fio: .5px; } }
   @supports (corner-shape: superellipse(1.5)) {
-    :root { --r-card: 27px; --r-campo: 16px; --r-mini: 11px; } *, ::before, ::after { corner-shape: superellipse(1.5); } .num, .pensando i, .rodinhas i, .legenda i, .mini .tirar svg { corner-shape: round; }
+    :root { --r-card: 27px; --r-campo: 16px; --r-mini: 11px; } *, ::before, ::after { corner-shape: superellipse(1.5); } .num, .pensando i, .rodinhas i, .legenda i, .mini .tirar svg, .xis svg { corner-shape: round; }
   }
   html { scroll-padding: 118px 0 110px 0; }
   body { font-family: Figtree, system-ui, -apple-system, sans-serif; background: var(--fundo); }
@@ -544,7 +544,8 @@ window.addEventListener('load', function () {
   .sugestoes { gap: 0; } .sugestoes button { padding: 16px 0; background: none; border-bottom: var(--fio) solid var(--linha); border-radius: 0; } .sugestoes button:last-child { border-bottom: none; }
   /* ================================================================ menu */
   /* gaveta no celular; no computador, coluna fixa que os três riscos escondem */
-  :root { --menu: 0px; }
+  :root { --menu: 0px; --aberto: 0; }
+  @property --aberto { syntax: '<number>'; inherits: true; initial-value: 0; }   /* de 0 a 1: quanto a coluna do menu já abriu */
   .topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px 0 4px; background: var(--topo); }
   .logo { display: block; flex: none; width: 120px; height: 48px; padding: 2px 8px; background: none; border: none; border-radius: var(--r-campo); cursor: pointer; transition: opacity .15s; } .logo:active { opacity: .55; } .menu .menuTopo .logo { width: 120px; min-height: 48px; padding: 2px 8px; }
   .logo img { display: block; width: 104px; height: 43px; object-fit: cover; filter: brightness(.45) saturate(3); }
@@ -797,7 +798,7 @@ window.addEventListener('load', function () {
   .p-cartao.hjLoja { padding: 0 6px; } .hjLoja h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   #hjLoja { display: flex; }
   #hjLoja button { position: relative; flex: 1 1 0; min-height: 46px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } #hjLoja button:active { opacity: .6; } #hjLoja button + button::before { content: ''; position: absolute; top: 15px; bottom: 15px; left: 0; width: var(--fio); background: var(--risco); }
-  @media (hover: hover) { #hjLoja button:hover, .linkBt:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; } .diaBt:not(:disabled):hover { background: var(--campo); } }
+  @media (hover: hover) { #hjLoja button:hover, .linkBt:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; } .diaBt:not(:disabled):not(.porCima):hover { background: var(--campo); } .xis:hover { color: var(--tinta); } .porCima .xis:hover svg { background: var(--vermelho); } }
   @media (max-width: 389px) { .hjTopo { column-gap: 12px; } }
   @media (max-width: 370px) { .hj h1 { font-size: 20px; } .hjFazer b { font-size: 15px; } .hjFazer button { padding: 12px 13px; } #hjLoja button { font-size: 13px; padding: 0 5px; } }
   @media (max-width: 340px) { .hjFazer b { font-size: 14px; } }
@@ -814,6 +815,11 @@ window.addEventListener('load', function () {
   .calDica { margin: 8px 8px 2px; font-size: 14px; color: var(--grafite); }
   .aviso2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 8px 8px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 1.4; background: var(--campo); border-radius: var(--r-campo); } .aviso2 b { font-weight: 500; } .aviso2 button, .mover { flex: none; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .doDia .aviso2 { margin: 0 0 12px; }
   button.aviso2 { width: 100%; min-height: 44px; margin: 0; padding: 4px 14px; font: inherit; font-size: 14px; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; cursor: pointer; } button.aviso2 span { font-weight: 500; }
+  /* o X de cancelar: por cima da capa no calendário (no celular, só no dia escolhido) e no fim da linha na lista do dia */
+  .xis { flex: none; position: relative; width: 40px; height: 44px; margin-right: -10px; padding: 0; color: var(--grafite); background: none; border: none; border-radius: var(--r-mini); cursor: pointer; } .xis svg { display: block; width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; } .cal td { position: relative; }
+  .cal .porCima, .fixa .cal .porCima { position: absolute; inset: 1px; width: auto; height: auto; min-height: 0; background: none; border-color: transparent; pointer-events: none; } .porCima .capinha { background: none; }
+  .porCima .xis { position: absolute; top: -13px; right: -13px; width: 30px; height: 30px; margin: 0; pointer-events: auto; } .porCima .xis svg { width: 18px; height: 18px; padding: 4px; color: #FFF; background: rgba(0,0,0,.78); border-radius: 50%; stroke-width: 2.4; box-shadow: 0 0 0 1.5px var(--papel); }
+  @media (max-width: 999px) { .cal td:not([aria-selected="true"]) .porCima { display: none; } }
   .linhaDia { display: flex; align-items: center; border-bottom: var(--fio) solid var(--linha); } .linhaDia .it { flex: 1; min-width: 0; border: none; padding: 10px 0; } .linhaDia .it.post { grid-template-columns: 56px minmax(0, 1fr); } .linhaDia .mover { padding-right: 0; } .linhaDia:last-child { border-bottom: none; } .doDia .p-cab { margin-bottom: 8px; } .doDia .doisBt { flex-wrap: nowrap; } .doDia .doisBt button { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
   .junto { white-space: nowrap; }
   .fantasma { position: fixed; z-index: 90; top: 0; left: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: var(--campo) center / cover; border: 2px solid var(--papel); border-radius: var(--r-mini); box-shadow: 0 6px 20px rgba(0,0,0,.28); pointer-events: none; } .arrastando, .arrastando * { cursor: grabbing !important; }
@@ -850,8 +856,13 @@ window.addEventListener('load', function () {
     .folha.larga { max-width: 940px; height: auto; } .larga .bike { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 32px; align-items: start; } .larga .corpo { padding: 4px 26px 28px; } .larga .cab { padding-left: 26px; } .larga .fotos { margin: 0; padding: 0; scroll-padding: 0; border-radius: var(--r-campo); } .larga .bikePreco { margin-top: -4px; } .larga .ladoFoto { position: sticky; top: 0; }
     .fatosLoja { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 28px; align-items: start; } .fatosLoja > :not(.diaLoja) { grid-column: 1 / -1; } .d2, .d3 { grid-column: span 2; } .d2 .fatosDia, .d3 .fatosDia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } .fato .txtFoto { grid-template-columns: 96px minmax(0, 1fr); } #filtroHistorico { max-width: 460px; } .fotoEntrada { height: 168px; } .escolhido { display: block; margin-top: 12px; } .escolhido .foto { aspect-ratio: 16 / 10; border-radius: var(--r-card); }
     .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
-    :root:not(.recolhido) { --menu: 248px; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
+    :root:not(.recolhido) { --menu: 248px; --aberto: 1; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
     :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; } #abasPost .pag, #abasCfg .pag { gap: 36px; }
+    /* abrindo ou fechando a coluna: menu, página e logo andam juntos, no mesmo passo. Fora desse instante, nada disto vale */
+    .deslizando { --menu: calc(var(--aberto) * 248px) !important; transition: --aberto .46s cubic-bezier(.32,.72,.12,1); }
+    .deslizando .topo { display: flex !important; z-index: 40; height: calc((1 - var(--aberto)) * 56px); padding: 0 16px; overflow: hidden; background: none; } .deslizando .topo .nova { margin-left: auto; opacity: calc(1 - 2 * var(--aberto)); }
+    .deslizando #botaoMenu { position: fixed; top: 4px; left: 4px; } .deslizando #logoTopo { position: fixed; top: 4px; left: calc(50% - 60px + (118px - 50%) * var(--aberto)); margin: 0; background: var(--topo); } .deslizando #botaoRecolher, .deslizando #logoMenu { opacity: 0; }
+    .deslizando .menu { display: flex !important; width: 248px !important; transform: translateX(calc((var(--aberto) - 1) * 248px)) !important; will-change: transform; } .deslizando .abas { top: calc((1 - var(--aberto)) * 56px) !important; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; }
     .p-topo h1, .sucesso h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
@@ -1681,11 +1692,18 @@ function marcarMenu() {
 /** No celular abrem a gaveta; no computador escondem e mostram a coluna. */
 function alternarMenu() {
   if (!LARGA.matches) { if (MENU) fecharMenu(); else abrirMenu(); return; }
-  var r = document.documentElement.classList.toggle('recolhido');
+  var raiz = document.documentElement.classList, r;
+  if (!CALMA.matches) raiz.add('deslizando');
+  r = raiz.toggle('recolhido');
   try { localStorage.setItem('menu', r ? 'recolhido' : ''); } catch (e) {}
   el(r ? 'botaoMenu' : 'botaoRecolher').focus({ preventScroll: true });
-  if (ABA === 'painel') desenharPainel();      // os gráficos usam a largura nova
+  clearTimeout(DESLIZE);
+  DESLIZE = setTimeout(function () {
+    raiz.remove('deslizando');
+    if (ABA === 'painel') desenharPainel();      // os gráficos usam a largura nova
+  }, CALMA.matches ? 0 : 500);
 }
+var DESLIZE = 0;
 function abrirMenu() {
   MENU = true;
   menuNaTela(true);
@@ -5753,6 +5771,40 @@ function botaoDia(dia, gs, cabem) {
   b.setAttribute('aria-label', diaPorExtenso(dia) + (dia === hoje ? ', hoje' : '') + (n ? ', ' + n + (n === 1 ? ' post' : ' posts') : ''));
   return b;
 }
+/** O X que cancela um post. Vai por cima do dia, porque um botão não pode morar dentro de outro. */
+function xisDoPost(g) {
+  var x = criar('button', 'xis'), v = svgNo('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  svgNo('path', { d: 'M6 6l12 12M18 6 6 18' }, v); x.type = 'button'; x.setAttribute('aria-label', 'Cancelar ' + g.nome + ', ' + quandoTexto(g.quando)); x.title = 'Cancelar post'; x.appendChild(v);
+  x.onclick = function () { cancelarGrupo(g); }; return x;
+}
+function xisDoDia(gs, cabem) {
+  var vivos = (gs || []).filter(function (g) { return g.situacao !== 'Cancelado'; }).slice(0, cabem), o = criar('div', 'diaBt porCima'), m = criar('span', 'capas');
+  if (!vivos.some(function (g) { return mexiveis(g).length; })) return null;
+  o.appendChild(criar('span', 'num')); o.appendChild(m);
+  vivos.forEach(function (g) { var i = criar('span', 'capinha'), x; if (mexiveis(g).length) { x = xisDoPost(g); x.tabIndex = -1; i.appendChild(x); } m.appendChild(i); });       // pelo teclado, o X é o da lista do dia
+  return o;
+}
+function cancelarGrupo(g) {
+  var mexem = mexiveis(g), saiu = g.posts.filter(function (p) { return p.situacao === 'Publicado'; });
+  var cfg = { titulo: 'Cancelar este post?', desenhar: function (corpo) {
+    var d = criar('div', 'linhaDia'), l = criar('div', 'it post'), i = criar(g.capa ? 'img' : 'i'), nm = criar('span', 'nm', g.nome);
+    if (g.capa) { i.src = g.capa; i.alt = ''; }
+    nm.appendChild(criar('small', '', quandoTexto(g.quando) + ', ' + ondeSai(mexem))); l.appendChild(i); l.appendChild(nm); d.appendChild(l); corpo.appendChild(d);
+    if (saiu.length) corpo.appendChild(criar('p', 'p-frase', 'O que já saiu no ' + ondeSai(saiu) + ' continua lá.'));
+  }, rodape: function (r) {
+    var a = criar('div', 'acoes'), sim = criar('button', 'primario', 'Cancelar post'), nao = criar('button', 'secundario', 'Deixar como está'), falta = mexem.slice(); sim.type = nao.type = 'button'; sim.id = 'cancelarSim';
+    nao.onclick = fecharFolha;
+    sim.onclick = function () {
+      sim.disabled = nao.disabled = true; sim.textContent = 'Cancelando…';
+      (function proximo() {
+        if (!falta.length) { if (naFrente(cfg)) fecharFolha(); CAL.feito = null; aviso('Post cancelado.'); lerAgenda(); return; }
+        pedir('cancelarPost', [falta[0].id], function () { falta.shift().situacao = 'Cancelado'; proximo(); }, function (e) { sim.disabled = nao.disabled = false; sim.textContent = 'Cancelar post'; aviso((FOLHA === cfg ? '' : g.nome + ': ') + traduzir(e)); lerAgenda(); });
+      })();
+    };
+    a.appendChild(sim); a.appendChild(nao); r.appendChild(a);
+  } };
+  abrirFolha(cfg);
+}
 function seta(id, rotulo, d, para) {
   var b = criar('button'), s = svgNo('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); svgNo('path', { d: d }, s);
   b.type = 'button'; b.id = id; b.setAttribute('aria-label', rotulo); b.appendChild(s); b.onclick = function () { mudarMes(para); }; return b;
@@ -5829,6 +5881,7 @@ function calendario(dias, hoje) {
     if (CAL.mover) b.disabled = !podeAgendar(dia) || dia === CAL.mover.dia; else { b.setAttribute('aria-pressed', dia === CAL.dia); td.setAttribute('aria-selected', dia === CAL.dia); }
     b.onclick = function () { var d = this.dataset.dia; if (CAL.mover) moverPara(CAL.mover, d); else escolherDia(d); };
     td.appendChild(b); tr.appendChild(td);
+    if (!CAL.mover && (b = xisDoDia(dias[dia], cabem))) td.appendChild(b);
     if (tr.children.length === 7 || dia === j.ate) { tb.lastChild.appendChild(tr); tr = criar('tr'); }
   }
   if (CAL.mover) { b = tb.querySelector('[tabindex="0"]'); if (b.disabled) { b.tabIndex = -1; b = tb.querySelector('button:not(:disabled)'); if (b) b.tabIndex = 0; } }
@@ -5863,6 +5916,7 @@ function linhaPost(g, comDia) {
     b.dataset.post = g.chave;
     m = criar('button', 'mover', 'Mudar dia'); m.type = 'button'; m.setAttribute('aria-label', 'Mudar o dia de ' + g.nome); m.onclick = function () { comecarMover(g); }; d.appendChild(m);
   }
+  if (mexiveis(g).length) d.appendChild(xisDoPost(g));
   return d;
 }
 function avisosDe(g) { return g.posts.map(function (p) { return p.aviso; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' '); }
