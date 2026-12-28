@@ -148,5 +148,23 @@ igual('sem travessão nem elogio inventado', /[\u2013\u2014]|convite|experiênci
 // a planilha não diz se a bike de trilha tem suspensão: o app pergunta em vez de escrever N/A
 (function () { var a = abrir(), g = function (id) { a.el('postBike').value = id; var v = a.daPlanilha(); return [v.garfo, v.amortecedor]; }; igual('suspensão pela planilha', [g('1'), g('2'), g('4')], [['N/A', 'N/A'], ['N/A', 'N/A'], ['', '']]); })();
 
+// ---------------------------------------------------------------- a arte: marca em cima, modelo embaixo, tamanho no bloco
+var arte = new Function(['sem', 'partirNome', 'partirTamanho', 'suave'].map(funcao).join('\n') + '\nreturn { nome: partirNome, tamanho: partirTamanho };')();
+var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott', 'Shimano', 'Specialized', 'Trek', 'BH', 'Cervélo'];
+[['Bicicleta Gravel Specialized Diverge Di2', 'Specialized', 'Specialized', 'Diverge Di2'], ['Bicicleta Cannondale Systemsix Hi-Mod', '', 'Cannondale', 'Systemsix Hi-Mod'], ['Bicicleta TT Triathlon Felt IA Advanced Ultegra Di2', 'Felt', 'Felt', 'IA Advanced Ultegra Di2'],
+ ['Bicicleta MTB Full Scott Spark RC', 'Scott', 'Scott', 'Spark RC'], ['Bicicleta Elétrica Specialized Turbo Levo', 'Specialized', 'Specialized', 'Elétrica Turbo Levo'], ['bicicleta cervelo S5', 'Cervélo', 'cervelo', 'S5'], ['Rodas Enve SES 4.5', '', 'Enve', 'Rodas SES 4.5'],
+ ['Bicicleta S-Works Tarmac SL8', 'Specialized', 'Specialized', 'S-Works Tarmac SL8'], ['Bicicleta Soul', 'Soul Cycles', '', 'Soul'], ['Bicicleta Soul Volcano', 'Soul Cycles', 'Soul', 'Volcano'], ['Bicicleta Oggi Big Wheel', '', '', 'Oggi Big Wheel'], ['Bicicleta Trek', 'Trek', '', 'Trek'],
+ // marca curta dentro de outra palavra não é marca; com duas no nome, vale a da bike e, sem ela, a que vem primeiro
+ ['Bicicleta Oggi Subhero', '', '', 'Oggi Subhero'], ['Bicicleta Giant Propel Shimano Ultegra', '', 'Giant', 'Propel Shimano Ultegra'], ['', 'Trek', '', ''], ['Bicicleta', '', '', 'Bicicleta']
+].forEach(function (x) { var r = arte.nome(x[0], x[1], MARCAS); igual('nome na arte: ' + x[0] + ' (' + x[1] + ')', [r.marca, r.modelo], [x[2], x[3]]); });
+[['58 cm', ['58', 'cm']], ['52,5cm', ['52,5', 'cm']], ['17"', ['17\u201D', '']], ['L 54 cm', ['L', '54 cm']], ['M/54', ['M', '54 cm']], ['m (52 cm)', ['M', '52 cm']], ['2XS', ['2XS', '']], ['L/XL', ['L/XL', '']], ['54', ['54', '']], ['', ['', '']]].forEach(function (x) { igual('tamanho na arte: ' + x[0], arte.tamanho(x[0]), x[1]); });
+// só o que a arte mostra é cobrado, e as rodas estão entre eles
+(function () {
+  var i = html.indexOf('var CAMPOS_POST = ['), lista = html.slice(i, html.indexOf('];', i) + 2), v = {}, POST = { crua: false };
+  var F = new Function('campoPost', 'POST', lista + funcao('naArte') + funcao('faltam') + 'return faltam;')(function (k) { return { value: v[k] || '' }; }, POST);
+  igual('o que a arte cobra', F(), ['nome', 'tamanho', 'ano', 'material', 'grupo', 'rodas']); v = { nome: 'X', tamanho: 'M', ano: '2021', material: 'Carbono', grupo: 'N/A', rodas: 'N/A' }; igual('N/A vale como resposta', F(), []);
+  v = {}; POST.crua = true; igual('foto crua só precisa do nome', F(), ['nome']);
+})();
+
 if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }
 console.log(certos + ' conferências da descrição passaram');

@@ -632,7 +632,7 @@ var INSTRUCOES_FOTO =
   'bicicletas seminovas em Uberlândia/MG. Recebe a descrição que a loja escreveu, as ' +
   'fotos numeradas de UMA bike e o cadastro do estoque. Às vezes falta a descrição ou ' +
   'faltam as fotos. Devolve qual é a bike, qual foto vira capa e os textos curtos que ' +
-  'vão embaixo de cada ícone da arte.\n\n' +
+  'vão na arte e na descrição.\n\n' +
 
   'DE ONDE VEM CADA TEXTO, NESTA ORDEM\n' +
   '1. Da descrição. Ela foi escrita por quem conhece a bike e vai publicada junto: use as ' +
