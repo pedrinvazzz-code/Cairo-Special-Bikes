@@ -41,7 +41,7 @@
  * permite àquele papel.
  */
 
-var VERSAO_AGENTE = '5.5.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_AGENTE = '5.5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /**
  * Qual modelo responde. Vazio escolhe sozinho: Claude se a ANTHROPIC_API_KEY
@@ -561,7 +561,7 @@ function voltaAnthropic_(mensagens) {
 
   // recusa chega com código 200 e às vezes sem conteúdo: resposta vazia no histórico quebraria a próxima pergunta
   if (d.stop_reason === 'refusal') {
-    var naoDeu = 'Não consigo responder a essa pergunta. Tente de outro jeito.';
+    var naoDeu = 'Não foi possível responder. Reformule a pergunta.';
     mensagens.push({ role: 'assistant', content: [{ type: 'text', text: naoDeu }] });
     return { pronto: true, texto: naoDeu };
   }
@@ -612,7 +612,7 @@ function limparResposta_(texto) {
         return b;
       }
     }
-    return 'Não consegui formular a resposta. Pergunte de outro jeito.';
+    return 'Não foi possível gerar a resposta. Reformule a pergunta.';
   }
   return t;
 }
@@ -732,11 +732,11 @@ function semRaciocinio_(ms) {
 function perguntar(texto, historico) {
   if (!_temAcesso_()) {
     throw new Error('Você não tem acesso aos dados desta loja. '
-                    + 'Peça para o responsável compartilhar a planilha com a sua conta.');
+                    + 'Solicite acesso à planilha.');
   }
   texto = String(texto || '').trim();
-  if (!texto) throw new Error('Escreva a pergunta.');
-  if (texto.length > PERGUNTA_MAX) throw new Error('Pergunta longa demais. Resuma em até ' + PERGUNTA_MAX + ' letras.');
+  if (!texto) throw new Error('Digite a pergunta.');
+  if (texto.length > PERGUNTA_MAX) throw new Error('Pergunta longa demais. Limite de ' + PERGUNTA_MAX + ' letras.');
 
   var umaVolta = provedor_() === 'nvidia' ? voltaNvidia_ : voltaAnthropic_;
   var mensagens = historicoInteiro_(historico);
@@ -745,12 +745,12 @@ function perguntar(texto, historico) {
   for (var i = 0; i < MAX_VOLTAS; i++) {
     var r = umaVolta(mensagens);
     if (r.pronto) {
-      return { resposta: semTravessao_(r.texto) || 'Não consegui responder isso.', historico: mensagens };
+      return { resposta: semTravessao_(r.texto) || 'Não foi possível responder.', historico: mensagens };
     }
   }
 
   return {
-    resposta: 'A pergunta exigiu consultas demais. Tente algo mais específico.',
+    resposta: 'Pergunta muito ampla. Tente algo mais específico.',
     historico: mensagens
   };
 }

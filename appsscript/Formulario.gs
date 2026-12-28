@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.5.0';
+var VERSAO = '5.5.1';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -154,7 +154,7 @@ function dataNaPlanilha_(texto) { return texto ? Utilities.parseDate(texto, fuso
 
 /** O que chega da tela é sempre um objeto. Fora disso, alguém chamou por fora. */
 function pedido_(f) {
-  if (!f || typeof f !== 'object') throw new Error('Pedido incompleto. Recarregue o app e tente de novo.');
+  if (!f || typeof f !== 'object') throw new Error('Solicitação incompleta. Recarregue o app e tente novamente.');
   return f;
 }
 /**
@@ -165,7 +165,7 @@ function pedido_(f) {
 function exigirEdicao_() {
   exigirAcesso_();
   try { var ss = SpreadsheetApp.getActive(); ss.setSpreadsheetTimeZone(ss.getSpreadsheetTimeZone()); }
-  catch (e) { throw new Error('Só quem pode editar a planilha faz isso. Peça a edição a quem é dono dela.'); }
+  catch (e) { throw new Error('Sua conta não pode editar a planilha. Solicite acesso ao proprietário.'); }
 }
 
 /** cabeçalho -> coluna (1-based). Lido por nome: inserir coluna não quebra. */
@@ -222,9 +222,9 @@ function acharLinhaPorId_(aba, colId, alvo) {
 }
 /** Linha copiada à mão deixa duas bikes com o mesmo número: gravar na primeira que aparecer venderia a errada. */
 function linhaDaConsignacao_(aba, cols, id) {
-  if (!/^(string|number)$/.test(typeof id) || !String(id).trim()) throw new Error('Escolha o item.');
+  if (!/^(string|number)$/.test(typeof id) || !String(id).trim()) throw new Error('Selecione o item.');
   var c = cols['ID_Consignação'], iguais = dados_(aba).filter(function (l) { return String(l[c - 1]).trim() === String(id).trim(); }).length;
-  if (iguais > 1) throw new Error('O número ' + id + ' está em ' + iguais + ' linhas da aba ' + ABAS.consignacoes + '. Deixe um número para cada item na planilha e tente de novo.');
+  if (iguais > 1) throw new Error('O número ' + id + ' está em ' + iguais + ' linhas da aba ' + ABAS.consignacoes + '. Corrija a numeração na planilha e tente novamente.');
   return iguais ? acharLinhaPorId_(aba, c, id) : null;
 }
 /** Quem preenche a planilha à mão escreve "vendido " ou "Vendida": é a mesma situação. O que não for nenhuma das três volta como está. */
@@ -239,7 +239,7 @@ function situacao_(v) {
  */
 function travar_() {
   var trava = LockService.getDocumentLock() || LockService.getScriptLock();
-  if (!trava.tryLock(20000)) throw new Error('Planilha ocupada, tente de novo.');
+  if (!trava.tryLock(20000)) throw new Error('Planilha em uso. Tente novamente.');
   return trava;
 }
 
@@ -263,8 +263,8 @@ function jaFeito_(f) {
   if (!g) return null;
   // mesma chave com outros dados: a pessoa mudou algo entre as duas tentativas
   if (g.pedido !== JSON.stringify(f)) {
-    throw new Error('Este formulário já tinha sido gravado, na consignação ' + (g.resultado.id || f.idCons) +
-                    '. Para mudar algum dado, corrija pelo Estoque. Se for outro item, registre de novo.');
+    throw new Error('Este registro já foi salvo na consignação ' + (g.resultado.id || f.idCons) +
+                    '. Para alterar os dados, use Corrigir no Estoque.');
   }
   return g.resultado;
 }
@@ -571,11 +571,11 @@ function registrarEntrada(f) {
     var repetida = jaFeito_(f);
     if (repetida) return repetida;
     limitar_(f);
-    if (!String(f.descricao || '').trim()) throw new Error('Falta a descrição do item.');
-    if (f.tipo !== TIPO_BIKE && f.tipo !== TIPO_COMP) throw new Error('Escolha se é bicicleta ou componente.');
+    if (!String(f.descricao || '').trim()) throw new Error('Informe a descrição do item.');
+    if (f.tipo !== TIPO_BIKE && f.tipo !== TIPO_COMP) throw new Error('Selecione bicicleta ou componente.');
     valorValido_(f.valor);
     dataValida_(f.dataEntrada, 'Data de entrada');
-    if (!f.donoId && !String(f.donoNovo || '').trim()) throw new Error('Falta o proprietário.');
+    if (!f.donoId && !String(f.donoNovo || '').trim()) throw new Error('Informe o proprietário.');
 
     var ehBike = (f.tipo === TIPO_BIKE), chaveItem = ehBike ? 'bicicletas' : 'componentes', colIdItem = ehBike ? 'ID_Bike' : 'ID_Componente';
     if (ehBike && String(f.ano || '').trim() && !anoValido_(f.ano)) throw new Error('Ano de fabricação inválido: ' + f.ano + '.');
@@ -606,7 +606,7 @@ function registrarEntrada(f) {
       var igual = donos.filter(function (x) { return semAcento_(donoDe(x)) === semAcento_(f.donoNovo); })[0];
       nomeDono = String(f.donoNovo).trim();
       if (igual && !(ia.idCliente && String(igual[colsProp['ID_Cliente'] - 1]).trim() === ia.idCliente)) {
-        throw new Error('Já existe o proprietário "' + donoDe(igual) + '". Escolha na lista em vez de cadastrar de novo.');
+        throw new Error('Já existe o proprietário "' + donoDe(igual) + '". Selecione na lista.');
       }
       if (!igual) {
         ia = { idCliente: String(numeroNovo_(ABAS.proprietarios)) };
@@ -679,11 +679,11 @@ function registrarSaida(f) {
   if (f.status !== 'Vendido' || !(nome || contato)) {
     // reaberta à mão e fechada de novo: quem comprou da outra vez não é mais o comprador
     try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.idCons); }
-    catch (e) { console.warn('Comprador: ' + e.message); return msg + ' Só o comprador da venda antiga não saiu da ficha da bike: confira por lá.'; }
+    catch (e) { console.warn('Comprador: ' + e.message); return msg + ' O comprador da venda anterior não foi removido da ficha da bike.'; }
     return msg;
   }
   try { guardarComprador_(f.idCons, nome, contato); return msg; }
-  catch (e) { console.warn('Comprador: ' + e.message); return msg + ' Só o comprador não foi guardado: anote e tente pela ficha da bike.'; }
+  catch (e) { console.warn('Comprador: ' + e.message); return msg + ' O comprador não foi salvo. Adicione pela ficha da bike.'; }
 }
 function fecharSaida_(f) {
   var trava = travar_();
@@ -692,9 +692,9 @@ function fecharSaida_(f) {
     var repetida = jaFeito_(f);
     if (repetida) return repetida;
     limitar_(f);
-    if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Escolha se foi vendido ou retirado.');
+    if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Selecione vendido ou retirado.');
     dataValida_(f.dataSaida, 'Data de saída');
-    if (f.status === 'Vendido' && CANAIS_VALIDOS.indexOf(f.canal) < 0) throw new Error('Falta o canal da venda.');
+    if (f.status === 'Vendido' && CANAIS_VALIDOS.indexOf(f.canal) < 0) throw new Error('Informe o canal da venda.');
     if (f.valor !== undefined && f.valor !== null && String(f.valor) !== '') valorValido_(f.valor);
 
     var abaCons = aba_('consignacoes');
@@ -712,7 +712,7 @@ function fecharSaida_(f) {
         throw new Error('A data de saída é anterior à entrada (' + r.entrada.split('-').reverse().join('/') + ').');
       }
       // venda sem valor não entra na receita e derruba a conferência da carga
-      if (f.status === 'Vendido' && !f.valor && r.valor < VALOR_MIN) throw new Error('Falta o valor da venda.');
+      if (f.status === 'Vendido' && !f.valor && r.valor < VALOR_MIN) throw new Error('Informe o valor da venda.');
 
       anotarIda_(f, { saida: true });
       var antes = function (nome) { return era[cols[nome] - 1]; }, nota = String(f.observacoes || '').trim();
@@ -739,7 +739,7 @@ function propagarOuAvisar_(abaCons, cols, linha, status) {
     try { propagar_(abaCons, cols, linha, status); SpreadsheetApp.flush(); }
     catch (e) { propagar_(abaCons, cols, linha, status); SpreadsheetApp.flush(); }        // o Google tropeça uma vez e volta
     return '';
-  } catch (e) { console.warn('Situação do item: ' + e.message); return ' Só a situação na aba do item não mudou: ' + e.message; }
+  } catch (e) { console.warn('Situação do item: ' + e.message); return ' A situação na aba do item não foi atualizada: ' + e.message; }
 }
 
 /**
@@ -874,12 +874,12 @@ function corrigirRegistro(f) {
     // data mudada precisa ser válida; vazia só para saída de item em estoque
     if (mudancas.some(function (m) { return m.campo === 'entrada'; })) dataValida_(fim.entrada, 'Data de entrada');
     if (fim.saida && mudancas.some(function (m) { return m.campo === 'saida'; })) dataValida_(fim.saida, 'Data de saída');
-    if (fim.status !== 'Em estoque' && !fim.saida) throw new Error('Falta a data de saída.');
+    if (fim.status !== 'Em estoque' && !fim.saida) throw new Error('Informe a data de saída.');
     if (fim.status === 'Vendido' && CANAIS_VALIDOS.indexOf(fim.loja) < 0) {
-      throw new Error('Falta o canal da venda.');
+      throw new Error('Informe o canal da venda.');
     }
     if (fim.entrada && fim.saida && fim.saida < fim.entrada) {
-      throw new Error('A data de saída ficou antes da data de entrada.');
+      throw new Error('A data de saída é anterior à data de entrada.');
     }
 
     // grava, com a situação por último
@@ -901,7 +901,7 @@ function corrigirRegistro(f) {
     var recado = propagarCorrecao_(abaCons, cols, linha, pedidos, fim);
     if (peca.mudancas.length) {
       try { mudarLinha_(peca.aba, peca.cols, peca.linha, peca.lista); mudancas = mudancas.concat(peca.mudancas); }
-      catch (e) { recado += ' Só os dados da aba do item não mudaram: ' + e.message; }
+      catch (e) { recado += ' Os dados da aba do item não foram atualizados: ' + e.message; }
     }
     recado += anotarOuAvisar_(f.id, mudancas);
     if (pedidos.status && fim.status !== 'Vendido' && typeof esquecerComprador_ === 'function') {
@@ -948,12 +948,12 @@ function mudancasDoItem_(abaCons, cols, valores, f) {
 /** A descrição e a situação vivem também na aba do item. */
 function propagarCorrecao_(abaCons, cols, linha, pedidos, fim) {
   var recado = '';
-  if (pedidos.item) try { atualizarItem_(abaCons, cols, linha, 'Nome/Descrição', texto_(fim.item)); SpreadsheetApp.flush(); } catch (e) { recado = ' Só a descrição na aba do item não mudou: ' + e.message; }
+  if (pedidos.item) try { atualizarItem_(abaCons, cols, linha, 'Nome/Descrição', texto_(fim.item)); SpreadsheetApp.flush(); } catch (e) { recado = ' A descrição na aba do item não foi atualizada: ' + e.message; }
   return recado + (pedidos.status ? propagarOuAvisar_(abaCons, cols, linha, fim.status) : '');
 }
 function anotarOuAvisar_(id, mudancas) {
   try { registrarHistorico_(id, mudancas); SpreadsheetApp.flush(); return ''; }
-  catch (e) { console.warn('Histórico: ' + e.message); return ' Só o Histórico não foi anotado: ' + e.message; }
+  catch (e) { console.warn('Histórico: ' + e.message); return ' O Histórico não foi atualizado: ' + e.message; }
 }
 
 /** Mesmo valor, mesma forma: sem isto "24900" e 24900 contariam como mudança. */
@@ -1031,14 +1031,14 @@ function desfazerEntrada(f) {
   // alguém já pode ter anunciado em outro aparelho: sai do ar agora, sem esperar o acionador
   var sobrou = [];
   try { if (typeof tirar_ === 'function') sobrou = tirar_(f.id); } catch (e) { console.warn('Anúncios: ' + e.message); }
-  return msg + (sobrou.length ? ' Tire o anúncio de: ' + sobrou.join(', ') + '.' : '');
+  return msg + (sobrou.length ? ' Remova o anúncio de: ' + sobrou.join(', ') + '.' : '');
 }
 function apagarEntrada_(f) {
   var trava = travar_();
   try {
     var abaCons = aba_('consignacoes'), cols = colunas_(abaCons);
     var linha = linhaDaConsignacao_(abaCons, cols, f.id);
-    if (!linha) return 'Essa entrada já não está na planilha.';          // tocou de novo porque a resposta se perdeu
+    if (!linha) return 'Esta entrada não está mais na planilha.';          // tocou de novo porque a resposta se perdeu
     var r = registro_(abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], cols);
     var colFk = f.bike ? 'ID_Bike' : 'ID_Componente';
     var idItemNaLinha = String(abaCons.getRange(linha, cols[colFk]).getValue()).trim();
@@ -1048,7 +1048,7 @@ function apagarEntrada_(f) {
     // Desfazer é para a entrada que acabou de ser feita: ela é a de maior número na aba.
     // Sem isto, chamar com o ID de qualquer consignação em estoque a apagava.
     if (Number(f.id) !== proximoId_(abaCons, cols['ID_Consignação']) - 1) {
-      throw new Error('Só dá para desfazer a entrada mais recente. Para as outras, use "Corrigir registro".');
+      throw new Error('Só é possível desfazer a entrada mais recente. Para as outras, use "Corrigir registro".');
     }
 
     // a consignação sai por último: se o Google cortar no meio, tocar de novo em Desfazer termina o serviço
@@ -1103,8 +1103,8 @@ function aindaForaDoAr_(id) {
   try {
     var onde = lerAba_(ABA_ANUNCIOS).filter(function (a) { return a['ID_Consignação'] === String(id) && a['Situação'] === 'Fora do ar' && a['ID no canal']; }).map(function (a) { return a['Canal']; });
     var feitosFora = typeof foraDaBike_ === 'function' && foraDaBike_(id).length;
-    return (onde.length ? ' O anúncio continua fora do ar (' + onde.join(' e ') + '): ponha de novo em Anúncios.' : '') +
-           (feitosFora ? ' O que foi feito fora do app também continua fora do ar: ponha de volta na ficha da bike.' : '');
+    return (onde.length ? ' O anúncio continua fora do ar (' + onde.join(' e ') + '). Publique novamente em Anúncios.' : '') +
+           (feitosFora ? ' Os anúncios criados fora do app também continuam fora do ar. Publique novamente pela ficha da bike.' : '');
   } catch (e) { console.warn('Anúncios: ' + e.message); return ''; }
 }
 function desfazerSaida(f) {
@@ -1119,11 +1119,11 @@ function reabrir_(f) {
     var linha = linhaDaConsignacao_(abaCons, cols, f.id);
     if (!linha) throw new Error('Consignação ' + f.id + ' não encontrada.');
     var era = abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], r = registro_(era, cols);
-    if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Escolha se foi vendido ou retirado.');
+    if (f.status !== 'Vendido' && f.status !== 'Retirado') throw new Error('Selecione vendido ou retirado.');
     // tocou de novo porque a resposta se perdeu
     if (r.status === 'Em estoque') return 'A consignação ' + f.id + ' já está no estoque.' + propagarOuAvisar_(abaCons, cols, linha, 'Em estoque');
     if (r.status !== f.status) {
-      throw new Error('A consignação ' + f.id + ' já não está como "' + f.status + '". Use "Corrigir registro".');
+      throw new Error('A consignação ' + f.id + ' não está mais como "' + f.status + '". Use "Corrigir registro".');
     }
 
     // o Google esquece em 6 horas. Tela de pronto aberta de um dia para o outro: vale o que ela mesma gravou

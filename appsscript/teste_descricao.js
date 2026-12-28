@@ -89,11 +89,11 @@ igual('roda do preço da planilha', [abrir().lerTexto(DUAS, 12900).rodas, abrir(
   igual('mexer no preço muda o texto', a.el('postLegenda').value, 'Diverge\nDe: R$ 20.000\nPor: R$ 16500\nPreço: R$ 16500\n12x de R$ 1.700');
   a = abrir('2026-12-27'); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge\nR$ 17900'; a.mudou(); a.el('postDe').value = '19.900'; a.trocarPreco();
   igual('preço antigo põe a promoção na frente', a.el('postLegenda').value, 'Promoção Imperdível!! 🔥🔥🔥🔥🚀\n\nDe: R$19900\nPor: R$17900\n\nDiverge\nR$ 17900');
-  a = abrir(); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge sem preço'; a.mudou(); igual('texto sem preço avisa', a.el('dicaLegenda').textContent, 'A descrição está sem o preço.');
+  a = abrir(); a.el('postBike').value = '1'; a.el('postLegenda').value = 'Diverge sem preço'; a.mudou(); igual('texto sem preço avisa', a.el('dicaLegenda').textContent, 'A descrição não informa o preço.');
 })();
 
 // ---------------------------------------------------------------- texto de outra bike. Já saiu um anúncio assim no site da loja.
-function outra(id, t) { var a = abrir(); a.el('postBike').value = id; a.el('postLegenda').value = t; a.mudou(); return /não fala em/.test(a.el('dicaLegenda').textContent); }
+function outra(id, t) { var a = abrir(); a.el('postBike').value = id; a.el('postLegenda').value = t; a.mudou(); return /A descrição não menciona/.test(a.el('dicaLegenda').textContent); }
 [['3', 'Bicicleta Seminova Specialized Shiv S-Works\nR$ 26900', true], ['3', 'Bicicleta Trek Speed Concept\nR$ 26900', false], ['2', 'Cannondale System Six\nR$ 53900', false], ['2', SYSTEMSIX, false], ['2', DIVERGE.replace('17900', '53900'), true], ['1', 'Linda DIVERGE\nR$ 17900', false],
   ['7', 'Bicicleta Trek Madone Ultegra Di2, única dona, nota Brasília\nR$ 30000', true], ['7', 'Felt IA Disc\nR$ 30000', false], ['8', 'Bicicleta Specialized Tarmac SL 6\nR$ 20000', false], ['8', 'Specialized Tarmac\nR$ 20000', false], ['8', 'Specialized Allez 12v\nR$ 20000', true],
   ['5', 'Bicicleta Soul 1R1\nR$ 5000', false], ['5', 'Bicicleta Caloi\nR$ 5000', true], ['6', 'Qualquer texto\nR$ 8500', false], ['', 'Qualquer texto\nR$ 8500', false]].forEach(function (x) { igual('fala de outra: ' + x[0] + ' com "' + x[1].slice(0, 40).replace(/\n/g, ' / ') + '"', outra(x[0], x[1]), x[2]); });
@@ -114,9 +114,9 @@ var mesmo = new Function('sem', funcao('mesmoTamanho') + '; return mesmoTamanho;
 [
   ['preço certo nos dois lugares', '53.900', '', 'Bicicleta Cannondale\nR$ 53900', ''], ['promoção', '53.900', '55.900', 'De: R$ 55900\nPor: R$ 53900', ''], ['texto sem preço nenhum', '53.900', '', 'Bicicleta Cannondale', ''],
   ['sem as rodas, com o preço da bike junto', '53.900', '', 'R$ 53900\nSem as rodas por R$ 40000', ''],
-  ['preço do post de outra bike', '17.900', '', 'R$ 17900', 'O preço do post é R$ 17.900 e o da planilha é R$ 53.900. Acerte um dos dois antes de anunciar.'],
-  ['texto de outra bike', '53.900', '', 'R$ 17900', 'A descrição fala em R$ 17900, que não é o preço do post. Acerte um dos dois.'],
-  ['preço antigo menor que o atual', '53.900', '50.000', 'De: R$ 50000\nPor: R$ 53900', 'O preço antigo precisa ser maior que o atual.'], ['sem preço', '', '', 'Bicicleta', 'Falta o preço no post.'], ['sem descrição', '53.900', '', ' ', 'Falta a descrição.']
+  ['preço do post de outra bike', '17.900', '', 'R$ 17900', 'O preço do post é R$ 17.900 e o da planilha é R$ 53.900. Corrija antes de anunciar.'],
+  ['texto de outra bike', '53.900', '', 'R$ 17900', 'A descrição informa R$ 17900, diferente do preço do post. Corrija um dos valores.'],
+  ['preço antigo menor que o atual', '53.900', '50.000', 'De: R$ 50000\nPor: R$ 53900', 'O preço antigo deve ser maior que o atual.'], ['sem preço', '', '', 'Bicicleta', 'Informe o preço do post.'], ['sem descrição', '53.900', '', ' ', 'Informe a descrição.']
 ].forEach(function (x) {
   var a = abrir(); a.POST.foto = {}; a.POST.escrita = true; a.el('postBike').value = '2'; a.el('postPreco').value = x[1]; a.el('postDe').value = x[2]; a.el('postLegenda').value = x[3]; a.conferirPreco();
   var f = a.falta(); igual('agendar: ' + x[0], f ? f[0] : '', x[4]);

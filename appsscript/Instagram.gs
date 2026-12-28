@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.5.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.5.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -116,9 +116,9 @@ function mudarPosts_(ids, novo, so) {
     var todos = postsDaAba_(), aba = abaPosts_(), cols = todos.length ? colunas_(aba) : {};
     var ps = ids.map(function (id) {
       var p = todos.filter(function (x) { return x.ID === String(id); })[0];
-      if (!p) throw new Error('Esse post não está mais na aba Posts.');
+      if (!p) throw new Error('Este post não está mais na aba Posts.');
       if (so && so.indexOf(p['Situação']) < 0) {
-        throw new Error(p['Situação'] === 'Publicando' ? 'O post está saindo agora. Espere um pouco e confira.' : 'Esse post já está como ' + p['Situação'].toLowerCase() + '.');
+        throw new Error(p['Situação'] === 'Publicando' ? 'O post está sendo publicado. Aguarde.' : 'Este post já está como ' + p['Situação'].toLowerCase() + '.');
       }
       return p;
     });
@@ -160,7 +160,7 @@ function redeDe_(p) { return p.Onde === 'Facebook' ? 'facebook' : 'instagram'; }
 function conferirOnde_(onde) {
   if (onde === undefined) return ['instagram'];
   var certas = Object.keys(REDES).filter(function (r) { return Array.isArray(onde) && onde.indexOf(r) >= 0; });
-  if (!certas.length || certas.length !== onde.length) throw new Error('Escolha onde o post vai sair.');
+  if (!certas.length || certas.length !== onde.length) throw new Error('Selecione onde publicar.');
   return certas;
 }
 
@@ -174,9 +174,9 @@ function horarioBom_(x) { return !!x && typeof x.dia === 'number' && x.dia >= 0 
 /** lista: [{ dia, hora }]. Vazia desliga. */
 function salvarHorarios(lista) {
   exigirEdicao_();
-  if (!Array.isArray(lista) || lista.length > 7 || !lista.every(horarioBom_)) throw new Error('Confira a hora de cada dia marcado.');
+  if (!Array.isArray(lista) || lista.length > 7 || !lista.every(horarioBom_)) throw new Error('Informe um horário válido para cada dia.');
   var usados = {};
-  lista.forEach(function (x) { if (usados[x.dia]) throw new Error('Cada dia da semana tem um horário só.'); usados[x.dia] = true; });
+  lista.forEach(function (x) { if (usados[x.dia]) throw new Error('Apenas um horário por dia da semana.'); usados[x.dia] = true; });
   PropertiesService.getScriptProperties().setProperty('HORARIOS_POSTS', JSON.stringify(lista.map(function (x) { return { dia: x.dia, hora: x.hora }; }).sort(function (a, b) { return a.dia - b.dia; })));
   return lerHorarios_();
 }
@@ -184,24 +184,24 @@ function salvarHorarios(lista) {
 function conferirQuando_(quando) {
   quando = String(quando || '');
   var m = quando.match(/^(\d{4})-(\d\d)-(\d\d)T([01]\d|2[0-3]):[0-5]\d$/), dia = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
-  if (!m || dia.getMonth() !== Number(m[2]) - 1 || dia.getDate() !== Number(m[3])) throw new Error('Escolha o dia e a hora do post.');
-  if (quando < agora_(-60)) throw new Error('Essa hora já passou. Escolha outra.');
-  if (quando > agora_(90 * 1440)) throw new Error('Escolha uma data nos próximos 90 dias.');
+  if (!m || dia.getMonth() !== Number(m[2]) - 1 || dia.getDate() !== Number(m[3])) throw new Error('Selecione a data e o horário do post.');
+  if (quando < agora_(-60)) throw new Error('Este horário já passou. Selecione outro.');
+  if (quando > agora_(90 * 1440)) throw new Error('Selecione uma data nos próximos 90 dias.');
   return quando;
 }
 function conferirLegenda_(legenda) {
   legenda = String(legenda || '').trim();
   if (legenda.length > LEGENDA_MAX) throw new Error('Descrição longa demais: o Instagram aceita até ' + LEGENDA_MAX + ' letras.');
   if ((legenda.match(/#[^\s#]/g) || []).length > 30) throw new Error('O Instagram aceita até 30 hashtags.');
-  if (!legenda) throw new Error('Falta a descrição.');
+  if (!legenda) throw new Error('Informe a descrição.');
   return legenda;
 }
 function conferirFotos_(fotos) {
-  if (!Array.isArray(fotos) || !fotos.length) throw new Error('Escolha as fotos da bike.');
-  if (fotos.length > POST_FOTOS_MAX) throw new Error('O Instagram aceita até ' + POST_FOTOS_MAX + ' fotos por post feito por aplicativo.');
-  if (fotos.join('').length > 4 * FOTO_MAX) throw new Error('Fotos grandes demais. Tire algumas.');
+  if (!Array.isArray(fotos) || !fotos.length) throw new Error('Adicione as fotos da bike.');
+  if (fotos.length > POST_FOTOS_MAX) throw new Error('O Instagram aceita até ' + POST_FOTOS_MAX + ' fotos por post.');
+  if (fotos.join('').length > 4 * FOTO_MAX) throw new Error('Fotos grandes demais. Remova algumas.');
   fotos.forEach(function (f) {
-    if (!/^\/9j\/[A-Za-z0-9+\/=]+$/.test(f)) throw new Error('Uma foto não chegou inteira. Escolha de novo.');
+    if (!/^\/9j\/[A-Za-z0-9+\/=]+$/.test(f)) throw new Error('Falha no envio de uma foto. Selecione novamente.');
     if (f.length > FOTO_MAX) throw new Error('Foto grande demais.');
   });
   return fotos;
@@ -226,7 +226,7 @@ function itemDoPost_(id) {
 function agendarPost(f) {
   exigirEdicao_();
   var chave = String((f && f.chave) || ''), onde = conferirOnde_(f && f.onde);
-  if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
+  if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente novamente.');
   var faltam = onde.filter(function (r) { return !acharPost_(chave + REDES[r].fim); });
   var troca = [].concat(f.troca || []).map(String), bike = f.curiosidade ? '' : String(f.id || '');
   [].concat(f.antes || []).forEach(function (c) { for (var r in REDES) troca.push(c + REDES[r].fim); });
@@ -239,11 +239,11 @@ function agendarPost(f) {
   faltam.forEach(function (r) { REDES[r].chaves.forEach(prop_); });
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), fotos = conferirFotos_(f.fotos), item = null, nome = limparLinha_(f.nome, 80);
   if (f.curiosidade) {
-    if (!nome) throw new Error('Falta a pergunta da capa.');
+    if (!nome) throw new Error('Informe a pergunta da capa.');
   } else {
     item = itemDoPost_(f.id);
-    if (!item) throw new Error('Escolha a bike do post.');
-    if (item.status !== 'Em estoque') throw new Error('Essa bike não está mais em estoque.');
+    if (!item) throw new Error('Selecione a bike do post.');
+    if (item.status !== 'Em estoque') throw new Error('Esta bike não está mais em estoque.');
     if (f.preco !== undefined && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, f.preco, legenda);
   }
   var velhos = postsDaTroca_(troca, bike);
@@ -281,7 +281,7 @@ function agendarPost(f) {
 function postsDaTroca_(ids, bike, semRecusar) {
   var ps = !ids.length ? [] : postsDaAba_().filter(function (p) { return ids.indexOf(p.ID) >= 0 && p['Situação'] !== 'Cancelado'; });
   var podem = ps.filter(function (p) { return p['ID_Consignação'] === bike && MEXIVEL.indexOf(p['Situação']) >= 0; });
-  if (!semRecusar && podem.length < ps.length) throw new Error('O post que ia ser trocado já saiu, então nada foi agendado. Confira na agenda. Se ainda quiser este também, toque de novo.');
+  if (!semRecusar && podem.length < ps.length) throw new Error('O post a ser substituído já foi publicado. Nada foi agendado. Para agendar este também, toque novamente.');
   return podem;
 }
 /** Falhou no meio: pode ter saído sem a resposta chegar. */
@@ -289,7 +289,7 @@ function conferirSeSaiu_(p) {
   var antes = redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p);
   if (!antes || !antes.saiu) return;
   saiu_(p, antes.link);
-  throw new Error('Esse post já tinha saído no ' + REDES[redeDe_(p)].nome + '.');
+  throw new Error('Este post já foi publicado no ' + REDES[redeDe_(p)].nome + '.');
 }
 function exigirColunasPosts_(cols) {
   var falta = COLUNAS_POSTS.filter(function (c) { return !cols[c]; });
@@ -317,7 +317,7 @@ function corrigirPost(id, f) {
 function remarcarPost(ids, quando) {
   exigirAcesso_();
   quando = conferirQuando_(quando);
-  if (!Array.isArray(ids) || !ids.length || ids.length > Object.keys(REDES).length) throw new Error('Escolha o post que vai mudar de dia.');
+  if (!Array.isArray(ids) || !ids.length || ids.length > Object.keys(REDES).length) throw new Error('Selecione o post.');
   mudarPosts_(ids, { 'Quando': quando }, ['Agendado']);
   return true;
 }
@@ -351,7 +351,7 @@ function guardarFotos_(id, fotos, segundaVez) {
       return guardarFotos_(id, fotos, true);
     }
     console.warn('Supabase recusou a foto: ' + c + ' ' + t.slice(0, 200));
-    throw new Error('Não deu para guardar as fotos. Tente de novo em alguns segundos.');
+    throw new Error('Não foi possível salvar as fotos. Tente novamente em alguns segundos.');
   }
 }
 
@@ -414,9 +414,9 @@ function meta_(rede, base, chave, metodo, caminho, dados) {
   throw e;
 }
 function erroMeta_(rede, x, codigo) {
-  if (x.code === 190) return 'O acesso ao ' + rede + ' venceu ou foi retirado. Gere um token novo no painel da Meta.';
-  if (x.code === 10 || x.code === 200) return 'Falta permissão para publicar. Gere o token de novo, com a permissão de publicar conteúdo.';
-  if (x.code === 9) return 'O ' + rede + ' chegou ao limite de posts por dia desta conta.';
+  if (x.code === 190) return 'O acesso ao ' + rede + ' expirou ou foi revogado. Gere um novo token no painel da Meta.';
+  if (x.code === 10 || x.code === 200) return 'Sem permissão para publicar. Gere um novo token com a permissão de publicar conteúdo.';
+  if (x.code === 9) return 'O ' + rede + ' atingiu o limite diário de posts desta conta.';
   return rede + ': ' + (x.error_user_msg || x.message || 'respondeu ' + codigo);
 }
 
@@ -454,8 +454,8 @@ function acharConta_(face) {
       .map(function (p) { return p.instagram_business_account; }).filter(Boolean);
   }
   if (l.length !== 1) {
-    e = new Error(l.length ? 'Esse token enxerga mais de uma conta do Instagram: ' + l.map(function (x) { return '@' + x.username; }).join(', ') + '. Gere outro só com a da loja.'
-                           : 'Esse token não enxerga nenhuma conta do Instagram. Entregue a conta da loja ao aplicativo, no portfólio da Meta, e gere outro.');
+    e = new Error(l.length ? 'Este token dá acesso a mais de uma conta do Instagram: ' + l.map(function (x) { return '@' + x.username; }).join(', ') + '. Gere outro apenas com a conta da loja.'
+                           : 'Este token não dá acesso a nenhuma conta do Instagram. Vincule a conta da loja ao aplicativo no portfólio da Meta e gere outro.');
     e.definitivo = true;
     throw e;
   }
@@ -504,7 +504,7 @@ function montarIg_(p, conta) {
   var base = pastaFotos_() + 'public/posts/' + p.ID + '/', n = Number(p.Fotos), filhos = [];
   if (n === 1) return ig_('post', conta + '/media', { image_url: base + '1.jpg', caption: p.Legenda }).id;
   for (var i = 1; i <= n; i++) filhos.push(ig_('post', conta + '/media', { image_url: base + i + '.jpg', is_carousel_item: true }).id);
-  if (!esperarIg_(filhos, 90)) throw new Error('O Instagram demorou para buscar as fotos.');
+  if (!esperarIg_(filhos, 90)) throw new Error('Tempo esgotado ao enviar as fotos para o Instagram.');
   return ig_('post', conta + '/media', { media_type: 'CAROUSEL', children: filhos.join(','), caption: p.Legenda }).id;
 }
 
@@ -598,14 +598,14 @@ function publicarUm_(p) {
     var face = redeDe_(p) === 'facebook', antes = face ? situacaoFb_(p) : situacaoIg_(p), alvo = antes.alvo;
     if (antes.saiu) return saiu_(p, antes.link);
 
-    if (p.Quando < agora_(-1440)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'Passou mais de um dia da hora marcada. Escolha outra hora.' });
+    if (p.Quando < agora_(-1440)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O horário agendado passou há mais de um dia. Selecione outro.' });
     if (p.Tipo !== CURIOSIDADE) {
       var item = itemDoPost_(p['ID_Consignação']);
       if (!item || item.status !== 'Em estoque') {
-        mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da hora do post.' });
+        mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da publicação.' });
         return apagarFotos_(p.ID, 1, Number(p.Fotos));
       }
-      if (p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike mudou na planilha depois de agendado. Confira o preço na legenda.' });
+      if (p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike foi alterado após o agendamento. Confira o preço na legenda.' });
     }
     if (face) return publicarFb_(p, alvo);
 
@@ -614,7 +614,7 @@ function publicarUm_(p) {
       alvo = montarIg_(p, conta);
       mudarPost_(p.ID, { 'Contêiner': alvo });          // antes de publicar: é o que impede sair duas vezes
     }
-    if (!esperarIg_([alvo], 60)) throw new Error('O Instagram ainda está preparando as fotos.');
+    if (!esperarIg_([alvo], 60)) throw new Error('O Instagram está processando as fotos.');
 
     for (var i = 0, r = null; !r; i++) {
       try { r = ig_('post', conta + '/media_publish', { creation_id: alvo }); }
@@ -727,7 +727,7 @@ function pedirJson_(pedido, esquema) {
   pedido.output_config = { effort: 'medium', format: { type: 'json_schema', schema: esquema } };
   var d = anthropic_(pedido);
   if (d.stop_reason === 'schema_enforcement_failed') d = anthropic_(pedido);
-  if (d.stop_reason !== 'end_turn') throw new Error('A leitura parou no meio (' + d.stop_reason + ').');
+  if (d.stop_reason !== 'end_turn') throw new Error('Leitura interrompida (' + d.stop_reason + ').');
   return JSON.parse(textoAnthropic_(d));
 }
 
@@ -750,7 +750,7 @@ function lerFotos(f) {
   exigirAcesso_();
   var texto = String((f && f.texto) || '').trim().slice(0, LEGENDA_MAX), fotos = f && f.fotos && f.fotos.length || !texto ? conferirFotos_(f && f.fotos) : [];
   var lista = candidatas_(f.id), conteudo = [];
-  if (f.id && !lista.length) throw new Error('Essa bike não está mais em estoque.');
+  if (f.id && !lista.length) throw new Error('Esta bike não está mais em estoque.');
   fotos.forEach(function (b, i) {
     conteudo.push({ type: 'text', text: 'Foto ' + (i + 1) });
     conteudo.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b } });

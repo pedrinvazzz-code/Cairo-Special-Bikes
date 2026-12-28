@@ -62,7 +62,7 @@ caso('instrução enviada pelo navegador é descartada', () => {
 });
 
 caso('pergunta vazia, longa demais ou de quem não tem acesso não chega ao modelo', () => {
-  const g = carregar(); falha(() => g.perguntar('  ', []), 'Escreva'); falha(() => g.perguntar('a'.repeat(501), []), 'longa demais'); igual(g.pedidos.length, 0);
+  const g = carregar(); falha(() => g.perguntar('  ', []), 'Digite a pergunta'); falha(() => g.perguntar('a'.repeat(501), []), 'longa demais'); igual(g.pedidos.length, 0);
   falha(() => carregar({ acesso: false }).perguntar('oi', []), 'não tem acesso');
 });
 
@@ -116,13 +116,13 @@ caso('token recusado: entra de novo uma vez e segue', () => {
 caso('erro da ferramenta volta para o modelo, e consulta sem fim é interrompida', () => {
   const g = carregar({ modelo: (p, i) => i === 1 ? usar('receita_mensal', { de: 'ontem' }) : texto('Não sei.') });
   igual(g.perguntar('oi', []).resposta, 'Não sei.'); igual(/Mês inválido/.test(g.pedidos[1].messages.pop().content), true);
-  igual(carregar({ modelo: () => usar('giro', {}) }).perguntar('oi', []).resposta.includes('consultas demais'), true);
+  igual(carregar({ modelo: () => usar('giro', {}) }).perguntar('oi', []).resposta.includes('Pergunta muito ampla. Tente algo mais específico'), true);
 });
 
 caso('raciocínio do modelo não chega à tela', () => {
   const f = carregar().limparResposta_;
   igual([f('<think>hm</think>Vendeu 3.'), f('Okay, the user wants x\n\nVendeu 3.'), f(null)], ['Vendeu 3.', 'Vendeu 3.', '']);
-  igual(f('Let me see\n\nSo, it is').startsWith('Não consegui'), true);
+  igual(f('Let me see\n\nSo, it is').startsWith('Não foi possível'), true);
 });
 
 caso('com a Anthropic como provedor, ferramenta e memória também funcionam', () => {
@@ -150,7 +150,7 @@ caso('Claude: o raciocínio volta intacto na mesma pergunta e sai todo na seguin
 
 caso('Claude: pedido sem os parâmetros que o modelo recusa, e recusa não quebra a conversa', () => {
   const g = carregar({ provedor: 'anthropic', modelo: (p, i) => i === 1 ? { stop_reason: 'refusal', content: [] } : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] } });
-  const r = g.perguntar('a', []); igual(/outro jeito/.test(r.resposta), true); igual(g.perguntar('b', r.historico).resposta, 'ok');
+  const r = g.perguntar('a', []); igual(/Não foi possível responder\. Reformule a pergunta|Não foi possível gerar a resposta\. Reformule a pergunta/.test(r.resposta), true); igual(g.perguntar('b', r.historico).resposta, 'ok');
   igual(g.pedidos[1].messages.every(m => m.content.length > 0), true);
   igual(['temperature', 'top_p', 'top_k', 'tool_choice', 'thinking'].filter(k => k in g.pedidos[0]), []);
   igual([g.pedidos[0].model, g.pedidos[0].max_tokens >= 4000, g.cabecalhos[0]['anthropic-version']], ['claude-sonnet-5-6', true, '2026-10-21']);

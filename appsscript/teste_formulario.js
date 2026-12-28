@@ -159,7 +159,7 @@ caso('venda sem canal é recusada', () => {
 
 caso('saída antes da entrada é recusada', () => {
   const g = carregar(), a = reg(g, 101);
-  falha(() => g.corrigirRegistro({ id: '101', antes: a, depois: Object.assign({}, a, { saida: '2026-06-01' }) }), 'antes da data de entrada');
+  falha(() => g.corrigirRegistro({ id: '101', antes: a, depois: Object.assign({}, a, { saida: '2026-06-01' }) }), 'A data de saída é anterior à data de entrada');
 });
 
 caso('valor zero é recusado', () => {
@@ -270,7 +270,7 @@ caso('desfazer saída volta ao estoque e restaura valor e observação', () => {
 
 caso('desfazer saída recusa se o status já é outro', () => {
   const g = carregar();
-  falha(() => g.desfazerSaida({ id: '101', status: 'Retirado', valor: 1, obs: '' }), 'já não está');
+  falha(() => g.desfazerSaida({ id: '101', status: 'Retirado', valor: 1, obs: '' }), 'não está mais como');
 });
 
 caso('conferência fica no histórico e volta no carregarOpcoes', () => {
@@ -319,7 +319,7 @@ const BASE = { tipo: 'Bicicleta', descricao: 'Teste', valor: '1000', dataEntrada
   ['data 31/02', { dataEntrada: '2026-02-31' }, 'inválida'],
   ['data no futuro', { dataEntrada: '2031-05-01' }, 'no futuro'],
   ['data antes de 2020', { dataEntrada: '2019-12-31' }, 'anterior a 2020'],
-  ['tipo inexistente', { tipo: 'Patinete' }, 'Escolha se é bicicleta ou componente'],
+  ['tipo inexistente', { tipo: 'Patinete' }, 'Selecione bicicleta ou componente'],
   ['dono inexistente', { donoId: '999' }, 'não encontrado'],
   ['dono novo com nome já cadastrado (sem acento, minúsculo)', { donoId: '', donoNovo: '  beatriz   ALMEIDA ' }, 'Já existe'],
 ].forEach(([nome, mud, erro]) => caso('entrada recusa ' + nome, () => {
@@ -330,8 +330,8 @@ const BASE = { tipo: 'Bicicleta', descricao: 'Teste', valor: '1000', dataEntrada
 }));
 
 [
-  ['situação "Em estoque"', { status: 'Em estoque' }, 'Escolha se foi vendido ou retirado'],
-  ['situação "Doado"', { status: 'Doado' }, 'Escolha se foi vendido ou retirado'],
+  ['situação "Em estoque"', { status: 'Em estoque' }, 'Selecione vendido ou retirado'],
+  ['situação "Doado"', { status: 'Doado' }, 'Selecione vendido ou retirado'],
   ['canal "Feira"', { canal: 'Feira' }, 'canal'],
   ['saída antes da entrada', { dataSaida: '2026-01-01' }, 'anterior à entrada'],
   ['data "amanhã"', { dataSaida: 'amanhã' }, 'inválida'],
@@ -399,7 +399,7 @@ caso('funciona sem a trava do documento e recusa com a planilha ocupada', () => 
   const g = carregar(); g.planilha.semTravaDoDocumento = true;
   g.registrarSaida(SAIDA); igual(reg(g, 102).status, 'Vendido');
   g.planilha.ocupada = true;
-  falha(() => g.registrarConferencia('102'), 'ocupada');
+  falha(() => g.registrarConferencia('102'), 'em uso');
 });
 
 caso('repetir a mesma entrada ou saída não grava duas vezes', () => {
@@ -444,7 +444,7 @@ caso('observação da venda soma à da entrada, e desfazer devolve valor, canal 
 
 caso('venda sem valor na tela nem na planilha é recusada', () => {
   const g = carregar(); g.abas['Consignações'][2][7] = '';
-  falha(() => g.registrarSaida(Object.assign({}, SAIDA, { valor: '' })), 'Falta o valor');
+  falha(() => g.registrarSaida(Object.assign({}, SAIDA, { valor: '' })), 'Informe o valor');
   igual(reg(g, 102).status, 'Em estoque');
 });
 

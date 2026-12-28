@@ -17,7 +17,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '5.5.0';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '5.5.1';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];
@@ -151,7 +151,7 @@ function guardarIdeias_(l) { PropertiesService.getScriptProperties().setProperty
 /** Assuntos novos, sem repetir o que já saiu, os prontos, os que esperam nem os que a pessoa acabou de ver. Não faz busca: é um pedido só. */
 function sugerirAssuntos(vistos) {
   exigirAcesso_();
-  if (!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY')) throw new Error('Para receber sugestões, ligue a IA em Configurações.');
+  if (!PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY')) throw new Error('Ative a IA em Configurações para receber sugestões.');
   var guardadas = ideiasGuardadas_(), usados = curiosidadesPostadas_().map(function (p) { return p.Bike; }).slice(-60)
     .concat(CURIOSIDADES.map(function (c) { return c.titulo; }), guardadas.map(function (i) { return i.pergunta; }), (Array.isArray(vistos) ? vistos : []).slice(-40))
     .map(function (t) { return limparLinha_(t, 90); }).filter(function (t, i, l) { return t && l.indexOf(t) === i; });
@@ -168,7 +168,7 @@ function sugerirAssuntos(vistos) {
     if (p.length < 8 || usados.some(repetida) || novas.some(function (n) { return repetida(n.pergunta); })) return;
     novas.push({ assunto: limparLinha_(semTravessao_(i.assunto), 40) || p, pergunta: p });
   });
-  if (!novas.length) throw new Error('A IA não trouxe assunto novo desta vez. Tente de novo.');
+  if (!novas.length) throw new Error('Nenhuma sugestão nova. Tente novamente.');
   novas = novas.slice(0, 6); guardarIdeias_(novas.concat(guardadas));
   return novas;
 }
@@ -222,8 +222,8 @@ function pedirComBusca_(sistema, pergunta, esquema) {
     if (d.stop_reason !== 'pause_turn') break;
     conversa.push({ role: 'assistant', content: d.content });   // parou para respirar: devolve igual e ela continua
   }
-  if (d.stop_reason === 'refusal') throw new Error('A IA não quis escrever sobre isso. Tente outro assunto.');
-  if (d.stop_reason !== 'end_turn') throw new Error('A IA parou no meio (' + d.stop_reason + '). Tente de novo.');
+  if (d.stop_reason === 'refusal') throw new Error('Não foi possível gerar este assunto. Tente outro.');
+  if (d.stop_reason !== 'end_turn') throw new Error('Geração interrompida (' + d.stop_reason + '). Tente novamente.');
   var textos = d.content.filter(function (b) { return b.type === 'text'; });
   return { dados: JSON.parse(textos[textos.length - 1].text), achados: achados };
 }
@@ -233,17 +233,17 @@ function endereco_(u) { return String(u || '').trim().toLowerCase().replace(/^ht
 function escreverCuriosidade(assunto) {
   exigirAcesso_();
   assunto = limparLinha_(assunto, 200);
-  if (assunto.length < 3) throw new Error('Escreva o assunto.');
+  if (assunto.length < 3) throw new Error('Informe o assunto.');
   var r = pedirComBusca_(INSTRUCOES_CURIOSIDADE, 'Assunto pedido pela loja: ' + assunto, esquemaCuriosidade_()), d = r.dados;
-  if (!d.achou) throw new Error('Não achei fonte boa sobre isso. Tente outro assunto ou seja mais específico.');
+  if (!d.achou) throw new Error('Nenhuma fonte confiável encontrada. Tente outro assunto ou seja mais específico.');
 
   var link = r.achados[endereco_(d.fonte_link)], telas = (d.telas || []).map(function (t) {
     return { desenho: DESENHOS.indexOf(t.desenho) >= 0 ? t.desenho : 'bike', titulo: limparLinha_(semTravessao_(t.titulo), 60), texto: limparLinha_(semTravessao_(t.texto), 220) };
   }).filter(function (t) { return t.texto; }).slice(0, 4);
-  if (!link || !/^https?:\/\//.test(link)) throw new Error('A IA citou uma fonte que não estava na busca dela, então recusei o texto. Tente de novo.');
+  if (!link || !/^https?:\/\//.test(link)) throw new Error('Texto descartado por citar uma fonte não verificada. Tente novamente.');
   var c = { assunto: limparLinha_(d.assunto, 40), desenho: DESENHOS.indexOf(d.desenho) >= 0 ? d.desenho : 'bike', titulo: limparLinha_(semTravessao_(d.titulo), 90), telas: telas,
             fonte: limparLinha_(d.fonte_nome, 40) || endereco_(link).split('/')[0], link: link };
-  if (!c.titulo || !telas.length) throw new Error('A IA devolveu um texto incompleto. Tente de novo.');
+  if (!c.titulo || !telas.length) throw new Error('Texto incompleto. Tente novamente.');
   var esperam = ideiasGuardadas_(), ficam = esperam.filter(function (i) { return !mesmoAssunto_(i.pergunta, assunto); });
   if (ficam.length < esperam.length) guardarIdeias_(ficam);        // virou texto: deixa de ser sugestão
   return c;

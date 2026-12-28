@@ -108,9 +108,9 @@ caso('uma foto só vai como post simples', () => { const g = agendado({ pedido: 
 caso('tocar em agendar duas vezes cria um post só', () => { const g = agendado(); g.agendarPost(PEDIDO); igual(g.abas.Posts.length, 2); });
 caso('pedido errado é recusado e não deixa nada para trás', () => {
   const g = carregar(), nega = (o, t) => falha(() => g.agendarPost({ ...PEDIDO, ...o }), t);
-  nega({ chave: '../x' }, 'Recarregue'); nega({ quando: 'amanhã' }, 'dia e a hora'); nega({ quando: '2026-12-24T16:30' }, 'já passou'); nega({ quando: '2027-06-01T10:00' }, '90 dias');
-  nega({ legenda: 'x'.repeat(2201) }, 'longa demais'); nega({ legenda: '#a '.repeat(31) }, '30 hashtags'); nega({ legenda: ' ' }, 'Falta a descrição');
-  nega({ fotos: [] }, 'Escolha as fotos'); nega({ fotos: Array(11).fill(FOTO) }, 'até 10'); nega({ fotos: ['iVBOR'] }, 'não chegou inteira'); nega({ id: '102' }, 'não está mais em estoque'); nega({ id: '999' }, 'Escolha a bike');
+  nega({ chave: '../x' }, 'Recarregue'); nega({ quando: 'amanhã' }, 'Selecione a data e o horário do post'); nega({ quando: '2026-12-24T16:30' }, 'já passou'); nega({ quando: '2027-06-01T10:00' }, '90 dias');
+  nega({ legenda: 'x'.repeat(2201) }, 'longa demais'); nega({ legenda: '#a '.repeat(31) }, '30 hashtags'); nega({ legenda: ' ' }, 'Informe a descrição');
+  nega({ fotos: [] }, 'Adicione as fotos da bike'); nega({ fotos: Array(11).fill(FOTO) }, 'até 10'); nega({ fotos: ['iVBOR'] }, 'Falha no envio de uma foto. Selecione novamente'); nega({ id: '102' }, 'não está mais em estoque'); nega({ id: '999' }, 'Selecione a bike');
   igual([g.abas.Posts, Object.keys(g.guardadas).length], [undefined, 0]);
   falha(() => { const s = carregar({ acesso: false }); s.agendarPost(PEDIDO); }, 'não tem acesso'); falha(() => carregar({ props: {} }).agendarPost(PEDIDO), 'INSTAGRAM_TOKEN');
   const b = carregar(); b.semPasta = true; falha(() => b.agendarPost(PEDIDO), 'posts.sql');
@@ -131,21 +131,21 @@ caso('o post novo entra e o velho sai da agenda, com as fotos', () => {
 caso('sem pedir troca, o que já estava na agenda continua lá', () => { const g = agendado(); g.agendarPost({ ...NOVO, troca: undefined }); igual(SITUACOES(g), ['Agendado', 'Agendado']); });
 caso('resposta perdida na troca: tocar de novo não agenda outro nem reclama', () => { const g = agendado(); g.agendarPost(NOVO); igual(g.agendarPost(NOVO).repetido, true); igual(SITUACOES(g), ['Cancelado', 'Agendado']); });
 caso('o velho já saiu: não agenda o novo, para não postar a bike duas vezes', () => {
-  const g = agendado(); g.passar(60); igual(SITUACOES(g), ['Publicado']); falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:00' }), 'ia ser trocado já saiu'); igual([SITUACOES(g), Object.keys(g.guardadas)], [['Publicado'], ['post-abc-123/1.jpg']]);
+  const g = agendado(); g.passar(60); igual(SITUACOES(g), ['Publicado']); falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:00' }), 'O post a ser substituído já foi publicado. Nada foi agendado. Para agendar este também, toque novamente'); igual([SITUACOES(g), Object.keys(g.guardadas)], [['Publicado'], ['post-abc-123/1.jpg']]);
 });
 caso('o velho sai enquanto as fotos novas sobem: nada é agendado e as fotos novas não ficam para trás', () => {
   const g = agendado(), linha = g.abas.Posts[1], col = g.abas.Posts[0].indexOf('Situação'), guardar = g.guardadas; let n = 0;
   g.guardadas = new Proxy(guardar, { set(o, k, v) { if (!n++) linha[col] = 'Publicando'; o[k] = v; return true; } });
-  falha(() => g.agendarPost(NOVO), 'ia ser trocado já saiu'); igual([SITUACOES(g), Object.keys(guardar).filter(k => /novo/.test(k))], [['Publicando'], []]);
+  falha(() => g.agendarPost(NOVO), 'O post a ser substituído já foi publicado. Nada foi agendado. Para agendar este também, toque novamente'); igual([SITUACOES(g), Object.keys(guardar).filter(k => /novo/.test(k))], [['Publicando'], []]);
 });
 caso('não troca post de outra bike; o que já foi cancelado ou nem existe não atrapalha', () => {
   const g = agendado(); g.abas['Consignações'].push([104, '', 'Bicicleta', 'Scott', 'Caio Barbosa', 24900, 'Em estoque']);
-  falha(() => g.agendarPost({ ...NOVO, id: '104' }), 'nada foi agendado'); igual(SITUACOES(g), ['Agendado']);
+  falha(() => g.agendarPost({ ...NOVO, id: '104' }), 'O post a ser substituído já foi publicado. Nada foi agendado. Para agendar este também, toque novamente'); igual(SITUACOES(g), ['Agendado']);
   g.cancelarPost(PEDIDO.chave); g.agendarPost({ ...NOVO, troca: [PEDIDO.chave, 'nada'] }); igual(SITUACOES(g), ['Cancelado', 'Agendado']);
 });
 caso('o que falhou, mas na verdade tinha saído, não é postado de novo', () => {
   const g = agendado(); g.perderResposta = true; g.passar(60); TODOS(g); g.abas.Posts[1][g.abas.Posts[0].indexOf('Situação')] = 'Falhou';
-  falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:30' }), 'já tinha saído no Instagram'); igual([SITUACOES(g), g.saidos.length], [['Publicado'], 1]);
+  falha(() => g.agendarPost({ ...NOVO, quando: '2026-12-24T20:30' }), 'já foi publicado no Instagram'); igual([SITUACOES(g), g.saidos.length], [['Publicado'], 1]);
 });
 
 // ------------------------------- tentar de novo depois de trocar a foto ou o texto
@@ -159,7 +159,7 @@ caso('entrou sem ninguém saber e foi cancelado na agenda: avisa a tela, que man
   const g = agendado(); igual(g.agendarPost(PEDIDO).cancelado, false); g.cancelarPost(PEDIDO.chave); const r = g.agendarPost(PEDIDO); igual([r.repetido, r.cancelado, SITUACOES(g)], [true, true, ['Cancelado']]);
   g.agendarPost({ ...PEDIDO, chave: 'post-tenta-222', antes: [PEDIDO.chave] }); igual(SITUACOES(g), ['Cancelado', 'Agendado']);
 });
-caso('a primeira tentativa já saiu: recusa, em vez de postar as duas versões', () => { const g = agendado(); g.passar(60); falha(() => g.agendarPost({ ...TENTA2, quando: '2026-12-24T20:30' }), 'nada foi agendado'); igual(SITUACOES(g), ['Publicado']); });
+caso('a primeira tentativa já saiu: recusa, em vez de postar as duas versões', () => { const g = agendado(); g.passar(60); falha(() => g.agendarPost({ ...TENTA2, quando: '2026-12-24T20:30' }), 'O post a ser substituído já foi publicado. Nada foi agendado. Para agendar este também, toque novamente'); igual(SITUACOES(g), ['Publicado']); });
 
 // ----------------------------------------------------- nunca sair duas vezes
 caso('resposta perdida ao publicar: descobre que saiu e não repete', () => {
@@ -176,19 +176,19 @@ caso('sem conseguir perguntar se saiu, não publica', () => {
 });
 caso('reagendar um post que falhou, mas já tinha saído, é recusado', () => {
   const g = agendado(); g.perderResposta = true; g.passar(60); g.abas.Posts[1][g.abas.Posts[0].indexOf('Situação')] = 'Falhou';
-  falha(() => g.corrigirPost(PEDIDO.chave, { quando: '2026-12-26T18:00', legenda: 'nova' }), 'já tinha saído'); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]);
+  falha(() => g.corrigirPost(PEDIDO.chave, { quando: '2026-12-26T18:00', legenda: 'nova' }), 'Este post já foi publicado no'); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]);
 });
 
 // ------------------------------------------------------------ quando dá errado
 caso('Instagram demorando a baixar as fotos: espera em vez de falhar', () => { const g = agendado({ demora: 3 }); g.passar(60); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]); });
 caso('demora sem fim: tenta 4 vezes, desiste e diz por quê', () => {
-  const g = agendado({ demora: 1e9 }); for (let i = 0; i < 12; i++) g.passar(i ? 11 : 60); igual([g.post()['Situação'], g.saidos.length, String(g.post().Tentativas), /demorou/.test(g.post().Aviso)], ['Falhou', 0, '4', true]);
+  const g = agendado({ demora: 1e9 }); for (let i = 0; i < 12; i++) g.passar(i ? 11 : 60); igual([g.post()['Situação'], g.saidos.length, String(g.post().Tentativas), /Tempo esgotado ao enviar as fotos para o Instagram/.test(g.post().Aviso)], ['Falhou', 0, '4', true]);
 });
 caso('foto recusada monta tudo de novo na tentativa seguinte', () => {
   let n = 0; const g = agendado({ pedido: { fotos: [FOTO] }, ig: (m, c) => /status_code/.test(c) && ++n === 1 ? { status_code: 'ERROR' } : null }); g.passar(60); igual(g.post()['Contêiner'], ''); g.passar(15); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]);
 });
 caso('token vencido ou sem permissão: falha na hora, com o que fazer, sem mostrar o token', () => {
-  for (const [c, t] of [[190, 'token novo'], [10, 'permissão']]) { const g = agendado({ ig: (m, x) => /\/media$/.test(x) ? erro(c, 'x') : null }); g.passar(60); igual([g.post()['Situação'], g.post().Aviso.includes(t), /segredo/.test(g.registro.join())], ['Falhou', true, false]); }
+  for (const [c, t] of [[190, 'expirou ou foi revogado. Gere um novo token no painel da Meta'], [10, 'permissão']]) { const g = agendado({ ig: (m, x) => /\/media$/.test(x) ? erro(c, 'x') : null }); g.passar(60); igual([g.post()['Situação'], g.post().Aviso.includes(t), /segredo/.test(g.registro.join())], ['Falhou', true, false]); }
 });
 caso('bike vendida antes da hora não é anunciada, e as fotos saem do ar', () => { const g = agendado(); g.mudar('Status', 'Vendido'); g.passar(60); igual([g.post()['Situação'], g.saidos.length, Object.keys(g.guardadas).length], ['Cancelado', 0, 0]); });
 caso('valor mudou na planilha: não sai com o preço velho, e sai depois de conferido', () => {
@@ -215,7 +215,7 @@ if (FACE) {
     for (const o of [{ entregues: null, paginas }, { entregues: [], paginas }, { entregues: [{ id: CONTA }] }]) { const g = agendado(o); g.passar(60); igual([g.saidos.length, JSON.parse(g.cache.conta_ig).nome], [1, 'loja']); }
   });
   caso('login do Facebook: sem conta, ou com duas, para e diz o que fazer, sem publicar em lugar nenhum', () => {
-    for (const [entregues, t] of [[[], 'não enxerga nenhuma'], [[{ id: '1', username: 'loja' }, { id: '2', username: 'pessoal' }], 'mais de uma conta do Instagram: @loja, @pessoal']]) {
+    for (const [entregues, t] of [[[], 'Este token não dá acesso a nenhuma conta do Instagram. Vincule a conta da loja ao aplicativo no portfólio da Meta e gere outro'], [[{ id: '1', username: 'loja' }, { id: '2', username: 'pessoal' }], 'mais de uma conta do Instagram: @loja, @pessoal']]) {
       const g = agendado({ entregues }); g.passar(60); igual([g.post()['Situação'], g.post().Aviso.includes(t), g.saidos.length, Object.keys(g.conteineres).length], ['Falhou', true, 0, 0]);
     }
   });
@@ -225,7 +225,7 @@ caso('token com começo diferente do costume: acha o endereço certo sozinho', (
   const g = agendado({ props: { ...PROPS, INSTAGRAM_TOKEN: FACE ? 'ZZsegredo' : 'EAAsegredo' } }); g.passar(60); igual([g.post()['Situação'], g.saidos.length], ['Publicado', 1]);
 });
 caso('token que nenhum dos dois endereços reconhece: diz que venceu, e não insiste', () => {
-  const g = agendado({ ig: () => erro(190, 'x', 401) }); g.passar(60); igual([g.post()['Situação'], /venceu ou foi retirado/.test(g.post().Aviso), /segredo/.test(g.registro.join())], ['Falhou', true, false]);
+  const g = agendado({ ig: () => erro(190, 'x', 401) }); g.passar(60); igual([g.post()['Situação'], /expirou ou foi revogado\. Gere um novo token no painel da Meta/.test(g.post().Aviso), /segredo/.test(g.registro.join())], ['Falhou', true, false]);
 });
 caso('a conta guardada pela versão anterior, sem o endereço, é procurada de novo', () => { const g = agendado(); g.cache.conta_ig = '{"id":"9","nome":"velha"}'; g.passar(60); igual([g.saidos.length, JSON.parse(g.cache.conta_ig).id], [1, CONTA]); });
 caso('a tela sabe se o Instagram está ligado e se o acionador está rodando', () => {
@@ -256,7 +256,7 @@ caso('fotos de outra bike: o que a IA leu no quadro volta limpo, e só com foto 
 caso('fotos: sem acesso ou arquivo estranho não gasta crédito; formato quebrado tenta mais uma vez', () => {
   const s = carregar({ acesso: false }); falha(() => s.lerFotos({ fotos: [FOTO] }), 'não tem acesso'); const g = carregar(); [undefined, {}, { texto: ' ' }, { fotos: ['/9j/<x>'] }, { texto: 'Tarmac', fotos: ['<x>'] }].forEach(f => falha(() => g.lerFotos(f), '')); igual(s.pedidos.length + g.pedidos.length, 0);
   const q = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'schema_enforcement_failed', content: [] } : lido() }); igual([q.lerFotos({ fotos: [FOTO] }).item, q.pedidos.length], ['101', 2]);
-  falha(() => carregar({ ia: () => ({ stop_reason: 'max_tokens', content: [] }) }).lerFotos({ fotos: [FOTO] }), 'parou no meio');
+  falha(() => carregar({ ia: () => ({ stop_reason: 'max_tokens', content: [] }) }).lerFotos({ fotos: [FOTO] }), 'interrompida');
 });
 caso('instruções da IA: o jeito da loja vai junto, sem travessão e sem o estado da bike, que é a pessoa quem marca', () => {
   const g = carregar({ ia: () => lido() }); g.lerFotos({ fotos: [FOTO] }); const s = g.pedidos[0].system;
@@ -294,15 +294,15 @@ caso('arrastar: se uma das redes não pode mais mudar, nenhuma muda', () => {
   falha(() => g.remarcarPost([ids[0], 'sumiu-123'], '2026-12-28T09:30'), 'não está mais'); igual(linhas(g)[0].Quando, '2026-12-24T19:00'); falha(() => carregar({ props: DUAS }).remarcarPost(['x'], '2026-12-28T09:30'), 'não está mais');
 });
 caso('arrastar: dia passado, longe demais, lista estranha ou conta sem acesso são recusados', () => {
-  const g = curiosa(), id = ['curio-abc-123']; falha(() => g.remarcarPost(id, '2026-12-01T09:30'), 'já passou'); falha(() => g.remarcarPost(id, '2027-12-01T09:30'), '90 dias'); falha(() => g.remarcarPost(id, 'amanhã'), 'dia e a hora');
-  [[], 'curio-abc-123', null, ['a', 'b', 'c']].forEach(x => falha(() => g.remarcarPost(x, '2026-12-28T09:30'), 'Escolha o post')); igual(linhas(g)[0].Quando, '2026-12-24T19:00'); falha(() => carregar({ acesso: false }).remarcarPost(id, '2026-12-28T09:30'), 'não tem acesso');
+  const g = curiosa(), id = ['curio-abc-123']; falha(() => g.remarcarPost(id, '2026-12-01T09:30'), 'já passou'); falha(() => g.remarcarPost(id, '2027-12-01T09:30'), '90 dias'); falha(() => g.remarcarPost(id, 'amanhã'), 'Selecione a data e o horário do post');
+  [[], 'curio-abc-123', null, ['a', 'b', 'c']].forEach(x => falha(() => g.remarcarPost(x, '2026-12-28T09:30'), 'Selecione o post')); igual(linhas(g)[0].Quando, '2026-12-24T19:00'); falha(() => carregar({ acesso: false }).remarcarPost(id, '2026-12-28T09:30'), 'não tem acesso');
 });
 caso('arrastar não confirma o preço: se a planilha mudou, o post para do mesmo jeito', () => {
   const g = agendado(); g.mudar('Valor (R$)', 26000); g.remarcarPost(['post-abc-123'], '2026-12-24T19:30'); g.passar(100); igual([g.saidos.length, g.post()['Situação']], [0, 'Falhou']); falha(() => g.remarcarPost(['post-abc-123'], '2026-12-28T09:30'), 'já está como falhou');
 });
 caso('arrastar um post que pode ter saído é recusado, e ele não sai duas vezes', () => {
   const g = curiosa({ pedido: { onde: ['facebook'] } }), id = ['curio-abc-123-fb']; g.perderFace = true; g.passar(60); igual(linhas(g)[0]['Situação'], 'Publicando');
-  falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'saindo agora'); g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Publicado']); falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'já está como publicado');
+  falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'O post está sendo publicado. Aguarde'); g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Publicado']); falha(() => g.remarcarPost(id, '2026-12-25T10:00'), 'já está como publicado');
 });
 caso('lista do calendário: até 200 posts, tudo o que está agendado, e a descrição só nos recentes', () => {
   const g = agendado(), cab = g.abas.Posts[0], velha = g.abas.Posts[1]; for (let i = 0; i < 230; i++) { const l = velha.slice(); l[cab.indexOf('ID')] = 'velho-' + i; l[cab.indexOf('Situação')] = 'Publicado'; g.abas.Posts.push(l); }
@@ -310,7 +310,7 @@ caso('lista do calendário: até 200 posts, tudo o que está agendado, e a descr
 });
 caso('Facebook recusou: o Instagram sai igual, e o aviso diz o que fazer sem mostrar o token', () => {
   const g = curiosa({ fb: (m, c) => m === 'post' ? erro(190, 'expired') : null }); g.passar(60); g.passar(5); const l = linhas(g);
-  igual([l[0]['Situação'], l[1]['Situação'], g.saidos.length], ['Publicado', 'Falhou', 1]); igual([/acesso ao Facebook venceu/.test(l[1].Aviso), JSON.stringify([l, g.registro]).includes('segredo')], [true, false]);
+  igual([l[0]['Situação'], l[1]['Situação'], g.saidos.length], ['Publicado', 'Falhou', 1]); igual([/acesso ao Facebook expirou/.test(l[1].Aviso), JSON.stringify([l, g.registro]).includes('segredo')], [true, false]);
 });
 caso('Facebook: resposta perdida ao publicar não publica de novo, e as fotos já mandadas são aproveitadas', () => {
   const g = curiosa({ pedido: { onde: ['facebook'] } }); g.perderFace = true; g.passar(60); g.passar(30); g.passar(30); igual([g.face.length, g.soltas, linhas(g)[0]['Situação'], linhas(g)[0].Link], [1, 2, 'Publicado', 'https://www.facebook.com/77/posts/1']);
@@ -322,12 +322,12 @@ caso('Facebook: outro post da Página não é confundido com este ao tentar de n
 });
 caso('Facebook: sem conseguir perguntar se saiu, não publica; reagendar o que já saiu é recusado', () => {
   let mudo = false; const g = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => mudo && /published_posts/.test(c) ? [500, {}] : null }); g.perderFace = true; g.passar(60); mudo = true; for (let i = 0; i < 6; i++) g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Falhou']);
-  mudo = false; falha(() => g.corrigirPost('curio-abc-123-fb', { quando: '2027-01-10T10:00', legenda: 'outra' }), 'já tinha saído no Facebook'); igual(g.face.length, 1);
+  mudo = false; falha(() => g.corrigirPost('curio-abc-123-fb', { quando: '2027-01-10T10:00', legenda: 'outra' }), 'já foi publicado no Facebook'); igual(g.face.length, 1);
 });
 caso('tocar de novo só cria a linha que faltou', () => { const g = curiosa({ pedido: { onde: ['instagram'] } }); g.agendarPost(CURIOSA); g.agendarPost(CURIOSA); igual(linhas(g).map(p => p.Onde), ['Instagram', 'Facebook']); igual(g.agendarPost(CURIOSA).repetido, true); });
 caso('onde sai: rede desconhecida, vazia ou desligada é recusada e não deixa nada para trás; sem dizer, é o Instagram', () => {
-  const g = carregar({ props: DUAS }); [[], ['orkut'], ['instagram', 'x'], 'instagram', null, ['instagram', 'instagram']].forEach(onde => falha(() => g.agendarPost({ ...CURIOSA, onde }), 'onde o post vai sair'));
-  falha(() => g.agendarPost({ ...CURIOSA, nome: ' ' }), 'pergunta da capa'); falha(() => g.agendarPost({ ...CURIOSA, curiosidade: false }), 'Escolha a bike'); falha(() => carregar().agendarPost(CURIOSA), 'FACEBOOK_TOKEN'); igual([Object.keys(g.guardadas).length, !!g.abas.Posts], [0, false]);
+  const g = carregar({ props: DUAS }); [[], ['orkut'], ['instagram', 'x'], 'instagram', null, ['instagram', 'instagram']].forEach(onde => falha(() => g.agendarPost({ ...CURIOSA, onde }), 'Selecione onde publicar'));
+  falha(() => g.agendarPost({ ...CURIOSA, nome: ' ' }), 'pergunta da capa'); falha(() => g.agendarPost({ ...CURIOSA, curiosidade: false }), 'Selecione a bike'); falha(() => carregar().agendarPost(CURIOSA), 'FACEBOOK_TOKEN'); igual([Object.keys(g.guardadas).length, !!g.abas.Posts], [0, false]);
   g.agendarPost(PEDIDO); igual([linhas(g)[0].Onde, linhas(g)[0].Tipo], ['Instagram', 'Anúncio']);
 });
 caso('aba Posts da versão antiga: ganha as colunas novas no fim, e o que já estava agendado sai como antes', () => {
@@ -367,17 +367,17 @@ caso('IA: o texto da curiosidade chega sem travessão', () => {
   igual([c.titulo, c.telas[0].titulo, c.telas[0].texto], ['Corrente, por que estica?', 'Os elos, e os pinos', 'O pino gasta de 0,5 a 0,75%, e o passo cresce.']);
 });
 caso('IA: fonte que não apareceu na busca, busca vazia ou com erro é recusada', () => {
-  falha(() => carregar({ ia: () => busca({ fonte_link: 'https://revista.com/outra' }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({}, []) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ fonte_link: '' }, ['']) }).escreverCuriosidade('tremor'), 'não estava na busca');
-  falha(() => carregar({ ia: () => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } }, { type: 'text', text: JSON.stringify(escrita()) }] }) }).escreverCuriosidade('tremor'), 'não estava na busca'); falha(() => carregar({ ia: () => busca({ achou: false }) }).escreverCuriosidade('tremor'), 'Não achei fonte');
-  falha(() => carregar({ ia: () => busca({ fonte_link: 'javascript:alert(1)' }, ['javascript:alert(1)']) }).escreverCuriosidade('tremor'), 'não estava na busca');
+  falha(() => carregar({ ia: () => busca({ fonte_link: 'https://revista.com/outra' }) }).escreverCuriosidade('tremor'), 'Texto descartado por citar uma fonte não verificada. Tente novamente'); falha(() => carregar({ ia: () => busca({}, []) }).escreverCuriosidade('tremor'), 'Texto descartado por citar uma fonte não verificada. Tente novamente'); falha(() => carregar({ ia: () => busca({ fonte_link: '' }, ['']) }).escreverCuriosidade('tremor'), 'fonte não verificada');
+  falha(() => carregar({ ia: () => ({ stop_reason: 'end_turn', content: [{ type: 'web_search_tool_result', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } }, { type: 'text', text: JSON.stringify(escrita()) }] }) }).escreverCuriosidade('tremor'), 'Texto descartado por citar uma fonte não verificada. Tente novamente'); falha(() => carregar({ ia: () => busca({ achou: false }) }).escreverCuriosidade('tremor'), 'Nenhuma fonte confiável encontrada. Tente outro assunto ou seja mais específico');
+  falha(() => carregar({ ia: () => busca({ fonte_link: 'javascript:alert(1)' }, ['javascript:alert(1)']) }).escreverCuriosidade('tremor'), 'Texto descartado por citar uma fonte não verificada. Tente novamente');
 });
 caso('IA: pausa no meio continua de onde parou, somando as buscas; formato quebrado tenta mais uma vez', () => {
   const g = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'pause_turn', content: [{ type: 'web_search_tool_result', content: [{ url: 'https://revista.com/a' }] }] } : busca({}, []) }); igual(g.escreverCuriosidade('tremor').link, 'https://revista.com/a'); igual([g.pedidos.length, g.pedidos[1].messages.length, g.pedidos[1].messages[1].role], [2, 2, 'assistant']);
-  const q = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'schema_enforcement_failed', content: [] } : busca() }); q.escreverCuriosidade('tremor'); igual([q.pedidos.length, q.pedidos[1].messages.length], [2, 1]); const s = carregar({ ia: () => ({ stop_reason: 'schema_enforcement_failed', content: [] }) }); falha(() => s.escreverCuriosidade('tremor'), 'parou no meio'); igual(s.pedidos.length, 2);
-  const e = carregar({ ia: () => ({ stop_reason: 'pause_turn', content: [] }) }); falha(() => e.escreverCuriosidade('tremor'), 'parou no meio'); igual(e.pedidos.length, 4); falha(() => carregar({ ia: () => ({ stop_reason: 'refusal', content: [] }) }).escreverCuriosidade('tremor'), 'não quis escrever');
+  const q = carregar({ ia: (p, i) => i === 1 ? { stop_reason: 'schema_enforcement_failed', content: [] } : busca() }); q.escreverCuriosidade('tremor'); igual([q.pedidos.length, q.pedidos[1].messages.length], [2, 1]); const s = carregar({ ia: () => ({ stop_reason: 'schema_enforcement_failed', content: [] }) }); falha(() => s.escreverCuriosidade('tremor'), 'interrompida'); igual(s.pedidos.length, 2);
+  const e = carregar({ ia: () => ({ stop_reason: 'pause_turn', content: [] }) }); falha(() => e.escreverCuriosidade('tremor'), 'interrompida'); igual(e.pedidos.length, 4); falha(() => carregar({ ia: () => ({ stop_reason: 'refusal', content: [] }) }).escreverCuriosidade('tremor'), 'Não foi possível gerar este assunto. Tente outro');
 });
 caso('IA: assunto vazio e conta sem acesso não gastam crédito; texto vazio não passa', () => {
-  const g = carregar({ ia: () => busca() }), s = carregar({ acesso: false, ia: () => busca() }); falha(() => g.escreverCuriosidade('  '), 'Escreva o assunto'); falha(() => s.escreverCuriosidade('tremor'), 'não tem acesso'); igual([g.pedidos.length, s.pedidos.length], [0, 0]); falha(() => carregar({ ia: () => busca({ telas: [{ desenho: 'roda', titulo: 'A', texto: ' ' }] }) }).escreverCuriosidade('tremor'), 'incompleto');
+  const g = carregar({ ia: () => busca() }), s = carregar({ acesso: false, ia: () => busca() }); falha(() => g.escreverCuriosidade('  '), 'Informe o assunto'); falha(() => s.escreverCuriosidade('tremor'), 'não tem acesso'); igual([g.pedidos.length, s.pedidos.length], [0, 0]); falha(() => carregar({ ia: () => busca({ telas: [{ desenho: 'roda', titulo: 'A', texto: ' ' }] }) }).escreverCuriosidade('tremor'), 'incompleto');
 });
 
 const IDEIAS = [{ assunto: 'Guidão largo', pergunta: 'Qual a largura certa do guidão?' }, { assunto: 'Corrente', pergunta: 'A corrente da bike estica?' }, { assunto: 'Vela', pergunta: 'Dá para encerar a corrente em casa — e vale a pena?' }, { assunto: 'Guidão', pergunta: 'Qual é a largura certa do guidão?' }, { assunto: '', pergunta: 'Capacete tem data de validade?' }, { assunto: 'Nada', pergunta: ' ' }];
@@ -394,8 +394,8 @@ caso('sugestões: a que virou texto ou já foi postada sai da fila; cabem doze; 
   h.props.CURIOSIDADES_IDEIAS = '{quebrado'; igual(h.listarCuriosidades().ideias, []); h.props.CURIOSIDADES_IDEIAS = '{"a":1}'; igual(h.listarCuriosidades().ideias, []);
 });
 caso('sugestões: sem acesso, sem IA ou sem nada novo, diz o que houve', () => {
-  const s = carregar({ acesso: false, ia: () => ({ ideias: IDEIAS }) }); falha(() => s.sugerirAssuntos(), 'não tem acesso'); igual(s.pedidos.length, 0); const n = carregar({ props: { ...PROPS, ANTHROPIC_API_KEY: '' } }); falha(() => n.sugerirAssuntos(), 'ligue a IA'); igual(n.pedidos.length, 0);
-  const g = carregar({ ia: () => ({ ideias: [{ assunto: 'Pneu', pergunta: 'Pneu mais largo anda devagar?' }] }) }); falha(() => g.sugerirAssuntos(), 'assunto novo'); igual(g.listarCuriosidades().ideias, []);
+  const s = carregar({ acesso: false, ia: () => ({ ideias: IDEIAS }) }); falha(() => s.sugerirAssuntos(), 'não tem acesso'); igual(s.pedidos.length, 0); const n = carregar({ props: { ...PROPS, ANTHROPIC_API_KEY: '' } }); falha(() => n.sugerirAssuntos(), 'Ative a IA'); igual(n.pedidos.length, 0);
+  const g = carregar({ ia: () => ({ ideias: [{ assunto: 'Pneu', pergunta: 'Pneu mais largo anda devagar?' }] }) }); falha(() => g.sugerirAssuntos(), 'Nenhuma sugestão nova. Tente novamente'); igual(g.listarCuriosidades().ideias, []);
 });
 caso('mesmo assunto com outras palavras de ligação é o mesmo; palavra em comum só não basta', () => {
   const g = carregar(); igual([['Por que a corrente estica?', 'Corrente de bike estica?'], ['Existe peso mínimo para bike de corrida?', 'Qual o peso mínimo da bike de corrida?'], ['Corrente de bike estica?', 'Quando trocar a corrente?'], ['Pneu mais largo anda mais devagar?', 'Qual a pressão certa do pneu largo?'], ['Aro 700 e aro 29 são do mesmo tamanho?', 'Qual aro escolher?']].map(x => g.mesmoAssunto_(...x)), [true, true, false, false, false]);

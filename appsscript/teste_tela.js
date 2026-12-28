@@ -69,8 +69,8 @@ marcacao.replace(/\son\w+="([^"]+)"/g, function (t, cod) {
 // o Google responde em inglês ou em português; a pessoa lê sempre uma frase que diz o que fazer
 var traduzir = new Function('navigator', js.match(/function traduzir\(e\) \{[\s\S]*?\n\}/)[0] + '\nreturn traduzir;')({ onLine: true });
 [['Exception: You do not have permission to access the requested document.', 'não tem acesso à planilha'], ['Exceeded maximum execution time', 'não respondeu'], ['Exception: Service Spreadsheets failed while accessing document with id abc.', 'não respondeu'], ['Serviço Planilhas falhou', 'não respondeu'], ['', 'não respondeu'],
- ['Exception: The data you entered in cell J3 violates the data validation rules set on this cell.', 'na célula J3: ali só entra'], ['Os dados inseridos na célula J3 violam as regras de validação de dados definidas nesta célula.', 'na célula J3: ali só entra'],
- ['Exception: You are trying to edit a protected cell or object. Please contact the spreadsheet owner to remove protection if you need to edit.', 'protegida para esta conta'], ['NetworkError: Connection failure due to HTTP 0', 'Sem conexão'], ['Error: Escolha o item.', 'Escolha o item.']
+ ['Exception: The data you entered in cell J3 violates the data validation rules set on this cell.', 'na célula J3. Escolha uma opção'], ['Os dados inseridos na célula J3 violam as regras de validação de dados definidas nesta célula.', 'na célula J3. Escolha uma opção'],
+ ['Exception: You are trying to edit a protected cell or object. Please contact the spreadsheet owner to remove protection if you need to edit.', 'Área protegida da planilha. Solicite acesso ao proprietário da planilha'], ['NetworkError: Connection failure due to HTTP 0', 'Sem conexão'], ['Error: Selecione o item.', 'Selecione o item.']
 ].forEach(function (x) { var t = traduzir({ message: x[0] }); confere('erro do Google em português', t.indexOf(x[1]) >= 0 && !/Exception|permission|violates/.test(t), x[0] + ' virou ' + t); });
 
 // uns poucos nascem no código: por nome direto, na lista de busca e nos ponteiros do relógio
@@ -198,7 +198,7 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   x.outrasCurio(); confere('tocar de novo enquanto ela pensa não pede duas vezes', x.pedidos.length === 1);
   x.pedidos[0].ok([{ pergunta: 'n1?' }, { pergunta: 'n2?' }]); confere('as novas entram nos lugares vazios', x.ver() === 'd? x? n1?', x.ver());
   x = abre(true, ['a']); x.outrasCurio(); x.pedidos[0].falha(new Error('Sem internet.')); confere('se a IA falha, volta o que havia e diz por quê', x.ver() === 'a?' && x.dica() === 'Sem internet.', x.ver() + ' ' + x.dica());
-  x = abre(false, ['a!']); confere('tudo usado e sem IA: explica em vez de deixar assunto velho', x.ver() === '' && /já saíram/.test(x.dica()), x.dica());
+  x = abre(false, ['a!']); confere('tudo usado e sem IA: explica em vez de deixar assunto velho', x.ver() === '' && /Não há mais sugestões prontas\. Ative a IA em Configurações para gerar novas/.test(x.dica()), x.dica());
 })();
 
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade
@@ -227,5 +227,14 @@ confere('erro das funções de anúncio de fora diz o arquivo certo', /Fora\$/.t
 confere('nada sai do ar sem estar marcado', html.indexOf('return a.pode && marcas[a.codigo]') > 0);
 confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio', html.indexOf('return a.lote && a.lote.envio;') > 0);
 
+// a tela reconhece alguns erros do servidor pelo texto: se a frase mudar de um lado só, ela deixa de reagir
+(function () {
+  function gs(n) { return fs.readFileSync(path.join(__dirname, n), 'utf8'); }
+  [['Formulario.gs', 'Este registro já foi salvo na consignação ', '/já foi salvo na consignação/.test(txt)'],
+   ['Instagram.gs', 'O post a ser substituído já foi publicado', '/post a ser substituído|já foi publicado no/.test(t)'],
+   ['Fichas.gs', 'E-mail inválido', '/e-mail/i.test(dica.textContent)']].forEach(function (x) {
+    confere('servidor e tela com a mesma frase: ' + x[1], gs(x[0]).indexOf(x[1]) > 0 && html.indexOf(x[2]) > 0);
+  });
+})();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
