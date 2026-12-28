@@ -1081,7 +1081,8 @@ window.addEventListener('load', function () {
           <div><label for="dataEntrada">Data de entrada</label><input id="dataEntrada" type="date" required></div>
         </div>
         <label for="obsEntrada">Observações</label>
-        <textarea id="obsEntrada" placeholder="opcional"></textarea>
+        <textarea id="obsEntrada" placeholder="opcional" aria-describedby="dicaObs"></textarea>
+        <div class="dica" id="dicaObs">Grupo, rodas e freios escritos aqui já vão para o anúncio.</div>
       </div>
     </div>
 
@@ -1385,7 +1386,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.4, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.4.1, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -3560,6 +3561,7 @@ function escolherTipo(t) {
   el('tileBike').setAttribute('aria-pressed', bike);
   el('tileComp').setAttribute('aria-pressed', !bike);
   el('camposBike').classList.toggle('oculto', !bike); el('campoModelo').classList.toggle('oculto', !bike);
+  el('dicaObs').classList.toggle('oculto', !bike); el('obsEntrada').placeholder = bike ? 'ex: grupo Ultegra Di2, rodas Roval CL50, toda revisada' : 'opcional';
   el('camposComp').classList.toggle('oculto', bike);
   el('descricao').placeholder = bike ? 'ex: Bicicleta road Specialized Tarmac SL7' : 'ex: Par de rodas Shimano Dura Ace C50';
   el('marca').placeholder = bike ? 'Specialized' : 'Shimano';
@@ -4704,13 +4706,23 @@ function daPlanilha() {
   var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
   // bike de trilha e elétrica costumam ter suspensão, e a planilha não diz qual: fica vazio e o app pede
   var na = /mtb|mountain|trilha|downhill|enduro|full|el[ée]tric|e-?bike/i.test(b.categoria + ' ' + r.item) ? '' : 'N/A';
-  return { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
-           quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: na, amortecedor: na, extra: 'N/A' };
+  var v = { nome: r.item, tamanho: n ? t + (n < 30 ? '"' : ' cm') : t, ano: b.ano, material: b.material,
+            quadro: b.material ? 'Quadro em ' + b.material.toLowerCase() : '', garfo: na, amortecedor: na, extra: 'N/A' }, o = lerTexto(daObs(r).join('\n')), k;
+  v.obs = {};                                               // os campos que saíram das observações: a pessoa confere
+  for (k in o) if (k !== 'nome' && o[k] && o[k] !== 'N/A' && (!v[k] || v[k] === 'N/A')) { v[k] = o[k]; v.obs[k] = true; }
+  return v;
 }
+var DAS_OBS = 'Veio das observações do registro. Confira.';
 /** Preenche com a planilha e com a descrição. O que a pessoa digitou no campo fica. */
 function textosDaPlanilha() {
   var r = registro(el('postBike').value), v = daPlanilha(), t = POST.escrita ? lerTexto(el('postLegenda').value, r && r.valor) : {};
-  CAMPOS_POST.forEach(function (c) { if (!POST.mexido[c[0]]) { campoPost(c[0]).value = t[c[0]] || v[c[0]] || ''; notaPost(c[0]); } });
+  CAMPOS_POST.forEach(function (c) {
+    var k = c[0];
+    if (POST.mexido[k]) return;
+    campoPost(k).value = t[k] || v[k] || '';
+    if (!t[k] && v.obs && v.obs[k]) notaPost(k, 'conferir', DAS_OBS); else notaPost(k);
+  });
+  if (POST.valeDe !== el('postBike').value) { POST.valeDe = el('postBike').value; POST.vale = valeDaObs(r); }
   POST.link = ''; POST.pecas = []; POST.lido = false;
   el('postPreco').value = r && r.valor >= VALOR_MIN ? brl(r.valor) : ''; el('postDe').value = '';
   if (POST.escrita) precosDoTexto();
@@ -4719,7 +4731,7 @@ function textosDaPlanilha() {
 /** Trocar de bike recomeça os textos. As fotos que vieram da ficha da outra bike saem; as que a pessoa escolheu no aparelho ficam. */
 function escolherBikePost() {
   var n = POST.fotos.length, i;
-  POST.mexido = {}; POST.vale = {}; esquecerEnvio();
+  POST.mexido = {}; POST.vale = {}; POST.valeDe = ''; esquecerEnvio();
   for (i = n; i--;) if (deOutraBike(POST.fotos[i])) POST.fotos.splice(i, 1);
   n -= POST.fotos.length;
   if (n) { POST.capa = 0; if (POST.fotos.length) usarCapa(0); else semFoto(); aviso(n === 1 ? 'A foto da outra bike saiu.' : 'As ' + n + ' fotos da outra bike saíram.'); }
@@ -4895,6 +4907,8 @@ function receberTextos(d, texto) {
   CAMPOS_POST.forEach(function (c) {
     var k = c[0], i = campoPost(k), firme = /^(tamanho|ano|material)$/.test(k), escrito = texto && liso(texto).indexOf(liso(d[k])) >= 0;
     if (POST.mexido[k] || (k === 'rodas' && r && rodaDoPreco(texto, r.valor))) return;
+    // o que a loja escreveu no registro vale mais que o que a IA viu na foto
+    if (plan.obs && plan.obs[k] && i.value === plan[k] && !(d[k] && escrito)) return liso(texto).indexOf(liso(i.value)) >= 0 ? notaPost(k) : notaPost(k, 'conferir', DAS_OBS);
     if (d[k] && !(firme && i.value && !escrito)) i.value = d[k];
     else if (!d[k] && /^(garfo|amortecedor)$/.test(k)) i.value = '';
     if (!i.value.trim()) notaPost(k, 'falta', 'Não achei. Digite aqui.');
@@ -4995,6 +5009,27 @@ function lerTexto(t, preco) {
   v.garfo = tem.garfo || '';
   // quem fala da suspensão da frente fala da de trás, quando tem
   v.amortecedor = tem.amortecedor ? 'Shock ' + encurtar(tem.amortecedor, 34) : tem.garfo && !/\bfull\b|dupla|\bfs\b/i.test(todo) ? 'N/A' : '';
+  return v;
+}
+
+/** No celular se escreve tudo minúsculo. Só marca, linha e código de modelo ganham maiúscula. */
+var SIGLA = /\b(?:grx|xtr?|slx|sram|axs|nx|gx|sx|sl|sc|dt|fsa|tt|[a-z]{1,3}\d{2,3}(?!v|\d))\b/g;
+var MARCA_DE_PECA = /\b(?:roval|zipp|mavic|fulcrum|swiss|campagnolo|reynolds|enve|hunt|bontrager|vision|hollowgram|specialized|cannondale|trek|giant|scott|caloi|oggi|sense|soul|magura|hope|avid|tektro|fox|lefty|crankbrothers|easton|newmen|ultegra|tiagra|sora|claris|deore|alivio|acera|altus|force|rival|red|apex|eagle|rapide|alpinist|di2|etap)\b/g;
+function nomesProprios(x) { return x !== x[0] + x.slice(1).toLowerCase() ? x : x.replace(SIGLA, function (w) { return w === 'sram' ? 'Sram' : w.toUpperCase(); }).replace(MARCA_DE_PECA, function (w) { return w === 'etap' ? 'eTap' : w[0].toUpperCase() + w.slice(1); }); }
+/**
+ * As observações do registro, em pedaços, sem os que são recado da loja. O texto inteiro nunca vai para o anúncio nem
+ * para a IA: ali pode ter o mínimo que o dono aceita, telefone ou defeito. Dele só saem as peças e o que está em SO_VOCE.
+ */
+var RECADO = /\bdon[oa]\b|propriet|client|aceita|m[íi]nimo|combin|desconto|R\$|\d{4,}-?\d{4}|\bn[ãa]o\b(?!\s+acompanha\s+peda)|\bfalt|precis|\btroc|\bfica(?:r|m)?\b|deix|lev(?:a|ou|ar)\b|devolv|retir|defeit|problem|trinc|quebr|risc|amass|\bgast|desgast|empenad|barulh|vazan|furad|torto|torta|verificar|conferir|olhar|\?/i;
+function daObs(r) {
+  return String((r && r.obs) || '').split(/[\n;]+|[,.](?=\s|$)|\s+e\s+(?=(?:grupo|rodas?|freios?|c[âa]mbio|suspens|garfo|shock|medidor|tod[ao] revis|impec|[úu]nico|pouc|nota|sem peda)\S*)/i)
+    .map(function (x) { return x.trim().replace(/^(?:(?:veio|est[áa]|vem) )?(?:com|c\/|tem)\s+/i, ''); }).filter(function (x) { return x && !RECADO.test(x); }).map(nomesProprios);
+}
+/** "toda revisada" nas observações já deixa o botão marcado. Só vale o pedaço que diz isso e mais nada. */
+var DIZ_SO = [/^(?:tod[ao] )?revisad[ao]$/i, /^impec[áa]vel$/i, /^poucos? km(?: rodados?)?$/i, /^[úu]nico don[oa]$/i, /^(?:com )?nota (?:fiscal )?(?:do )?bras(?:il|ileira)$/i, /^(?:sem peda(?:l|is)|n[ãa]o acompanha peda(?:l|is))$/i];
+function valeDaObs(r) {
+  var v = {};
+  String((r && r.obs) || '').split(/[\n,;.]+|\s+e\s+/).forEach(function (x) { DIZ_SO.forEach(function (d, i) { if (d.test(x.trim())) v[i] = true; }); });
   return v;
 }
 
@@ -5529,7 +5564,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.4';
+var VERSAO_TELA = '5.4.1';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];

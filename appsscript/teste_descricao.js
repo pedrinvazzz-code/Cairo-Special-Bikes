@@ -35,7 +35,7 @@ function abrir(dia) {
     'function registro(id) { return ITENS.filter(function (r) { return r.id === id; })[0]; } function campoPost(k) { return el("post_" + k); }' +
     'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost'].map(funcao).join('\n') + codigo +
     '\nfunction faltam() { return []; } function comHora() { return []; }' +
-    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, encurtar: encurtar, naOrdem: naOrdem };';
+    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem };';
   return new Function('ITENS', 'el', corpo)(ITENS, el);
 }
 var RODAPE = html.slice(html.indexOf("var RODAPE_POST = '") + 19, html.indexOf("';", html.indexOf("var RODAPE_POST = '"))).replace(/\\n/g, '\n');
@@ -164,6 +164,25 @@ var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott',
   var F = new Function('campoPost', 'POST', lista + funcao('naArte') + funcao('faltam') + 'return faltam;')(function (k) { return { value: v[k] || '' }; }, POST);
   igual('o que a arte cobra', F(), ['nome', 'tamanho', 'ano', 'material', 'grupo', 'rodas']); v = { nome: 'X', tamanho: 'M', ano: '2021', material: 'Carbono', grupo: 'N/A', rodas: 'N/A' }; igual('N/A vale como resposta', F(), []);
   v = {}; POST.crua = true; igual('foto crua só precisa do nome', F(), ['nome']);
+})();
+
+// ---------------------------------------------------------------- o que se escreve nas observações do registro
+(function () {
+  var obs = function (texto, id) { var a = abrir(), r = ITENS.filter(function (x) { return x.id === (id || '2'); })[0], v, o = {}; r.obs = texto; a.el('postBike').value = r.id; v = a.daPlanilha(); r.obs = ''; Object.keys(v.obs).forEach(function (k) { o[k] = v[k]; }); return o; };
+  [
+    ['Grupo Shimano Dura Ace Di2 2x12v, rodas Shimano Dura Ace C60, freios a disco. Toda revisada', { grupo: 'Grupo Shimano Dura Ace Di2 2x12v', rodas: 'Rodas Shimano Dura Ace C60', freios: 'Freios a disco' }],
+    ['grupo ultegra di2, rodas roval cl50 e freios shimano grx', { grupo: 'Grupo Ultegra Di2', rodas: 'Rodas Roval CL50', freios: 'Freios Shimano GRX' }],
+    ['Veio com rodas DT Swiss G540\nTamanho 56', { rodas: 'Rodas DT Swiss G540', tamanho: '56 cm' }],
+    ['com medidor de potência', { extra: 'Medidor de potência' }],
+    // recado da loja não vai
+    ['Dono aceita 48 mil', {}], ['Rodas Roval CL50 ficam com o dono', {}], ['Grupo Shimano 105 com defeito', {}], ['Rodas Zipp 303 não acompanham', {}], ['Precisa trocar as rodas Mavic', {}], ['Falta o grupo Sram Force', {}],
+    ['Mínimo R$ 48.000, ligar 34999990000', {}], ['Rodas com pouco uso', {}], ['Rodas novas', {}], ['Freios revisados', {}], ['Quadro Specialized trincado', {}], ['Rodas Zipp 303?', {}], ['', {}],
+    ['Rodas Roval CL50, dono aceita 48 mil', { rodas: 'Rodas Roval CL50' }]
+  ].forEach(function (x) { var emOrdem = function (o) { return Object.keys(o).sort().map(function (k) { return k + ': ' + o[k]; }); }; igual('observação: ' + x[0], emOrdem(obs(x[0])), emOrdem(x[1])); });
+  igual('o tamanho do cadastro vale mais que o das observações', obs('Tamanho 21', '4'), {});
+  igual('suspensão da bike de trilha pelas observações', obs('Suspensão Fox 32 SC, tamanho 21', '4').garfo, 'Suspensão Fox 32 SC');
+  var vale = function (t) { return Object.keys(abrir().vale({ obs: t })).join(); };
+  [['Toda revisada, impecável e único dono.', '0,1,3'], ['nota Brasil; sem pedal; poucos km', '2,4,5'], ['não foi revisada', ''], ['Precisa ser toda revisada', ''], ['Único dono quer 48 mil', ''], ['quase impecável', ''], ['', '']].forEach(function (x) { igual('botões pelas observações: ' + x[0], vale(x[0]), x[1]); });
 })();
 
 if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }
