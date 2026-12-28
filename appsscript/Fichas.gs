@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.3.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -313,10 +313,23 @@ function esquecerComprador_(id) {
 // ---------------------------------------------------------- avisos por e-mail
 
 function avisosLigados_() { return PropertiesService.getScriptProperties().getProperty('AVISOS_EMAIL') !== 'nao'; }
-function salvarAvisos(sim) {
+/** Quem recebe, separado por vírgula. Vazio: a conta que ligou o publicador. */
+function avisosPara_() { return PropertiesService.getScriptProperties().getProperty('AVISOS_PARA') || ''; }
+/** Um endereço torto faria o Google recusar o e-mail inteiro, para todos: por isso é barrado aqui, antes de guardar. */
+function lerEmails_(t) {
+  if (t && typeof t !== 'string') throw new Error('Escreva os e-mails de novo.');
+  var xs = String(t || '').toLowerCase().split(/[\s,;]+/).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
+  xs.forEach(function (x) { if (x.length > 100 || !/^[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(x)) throw new Error('Confira este e-mail: ' + x.slice(0, 60)); });
+  if (xs.length > 5) throw new Error('Cabem até 5 e-mails.');
+  return xs.join(', ');
+}
+/** Sem a lista, só liga ou desliga e quem recebe continua igual. */
+function salvarAvisos(sim, para) {
   exigirEdicao_();
-  PropertiesService.getScriptProperties().setProperty('AVISOS_EMAIL', sim ? 'sim' : 'nao');
-  return avisosLigados_();
+  var props = PropertiesService.getScriptProperties();
+  if (para !== undefined && para !== null) props.setProperty('AVISOS_PARA', lerEmails_(para));
+  props.setProperty('AVISOS_EMAIL', sim ? 'sim' : 'nao');
+  return { ligados: avisosLigados_(), para: avisosPara_() };
 }
 
 /** O que está pedindo gente agora: post que falhou, venda feita num site e conta que caiu. */
@@ -333,13 +346,13 @@ function pendencias_() {
   if (typeof estadoContas === 'function') estadoContas().forEach(function (c) { if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto }); });
   return xs;
 }
-/** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. Vai para a conta que ligou o publicador. */
+/** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. */
 function avisarPorEmail_() {
   var props = PropertiesService.getScriptProperties(), ditos = [], xs = pendencias_();
   try { ditos = JSON.parse(props.getProperty('AVISOS_DITOS')) || []; } catch (e) { /* primeira vez */ }
   var novos = xs.filter(function (x) { return ditos.indexOf(x.id) < 0; });
   if (novos.length && avisosLigados_()) {
-    var para = Session.getEffectiveUser().getEmail();
+    var para = avisosPara_() || Session.getEffectiveUser().getEmail();
     if (!para) return;
     MailApp.sendEmail({ to: para, name: 'App da Cairo', subject: novos.length === 1 ? 'App da Cairo: uma coisa precisa de você' : 'App da Cairo: ' + novos.length + ' coisas precisam de você',
                         body: novos.map(function (x) { return x.texto; }).join('\n\n') + '\n\nAbra o app para resolver.\nPara não receber mais, desligue os avisos em Configurações.' });

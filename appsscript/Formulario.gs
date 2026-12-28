@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.3';
+var VERSAO = '5.3.1';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -545,6 +545,7 @@ function carregarOpcoes() {
     conferencias: conferencias_(),
     fotos: fotosOuNada_(),
     avisos: typeof avisosLigados_ === 'function' ? avisosLigados_() : null,
+    avisosPara: typeof avisosPara_ === 'function' ? avisosPara_() : '',
     donos: donos,
     registros: registros,
     bikes: bikes.filter(comId),
