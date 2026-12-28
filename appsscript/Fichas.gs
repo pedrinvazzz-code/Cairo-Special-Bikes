@@ -54,7 +54,7 @@ function linhaDeFotos_(linha, xs, origem) { linha['Foto'] = xs[0] || ''; linha['
 
 /** f: { id, chave, fotos: [jpeg em base64, já reduzido no aparelho] }. Somam às que já estão lá; as do site ficam depois, ou saem se ninguém confirmou que são desta bike. */
 function salvarFotosDaBike(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   var chave = String((f && f.chave) || ''), item = f && itemDoPost_(f.id);
   if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
   if (!item) throw new Error('Essa bike não está mais na planilha.');
@@ -74,12 +74,13 @@ function salvarFotosDaBike(f) {
       linhaDeFotos_(linha, todas, l && l['Origem'] === ESCOLHIDAS ? ESCOLHIDAS : 'loja');
     });
   } catch (e) {
-    apagarSoltas_(urls);        // nenhuma linha aponta para elas
+    // só some a foto para a qual nenhuma linha aponta: o Google às vezes grava e mesmo assim devolve erro
+    try { var ficou = enderecos_(lerAba_(ABA_FOTOS).filter(ehDaBike_(item.id))[0]); apagarSoltas_(urls.filter(function (u) { return ficou.indexOf(u) < 0; })); } catch (e2) { console.warn('Fotos soltas: ' + e2.message); }
     throw e;
   }
   return fotosDaBike_(item.id);
 }
-/** Entrada desfeita: a linha some, e não só a foto, porque o número vai ser usado de novo. */
+/** Entrada desfeita: a linha some, e as fotos dela também. */
 function esquecerFotos_(id) {
   var trava = travar_(), l;
   try {
@@ -114,7 +115,7 @@ function mudarFotos_(id, mudar) {
 }
 /** Com `endereco`, tira aquela foto. Sem, é o "não é essa" da foto do site: a linha fica, marcada, para a busca não trazer a mesma amanhã. */
 function tirarFotosDaBike(id, endereco) {
-  exigirAcesso_();
+  exigirEdicao_();
   if (!itemDoPost_(id)) throw new Error('Essa bike não está mais na planilha.');
   if (!endereco) {
     apagarSoltas_(enderecos_(gravarNaAba_(ABA_FOTOS, ehDaBike_(id), { 'ID_Consignação': String(id), 'Foto': '', 'Mais': '', 'Origem': 'nenhuma', 'Conferir': '' })));
@@ -198,7 +199,7 @@ function buscarFotosNoSite() {
       for (var c in v) linha[colsF[c] - 1] = v[c];
       novas.push(linha);
     });
-    if (novas.length) fotos.getRange(fotos.getLastRow() + 1, 1, novas.length, novas[0].length).setNumberFormat('@').setValues(novas);
+    if (novas.length) fotos.getRange(linhaNova_(fotos, novas.length), 1, novas.length, novas[0].length).setNumberFormat('@').setValues(novas);
   } finally {
     soltar_(trava);
   }
@@ -216,7 +217,7 @@ function fichaDaBike(id) {
   if (!item) throw new Error('Essa bike não está mais na planilha.');
   var c = lerAba_(ABA_COMPRADORES).filter(ehDaBike_(item.id))[0], f = fotosDaBike_(item.id);
   return { id: item.id, fotos: f.fotos, conferir: f.conferir, origem: f.origem, dono: donoDaBike_(item), comprador: c && (c['Nome'] || c['Contato']) ? { nome: c['Nome'], contato: c['Contato'] } : null,
-           historico: listarHistorico().filter(function (h) { return h.id === item.id; }).slice(0, 12) };
+           historico: historicoDe_(item.id, 12) };
 }
 function donoDaBike_(item) {
   var aba = aba_('proprietarios'), cols = colunas_(aba), linhas = dados_(aba), v = function (l, n) { return cols[n] ? String(l[cols[n] - 1]).replace(/^'/, '').trim() : ''; };
@@ -268,7 +269,7 @@ function esquecerComprador_(id) {
 
 function avisosLigados_() { return PropertiesService.getScriptProperties().getProperty('AVISOS_EMAIL') !== 'nao'; }
 function salvarAvisos(sim) {
-  exigirAcesso_();
+  exigirEdicao_();
   PropertiesService.getScriptProperties().setProperty('AVISOS_EMAIL', sim ? 'sim' : 'nao');
   return avisosLigados_();
 }

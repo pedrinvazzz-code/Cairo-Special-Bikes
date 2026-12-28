@@ -162,7 +162,7 @@ function lerAba_(nome) {
     var p = { linha: i + 2 };
     COLUNAS_CANAIS[nome].forEach(function (c) {
       var v = l[cols[c] - 1];
-      p[c] = v instanceof Date ? Utilities.formatDate(v, fuso, "yyyy-MM-dd'T'HH:mm") : String(v).replace(/^'(?=[=+\-@\d])/, '').trim();
+      p[c] = v instanceof Date ? Utilities.formatDate(v, fuso, "yyyy-MM-dd'T'HH:mm") : semAspa_(v).trim();
     });
     return p;
   });
@@ -179,10 +179,16 @@ function gravarNaAba_(nome, eh, novo, so) {
     if (so) so(atual);
     novo['Quem'] = Session.getActiveUser().getEmail() || (atual && atual['Quem']) || '';
     novo['Mexido em'] = agora_();
-    var linha = atual ? atual.linha : aba.getLastRow() + 1;
-    COLUNAS_CANAIS[nome].forEach(function (c) {
-      if (novo[c] !== undefined) aba.getRange(linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c]));
+    // a linha inteira de uma vez: cortada no meio, ficaria um anúncio sem situação ou uma foto apontando para nada
+    var linha = atual ? atual.linha : linhaNova_(aba), todas = COLUNAS_CANAIS[nome], onde = todas.map(function (c) { return cols[c]; });
+    var de = Math.min.apply(null, onde), ate = Math.max.apply(null, onde), v = [];
+    if (ate - de + 1 === todas.length) {
+      todas.forEach(function (c) { v[cols[c] - de] = textoPuro_(novo[c] !== undefined ? novo[c] : atual ? atual[c] : ''); });
+      aba.getRange(linha, de, 1, v.length).setNumberFormat('@').setValues([v]);
+    } else todas.forEach(function (c) {              // alguém pôs uma coluna no meio: essa não é do app
+      if (novo[c] !== undefined) aba.getRange(linha, cols[c]).setNumberFormat('@').setValue(textoPuro_(novo[c]));
     });
+    SpreadsheetApp.flush();
     return atual;
   } finally {
     soltar_(trava);
@@ -330,7 +336,7 @@ function modoFotos_(c) {
 function fotosDoLugar_(k, c) { var f = fotosDoKit_(k); return modoFotos_(c) === 'arte' && f.arte ? [f.arte].concat(f.fotos) : f.fotos; }
 /** Vale para a loja inteira, daqui para a frente. */
 function escolherFotosDoLugar(canal, modo) {
-  exigirAcesso_();
+  exigirEdicao_();
   var c = canal_(canal), m = fotosEscolhidas_();
   if (modo !== 'arte' && modo !== 'cruas') throw new Error('Escolha com a arte ou só as cruas.');
   if (c.cruas && modo === 'arte') throw new Error('O ' + c.nome + ' só aceita foto crua, sem texto, logo ou moldura.');
@@ -373,7 +379,7 @@ function comFotos_(a, aviso) { return fotosVelhas_(a) ? (aviso + ' ' + MUDOU).tr
  * vindas: de que endereço veio cada foto (da ficha ou do anúncio antigo), ou vazio para a que saiu do aparelho agora.
  */
 function salvarKit(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   var chave = String((f && f.chave) || '');
   if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
   var item = itemDoPost_(f.id), pasta = 'kit-' + String(f.id).replace(/[^\w-]/g, '') + '-' + chave;
@@ -526,6 +532,15 @@ function reservar_(id, canal, c) {
     if (a['Situação'] === 'Fora do ar' && a['ID no canal']) throw new Error('Esse anúncio já existe. Use Pôr no ar de novo.');
   });
 }
+/**
+ * Apagado na Shopify ou encerrado no Mercado Livre: esse não volta mais. O app esquece o código, e o lugar
+ * fica livre para anunciar de novo. Sem isto ele tentava tirar do ar para sempre o que já não existe.
+ */
+function esquecerCodigo_(id, canal) { gravarAnuncio_(id, canal, { 'Situação': 'Fora do ar', 'ID no canal': '', 'Link': '', 'Aviso': '' }); }
+function sumiu_(a, canal) {
+  esquecerCodigo_(a['ID_Consignação'], canal);
+  throw new Error(canal === 'site' ? 'Esse produto foi apagado na Shopify. Dá para criar de novo.' : 'Esse anúncio foi encerrado no Mercado Livre. Dá para publicar de novo.');
+}
 /** Erro com resposta clara do canal: nada foi criado. Sem resposta: não dá para saber, e fica "Criando". */
 function recusa_(msg) { var e = new Error(msg); e.recusado = true; return e; }
 function anotarFalha_(id, canal, e) {
@@ -586,7 +601,7 @@ function fotoDoSite_(k, i) { return k['Nome'] + ', foto ' + (i + 1); }
 
 /** Rascunho no site, para alguém olhar antes. f: { id, preco, mesmoAssim }. */
 function criarNoSite(f) {
-  exigirAcesso_();
+  exigirEdicao_(); pedido_(f);
   var p = paraAnunciar_(f.id), c = contaDoCanal_(canal_('site'), p.valorC), k = p.kit, fotos = fotosDoLugar_(k, canal_('site'));
   conferirVisto_(f.preco, c);
   var achado = !f.mesmoAssim && !anuncioDe_(f.id, 'site') && linkDoSite_(k['Nome'], p.item);
@@ -627,9 +642,10 @@ function adotarDoSite(id, link) {
 
 /** As fotos e o texto de agora no produto que o app criou no site, sem mexer em preço, estoque nem situação. */
 function trocarNoSite(id) {
-  exigirAcesso_();
+  exigirEdicao_();
   var a = anuncioDe_(id, 'site'), p = paraAnunciar_(id);
   if (!a || !a['ID no canal']) throw new Error('O app não criou o anúncio dessa bike no site. Troque pela Shopify.');
+  if (!noSiteAinda_(a['ID no canal'])) sumiu_(a, 'site');
   fotosNoSite_(a['ID no canal'], p);
   gravarAnuncio_(id, 'site', { 'Aviso': semFotos_(a) });
   return listarAnuncios();
@@ -667,6 +683,7 @@ function fotosNoSite_(produto, p) {
   } catch (e) { throw new Error('As fotos novas entraram no site, mas as antigas ainda estão lá. Tente de novo em um minuto. ' + e.message); }
 }
 
+function noSiteAinda_(produto) { return !!shopify_('query ainda($id: ID!) { product(id: $id) { id } }', { id: produto }).product; }
 function statusNoSite_(produto, status) {
   var d = shopify_('mutation mudar($product: ProductUpdateInput!) { productUpdate(product: $product) { product { id status } userErrors { field message } } }', { product: { id: produto, status: status } });
   if (d.productUpdate.product.status !== status) throw new Error('A Shopify não mudou a situação do produto.');
@@ -692,11 +709,12 @@ function precoNoSite_(produto, precoC) {
 // ----------------------------------------------------------- Mercado Livre
 
 var ML_API = 'https://api.mercadolibre.com';
+var ML_PARADO = { paused: 'pausado', under_review: 'em revisão', inactive: 'inativo', payment_required: 'esperando um pagamento' };
 var ML_TIPOS = { gold_pro: 'Premium', gold_special: 'Clássico' };
 
 /** O endereço onde o dono da conta autoriza o app. O código de volta só vale com o mesmo `state`. */
 function linkMercadoLivre() {
-  exigirAcesso_();
+  exigirEdicao_();
   var estado = Utilities.getUuid(), app = prop_('ML_APP_ID').trim(), volta = prop_('ML_RETORNO').trim();
   prop_('ML_SECRET');
   CacheService.getScriptCache().put('ml_estado', estado, 1800);
@@ -751,8 +769,13 @@ function ml_(metodo, caminho, dados, repetida) {
   var r = UrlFetchApp.fetch(ML_API + caminho, op), c = r.getResponseCode(), d = json_(r);
   if (c === 401 && !repetida) return ml_(metodo, caminho, dados, token);
   if (c >= 500) throw new Error('O Mercado Livre não respondeu (' + c + ').');
-  if (c >= 400) throw recusa_('O Mercado Livre recusou: ' + motivoMl_(d, c));
+  if (c >= 400) { var e = recusa_('O Mercado Livre recusou: ' + motivoMl_(d, c)); e.sumiu = c === 404; throw e; }
   return d;
+}
+/** O anúncio como está lá, ou null se foi encerrado ou apagado. */
+function anuncioMl_(codigo) {
+  try { var x = ml_('get', '/items/' + codigo); return x.status === 'closed' ? null : x; }
+  catch (e) { if (e.sumiu) return null; throw e; }
 }
 function motivoMl_(d, c) {
   var causas = (Array.isArray(d.cause) ? d.cause : []).filter(function (x) { return x && x.type !== 'warning'; }).map(function (x) { return x.message || x.code; }).filter(Boolean);
@@ -789,7 +812,7 @@ function contaMl_(valorC, categoria, tipo) {
  * A tarifa de agora fica anotada: é ela que a tela passa a mostrar.
  */
 function contaDoItemMl_(valorC, a) {
-  var x = ml_('get', '/items/' + a['ID no canal']), c = contaMl_(valorC, x.category_id, x.listing_type_id);
+  var x = anuncioMl_(a['ID no canal']) || sumiu_(a, 'mercadolivre'), c = contaMl_(valorC, x.category_id, x.listing_type_id);
   anotarTarifa_(a, c);
   return c;
 }
@@ -829,7 +852,7 @@ function cotarMercadoLivre(id) {
 
 /** f: { id, tipo, preco, atributos: { ID: valor } }. Só com alguém confirmando o preço na tela. */
 function publicarNoMercadoLivre(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   if (!ML_TIPOS[f && f.tipo]) throw new Error('Escolha Clássico ou Premium.');
   var p = paraAnunciar_(f.id), k = p.kit, cat = categoriaMl_(k['Nome']), c = contaMl_(p.valorC, cat.id, f.tipo);
   conferirVisto_(f.preco, c);
@@ -887,7 +910,7 @@ function procurarMl_(vendedor, sku) {
 
 /** Leva para o canal o preço certo de agora. f: { id, canal, preco }. */
 function acertarPreco(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   var canal = canal_(f && f.canal), a = anuncioDe_(f.id, canal.id), p = paraAnunciar_(f.id);
   if (!a || NO_AR.indexOf(a['Situação']) < 0) throw new Error('Esse anúncio não está no ar.');
   var c = contaDoAnuncio_(canal, p.valorC, a), codigo = a['ID no canal'];
@@ -898,26 +921,31 @@ function acertarPreco(f) {
     if (Math.round(Number(d.price) * 100) !== c.preco) throw new Error('O Mercado Livre não aceitou o preço novo. Confira por lá.');
   } else {
     conferirVisto_(f.preco, c);
+    if (codigo && !noSiteAinda_(codigo)) sumiu_(a, 'site');
     if (codigo) precoNoSite_(codigo, c.preco);
   }
   gravarAnuncio_(f.id, canal.id, { 'Aviso': comFotos_(a, '') }, c);
   return listarAnuncios();
 }
 
-/** Tira de um canal com API. Pausa em vez de encerrar: se a venda cair, dá para voltar. */
+/** Tira de um canal com API. Pausa em vez de encerrar: se a venda cair, dá para voltar. false: já não existia mais por lá. */
 function pausar_(a, canal) {
   if (canal === 'mercadolivre') {
-    var x = ml_('get', '/items/' + a['ID no canal']);
-    if (x.status !== 'closed' && x.status !== 'paused') {
+    var x = anuncioMl_(a['ID no canal']);
+    if (x && x.status !== 'paused') {
       x = ml_('put', '/items/' + a['ID no canal'], { status: 'paused' });
       if (x.status !== 'paused' && x.status !== 'closed') throw new Error('O Mercado Livre não pausou o anúncio.');
     }
-  } else statusNoSite_(a['ID no canal'], 'DRAFT');
+    return !!x;
+  }
+  if (!noSiteAinda_(a['ID no canal'])) return false;
+  statusNoSite_(a['ID no canal'], 'DRAFT');
+  return true;
 }
 function canalDaLinha_(l) { return CANAIS.filter(function (c) { return c.nome === l['Canal'] || c.id === l['Canal']; })[0]; }
 
 function tirarDoAr(id, canal) {
-  exigirAcesso_();
+  exigirEdicao_();
   tirar_(id, canal);
   return listarAnuncios();
 }
@@ -928,7 +956,7 @@ function tirar_(id, so) {
     var c = canalDaLinha_(a);
     if (!c || a['ID_Consignação'] !== String(id) || NO_AR.indexOf(a['Situação']) < 0 || (so && c.id !== so)) return;
     if (!a['ID no canal']) { sobrou.push(c.nome); return; }
-    try { pausar_(a, c.id); gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); }
+    try { if (pausar_(a, c.id)) gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); else esquecerCodigo_(id, c.id); }
     catch (e) { sobrou.push(c.nome); gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, 'Não consegui tirar do ar: ' + e.message.slice(0, 200)) }); }
   });
   return sobrou;
@@ -936,7 +964,7 @@ function tirar_(id, so) {
 
 /** Rascunho para o ar, ou de volta depois de tirado. O preço é acertado antes de aparecer, e no site as fotos também. */
 function porNoAr(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   var canal = canal_(f && f.canal), a = anuncioDe_(f.id, canal.id), p = paraAnunciar_(f.id), aviso = '';
   if (!a || !a['ID no canal']) throw new Error('Esse anúncio ainda não foi criado.');
   var c = canal.id === 'mercadolivre' ? contaDoItemMl_(p.valorC, a) : contaDoAnuncio_(canal, p.valorC, a);
@@ -946,6 +974,7 @@ function porNoAr(f) {
     if (Math.round(Number(d.price) * 100) !== c.preco) { ml_('put', '/items/' + a['ID no canal'], { status: 'paused' }); throw new Error('O Mercado Livre não aceitou o preço. O anúncio continua pausado.'); }
     aviso = comFotos_(a, '');
   } else {
+    if (!noSiteAinda_(a['ID no canal'])) sumiu_(a, 'site');
     if (fotosVelhas_(a)) fotosNoSite_(a['ID no canal'], p);
     precoNoSite_(a['ID no canal'], c.preco);
     aviso = naLojaVirtual_(a['ID no canal']);
@@ -968,7 +997,7 @@ function cuidarAnuncios_() {
   var abertos = lerAba_(ABA_ANUNCIOS).filter(function (a) { return NO_AR.indexOf(a['Situação']) >= 0 && a['ID no canal']; }).filter(function (a) {
     var id = a['ID_Consignação'], i = itens[id];
     if (i && i.status === 'Em estoque') return true;
-    if (!feitas[id]) { feitas[id] = true; tirar_(id); }
+    if (!feitas[id] && Date.now() < fim) { feitas[id] = true; tirar_(id); }
     return false;
   });
   // e o contrário, uma vez por hora: vendeu lá e ninguém fechou aqui
@@ -979,8 +1008,12 @@ function cuidarAnuncios_() {
     var c = canalDaLinha_(a), id = a['ID_Consignação'], no = lidoC_(a['Preço']), aviso = '';
     try {
       if (c.id === 'mercadolivre') {
-        var x = ml_('get', '/items/' + a['ID no canal']), agora = Math.round(Number(x.price) * 100);
+        var x, agora;
+        try { x = ml_('get', '/items/' + a['ID no canal']); } catch (e) { if (!e.sumiu) throw e; x = { status: 'closed' }; }
+        agora = Math.round(Number(x.price) * 100);
         if (Number(x.sold_quantity) > 0) aviso = 'VENDEU no Mercado Livre. Feche a bike no app e tire dos outros lugares.';
+        else if (x.status === 'closed') aviso = 'PREÇO: esse anúncio foi encerrado no Mercado Livre. Toque em Tirar do ar para poder publicar de novo.';
+        else if (ML_PARADO[x.status]) aviso = 'PREÇO: esse anúncio está ' + ML_PARADO[x.status] + ' no Mercado Livre, e ninguém vê. Resolva por lá, ou tire do ar aqui.';
         else if (agora !== no) aviso = 'PREÇO: no Mercado Livre está ' + reais_(agora) + ', diferente do que o app publicou.';
         else {
           var tarifa = tarifaMl_(agora, x.category_id, x.listing_type_id), recebe = agora - tarifa.cobra;
@@ -989,7 +1022,9 @@ function cuidarAnuncios_() {
         }
       } else {
         var s = shopify_('query um($id: ID!) { product(id: $id) { status totalInventory variants(first: 1) { nodes { price } } } }', { id: a['ID no canal'] }).product;
-        if (!s) aviso = 'PREÇO: o produto não existe mais na Shopify.';
+        if (!s && a['Situação'] === 'Rascunho') { esquecerCodigo_(id, 'site'); return; }        // nunca foi ao ar: é só criar de novo
+        if (!s) aviso = 'PREÇO: esse produto foi apagado na Shopify. Toque em Tirar do ar para poder criar de novo.';
+        else if (s.status !== 'ACTIVE' && a['Situação'] === 'No ar') aviso = s.totalInventory < 1 ? 'VENDEU no site. Feche a bike no app e tire dos outros lugares.' : 'PREÇO: esse produto está fora do ar na Shopify, e ninguém vê. Ative por lá, ou tire do ar aqui.';
         else if (s.status === 'ACTIVE') {
           var la = Math.round(Number(s.variants.nodes[0].price) * 100);
           if (a['Situação'] === 'Rascunho') gravarAnuncio_(id, 'site', { 'Situação': 'No ar' });

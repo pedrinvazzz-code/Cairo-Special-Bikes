@@ -19,12 +19,12 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
   } };
   class Relogio extends Date { constructor(...a) { a.length ? super(...a) : super(g.relogio); } static now() { return g.relogio; } static [Symbol.hasInstance](x) { return Object.prototype.toString.call(x) === '[object Date]'; } }
   const aba = n => { const m = g.abas[n]; return {
-    getLastRow: () => m.length, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {},
+    getLastRow: () => m.length, getMaxRows: () => 1000, getMaxColumns: () => 26, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {},
     getRange(r, c, nr = 1, nc = 1) { const o = {
       getValue: () => (m[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')),
       setValue(v) { while (m.length < r) m.push([]); m[r - 1][c - 1] = typeof v === 'string' ? v.replace(/^'/, '') : v; return o; }, setNumberFormat: () => o,
       setValues(ls) { ls.forEach((l, i) => { while (m.length < r + i) m.push([]); l.forEach((v, j) => { m[r - 1 + i][c - 1 + j] = typeof v === 'string' ? v.replace(/^'/, '') : v; }); }); return o; } }; return o; } }; };
-  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => PLANILHA, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
+  const ss = { getName() { if (!acesso) throw new Error('sem permissão'); return 'x'; }, getSpreadsheetTimeZone: () => PLANILHA, setSpreadsheetTimeZone() {}, getSheetByName: n => g.abas[n] ? aba(n) : null, insertSheet: n => { g.abas[n] = []; return aba(n); } };
 
   // ---- Shopify de mentira: produtos por endereço, como a de verdade
   const sh = g.sh = { m: 0, produtos: {}, tokens: 0, canais: [{ id: 'P1', name: 'Online Store' }], publicados: [], n: 0 };
@@ -249,7 +249,7 @@ caso('sem a permissão de tirar foto, a troca nem começa: o site fica como esta
   g.trocarNoSite('101'); igual([...FOTOS_DE(produto(g)), g.tela('site').aviso], [2, true, '']);
 });
 caso('Shopify recusou as fotos novas: as antigas continuam e o aviso também', () => { const g = refeito(noArNoSite()); g.sh.forcar = q => /productUpdate/.test(q) && { data: { productUpdate: { product: null, userErrors: [{ message: 'Image URL is invalid' }] } } }; falha(() => g.trocarNoSite('101'), 'Image URL is invalid'); igual([produto(g).fotos.length, produto(g).fotos.some(f => /nova/.test(f.url)), MUDARAM.test(g.tela('site').aviso)], [3, false, true]); });
-caso('trocar no site: produto apagado lá, anúncio que o app não criou, bike fechada e sem acesso', () => { let g = refeito(noArNoSite()); g.sh.produtos = {}; falha(() => g.trocarNoSite('101'), 'não existe mais'); falha(() => comKit().trocarNoSite('101'), 'não criou'); g = noArNoSite(); g.mudar('Status', 'Vendido'); falha(() => g.trocarNoSite('101'), 'não está mais em estoque'); falha(() => carregar({ acesso: false }).trocarNoSite('101'), 'não tem acesso'); });
+caso('trocar no site: produto apagado lá, anúncio que o app não criou, bike fechada e sem acesso', () => { let g = refeito(noArNoSite()); g.sh.produtos = {}; falha(() => g.trocarNoSite('101'), 'foi apagado na Shopify'); falha(() => comKit().trocarNoSite('101'), 'não criou'); g = noArNoSite(); g.mudar('Status', 'Vendido'); falha(() => g.trocarNoSite('101'), 'não está mais em estoque'); falha(() => carregar({ acesso: false }).trocarNoSite('101'), 'não tem acesso'); });
 caso('com a arte escolhida para o site, a troca leva a arte na frente', () => { const g = noArNoSite(); g.escolherFotosDoLugar('site', 'arte'); g.salvarKit({ ...DE_NOVO, arte: FOTO }); g.trocarNoSite('101'); const f = produto(g).fotos; igual([f.length, /\/3\.jpg$/.test(f[0].url), /\/1\.jpg$/.test(f[1].url)], [3, true, true]); });
 caso('Mercado Livre pausado: voltar ao ar não esconde que as fotos de lá são as antigas', () => { const g = noMl(); g.tirarDoAr('101', 'mercadolivre'); refeito(g); g.porNoAr({ id: '101', canal: 'mercadolivre', preco: 66600 }); igual([g.tela('mercadolivre').situacao, MUDARAM.test(g.tela('mercadolivre').aviso)], ['No ar', true]); g.jaTroquei('101', 'mercadolivre'); igual(g.tela('mercadolivre').aviso, ''); });
 caso('tirar do ar no Mercado Livre não esquece que as fotos são as antigas', () => { const g = refeito(noMl()); g.tirarDoAr('101', 'mercadolivre'); igual([g.tela('mercadolivre').situacao, MUDARAM.test(g.tela('mercadolivre').aviso)], ['Fora do ar', true]); });

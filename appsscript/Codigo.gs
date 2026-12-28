@@ -64,31 +64,37 @@ function colunas_(aba) {
 }
 
 
-/** Preenche o ID da linha editada, se ela já tem conteúdo e ainda não tem ID. */
+/** As linhas editadas, sem o cabeçalho. Colar ou arrastar mexe em várias de uma vez, e o Google avisa uma vez só. */
+function linhasEditadas_(aba, range) {
+  var de = Math.max(2, range.getRow()), ate = Math.min(aba.getLastRow(), range.getRow() + range.getNumRows() - 1), r = [];
+  for (var i = de; i <= ate; i++) r.push(i);
+  return r;
+}
+
+/** Preenche o ID de cada linha editada que já tem conteúdo e ainda não tem ID. */
 function preencherId_(aba, nomeAba, range) {
   var config = ABAS_COM_ID[nomeAba];
   var cols = colunas_(aba);
   var colId = cols[config.id];
   if (!colId) return;
 
-  var linha = range.getRow();
-  if (linha === 1) return;
-
-  var celulaId = aba.getRange(linha, colId);
-  if (String(celulaId.getValue()).trim() !== '') return;
-
-  // só gera ID depois que a linha tem algum conteúdo de verdade
-  var temConteudo = false;
-  for (var i = 0; i < config.gatilhos.length; i++) {
-    var c = cols[config.gatilhos[i]];
-    if (c && String(aba.getRange(linha, c).getValue()).trim() !== '') temConteudo = true;
+  function falta(linha) {
+    var v = aba.getRange(linha, 1, 1, aba.getLastColumn()).getValues()[0];
+    if (String(v[colId - 1]).trim() !== '') return false;
+    // só gera ID depois que a linha tem algum conteúdo de verdade
+    return config.gatilhos.some(function (g) { return cols[g] && String(v[cols[g] - 1]).trim() !== ''; });
   }
-  if (!temConteudo) return;
+  var linhas = linhasEditadas_(aba, range).filter(falta);
+  if (!linhas.length) return;
 
-  var trava = LockService.getDocumentLock();
-  if (!trava.tryLock(5000)) return;
+  // getDocumentLock pode devolver null: aí vale a trava do script
+  var trava = LockService.getDocumentLock() || LockService.getScriptLock();
+  if (!trava.tryLock(10000)) throw new Error('a planilha estava ocupada e o número não entrou. Mexa na linha de novo.');
   try {
-    celulaId.setValue(proximoId_(aba, colId));
+    // numeroNovo_ está no Formulario.gs e não repete número de linha apagada; sozinho, este arquivo usa o maior da aba
+    var id = typeof numeroNovo_ === 'function' ? numeroNovo_(nomeAba) : proximoId_(aba, colId);
+    linhas.filter(falta).forEach(function (linha) { aba.getRange(linha, colId).setValue(id++); });
+    SpreadsheetApp.flush();
   } finally {
     trava.releaseLock();
   }
@@ -117,18 +123,25 @@ function proximoId_(aba, colId) {
  * o status atual com o antigo.
  */
 function propagarStatus_(abaCons, range) {
-  var cols = colunas_(abaCons);
-  if (range.getColumn() !== cols['Status']) return;
+  var cols = colunas_(abaCons), col = cols['Status'];
+  if (!col || range.getColumn() > col || range.getColumn() + range.getNumColumns() - 1 < col) return;
+  linhasEditadas_(abaCons, range).forEach(function (linha) { propagarLinha_(abaCons, cols, linha); });
+}
 
-  var linha = range.getRow();
-  if (linha === 1) return;
+/** "vendida " e "Vendido" são a mesma situação: para a aba do item vai escrita do jeito certo. */
+function situacaoCerta_(v) {
+  var s = String(v).trim(), n = s.toLowerCase().replace(/\s+/g, ' ');
+  return n === 'em estoque' ? 'Em estoque' : /^vendid[oa]$/.test(n) ? 'Vendido' : /^retirad[oa]$/.test(n) ? 'Retirado' : s;
+}
 
-  var status = String(range.getValue()).trim();
+function propagarLinha_(abaCons, cols, linha) {
+  var status = situacaoCerta_(abaCons.getRange(linha, cols['Status']).getValue());
   if (!status) return;
 
   var idCons = parseInt(abaCons.getRange(linha, cols['ID_Consignação']).getValue(), 10);
 
   for (var colFk in DESTINOS_STATUS) {
+    if (!cols[colFk]) continue;
     var idItem = String(abaCons.getRange(linha, cols[colFk]).getValue()).trim();
     if (!idItem) continue;
 
@@ -138,11 +151,10 @@ function propagarStatus_(abaCons, range) {
     if (!abaItem) continue;
 
     var colsItem = colunas_(abaItem);
-    var colStatusItem = colsItem['Status'];
-    if (!colStatusItem) continue;
+    if (!colsItem['Status'] || !colsItem[colFk]) continue;
 
-    var linhaItem = acharLinha_(abaItem, 1, idItem);
-    if (linhaItem) abaItem.getRange(linhaItem, colStatusItem).setValue(status);
+    var linhaItem = acharLinha_(abaItem, colsItem[colFk], idItem);
+    if (linhaItem) abaItem.getRange(linhaItem, colsItem['Status']).setValue(status);
   }
 }
 

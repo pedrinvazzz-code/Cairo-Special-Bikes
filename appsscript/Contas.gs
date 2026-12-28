@@ -9,7 +9,7 @@
  *
  *   chave voltar para a tela   estadoContas diz só se existe. Nenhuma função devolve o
  *                              valor do que está marcado como segredo
- *   quem só vê mexer           só quem pode editar a planilha liga ou desliga (exigirEdicao_)
+ *   quem só vê mexer           só quem pode editar a planilha liga ou desliga (exigirEdicao_, em Formulario.gs)
  *   chave errada derrubar      a chave nova é provada em memória (PROVA_, em Agente.gs). Se
  *   o que funcionava           falhar, a que estava guardada continua valendo
  *   dois publicadores          se um já rodou nos últimos minutos, não cria outro
@@ -54,12 +54,6 @@ function contaPorId_(id) {
   var c = CONTAS.filter(function (x) { return x.id === id; })[0];
   if (!c) throw new Error('Conta desconhecida.');
   return c;
-}
-/** Regravar o fuso que a planilha já tem não muda nada, e o Google recusa para quem só pode ver. */
-function exigirEdicao_() {
-  exigirAcesso_();
-  try { var ss = SpreadsheetApp.getActive(); ss.setSpreadsheetTimeZone(ss.getSpreadsheetTimeZone()); }
-  catch (e) { throw new Error('Só quem pode editar a planilha liga ou desliga contas.'); }
 }
 function lerJson_(nome) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(nome)) || {}; } catch (e) { return {}; } }
 /** Cada conta tem a sua anotação: duas conferidas ao mesmo tempo não apagam uma à outra. */

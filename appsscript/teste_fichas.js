@@ -19,7 +19,7 @@ function carregar({ props = {}, acesso = true, site = SITE_LOJA, semMail = false
     'Proprietários': [['ID_Cliente', 'Nome', 'Contato', 'Cidade'], [1, 'Beatriz Almeida', "'34999990000", 'Uberlândia'], [2, 'Caio Barbosa', '', '']],
   } };
   class Relogio extends Date { constructor(...a) { a.length ? super(...a) : super(g.relogio); } static now() { return g.relogio; } }
-  const aba = n => { const m = g.abas[n]; return { getLastRow: () => m.length, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {}, deleteRow: r => m.splice(r - 1, 1),
+  const aba = n => { const m = g.abas[n]; return { getLastRow: () => m.length, getMaxRows: () => 1000, getMaxColumns: () => 26, getLastColumn: () => Math.max(...m.map(r => r.length)), appendRow: r => m.push([...r]), setFrozenRows() {}, deleteRow: r => m.splice(r - 1, 1),
     getRange(r, c, nr = 1, nc = 1) { const o = {
       getValue: () => (m[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (m[r - 1 + i] || [])[c - 1 + j] ?? '')),
       setValue(v) { while (m.length < r) m.push([]); m[r - 1][c - 1] = v; return o; }, setValues(vs) { vs.forEach((l, i) => { if (l.length !== nc) throw new Error('largura'); l.forEach((v, j) => { while (m.length < r + i) m.push([]); m[r - 1 + i][c - 1 + j] = v; }); }); return o; }, setNumberFormat: () => o }; return o; } }; };
@@ -87,7 +87,7 @@ caso('foto do site que ninguém confirmou continua esperando a resposta', () => 
 caso('as fotos do anúncio somem depois de um mês da venda, e a ficha não fica com o endereço delas', () => { const g = carregar(); g.salvarFotosDaBike({ id: 101, chave: CHAVE, fotos: [FOTO] }); anuncia(g, [F(1), '']); const l = g.abas['Consignações'][1]; l[9] = 'Vendido'; l[11] = '2026-12-24'; g.relogio += 40 * 86400000; g.cuidarAnuncios_(); igual(g.fichaDaBike(101).fotos, [F(1)]); igual(NA_PASTA(g), ['item-101-abcd-1234/1.jpg']); });
 caso('o anúncio abre como foi guardado', () => { const g = carregar(); anuncia(g, ['', ''], { tamanho: '58', ano: '2021', arte: FOTO }); igual(g.abrirKit(101), { fotos: [DO_KIT(1), DO_KIT(2)], texto: 'Bike boa', nome: 'SystemSix', tamanho: '58', ano: '2021', crua: false }); });
 
-caso('entrada desfeita leva a foto junto: a próxima bike usa o mesmo número', () => { const g = carregar(); g.salvarFotosDaBike({ id: 105, chave: CHAVE, fotos: [FOTO] }); g.desfazerEntrada({ id: 105, idItem: 21, bike: false }); igual([g.linhas('Fotos'), g.guardadas], [[], {}]); });
+caso('entrada desfeita leva a foto junto', () => { const g = carregar(); g.salvarFotosDaBike({ id: 105, chave: CHAVE, fotos: [FOTO] }); g.desfazerEntrada({ id: 105, idItem: 21, bike: false }); igual([g.linhas('Fotos'), g.guardadas], [[], {}]); });
 caso('foto que termina de subir depois de desfeita a entrada não é gravada', () => { const g = carregar(), aba = g.abas['Consignações']; let n = 0; g.aoGuardar = () => { if (!n++) aba.pop(); }; falha(() => g.salvarFotosDaBike({ id: 105, chave: CHAVE, fotos: [FOTO] }), 'mudou na planilha'); igual(g.linhas('Fotos'), []); });
 
 // ------------------------------------------------------------- fotos do site

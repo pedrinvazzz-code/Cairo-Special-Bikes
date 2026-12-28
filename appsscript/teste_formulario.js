@@ -17,7 +17,7 @@ function novaPlanilha() {
   function aba(nome) {
     const m = abas[nome];
     return {
-      getLastRow: () => m.length,
+      getLastRow: () => m.length, getMaxRows: () => 1000, getMaxColumns: () => 26,
       getLastColumn: () => Math.max(...m.map(r => r.length)),
       getRange(r, c, nr = 1, nc = 1) {
         return {
@@ -37,7 +37,7 @@ function novaPlanilha() {
     abas,
     ss: {
       getName: () => 'Cairo Bikes (teste)',
-      getSpreadsheetTimeZone: () => PLANILHA,
+      getSpreadsheetTimeZone: () => PLANILHA, setSpreadsheetTimeZone() {},
       getSheetByName: n => abas[n] ? aba(n) : null,
       insertSheet: n => { abas[n] = []; return aba(n); },
     },
@@ -289,7 +289,7 @@ const BASE = { tipo: 'Bicicleta', descricao: 'Teste', valor: '1000', dataEntrada
   ['data 31/02', { dataEntrada: '2026-02-31' }, 'inválida'],
   ['data no futuro', { dataEntrada: '2031-05-01' }, 'no futuro'],
   ['data antes de 2020', { dataEntrada: '2019-12-31' }, 'anterior a 2020'],
-  ['tipo inexistente', { tipo: 'Patinete' }, 'Tipo inválido'],
+  ['tipo inexistente', { tipo: 'Patinete' }, 'Escolha se é bicicleta ou componente'],
   ['dono inexistente', { donoId: '999' }, 'não encontrado'],
   ['dono novo com nome já cadastrado (sem acento, minúsculo)', { donoId: '', donoNovo: '  beatriz   ALMEIDA ' }, 'Já existe'],
 ].forEach(([nome, mud, erro]) => caso('entrada recusa ' + nome, () => {
@@ -300,8 +300,8 @@ const BASE = { tipo: 'Bicicleta', descricao: 'Teste', valor: '1000', dataEntrada
 }));
 
 [
-  ['situação "Em estoque"', { status: 'Em estoque' }, 'Situação inválida'],
-  ['situação "Doado"', { status: 'Doado' }, 'Situação inválida'],
+  ['situação "Em estoque"', { status: 'Em estoque' }, 'Escolha se foi vendido ou retirado'],
+  ['situação "Doado"', { status: 'Doado' }, 'Escolha se foi vendido ou retirado'],
   ['canal "Feira"', { canal: 'Feira' }, 'canal'],
   ['saída antes da entrada', { dataSaida: '2026-01-01' }, 'anterior à entrada'],
   ['data "amanhã"', { dataSaida: 'amanhã' }, 'inválida'],
@@ -362,7 +362,7 @@ caso('toda gravação confirma na planilha antes de soltar a trava', () => {
   g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '29900' }) });
   g.registrarConferencia('102'); g.registrarSaida(SAIDA); g.desfazerSaida({ id: '102', status: 'Vendido', valor: 31500, obs: '' });
   g.desfazerEntrada(g.registrarEntrada(NOVA));
-  igual(g.passos.join(' '), Array(6).fill('trava flush solta').join(' '));
+  igual(g.passos.join(' ').match(/trava( flush)+ solta/g).length, 6); igual(g.passos.join(' ').replace(/trava( flush)+ solta ?/g, ''), '');
 });
 
 caso('funciona sem a trava do documento e recusa com a planilha ocupada', () => {
@@ -399,7 +399,7 @@ caso('coluna renomeada recusa a entrada sem deixar dono nem item sobrando', () =
 
 caso('falha no meio da entrada volta atrás', () => {
   const g = carregar(), t = tamanhos(g), pegar = g.planilha.ss.getSheetByName;
-  g.planilha.ss.getSheetByName = n => { const a = pegar(n); if (a && n === 'Consignações') { const r = a.getRange; a.getRange = (...x) => { const c = r(...x); if (x[0] > 3 && x[1] === 8) c.setValue = () => { throw new Error('Service Spreadsheets failed'); }; return c; }; } return a; };
+  g.planilha.ss.getSheetByName = n => { const a = pegar(n); if (a && n === 'Consignações') { const r = a.getRange; a.getRange = (...x) => { const c = r(...x); if (x[0] > 3) c.setValues = () => { throw new Error('Service Spreadsheets failed'); }; return c; }; } return a; };
   falha(() => g.registrarEntrada(Object.assign({}, NOVA, { donoId: '', donoNovo: 'Zélia' })), 'Service');
   igual(tamanhos(g), t);
 });

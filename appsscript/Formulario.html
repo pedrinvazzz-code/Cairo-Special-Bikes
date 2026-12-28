@@ -1404,9 +1404,12 @@ function rolar(e, bloco) { e.scrollIntoView({ behavior: CALMA.matches ? 'auto' :
 
 /** Erro do servidor em português: tira o "Exception: " e troca as mensagens em inglês do Google. */
 function traduzir(e) {
-  var x = String((e && e.message) || e || '').replace(/(^|: )(Exception|Error): /g, '$1').trim();
+  var x = String((e && typeof e === 'object' ? e.message : e) || '').replace(/(^|: )(Exception|Error): /g, '$1').trim();
   if (navigator.onLine === false || /NetworkError|HTTP 0|Failed to fetch/i.test(x)) return 'Sem conexão com a internet. Confira o sinal e tente de novo.';
   if (/do not have permission|PERMISSION_DENIED|não tem permissão|authorization is required|autorização é necessária/i.test(x)) return 'Esta conta do Google não tem acesso à planilha. Troque de conta e tente de novo.';
+  var cel = x.match(/\b[A-Z]{1,2}\d+\b/);
+  if (/data validation|validação de dados/i.test(x)) return 'A planilha não aceitou o que foi escrito' + (cel ? ' na célula ' + cel[0] : '') + ': ali só entra o que está na lista dela. Escolha outra opção, ou aumente a lista na planilha.';
+  if (/protected (cell|range|sheet)|protegid[ao]/i.test(x)) return 'Essa parte da planilha está protegida para esta conta. Peça a quem é dono da planilha para liberar.';
   if (!x || /^Servi(ce|ço) |maximum execution|tempo máximo|server error|erro no servidor|timed out|with id |too many/i.test(x)) return 'A planilha do Google não respondeu. Tente de novo em alguns segundos.';
   return x;
 }
@@ -2376,7 +2379,7 @@ function abrirDetalhe(id) {
 
       var p = criar('p', 'bikePreco'), selo = seloDias(r);
       if (r.status === 'Em estoque' && r.dias !== null && r.dias >= 0) selo.appendChild(document.createTextNode(' na loja'));
-      else if (r.status !== 'Em estoque') selo.insertBefore(document.createTextNode(({ Vendido: 'Vendida', Retirado: 'Retirada' }[r.status] || (r.status ? 'Situação  + r.status + ' : 'Sem situação na planilha')) + (r.saida ? ' em ' : ', ')), selo.firstChild);
+      else if (r.status !== 'Em estoque') selo.insertBefore(document.createTextNode(({ Vendido: 'Vendida', Retirado: 'Retirada' }[r.status] || (r.status ? 'Situação “' + r.status + '”' : 'Sem situação na planilha')) + (r.saida ? ' em ' : ', ')), selo.firstChild);
       p.appendChild(criar('b', '', precoDe(r))); p.appendChild(selo); lado.appendChild(p);
       var spec = [cad.categoria, cad.tamanho && 'tamanho ' + cad.tamanho, cad.material && String(cad.material).toLowerCase(), cad.ano].filter(Boolean).join(', ');
       if (spec) lado.appendChild(criar('p', 'bikeSpec', spec));

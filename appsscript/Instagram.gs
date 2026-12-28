@@ -77,7 +77,7 @@ function abaPosts_(criar) {
     aba.appendRow(COLUNAS_POSTS);
     aba.setFrozenRows(1);
   }
-  if (criar) COLUNAS_NOVAS.forEach(function (c) { if (!colunas_(aba)[c]) aba.getRange(1, aba.getLastColumn() + 1).setValue(c); });
+  if (criar) COLUNAS_NOVAS.forEach(function (c) { if (!colunas_(aba)[c]) aba.getRange(1, colunaNova_(aba)).setValue(c); });
   return aba;
 }
 
@@ -93,7 +93,7 @@ function postsDaAba_() {
     var p = { linha: i + 2 };
     COLUNAS_POSTS.concat(COLUNAS_NOVAS).forEach(function (c) {
       var v = cols[c] ? l[cols[c] - 1] : '';
-      p[c] = v instanceof Date ? Utilities.formatDate(v, fuso, "yyyy-MM-dd'T'HH:mm") : String(v).replace(/^'(?=[=+\-@])/, '');
+      p[c] = v instanceof Date ? Utilities.formatDate(v, fuso, "yyyy-MM-dd'T'HH:mm") : semAspa_(v);
     });
     return p;
   }).filter(function (p) { return p.ID; });
@@ -108,7 +108,7 @@ function acharPost_(id) {
  * planilha travada, porque o acionador pode pegar o post no mesmo segundo.
  */
 function mudarPost_(id, novo, so) { return mudarPosts_([id], novo, so)[0]; }
-function anotarPost_(aba, cols, p, novo) { for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(texto_(novo[c])); }
+function anotarPost_(aba, cols, p, novo) { for (var c in novo) if (cols[c]) aba.getRange(p.linha, cols[c]).setNumberFormat('@').setValue(textoPuro_(novo[c])); }
 /** Vários de uma vez: confere todos antes de gravar o primeiro, então ou mudam juntos ou não muda nenhum. */
 function mudarPosts_(ids, novo, so) {
   var trava = travar_();
@@ -165,7 +165,8 @@ function conferirOnde_(onde) {
 
 function conferirQuando_(quando) {
   quando = String(quando || '');
-  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(quando)) throw new Error('Escolha o dia e a hora do post.');
+  var m = quando.match(/^(\d{4})-(\d\d)-(\d\d)T([01]\d|2[0-3]):[0-5]\d$/), dia = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
+  if (!m || dia.getMonth() !== Number(m[2]) - 1 || dia.getDate() !== Number(m[3])) throw new Error('Escolha o dia e a hora do post.');
   if (quando < agora_(-60)) throw new Error('Essa hora já passou. Escolha outra.');
   if (quando > agora_(90 * 1440)) throw new Error('Escolha uma data nos próximos 90 dias.');
   return quando;
@@ -189,6 +190,7 @@ function conferirFotos_(fotos) {
 }
 
 function itemDoPost_(id) {
+  if (!String(id === undefined || id === null ? '' : id).trim()) return null;         // curiosidade não tem bike, e uma linha sem número não é ela
   var aba = aba_('consignacoes'), cols = colunas_(aba), linhas = dados_(aba);
   for (var i = 0; i < linhas.length; i++) {
     if (String(linhas[i][cols['ID_Consignação'] - 1]).trim() === String(id)) return registro_(linhas[i], cols);
@@ -204,7 +206,7 @@ function itemDoPost_(id) {
  * com outra foto ou outro texto, e que podem ter entrado sem a resposta chegar.
  */
 function agendarPost(f) {
-  exigirAcesso_();
+  exigirEdicao_();
   var chave = String((f && f.chave) || ''), onde = conferirOnde_(f && f.onde);
   if (!/^[a-z0-9-]{8,60}$/.test(chave)) throw new Error('Recarregue o app e tente de novo.');
   var faltam = onde.filter(function (r) { return !acharPost_(chave + REDES[r].fim); });
@@ -243,9 +245,9 @@ function agendarPost(f) {
       var v = { 'ID': id, 'Quando': quando, 'ID_Consignação': item ? item.id : '', 'Bike': nome || limparLinha_(item.item, 80), 'Valor': item ? String(item.valor) : '', 'Legenda': legenda,
                 'Fotos': fotos.length, 'Situação': 'Agendado', 'Tentativas': 0, 'Quem': Session.getActiveUser().getEmail() || '', 'Mexido em': agora_(),
                 'Tipo': item ? 'Anúncio' : CURIOSIDADE, 'Onde': REDES[r].nome };
-      for (var c in cols) linha[cols[c] - 1] = v[c] === undefined ? '' : texto_(v[c]);
+      for (var c in cols) linha[cols[c] - 1] = v[c] === undefined ? '' : textoPuro_(v[c]);
       for (var i = 0; i < linha.length; i++) if (linha[i] === undefined) linha[i] = '';
-      aba.getRange(aba.getLastRow() + 1, 1, 1, linha.length).setNumberFormat('@').setValues([linha]);
+      aba.getRange(linhaNova_(aba), 1, 1, linha.length).setNumberFormat('@').setValues([linha]);
     });
   } finally {
     soltar_(trava);
@@ -279,7 +281,7 @@ function limparLinha_(t, max) { return String(t || '').replace(/\s+/g, ' ').trim
 /** Muda hora e legenda de um post que ainda não saiu. */
 var MEXIVEL = ['Agendado', 'Falhou'];
 function corrigirPost(id, f) {
-  exigirAcesso_();
+  exigirEdicao_(); pedido_(f);
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), p = acharPost_(id);
   if (p) conferirSeSaiu_(p);        // e o contêiner guarda a legenda velha
   var item = p && itemDoPost_(p['ID_Consignação']);
@@ -492,16 +494,18 @@ function publicarFb_(p, alvo) {
 /** Chamada pelo acionador, a cada 5 minutos. */
 function publicarPosts() {
   exigirAcesso_();
-  var props = PropertiesService.getScriptProperties();
-  props.setProperty('POSTS_RELOGIO', String(Date.now()));
+  // o Google corta tudo aos 6 minutos: cada parte só começa se ainda cabe
+  var props = PropertiesService.getScriptProperties(), comeco = Date.now();
+  props.setProperty('POSTS_RELOGIO', String(comeco));
   if (typeof cuidarAnuncios_ === 'function') {   // os anúncios pegam carona no mesmo acionador
     try { cuidarAnuncios_(); } catch (e) { console.warn('Anúncios: ' + e.message); }
   }
   if (Object.keys(REDES).some(ligada_)) {
     renovarToken_();
-    var fim = Date.now() + 150000, p;          // o Apps Script corta em 6 minutos, e um post pode levar 3
+    var fim = comeco + 150000, p;              // um post pode levar 3 minutos
     while (Date.now() < fim && (p = pegarPost_())) publicarUm_(p);
   }
+  if (Date.now() > comeco + 240000) return;    // fica para a próxima rodada, daqui a 5 minutos
   if (typeof vigiarContas_ === 'function') {
     try { vigiarContas_(); } catch (e) { console.warn('Contas: ' + e.message); }
   }

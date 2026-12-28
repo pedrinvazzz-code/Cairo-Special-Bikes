@@ -37,6 +37,7 @@ var limpos = blocos.map(function (js, n) {
   confere('bloco ' + n + ': nada se perde na leitura', ps.map(function (p) { return p[1]; }).join('') === js);
   ps.forEach(function (p) {
     if (p[0] === 'texto') confere('texto sem marca de comentário', !/\/\*|\*\//.test(p[1]), p[1].slice(0, 80));
+    if (p[0] === 'texto') confere('nenhum pedaço de código dentro de um texto', !/[\s"“]\+ ?\w+[.([][\w.()[\]]* ?\+|\breturn |undefined|\bNaN\b/.test(p[1]), p[1].slice(0, 80));
     if (p[0] === 'expressao') confere('expressão sem marca de comentário', !/\/\*|\/\//.test(p[1]), p[1].slice(0, 80));
     if (p[0] !== 'comentario') confere('sem crase', p[1].indexOf('`') < 0, p[1].slice(0, 80));
   });
@@ -65,6 +66,13 @@ html.replace(/\sid="([^"]+)"/g, function (t, n) { confere('id sem repetição', 
 marcacao.replace(/\son\w+="([^"]+)"/g, function (t, cod) {
   cod.replace(/(^|[^.\w$])([a-zA-Z_$][\w$]*)\(/g, function (u, a, n) { if (['if', 'for', 'while', 'return', 'function'].indexOf(n) < 0) confere('função do botão existe', nomes[n] === 1, n); return u; }); return t;
 });
+// o Google responde em inglês ou em português; a pessoa lê sempre uma frase que diz o que fazer
+var traduzir = new Function('navigator', js.match(/function traduzir\(e\) \{[\s\S]*?\n\}/)[0] + '\nreturn traduzir;')({ onLine: true });
+[['Exception: You do not have permission to access the requested document.', 'não tem acesso à planilha'], ['Exceeded maximum execution time', 'não respondeu'], ['Exception: Service Spreadsheets failed while accessing document with id abc.', 'não respondeu'], ['Serviço Planilhas falhou', 'não respondeu'], ['', 'não respondeu'],
+ ['Exception: The data you entered in cell J3 violates the data validation rules set on this cell.', 'na célula J3: ali só entra'], ['Os dados inseridos na célula J3 violam as regras de validação de dados definidas nesta célula.', 'na célula J3: ali só entra'],
+ ['Exception: You are trying to edit a protected cell or object. Please contact the spreadsheet owner to remove protection if you need to edit.', 'protegida para esta conta'], ['NetworkError: Connection failure due to HTTP 0', 'Sem conexão'], ['Error: Escolha o item.', 'Escolha o item.']
+].forEach(function (x) { var t = traduzir({ message: x[0] }); confere('erro do Google em português', t.indexOf(x[1]) >= 0 && !/Exception|permission|violates/.test(t), x[0] + ' virou ' + t); });
+
 // uns poucos nascem no código: por nome direto, na lista de busca e nos ponteiros do relógio
 function nasceNoCodigo(n) { return [".id = '" + n + "'", "id: '" + n + "'", "['" + n + "', "].some(function (q) { return js.indexOf(q) >= 0; }) || (/Busca$/.test(n) && ids[n.replace(/Busca$/, '')] === 1); }
 js.replace(/[^\w$.]el\('([^']+)'\)/g, function (t, n) { confere('id procurado existe', ids[n] === 1 || nasceNoCodigo(n), n); return t; });

@@ -322,6 +322,21 @@ function limite_(v, padrao) {
   return Math.min(100, Math.max(1, parseInt(v, 10) || padrao));
 }
 
+/**
+ * A view inteira. O Supabase devolve no máximo 1000 linhas por vez, sem avisar que cortou: com a loja
+ * passando disso, a mediana e as contagens sairiam erradas e ninguém perceberia. `ordem` termina no
+ * número da consignação, que não repete: sem isso a mesma linha poderia vir em duas páginas.
+ */
+var PAGINA = 1000;
+function consultarTudo_(view, query, ordem) {
+  var tudo = [], lote;
+  do {
+    lote = consultar_(view, query + '&order=' + ordem + '&limit=' + PAGINA + '&offset=' + tudo.length);
+    tudo = tudo.concat(lote);
+  } while (lote.length === PAGINA && tudo.length < 50 * PAGINA);
+  return tudo;
+}
+
 function executarFerramenta_(nome, args) {
   args = args || {};
 
@@ -344,9 +359,7 @@ function executarFerramenta_(nome, args) {
     var f = ['select=item_produto,tipo,proprietario,valor,data_entrada,dias_em_loja,faixa_idade,parado_90d'];
     if (args.parado_90d) f.push('parado_90d=is.true');
     if (args.tipo) f.push('tipo=eq.' + encodeURIComponent(args.tipo));
-    f.push('order=dias_em_loja.desc.nullslast');
-    f.push('limit=1000');
-    var linhas = consultar_('vw_estoque_parado', f.join('&'));
+    var linhas = consultarTudo_('vw_estoque_parado', f.join('&'), 'dias_em_loja.desc.nullslast,id_consignacao');
 
     var porFaixa = {}, parados = 0, valorParados = 0, semData = 0, total = 0;
     linhas.forEach(function (l) {
@@ -381,9 +394,7 @@ function executarFerramenta_(nome, args) {
   if (nome === 'giro') {
     var g = ['select=item_produto,tipo,valor,dias,data_saida'];
     if (args.tipo) g.push('tipo=eq.' + encodeURIComponent(args.tipo));
-    g.push('order=dias');
-    g.push('limit=500');
-    var linhas = consultar_('vw_giro', g.join('&'));
+    var linhas = consultarTudo_('vw_giro', g.join('&'), 'dias,id_consignacao');
     var dias = linhas.map(function (l) { return l.dias; }).sort(function (a, b) { return a - b; });
     var mediana = dias.length
       ? (dias.length % 2 ? dias[(dias.length - 1) / 2]
@@ -416,8 +427,7 @@ function executarFerramenta_(nome, args) {
     var q = ['select=' + dim + ',valor,confiavel'];
     if (args.de)  q.push('mes=gte.' + primeiroDia_(args.de));
     if (args.ate) q.push('mes=lte.' + primeiroDia_(args.ate));
-    q.push('limit=2000');
-    var vendas = consultar_('vw_vendas_segmento', q.join('&'));
+    var vendas = consultarTudo_('vw_vendas_segmento', q.join('&'), 'id_consignacao');
 
     // Agrupar aqui, e não deixar o modelo agrupar: contar linha a linha foi
     // exatamente o que produziu 16 em vez de 17 na contagem de parados.
