@@ -133,6 +133,12 @@ if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice
   amb.largarSobra('8'); confere('outra bike começa limpa', lido() === '|||Física|2026-12-28', lido());
   encher(); amb.sobrouDe('7'); campos.obsSaida.value = 'boleto'; amb.largarSobra('8'); confere('o que a pessoa digitou depois fica', lido() === 'boleto|||Física|2026-12-28', lido());
   amb.largarSobra('9'); confere('a limpeza vale uma vez', campos.obsSaida.value === 'boleto', lido());
+  encher(); campos.dataSaida.value = '2026-12-27'; amb.SOBROU = { id: '7', dataSaida: '2026-12-27' }; amb.largarSobra('8'); confere('virou o dia com uma bike escolhida: a outra sai com a data de hoje, e o resto fica', lido() === 'pix|Zé|34 9|Online|2026-12-28', lido());
+  confere('a virada do dia anota a data da bike escolhida', pega('function aplicarOpcoes').indexOf('SOBROU = { id: item.value, dataSaida: ontem }') > 0);
   confere('sair da tela, desfazer e a lista mudar anotam de quem era', (html.match(/sobrouDe\(/g) || []).length === 4);
 })();
+// O Desfazer leva o que esta tela gravou, lido antes de enviar: depois o formulário já é outro
+(function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('google.script.run') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
+// Fechar a bike por "Corrigir registro" também tira do ar na hora
+(function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true);") > 0); })();
 console.log(Object.keys(regras).length + ' regras da tela passaram');

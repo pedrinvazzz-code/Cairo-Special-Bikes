@@ -895,7 +895,8 @@ function corrigirRegistro(f) {
       try { esquecerComprador_(f.id); } catch (e) { console.warn('Comprador: ' + e.message); }
     }
     return 'Consignação ' + f.id + ' corrigida (' + mudancas.length +
-           (mudancas.length === 1 ? ' alteração).' : ' alterações).') + recado;
+           (mudancas.length === 1 ? ' alteração).' : ' alterações).') + recado +
+           (pedidos.status && fim.status === 'Em estoque' && typeof ABA_ANUNCIOS === 'string' ? aindaForaDoAr_(f.id) : '');
   } finally {
     soltar_(trava);
   }
@@ -1041,11 +1042,14 @@ function lembrarSaida_(f, r, nota, comecou) {
   var ja = comecou && saidaLembrada_(f.idCons);
   // cortada no meio: a linha já está pela metade, e "antes" é o da primeira vez. Da mesma venda, não de outra mais antiga
   if (ja && ja.chave === String(f.chave)) r = ja.antes;
-  var saida = { chave: String(f.chave), antes: { saida: '', valor: r.valor, loja: r.loja, obs: r.obs },
-                depois: { status: f.status, saida: f.dataSaida, valor: f.valor ? Number(f.valor) : r.valor, loja: f.status === 'Vendido' ? f.canal : '', obs: obsDaSaida_(r.obs, nota) } };
+  var saida = comoFicou_(f, r, nota); saida.chave = String(f.chave);
   var lugar = 'saida_' + String(f.idCons).slice(0, 80);
   try { CacheService.getScriptCache().put(lugar, JSON.stringify(saida), 21600); }
   catch (e) { console.warn('Cache indisponível: ' + e.message); CacheService.getScriptCache().remove(lugar); }     // melhor nada que a de uma venda antiga
+}
+function comoFicou_(f, r, nota) {
+  return { antes: { saida: '', valor: r.valor, loja: r.loja, obs: r.obs },
+           depois: { status: f.status, saida: f.dataSaida, valor: f.valor ? Number(f.valor) : r.valor, loja: f.status === 'Vendido' ? f.canal : '', obs: obsDaSaida_(r.obs, nota) } };
 }
 function saidaLembrada_(id) {
   try { return JSON.parse(CacheService.getScriptCache().get('saida_' + String(id).slice(0, 80))); } catch (e) { return null; }
@@ -1076,9 +1080,11 @@ function reabrir_(f) {
       throw new Error('A consignação ' + f.id + ' já não está como "' + f.status + '". Use "Corrigir registro".');
     }
 
-    var g = saidaLembrada_(f.id), antes = g ? g.antes : f;
+    // o Google esquece em 6 horas. Tela de pronto aberta de um dia para o outro: vale o que ela mesma gravou
+    var v = f.venda, g = saidaLembrada_(f.id) || (v && typeof v === 'object' ? comoFicou_({ status: f.status, dataSaida: v.dataSaida, valor: v.valor, canal: v.canal }, f, String(v.observacoes || '').trim()) : null);
+    var antes = g ? g.antes : f;
     // um campo que já voltou é de um desfazer que o Google cortou no meio: esse continua
-    if (g && ['saida', 'valor', 'loja', 'obs'].some(function (c) { var v = normalizar_(c, r[c]); return v !== normalizar_(c, g.depois[c]) && v !== normalizar_(c, g.antes[c]); })) {
+    if (g && ['saida', 'valor', 'loja', 'obs'].some(function (c) { var x = normalizar_(c, r[c]); return x !== normalizar_(c, g.depois[c]) && x !== normalizar_(c, g.antes[c]); })) {
       throw new Error('A consignação ' + f.id + ' foi corrigida depois de fechada, e desfazer apagaria a correção. Use "Corrigir registro" e mude a situação para "Em estoque".');
     }
     var lista = [], por = function (nome, v, formato) { if (cols[nome]) lista.push([nome, era[cols[nome] - 1], v, formato]); };

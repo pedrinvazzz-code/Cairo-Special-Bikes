@@ -1536,6 +1536,8 @@ function aplicarOpcoes(d) {
   // só se estiver vazia: a atualização automática apagava a data escolhida
   // virou o dia com o app aberto: a data de hoje anda junto, menos em formulário já começado
   [['dataEntrada', 'descricao'], ['dataSaida', 'item']].forEach(function (c) { if (!el(c[0]).value || (ontem && el(c[0]).value === ontem && !el(c[1]).value)) el(c[0]).value = d.hoje; });
+  // começou a fechar ontem e trocou de bike hoje: a data de ontem era da outra
+  if (ontem && !SOBROU && item.value && el('dataSaida').value === ontem) SOBROU = { id: item.value, dataSaida: ontem };
   ['dataEntrada', 'dataSaida'].forEach(function (id) { el(id).max = d.hoje; el(id).min = '2020-01-01'; });
   mostrarConta();
   atualizarRotulos();
@@ -3222,6 +3224,7 @@ function salvarCorrecao(antes, dep) {
       if (naFrente(cfg)) { if (naRevisao) { fecharFolha(); REV.i++; redesenharFolha(); } else fecharTudo(); }
       aviso('✓ ' + msg);
       recarregarOpcoes();
+      if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true);
     })
     .withFailureHandler(function (e) { falhou(traduzir(e)); })
     .corrigirRegistro({ id: antes.id, antes: antes, depois: depois });
@@ -3491,11 +3494,12 @@ function enviarSaida() {
 
   var valor = el('valorSaida').value.trim() ? String(lerValor(el('valorSaida').value)) : '';
   var resumo = el('item').selectedOptions[0].textContent + (status === 'Vendido' ? ', R$\u00a0' + brl(valor) : '');
+  var venda = { canal: el('canal').value, valor: valor, dataSaida: el('dataSaida').value, observacoes: el('obsSaida').value.trim() };
   ocupado(true);
   google.script.run
     .withSuccessHandler(function (msg) {
       ocupado(false);
-      DESFAZER = antes ? { tipo: 'saida', dados: { id: antes.id, status: status, valor: antes.valor, loja: antes.loja, obs: antes.obs } } : null;
+      DESFAZER = antes ? { tipo: 'saida', dados: { id: antes.id, status: status, valor: antes.valor, loja: antes.loja, obs: antes.obs, venda: venda } } : null;
       AVISAR = antes ? { id: antes.id, assunto: status } : null; GRAVADA = { tela: 'saida' };
       sucesso(msg, resumo);
       CHAVE.saida = novaChave();
@@ -3507,10 +3511,7 @@ function enviarSaida() {
       chave: CHAVE.saida + '-' + el('item').value,
       idCons: el('item').value,
       status: status,
-      canal: el('canal').value,
-      valor: valor,
-      dataSaida: el('dataSaida').value,
-      observacoes: el('obsSaida').value.trim(),
+      canal: venda.canal, valor: valor, dataSaida: venda.dataSaida, observacoes: venda.observacoes,
       compradorNome: status === 'Vendido' ? el('compradorNome').value.trim() : '', compradorContato: status === 'Vendido' ? el('compradorContato').value.trim() : ''
     });
 }
@@ -5297,12 +5298,13 @@ function precoDeAnuncio(antes, valor) {
   var k = antes && kitDe(antes.id), c = k && k.canais.filter(function (x) { return estaNoAr(x) && x.anunciado === valor && valor > antes.valor; })[0];
   return c ? dinheiro(valor) + ' é o preço de ' + c.nome + ', com a taxa dentro. A loja recebe ' + dinheiro(c.recebe) + '. Para a comissão sair certa, registre o que a loja recebe, ou toque de novo para gravar assim.' : '';
 }
-/** Fechou a bike: sai sozinha de onde o app cuida, e o resto vira lista. */
-function tirarDosLugares(id) {
+/** Fechou a bike: sai sozinha de onde o app cuida, e o resto vira lista. Pela correção não há tela de pronto: vai no aviso. */
+function tirarDosLugares(id, naCorrecao) {
   if (!temCanais()) return;
   pedir('tirarDoAr', [id], function (d) {
     ANUN.dados = d; avisarNoMenu();
     var k = kitDe(id), nomes = k ? k.canais.filter(function (c) { return c.tirar; }).map(function (c) { return c.nome; }) : [];
+    if (nomes.length && naCorrecao) return aviso('Tire também de: ' + nomes.join(', ') + '. A lista fica em Anúncios.');
     if (!nomes.length || el('telaOk').classList.contains('oculto')) return;
     var p = el('tirarOk'), b = criar('button', '', 'Ver anúncios'); p.textContent = 'Tire também de: ' + nomes.join(', ') + '. '; b.type = 'button'; b.onclick = function () { ir('post'); verVista('anuncios'); abrirAnuncio(id); }; p.appendChild(b); p.classList.remove('oculto');
   }, function () { /* o acionador tenta de novo a cada 5 minutos */ });
