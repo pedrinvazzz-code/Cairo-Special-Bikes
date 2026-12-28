@@ -817,10 +817,11 @@ window.addEventListener('load', function () {
   .aviso2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 8px 8px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 1.4; background: var(--campo); border-radius: var(--r-campo); } .aviso2 b { font-weight: 500; } .aviso2 button, .mover { flex: none; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .doDia .aviso2 { margin: 0 0 12px; }
   button.aviso2 { width: 100%; min-height: 44px; margin: 0; padding: 4px 14px; font: inherit; font-size: 14px; text-align: left; color: var(--vermelho-tx); background: var(--rosado); border: none; cursor: pointer; } button.aviso2 span { font-weight: 500; }
   /* o X de cancelar: por cima da capa no calendário (no celular, só no dia escolhido) e no fim da linha na lista do dia */
-  .xis { flex: none; position: relative; width: 40px; height: 44px; margin-right: -10px; padding: 0; color: var(--grafite); background: none; border: none; border-radius: var(--r-mini); cursor: pointer; } .xis svg { display: block; width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; } .cal td { position: relative; }
+  .xis { flex: none; position: relative; width: 44px; height: 44px; margin-right: -13px; padding: 0; color: var(--grafite); background: none; border: none; border-radius: var(--r-mini); cursor: pointer; } .xis svg { display: block; width: 18px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; } .cal td { position: relative; }
   .cal .porCima, .fixa .cal .porCima { position: absolute; inset: 1px; width: auto; height: auto; min-height: 0; background: none; border-color: transparent; pointer-events: none; } .porCima .capinha { background: none; }
   .porCima .xis { position: absolute; top: -13px; right: -13px; width: 30px; height: 30px; margin: 0; pointer-events: auto; } .porCima .xis svg { width: 18px; height: 18px; padding: 4px; color: #FFF; background: rgba(0,0,0,.78); border-radius: 50%; stroke-width: 2.4; box-shadow: 0 0 0 1.5px var(--papel); }
   @media (max-width: 999px) { .cal td:not([aria-selected="true"]) .porCima { display: none; } }
+  @media (min-width: 1000px) and (max-width: 1279px) { .cliente .capas > :nth-child(2) { display: none; } }   /* coluna estreita: uma foto só, para o resumo caber inteiro */
   .linhaDia { display: flex; align-items: center; border-bottom: var(--fio) solid var(--linha); } .linhaDia .it { flex: 1; min-width: 0; border: none; padding: 10px 0; } .linhaDia .it.post { grid-template-columns: 56px minmax(0, 1fr); } .linhaDia .mover { padding-right: 0; } .linhaDia:last-child { border-bottom: none; } .doDia .p-cab { margin-bottom: 8px; } .doDia .doisBt { flex-wrap: nowrap; } .doDia .doisBt button { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
   .junto { white-space: nowrap; }
   .fantasma { position: fixed; z-index: 90; top: 0; left: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: var(--campo) center / cover; border: 2px solid var(--papel); border-radius: var(--r-mini); box-shadow: 0 6px 20px rgba(0,0,0,.28); pointer-events: none; } .arrastando, .arrastando * { cursor: grabbing !important; }
@@ -848,7 +849,7 @@ window.addEventListener('load', function () {
     .semana .diaBt small { font-size: 14px; } .semana .diaBt .num { margin-left: 6px; font-size: 15px; } .semana .diaBt[aria-current] .num { text-align: center; }
     .postDia { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px 10px; width: 100%; margin-top: 10px; font-size: 14px; line-height: 1.3; } .postDia .capinha { width: 44px; height: 44px; } .postDia b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; } .postDia i { font-style: normal; color: var(--grafite); } .postDia .nome { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .postDia.ruim b { color: var(--vermelho-tx); }
     .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .faixa { min-height: 36px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 17px; } .estNums .mes-nums span { font-size: 14px; }
-    #telaClientes .chips { margin: 10px 0 0; padding: 0; } .cliDuas { display: grid; grid-template-columns: clamp(270px, 36%, 380px) minmax(0, 1fr); gap: 24px; align-items: start; } .cliLado { min-width: 0; }
+    #telaClientes .chips { margin: 10px 0 0; padding: 0; } .cliDuas { display: grid; grid-template-columns: clamp(296px, 36%, 380px) minmax(0, 1fr); gap: 24px; align-items: start; } .cliLado { min-width: 0; }
     .cliente { padding: 10px 12px; border-radius: var(--r-campo); } .cliente + .cliente::before { right: 12px; left: 12px; } .cliente[aria-current] { background: var(--papel); } .cliente[aria-current]::before, .cliente[aria-current] + .cliente::before { opacity: 0; }
     #fichaCliente { margin-top: 10px; padding: 24px 26px 28px; } .cliTopo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; } .cliTopo > :first-child { flex: 1 1 230px; min-width: 0; } .cliTopo .acoes { flex: none; margin: 0; } .cliTopo .acoes > * { flex: none; height: 44px; padding: 0 18px; } #fichaCliente .ficha-stats { grid-template-columns: repeat(auto-fill, minmax(100px, 150px)); } .folha .cliTopo { display: block; } .folha .cliTopo .acoes { margin-top: 14px; }
     #postNovo, #curioNova, #postAnuncios { max-width: 600px; }
@@ -1206,7 +1207,7 @@ window.addEventListener('load', function () {
       <div class="cliLado">
         <div class="buscaLista">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
-          <input id="buscaClientes" type="search" aria-label="Buscar por nome, telefone, cidade ou bike" enterkeyhint="search" placeholder="Nome, telefone, cidade ou bike" autocomplete="off" oninput="buscarClientes()">
+          <input id="buscaClientes" type="search" aria-label="Buscar por nome, telefone, cidade ou bike" enterkeyhint="search" placeholder="Nome, telefone ou bike" autocomplete="off" oninput="buscarClientes()">
         </div>
         <div id="listaClientes" role="group" aria-label="Clientes"></div>
       </div>
@@ -1376,7 +1377,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.2.2, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.3, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -5109,7 +5110,7 @@ function nomesPost(ks) { return ks.map(function (k) { return CAMPOS_POST.filter(
 function prontoPost(sozinho) {
   var r = registro(el('postBike').value), f = faltam(), duvidas = el('camposPost').querySelectorAll('.conferir').length, onde = marcadas('Anuncio'), botao = verboPost(), ja;
   if (r && POST.outra) return estadoPost(fotosDeOutra() + ' Confira antes de ' + botao.toLowerCase() + '.');
-  if (f.length > 2 && !POST.escrita) return estadoPost('Só as fotos não dizem tudo. Cole a descrição ou digite o que falta.', false, false, f[0], true);
+  if (f.length > 1 && !POST.escrita) return estadoPost('Só as fotos não dizem tudo. Cole a descrição ou digite o que falta.', false, false, f[0], true);
   if (f.length) return estadoPost('Não achei ' + nomesPost(f) + '.', false, false, f[0]);
   if (POST.abriu && !duvidas && !el('dobraArte').contains(document.activeElement)) el('dobraArte').open = POST.abriu = false;   // o app abriu, o app fecha
   if (!r) return estadoPost('Não deu para saber qual bike do estoque é esta. Escolha na lista.');
@@ -5379,7 +5380,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.2.2';
+var VERSAO_TELA = '5.3';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
