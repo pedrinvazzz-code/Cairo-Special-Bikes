@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.2.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.2.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -64,6 +64,7 @@ function salvarFotosDaBike(f) {
   var antes = enderecos_(lerAba_(ABA_FOTOS).filter(ehDaBike_(item.id))[0]);
   if (antes.some(function (u) { return u.indexOf(base) === 0; })) return fotosDaBike_(item.id);        // as mesmas fotos, mandadas de novo
   var urls = fotos.map(function (x, i) { return base + (i + 1) + '.jpg'; }), linha = { 'ID_Consignação': item.id };
+  vigiarPastas_([[pasta, fotos.length]]);
   guardarFotos_(pasta, fotos);
   try {
     gravarNaAba_(ABA_FOTOS, ehDaBike_(item.id), linha, function (l) {
@@ -100,12 +101,13 @@ function esquecerFotos_(id) {
 function fotosDoAnuncioNaFicha_(id, ficha, velhas, novas, vindas) {
   try {
     var l = lerAba_(ABA_FOTOS).filter(ehDaBike_(id))[0], linha = { 'ID_Consignação': String(id) };
-    if (!l || l['Conferir'] || (!l['Foto'] && l['Origem'] !== ESCOLHIDAS)) return;       // sem lista própria, a ficha já mostra as do anúncio
+    if (!l || l['Conferir'] || (!l['Foto'] && l['Origem'] !== ESCOLHIDAS)) return true;       // sem lista própria, a ficha já mostra as do anúncio
     var xs = ficha.map(function (u) { return velhas.indexOf(u) < 0 ? u : novas[vindas.indexOf(u)]; }).filter(Boolean);
     novas.forEach(function (u, i) { if (!vindas[i]) xs.push(u); });
     linhaDeFotos_(linha, xs.slice(0, FOTOS_POR_BIKE), ESCOLHIDAS);
     gravarNaAba_(ABA_FOTOS, ehDaBike_(id), linha);
-  } catch (e) { console.warn('Fotos da ficha: ' + e.message); }       // o anúncio foi guardado; foto repetida na ficha se tira por lá
+    return true;
+  } catch (e) { console.warn('Fotos da ficha: ' + e.message); return false; }       // o anúncio foi guardado; foto repetida na ficha se tira por lá
 }
 function mudarFotos_(id, mudar) {
   exigirAcesso_();
@@ -216,7 +218,7 @@ function fichaDaBike(id) {
   var item = itemDoPost_(id);
   if (!item) throw new Error('Essa bike não está mais na planilha.');
   var c = lerAba_(ABA_COMPRADORES).filter(ehDaBike_(item.id))[0], f = fotosDaBike_(item.id);
-  return { id: item.id, fotos: f.fotos, conferir: f.conferir, origem: f.origem, dono: donoDaBike_(item), comprador: c && (c['Nome'] || c['Contato']) ? { nome: c['Nome'], contato: c['Contato'] } : null,
+  return { id: item.id, fotos: f.fotos, conferir: f.conferir, origem: f.origem, dono: donoDaBike_(item), comprador: item.status === 'Vendido' && c && (c['Nome'] || c['Contato']) ? { nome: c['Nome'], contato: c['Contato'] } : null,
            historico: historicoDe_(item.id, 12) };
 }
 function donoDaBike_(item) {

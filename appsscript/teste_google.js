@@ -100,7 +100,7 @@ function carregar(o = {}) {
     if (/productVariantsBulkUpdate/.test(q)) { const p = sh.produtos[v.productId]; p.price = v.variants[0].price; return { data: { productVariantsBulkUpdate: { productVariants: [{ id: 'V', price: p.price }], userErrors: [] } } }; }
     if (/fileUpdate\(/.test(q)) { v.files.forEach(f => f.referencesToRemove.forEach(id => { const p = sh.produtos[id]; p.fotos = p.fotos.filter(x => x.id !== f.id); })); return { data: { fileUpdate: { files: [], userErrors: [] } } }; }
     if (/media\(first/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { media: { nodes: p.fotos.map(f => ({ id: f.id })) } } : null } }; }
-    if (/product\(id/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { status: p.status, totalInventory: p.totalInventory, variants: { nodes: [{ id: 'V', price: p.price }] } } : null } }; }
+    if (/product\(id/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { status: p.status, totalInventory: p.totalInventory, tracksInventory: p.tracksInventory, variants: { nodes: [{ id: 'V', price: p.price }] } } : null } }; }
     throw new Error('consulta desconhecida: ' + q);
   };
   const mercado = (url, op) => {
@@ -153,6 +153,7 @@ function carregar(o = {}) {
     else if (/graph\.(instagram|facebook)\.com/.test(url)) r = meta(url, op);
     else if (/api\.anthropic\.com\/v1\/models/.test(url)) r = { id: 'x' };
     else throw new Error('endereço inesperado: ' + url);
+    if (g.perder && g.perder(url, op)) { g.perder = null; throw new Error('Timeout: ' + url); }        // valeu lá, e a resposta não chegou
     return Array.isArray(r) && typeof r[0] === 'number' ? resposta(r[0], r[1]) : resposta(200, r);
   };
   const guardar = (onde, limite) => ({

@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.2.1';
+var VERSAO = '5.2.2';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -677,7 +677,8 @@ function registrarSaida(f) {
   var msg = fecharSaida_(f), nome = String(f.compradorNome || '').trim(), contato = String(f.compradorContato || '').trim();
   if (f.status !== 'Vendido' || !(nome || contato)) {
     // reaberta à mão e fechada de novo: quem comprou da outra vez não é mais o comprador
-    try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.idCons); } catch (e) { console.warn('Comprador: ' + e.message); }
+    try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.idCons); }
+    catch (e) { console.warn('Comprador: ' + e.message); return msg + ' Só o comprador da venda antiga não saiu da ficha da bike: confira por lá.'; }
     return msg;
   }
   try { guardarComprador_(f.idCons, nome, contato); return msg; }
@@ -703,7 +704,7 @@ function fecharSaida_(f) {
 
     var era = abaCons.getRange(linha, 1, 1, abaCons.getLastColumn()).getValues()[0], r = registro_(era, cols);
     // a mesma saída, que o Google cortou depois de gravar: só falta a aba do item
-    var cortada = ondeParou_(f).saida && r.status === f.status && r.saida === f.dataSaida;
+    var comecou = ondeParou_(f).saida, cortada = comecou && r.status === f.status && r.saida === f.dataSaida;
     if (r.status !== 'Em estoque' && !cortada) throw new Error('A consignação ' + f.idCons + ' já está como "' + r.status + '".');
     if (!cortada) {
       if (r.entrada && f.dataSaida < r.entrada) {
@@ -718,8 +719,9 @@ function fecharSaida_(f) {
       if (f.valor) lista.push(['Valor (R$)', antes('Valor (R$)'), Number(f.valor), FORMATO_VALOR]);
       lista.push(['Loja', antes('Loja'), f.status === 'Vendido' ? f.canal : '']);
       // soma à observação da entrada ("risco no quadro"), que antes era apagada
-      if (nota && r.obs !== nota && r.obs.slice(-nota.length - 3) !== ' | ' + nota) lista.push(['Observações', antes('Observações'), texto_((r.obs ? r.obs + ' | ' : '') + nota)]);
+      if (obsDaSaida_(r.obs, nota) !== r.obs) lista.push(['Observações', antes('Observações'), texto_(obsDaSaida_(r.obs, nota))]);
       lista.push(['Status', antes('Status'), f.status]);          // por último: é ela que diz que saiu
+      lembrarSaida_(f, r, nota, comecou);
       mudarLinha_(abaCons, cols, linha, lista);
     }
 
@@ -784,6 +786,14 @@ var CAMPOS_CORRIGIVEIS = {
 var STATUS_VALIDOS = ['Em estoque', 'Vendido', 'Retirado'];
 var CANAIS_VALIDOS = ['Física', 'Online'];
 
+function nomeDoDono_(id) {
+  var aba = aba_('proprietarios'), cols = colunas_(aba);
+  exigir_('proprietarios', cols, ['ID_Cliente', 'Nome']);
+  var linha = acharLinhaPorId_(aba, cols['ID_Cliente'], normalizar_('donoId', id));
+  if (!linha) throw new Error('Proprietário ' + id + ' não encontrado.');
+  return String(aba.getRange(linha, cols['Nome']).getValue()).trim();
+}
+
 /**
  * Corrige uma consignação já gravada.
  *
@@ -826,7 +836,12 @@ function corrigirRegistro(f) {
       }
       mudancas.push({ campo: campo, antes: antes, depois: depois });
     }
+    var nomeDono = pedidos.donoId ? nomeDoDono_(f.depois.donoId) : null;
+    if (nomeDono === atual.dono) nomeDono = null;
+
     if (!mudancas.length) {
+      // o número do dono entrou e o nome não: sem isto, a bike ficaria com o número de um e o nome de outro
+      if (nomeDono !== null) mudarLinha_(abaCons, cols, linha, [['Proprietário', valores[cols['Proprietário'] - 1], texto_(nomeDono)]]);
       // a tentativa anterior gravou e caiu antes de chegar na aba do item
       var resto = propagarCorrecao_(abaCons, cols, linha, pedidos, atual);
       return 'Nada mudou.' + resto;
@@ -846,7 +861,8 @@ function corrigirRegistro(f) {
     if (STATUS_VALIDOS.indexOf(fim.status) < 0) throw new Error('Status inválido: ' + fim.status);
     if (!fim.item) throw new Error('A descrição não pode ficar vazia.');
     if (pedidos.valor) valorValido_(f.depois.valor);
-    else if (numero_(fim.valor) < VALOR_MIN || numero_(fim.valor) > VALOR_MAX) valorValido_(fim.valor);
+    // valor vazio ou torto na planilha não impede de corrigir o dono ou a observação; venda sem valor, sim
+    else if (pedidos.status && fim.status === 'Vendido') valorValido_(fim.valor);
     // data mudada precisa ser válida; vazia só para saída de item em estoque
     if (mudancas.some(function (m) { return m.campo === 'entrada'; })) dataValida_(fim.entrada, 'Data de entrada');
     if (fim.saida && mudancas.some(function (m) { return m.campo === 'saida'; })) dataValida_(fim.saida, 'Data de saída');
@@ -856,17 +872,6 @@ function corrigirRegistro(f) {
     }
     if (fim.entrada && fim.saida && fim.saida < fim.entrada) {
       throw new Error('A data de saída ficou antes da data de entrada.');
-    }
-
-    var nomeDono = null;
-    if (pedidos.donoId) {
-      var abaProp = aba_('proprietarios');
-      var colsProp = colunas_(abaProp);
-      exigir_('proprietarios', colsProp, ['ID_Cliente', 'Nome']);
-      var lp = acharLinhaPorId_(abaProp, colsProp['ID_Cliente'], fim.donoId);
-      if (!lp) throw new Error('Proprietário ' + fim.donoId + ' não encontrado.');
-      nomeDono = String(abaProp.getRange(lp, colsProp['Nome']).getValue()).trim();
-      if (nomeDono === atual.dono) nomeDono = null;
     }
 
     // grava, com a situação por último
@@ -978,7 +983,10 @@ function desfazerEntrada(f) {
   var msg = apagarEntrada_(pedido_(f));
   // a bike não existe mais: as fotos dela também não
   try { if (typeof esquecerFotos_ === 'function') esquecerFotos_(f.id); } catch (e) { console.warn('Fotos: ' + e.message); }
-  return msg;
+  // alguém já pode ter anunciado em outro aparelho: sai do ar agora, sem esperar o acionador
+  var sobrou = [];
+  try { if (typeof tirar_ === 'function') sobrou = tirar_(f.id); } catch (e) { console.warn('Anúncios: ' + e.message); }
+  return msg + (sobrou.length ? ' Tire o anúncio de: ' + sobrou.join(', ') + '.' : '');
 }
 function apagarEntrada_(f) {
   var trava = travar_();
@@ -1023,10 +1031,36 @@ function apagarEntrada_(f) {
  * Desfaz um fechamento recém-registrado: volta a Em estoque e restaura o valor,
  * o canal e as observações que a tela guardou de antes da saída.
  */
+/** Observação da entrada mais a da saída, sem repetir a que já está lá. */
+function obsDaSaida_(obs, nota) { return !nota || obs === nota || obs.slice(-nota.length - 3) === ' | ' + nota ? obs : (obs ? obs + ' | ' : '') + nota; }
+/**
+ * Como a linha estava e como a saída a deixou. Quem desfaz volta para o que estava na planilha, e não para o que
+ * uma tela aberta há horas ainda mostrava; e só se ninguém corrigiu a venda nesse meio-tempo.
+ */
+function lembrarSaida_(f, r, nota, comecou) {
+  var ja = comecou && saidaLembrada_(f.idCons);
+  // cortada no meio: a linha já está pela metade, e "antes" é o da primeira vez. Da mesma venda, não de outra mais antiga
+  if (ja && ja.chave === String(f.chave)) r = ja.antes;
+  var saida = { chave: String(f.chave), antes: { saida: '', valor: r.valor, loja: r.loja, obs: r.obs },
+                depois: { status: f.status, saida: f.dataSaida, valor: f.valor ? Number(f.valor) : r.valor, loja: f.status === 'Vendido' ? f.canal : '', obs: obsDaSaida_(r.obs, nota) } };
+  var lugar = 'saida_' + String(f.idCons).slice(0, 80);
+  try { CacheService.getScriptCache().put(lugar, JSON.stringify(saida), 21600); }
+  catch (e) { console.warn('Cache indisponível: ' + e.message); CacheService.getScriptCache().remove(lugar); }     // melhor nada que a de uma venda antiga
+}
+function saidaLembrada_(id) {
+  try { return JSON.parse(CacheService.getScriptCache().get('saida_' + String(id).slice(0, 80))); } catch (e) { return null; }
+}
+/** Onde o anúncio que o app cuida saiu do ar com a venda. Quem desfaz precisa saber que ele não volta sozinho. */
+function aindaForaDoAr_(id) {
+  try {
+    var onde = lerAba_(ABA_ANUNCIOS).filter(function (a) { return a['ID_Consignação'] === String(id) && a['Situação'] === 'Fora do ar' && a['ID no canal']; }).map(function (a) { return a['Canal']; });
+    return onde.length ? ' O anúncio continua fora do ar (' + onde.join(' e ') + '): ponha de novo em Anúncios.' : '';
+  } catch (e) { console.warn('Anúncios: ' + e.message); return ''; }
+}
 function desfazerSaida(f) {
   var msg = reabrir_(pedido_(f));
   try { if (typeof esquecerComprador_ === 'function') esquecerComprador_(f.id); } catch (e) { console.warn('Comprador: ' + e.message); }
-  return msg;
+  return msg + (typeof ABA_ANUNCIOS === 'string' ? aindaForaDoAr_(f.id) : '');
 }
 function reabrir_(f) {
   var trava = travar_();
@@ -1042,14 +1076,21 @@ function reabrir_(f) {
       throw new Error('A consignação ' + f.id + ' já não está como "' + f.status + '". Use "Corrigir registro".');
     }
 
+    var g = saidaLembrada_(f.id), antes = g ? g.antes : f;
+    // um campo que já voltou é de um desfazer que o Google cortou no meio: esse continua
+    if (g && ['saida', 'valor', 'loja', 'obs'].some(function (c) { var v = normalizar_(c, r[c]); return v !== normalizar_(c, g.depois[c]) && v !== normalizar_(c, g.antes[c]); })) {
+      throw new Error('A consignação ' + f.id + ' foi corrigida depois de fechada, e desfazer apagaria a correção. Use "Corrigir registro" e mude a situação para "Em estoque".');
+    }
     var lista = [], por = function (nome, v, formato) { if (cols[nome]) lista.push([nome, era[cols[nome] - 1], v, formato]); };
     por('Data Saída', '');
-    por('Loja', CANAIS_VALIDOS.indexOf(f.loja) < 0 ? '' : f.loja);
-    if (f.valor) por('Valor (R$)', valorValido_(f.valor), FORMATO_VALOR);
-    por('Observações', texto_(f.obs));
+    por('Loja', CANAIS_VALIDOS.indexOf(antes.loja) < 0 ? '' : antes.loja);
+    if (Number(antes.valor)) por('Valor (R$)', valorValido_(antes.valor), FORMATO_VALOR);
+    else if (g && g.depois.valor) por('Valor (R$)', '');            // entrou sem valor: o da venda não fica
+    por('Observações', texto_(antes.obs));
     por('Status', 'Em estoque');                    // por último: até aqui, tocar de novo recomeça
     mudarLinha_(abaCons, cols, linha, lista);
 
+    try { CacheService.getScriptCache().remove('saida_' + String(f.id).slice(0, 80)); } catch (e) { console.warn('Cache indisponível: ' + e.message); }
     return 'Fechamento desfeito: a consignação ' + f.id + ' voltou para o estoque.' + propagarOuAvisar_(abaCons, cols, linha, 'Em estoque') +
            anotarOuAvisar_(f.id, [{ campo: 'saída desfeita', antes: r.status + ' em ' + r.saida, depois: 'Em estoque' }]);
   } finally {

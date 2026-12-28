@@ -198,7 +198,7 @@ caso('valor mudou na planilha: não sai com o preço velho, e sai depois de conf
 caso('acionador parado por mais de um dia: o post não sai fora de hora', () => { const g = agendado(); g.passar(60 + 1445); igual([g.post()['Situação'], g.saidos.length], ['Falhou', 0]); });
 caso('dois posts na mesma hora saem os dois, cada um uma vez', () => { const g = agendado(); g.agendarPost({ ...PEDIDO, chave: 'post-def-456', legenda: 'outra' }); g.passar(60); igual([g.post(0)['Situação'], g.post(1)['Situação'], g.saidos.length], ['Publicado', 'Publicado', 2]); });
 caso('cancelar tira da fila e apaga as fotos; o que já saiu não volta', () => {
-  const g = agendado(); g.cancelarPost(PEDIDO.chave); g.passar(60); igual([g.saidos.length, Object.keys(g.guardadas).length, g.listarPosts().posts[0].capa], [0, 0, '']); falha(() => g.cancelarPost(PEDIDO.chave), 'cancelado');
+  const g = agendado(); g.cancelarPost(PEDIDO.chave); g.passar(60); igual([g.saidos.length, Object.keys(g.guardadas).length, g.listarPosts().posts[0].capa], [0, 0, '']); igual(g.cancelarPost(PEDIDO.chave), true);
   const h = agendado(); h.passar(60); falha(() => h.cancelarPost(PEDIDO.chave), 'publicado'); falha(() => h.cancelarPost('nada'), 'não está mais');
 });
 caso('linhas da aba fora de ordem: cada mudança acha o seu post', () => { const g = agendado(); g.agendarPost({ ...PEDIDO, chave: 'post-def-456', quando: '2026-12-30T10:00' }); g.abas.Posts.splice(1, 2, g.abas.Posts[2], g.abas.Posts[1]); g.passar(60); igual([g.post(0)['Situação'], g.post(1)['Situação']], ['Agendado', 'Publicado']); });

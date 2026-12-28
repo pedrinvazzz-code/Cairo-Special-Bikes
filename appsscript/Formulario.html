@@ -1324,7 +1324,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.2.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.2.2, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1516,6 +1516,8 @@ function aplicarOpcoes(d) {
 
   var item = el('item');
   var itemEscolhido = item.value;
+  // outra pessoa fechou a bike que estava escolhida aqui: o que foi digitado era dela
+  if (itemEscolhido && !estoque.some(function (i) { return i.id === itemEscolhido; })) sobrouDe(itemEscolhido);
   item.innerHTML = '';
   item.appendChild(new Option('Escolha', ''));
   estoque.forEach(function (i) {
@@ -1573,6 +1575,7 @@ function setas(ev) {
 }
 
 function trocar(qual) {
+  if (ABA === 'saida' && qual !== 'saida' && el('item').value) sobrouDe(el('item').value);
   ABA = qual;
   marcarMenu();
   if (!OPCOES) return;  // ainda abrindo: abre quando os dados chegarem
@@ -2386,7 +2389,7 @@ function abrirDetalhe(id) {
 
       var acoes = criar('div', 'acoes');
       if (r.status === 'Em estoque') {
-        acoes.appendChild(botao('primario', 'Fechar este item', function () { fecharTudo(); trocar('saida'); el('item').value = r.id; preencherValor(); }));
+        acoes.appendChild(botao('primario', 'Fechar este item', function () { fecharTudo(); trocar('saida'); escolherStatus('Vendido'); el('item').value = r.id; preencherValor(); }));
         if (r.tipo === 'Bicicleta') acoes.appendChild(botao('secundario', kitDe(r.id) ? 'Ver anúncios' : 'Anunciar', function () {
           if (kitDe(r.id)) { fecharTudo(); ir('post'); verVista('anuncios'); abrirAnuncio(r.id); return; }
           anunciarBike(r.id, d);
@@ -2834,7 +2837,7 @@ function desfazer() {
     GRAVADA = null;          // desfeito: os dados ficam no formulário para corrigir
     if (!el('telaOk').classList.contains('oculto')) trocar(ABA);
     lerPlanilha(function () {
-      if (d.tipo === 'saida' && !el('item').value) { el('item').value = d.dados.id; atualizarRotulos(); }
+      if (d.tipo === 'saida' && !el('item').value) { el('item').value = d.dados.id; atualizarRotulos(); sobrouDe(d.dados.id); }
     }, function () { aviso('Desfeito, mas a lista não atualizou. Toque em Atualizar no Dashboard.'); });
   };
   var falhou = function (e) { b.disabled = false; aviso(traduzir(e)); };
@@ -3250,8 +3253,20 @@ function alternarDono() {
   atualizarRotulos();
 }
 
+/**
+ * O que ficou no formulário é da bike que estava escolhida quando a pessoa saiu da tela ou desfez. Escolhendo outra, some
+ * o que ninguém mexeu desde então: sem isto, a segunda bike ia para a planilha com o comprador e a observação da primeira.
+ */
+var DA_SAIDA = { obsSaida: '', compradorNome: '', compradorContato: '', canal: 'Física', dataSaida: '' }, SOBROU = null;
+function sobrouDe(id) { SOBROU = id ? { id: id } : null; if (id) for (var k in DA_SAIDA) SOBROU[k] = el(k).value; }
+function largarSobra(id) {
+  if (!SOBROU || !id || id === SOBROU.id) return;
+  for (var k in DA_SAIDA) if (el(k).value === SOBROU[k]) el(k).value = DA_SAIDA[k] || (k === 'dataSaida' ? OPCOES.hoje : '');
+  SOBROU = null;
+}
 function preencherValor() {
   limparErro();
+  largarSobra(el('item').value);
   var o = el('item').selectedOptions[0];
   el('valorSaida').value = o && o.value ? o.dataset.valor.replace('.', ',') : '';
   var r = o && o.value ? registro(o.value) : null;
@@ -3365,7 +3380,7 @@ function limparFormulario(tela) {
   GRAVADA = null;
   if (tela === 'entrada') limparEntrada();
   else {
-    el('formSaida').reset();
+    el('formSaida').reset(); SOBROU = null;
     el('dataSaida').value = OPCOES.hoje;
     escolherStatus('Vendido'); preencherValor();
   }
@@ -5010,7 +5025,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.2.1';
+var VERSAO_TELA = '5.2.2';
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -5630,7 +5645,7 @@ function linhaPost(g, comDia) {
 }
 function avisosDe(g) { return g.posts.map(function (p) { return p.aviso; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' '); }
 function doDia(gs, hoje) {
-  var s = criar('section', 'p-cartao dia doDia'), cab = criar('div', 'p-cab'), dia = CAL.dia, f = CAL.feito, d, b; s.id = 'doDia';
+  var s = criar('section', 'p-cartao dia doDia'), cab = criar('div', 'p-cab'), dia = CAL.dia, f = CAL.feito, vem, d, b; s.id = 'doDia';
   cab.appendChild(criar('h2', '', (dia === hoje ? 'Hoje, ' + dataBR(dia).slice(0, 5) : diaPorExtenso(dia).replace(/^./, function (l) { return l.toUpperCase(); })))); s.appendChild(cab);
   if (f) {
     d = criar('div', 'aviso2'); b = criar('span', '', 'Saiu de ' + quandoTexto(f.antes).replace(/,? às.*/, '') + ' e veio para cá.'); b.setAttribute('role', 'status'); d.appendChild(b);
@@ -5640,8 +5655,8 @@ function doDia(gs, hoje) {
   gs.forEach(function (g) { s.appendChild(linhaPost(g)); });
   if (!gs.length) s.appendChild(criar('p', 'p-frase', dia < hoje ? 'Nenhum post neste dia.' : dia > ultimoDia() ? 'Ainda está longe: dá para agendar até ' + dataBR(ultimoDia()).slice(0, 5) + '.' : 'Dia livre. O que vai sair?'));
   if (LARGA.matches && !CAL.mover) {
-    f = grupos().filter(function (g) { return g.situacao === 'Agendado' && g.dia > dia; }).slice(0, 5);
-    if (f.length) { d = criar('div', 'depois'); d.appendChild(criar('h3', '', gs.length || dia !== hoje ? 'Depois deste dia' : 'Próximos')); f.forEach(function (g) { d.appendChild(linhaPost(g, true)); }); s.appendChild(d); }
+    vem = grupos().filter(function (g) { return g.situacao === 'Agendado' && g.dia > dia; }).slice(0, 5);
+    if (vem.length) { d = criar('div', 'depois'); d.appendChild(criar('h3', '', gs.length || dia !== hoje ? 'Depois deste dia' : 'Próximos')); vem.forEach(function (g) { d.appendChild(linhaPost(g, true)); }); s.appendChild(d); }
   }
   if (podeAgendar(dia)) {
     d = criar('div', 'doisBt');

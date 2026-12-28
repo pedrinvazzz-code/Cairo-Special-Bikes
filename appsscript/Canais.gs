@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.2.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.2.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -333,7 +333,11 @@ function modoFotos_(c) {
   var m = fotosEscolhidas_();
   return m[c.id] === 'arte' || m[c.id] === 'cruas' ? m[c.id] : c.arte ? 'arte' : 'cruas';
 }
-function fotosDoLugar_(k, c) { var f = fotosDoKit_(k); return modoFotos_(c) === 'arte' && f.arte ? [f.arte].concat(f.fotos) : f.fotos; }
+function fotosDoLugar_(k, c) {
+  var f = fotosDoKit_(k);
+  if (!f.fotos.length) throw recusa_('As fotos desse anúncio já foram apagadas, porque a bike ficou mais de um mês fechada. Guarde o anúncio de novo, com as fotos, e tente outra vez.');
+  return modoFotos_(c) === 'arte' && f.arte ? [f.arte].concat(f.fotos) : f.fotos;
+}
 /** Vale para a loja inteira, daqui para a frente. */
 function escolherFotosDoLugar(canal, modo) {
   exigirEdicao_();
@@ -390,18 +394,29 @@ function salvarKit(f) {
   var ja = lerAba_(ABA_KITS).filter(eh)[0];
   if (!ja || ja['Pasta'] !== pasta) {
     var ficha = typeof fotosDaBike_ === 'function' ? fotosDaBike_(item.id).fotos : null, velhas = ja ? fotosDoKit_(ja).fotos : [];
+    vigiarPastas_([[pasta, fotos.length + 1]].concat(ja && Number(ja['Fotos']) ? [[ja['Pasta'], Number(ja['Fotos']) + 1]] : []));
     guardarFotos_(pasta, f.arte ? fotos.concat(conferirFotos_([f.arte])) : fotos);
     gravarNaAba_(ABA_KITS, eh, { 'ID_Consignação': item.id, 'Pasta': pasta, 'Nome': limparLinha_(f.nome || item.item, 80), 'Tamanho': limparLinha_(f.tamanho, 20),
                                  'Ano': limparLinha_(f.ano, 10), 'Descrição': descricao, 'Fotos': fotos.length, 'Arte': f.arte ? 'sim' : 'não' });
     if (ficha) fotosDoAnuncioNaFicha_(item.id, ficha, velhas, fotosDoKit_(lerAba_(ABA_KITS).filter(eh)[0]).fotos, f.vindas || []);
     if (ja) avisarQueMudou_(item.id);
-    if (ja && Number(ja['Fotos'])) guardarFila_(filaDeApagar_().concat([[ja['Pasta'], Number(ja['Fotos']) + 1, agora_(1440)]]).slice(-100));
   }
   return listarAnuncios();
 }
 /** Fotos trocadas: [pasta, quantas, quando]. O site e o Mercado Livre copiam aos poucos, então só são apagadas um dia depois. */
-function filaDeApagar_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FOTOS_APAGAR')) || []; } catch (e) { return []; } }
-function guardarFila_(l) { PropertiesService.getScriptProperties().setProperty('FOTOS_APAGAR', JSON.stringify(l)); }
+/** Amanhã: das pastas que podiam sobrar (vigiarPastas_, em Instagram.gs), some só a que ninguém usa. */
+function apagarVencidas_() {
+  var agora = agora_(), venceram = filaDeApagar_().filter(function (x) { return x[2] < agora; }).slice(0, 5);
+  if (!venceram.length) return;
+  venceram.forEach(function (x) { if (!pastaEmUso_(x[0])) apagarFotos_(x[0], 1, x[1]); });
+  guardarFila_(filaDeApagar_().filter(function (x) { return !venceram.some(function (v) { return v[0] === x[0] && v[2] === x[2]; }); }));
+}
+/** O anúncio, um post ou a ficha de alguma bike ainda mostra as fotos dessa pasta? */
+function pastaEmUso_(pasta) {
+  return lerAba_(ABA_KITS).some(function (k) { return k['Pasta'] === pasta && Number(k['Fotos']) > 0; }) ||
+         postsDaAba_().some(function (p) { return p.ID === pasta && p['Situação'] !== 'Cancelado'; }) ||
+         (typeof ABA_FOTOS === 'string' ? lerAba_(ABA_FOTOS) : []).some(function (l) { return (l['Foto'] + ' ' + l['Mais']).indexOf('/' + pasta + '/') >= 0; });
+}
 /** O anúncio como foi guardado, para abrir de novo no formulário. */
 function abrirKit(id) {
   exigirAcesso_();
@@ -683,7 +698,9 @@ function fotosNoSite_(produto, p) {
   } catch (e) { throw new Error('As fotos novas entraram no site, mas as antigas ainda estão lá. Tente de novo em um minuto. ' + e.message); }
 }
 
-function noSiteAinda_(produto) { return !!shopify_('query ainda($id: ID!) { product(id: $id) { id } }', { id: produto }).product; }
+function noSiteAinda_(produto) { return shopify_('query ainda($id: ID!) { product(id: $id) { id totalInventory tracksInventory } }', { id: produto }).product; }
+/** Vendida por lá. Sem o controle de estoque, a Shopify conta zero mesmo com a bike à venda. */
+function zerou_(produto) { return produto.tracksInventory !== false && produto.totalInventory < 1; }
 function statusNoSite_(produto, status) {
   var d = shopify_('mutation mudar($product: ProductUpdateInput!) { productUpdate(product: $product) { product { id status } userErrors { field message } } }', { product: { id: produto, status: status } });
   if (d.productUpdate.product.status !== status) throw new Error('A Shopify não mudou a situação do produto.');
@@ -889,7 +906,7 @@ function publicarNoMercadoLivre(f) {
   var ruim = Math.round(Number(item.price) * 100) !== c.preco || item.currency_id !== 'BRL' ? 'O Mercado Livre publicou com outro preço (R$ ' + item.price + ').'
            : item.shipping && item.shipping.free_shipping ? 'O Mercado Livre pôs frete grátis, que sairia do bolso da loja.' : '';
   if (ruim) {
-    try { ml_('put', '/items/' + item.id, { status: 'paused' }); ruim += ' O anúncio foi pausado.'; } catch (e) { ruim += ' Não consegui pausar: pause por lá AGORA.'; }
+    try { ml_('put', '/items/' + item.id, { status: 'paused' }); ruim += ' O anúncio foi pausado.'; } catch (e) { ruim += ' ' + PAUSE_JA; }
     gravarAnuncio_(f.id, 'mercadolivre', { 'Situação': 'Falhou', 'Aviso': ruim });
     throw new Error(ruim);
   }
@@ -963,6 +980,26 @@ function tirar_(id, so) {
 }
 
 /** Rascunho para o ar, ou de volta depois de tirado. O preço é acertado antes de aparecer, e no site as fotos também. */
+/**
+ * Anota "No ar" ANTES de ativar. Se a resposta se perder, o app cuida do anúncio como se ele estivesse no ar: tira
+ * quando a bike sair e confere na próxima rodada. Do outro jeito, um anúncio ativo ficaria como "Fora do ar", e
+ * ninguém o tiraria. Só uma recusa clara devolve a linha ao que era.
+ */
+function ativar_(a, canal, c, fazer) {
+  var id = a['ID_Consignação'];
+  gravarAnuncio_(id, canal.id, { 'Situação': 'No ar' }, c);
+  try { fazer(); }
+  catch (e) {
+    var era = {};
+    if (e.recusado) ['Situação', 'Preço', 'Taxa (%)', 'Valor fixo (R$)', 'Valor base', 'Aviso'].forEach(function (x) { era[x] = a[x]; });
+    else {
+      era['Aviso'] = comFotos_(a, 'PREÇO: a resposta não chegou. Em alguns minutos o app confere se entrou no ar.');
+      PropertiesService.getScriptProperties().deleteProperty('CANAIS_VISTO');
+    }
+    gravarAnuncio_(id, canal.id, era);
+    throw e;
+  }
+}
 function porNoAr(f) {
   exigirEdicao_();
   var canal = canal_(f && f.canal), a = anuncioDe_(f.id, canal.id), p = paraAnunciar_(f.id), aviso = '';
@@ -970,15 +1007,20 @@ function porNoAr(f) {
   var c = canal.id === 'mercadolivre' ? contaDoItemMl_(p.valorC, a) : contaDoAnuncio_(canal, p.valorC, a);
   conferirVisto_(f.preco, c);
   if (canal.id === 'mercadolivre') {
-    var d = ml_('put', '/items/' + a['ID no canal'], { price: c.preco / 100, status: 'active' });
-    if (Math.round(Number(d.price) * 100) !== c.preco) { ml_('put', '/items/' + a['ID no canal'], { status: 'paused' }); throw new Error('O Mercado Livre não aceitou o preço. O anúncio continua pausado.'); }
+    ativar_(a, canal, c, function () {
+      var d = ml_('put', '/items/' + a['ID no canal'], { price: c.preco / 100, status: 'active' });
+      if (Math.round(Number(d.price) * 100) !== c.preco) { ml_('put', '/items/' + a['ID no canal'], { status: 'paused' }); throw recusa_('O Mercado Livre não aceitou o preço. O anúncio continua pausado.'); }
+    });
     aviso = comFotos_(a, '');
   } else {
-    if (!noSiteAinda_(a['ID no canal'])) sumiu_(a, 'site');
+    var la = noSiteAinda_(a['ID no canal']);
+    if (!la) sumiu_(a, 'site');
+    // vendida por lá e a venda não foi adiante: no ar com estoque zero, ninguém compra
+    if (a['Situação'] === 'Fora do ar' && zerou_(la)) throw new Error('Na Shopify essa bike está com estoque zero, porque foi vendida por lá. Se a venda não foi adiante, ponha 1 no estoque do produto na Shopify e tente de novo.');
     if (fotosVelhas_(a)) fotosNoSite_(a['ID no canal'], p);
     precoNoSite_(a['ID no canal'], c.preco);
     aviso = naLojaVirtual_(a['ID no canal']);
-    statusNoSite_(a['ID no canal'], 'ACTIVE');
+    ativar_(a, canal, c, function () { statusNoSite_(a['ID no canal'], 'ACTIVE'); });
   }
   gravarAnuncio_(f.id, canal.id, { 'Situação': 'No ar', 'Aviso': aviso }, c);
   return listarAnuncios();
@@ -987,12 +1029,38 @@ function porNoAr(f) {
 
 // ------------------------------------------------- o que roda sem ninguém
 
+var PAUSE_JA = 'Não consegui pausar: pause por lá AGORA.';
+/**
+ * A criação ficou sem resposta e ninguém tentou de novo. No Mercado Livre o anúncio pode ter nascido no ar: o app
+ * procura pelo código da bike e passa a cuidar dele. Na Shopify ele nasce rascunho, que ninguém vê.
+ */
+function acharCriado_(a, item) {
+  var id = a['ID_Consignação'], c = canalDaLinha_(a), aberta = item && item.status === 'Em estoque', x = null;
+  if (!c || !c.api) return;
+  if (c.id === 'mercadolivre') x = procurarMl_(ml_('get', '/users/me').id, codigo_(id));
+  var k = lerAba_(ABA_KITS).filter(function (l) { return l['ID_Consignação'] === id; })[0], mudou = k && k['Mexido em'] > a['Mexido em'];      // saiu com as fotos que valiam naquela hora
+  gravarAnuncio_(id, c.id, x ? { 'Situação': 'No ar', 'ID no canal': x.id, 'Link': x.permalink || '', 'Aviso': mudou ? MUDOU : '' }
+                            : aberta ? { 'Situação': 'Falhou', 'Aviso': 'A resposta não chegou, e o anúncio não foi criado. Tente de novo.' } : { 'Situação': 'Fora do ar', 'Aviso': '' }, null, function (agora) {
+    if (!agora || agora['Situação'] !== 'Criando' || agora['Mexido em'] !== a['Mexido em']) throw new Error('alguém está tentando de novo agora.');
+  });
+}
+
 /** Chamado pelo acionador do Instagram, a cada 5 minutos. */
 function cuidarAnuncios_() {
+  try { apagarVencidas_(); } catch (e) { console.warn('Fila de fotos: ' + e.message); }
   var kits = lerAba_(ABA_KITS);
   if (!kits.length) return;
   var props = PropertiesService.getScriptProperties(), itens = {}, aba = aba_('consignacoes'), cols = colunas_(aba), feitas = {}, fim = Date.now() + 90000;
   dados_(aba).forEach(function (l) { var r = registro_(l, cols); itens[r.id] = r; });
+  lerAba_(ABA_ANUNCIOS).forEach(function (a) {
+    try {
+      if (a['Situação'] === 'Criando' && !a['ID no canal'] && a['Mexido em'] <= agora_(-ESPERA)) acharCriado_(a, itens[a['ID_Consignação']]);
+      else if (a['Situação'] === 'Falhou' && a['ID no canal'] && a['Aviso'].indexOf(PAUSE_JA) >= 0) {
+        pausar_(a, canalDaLinha_(a).id);
+        gravarAnuncio_(a['ID_Consignação'], canalDaLinha_(a).id, { 'Aviso': a['Aviso'].replace(PAUSE_JA, 'O anúncio foi pausado.') });
+      }
+    } catch (e) { console.warn(a['Canal'] + ': ' + e.message); }
+  });
   // bike fechada: sai do ar já, para ninguém comprar o que não existe mais
   var abertos = lerAba_(ABA_ANUNCIOS).filter(function (a) { return NO_AR.indexOf(a['Situação']) >= 0 && a['ID no canal']; }).filter(function (a) {
     var id = a['ID_Consignação'], i = itens[id];
@@ -1021,30 +1089,28 @@ function cuidarAnuncios_() {
           if (recebe < Math.round(itens[id].valor * 100)) aviso = 'PREÇO: a tarifa do Mercado Livre subiu, e a loja receberia ' + reais_(recebe) + '. Acerte o preço.';
         }
       } else {
-        var s = shopify_('query um($id: ID!) { product(id: $id) { status totalInventory variants(first: 1) { nodes { price } } } }', { id: a['ID no canal'] }).product;
+        var s = shopify_('query um($id: ID!) { product(id: $id) { status totalInventory tracksInventory variants(first: 1) { nodes { price } } } }', { id: a['ID no canal'] }).product;
         if (!s && a['Situação'] === 'Rascunho') { esquecerCodigo_(id, 'site'); return; }        // nunca foi ao ar: é só criar de novo
         if (!s) aviso = 'PREÇO: esse produto foi apagado na Shopify. Toque em Tirar do ar para poder criar de novo.';
-        else if (s.status !== 'ACTIVE' && a['Situação'] === 'No ar') aviso = s.totalInventory < 1 ? 'VENDEU no site. Feche a bike no app e tire dos outros lugares.' : 'PREÇO: esse produto está fora do ar na Shopify, e ninguém vê. Ative por lá, ou tire do ar aqui.';
+        else if (s.status !== 'ACTIVE' && a['Situação'] === 'No ar') aviso = zerou_(s) ? 'VENDEU no site. Feche a bike no app e tire dos outros lugares.' : 'PREÇO: esse produto está fora do ar na Shopify, e ninguém vê. Ative por lá, ou tire do ar aqui.';
         else if (s.status === 'ACTIVE') {
           var la = Math.round(Number(s.variants.nodes[0].price) * 100);
           if (a['Situação'] === 'Rascunho') gravarAnuncio_(id, 'site', { 'Situação': 'No ar' });
-          if (s.totalInventory < 1) aviso = 'VENDEU no site. Feche a bike no app e tire dos outros lugares.';
+          if (zerou_(s)) aviso = 'VENDEU no site. Feche a bike no app e tire dos outros lugares.';
           else if (la !== no) aviso = 'PREÇO: no site está ' + reais_(la) + ', diferente do que o app publicou.';
         }
       }
       if (aviso !== semFotos_(a) && (aviso || /^(VENDEU|PREÇO)/.test(a['Aviso']))) gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, aviso) });
     } catch (e) { console.warn(c.nome + ': ' + e.message); }
   });
-  var agora = agora_(), venceram = filaDeApagar_().filter(function (x) { return x[2] < agora; }).slice(0, 5);
-  venceram.forEach(function (x) { apagarFotos_(x[0], 1, x[1]); });
-  if (venceram.length) guardarFila_(filaDeApagar_().filter(function (x) { return !venceram.some(function (v) { return v[0] === x[0]; }); }));
   // fotos de bike que saiu há mais de um mês não servem para mais nada
   var velha = agora_(-43200).slice(0, 10);
   kits.filter(function (k) { var i = itens[k['ID_Consignação']]; return Number(k['Fotos']) > 0 && i && i.status !== 'Em estoque' && i.saida && i.saida < velha; }).slice(0, 3).forEach(function (k) {
     var id = k['ID_Consignação'], ficha = typeof fotosDaBike_ === 'function' ? fotosDaBike_(id).fotos : null;
-    apagarFotos_(k['Pasta'], 1, Number(k['Fotos']) + 1);
+    if (ficha && !fotosDoAnuncioNaFicha_(id, ficha, fotosDoKit_(k).fotos, [], [])) return;        // a ficha ainda aponta para elas: fica para a próxima rodada
+    vigiarPastas_([[k['Pasta'], Number(k['Fotos']) + 1]]);
     gravarNaAba_(ABA_KITS, function (l) { return l['ID_Consignação'] === id; }, { 'Fotos': 0, 'Arte': 'não' });
-    if (ficha) fotosDoAnuncioNaFicha_(id, ficha, fotosDoKit_(k).fotos, [], []);
+    apagarFotos_(k['Pasta'], 1, Number(k['Fotos']) + 1);
   });
 }
 

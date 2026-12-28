@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.2.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.2.2';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -230,6 +230,7 @@ function agendarPost(f) {
   }
   var velhos = postsDaTroca_(troca, bike);
   velhos.forEach(conferirSeSaiu_);
+  vigiarPastas_(faltam.map(function (r) { return [chave + REDES[r].fim, fotos.length]; }).concat(velhos.map(function (p) { return [p.ID, Number(p.Fotos)]; })));
   faltam.forEach(function (r) { guardarFotos_(chave + REDES[r].fim, fotos); });
   var trava = travar_();
   try {
@@ -304,7 +305,10 @@ function remarcarPost(ids, quando) {
 }
 function cancelarPost(id) {
   exigirAcesso_();
-  var p = mudarPost_(id, { 'Situação': 'Cancelado', 'Aviso': '' }, MEXIVEL);
+  var p = acharPost_(id);
+  if (p) vigiarPastas_([[p.ID, Number(p.Fotos)]]);
+  // já cancelado é a mesma resposta: a primeira vez pode ter valido sem a tela ficar sabendo
+  if (!p || p['Situação'] !== 'Cancelado') p = mudarPost_(id, { 'Situação': 'Cancelado', 'Aviso': '' }, MEXIVEL);
   apagarFotos_(id, 1, Number(p.Fotos));
   return true;
 }
@@ -342,9 +346,28 @@ function apagarFotos_(id, de, ate) {
 function apagarArquivos_(nomes) {
   if (!nomes.length) return;
   try {
-    UrlFetchApp.fetch(pastaFotos_() + 'posts', { method: 'delete', contentType: 'application/json', headers: cracha_(),
+    var r = UrlFetchApp.fetch(pastaFotos_() + 'posts', { method: 'delete', contentType: 'application/json', headers: cracha_(),
                                                 payload: JSON.stringify({ prefixes: nomes }), muteHttpExceptions: true });
-  } catch (e) { console.warn('Fotos não apagadas: ' + e.message); }
+    if (r.getResponseCode() >= 300) throw new Error('resposta ' + r.getResponseCode());
+  } catch (e) {
+    console.warn('Fotos não apagadas: ' + e.message);
+    var pastas = {};                                 // amanhã tenta de novo
+    nomes.forEach(function (n) { var x = n.split('/'); pastas[x[0]] = Math.max(pastas[x[0]] || 0, parseInt(x[1], 10)); });
+    vigiarPastas_(Object.keys(pastas).map(function (p) { return [p, pastas[p]]; }));
+  }
+}
+
+function filaDeApagar_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('FOTOS_APAGAR')) || []; } catch (e) { return []; } }
+function guardarFila_(l) { PropertiesService.getScriptProperties().setProperty('FOTOS_APAGAR', JSON.stringify(l)); }
+/**
+ * Pastas de fotos que podem sobrar: a que vai ser trocada e a que ainda vai subir. Amanhã, as que ninguém usa são
+ * apagadas. Vai para a fila ANTES de mexer: se o Google cortar no meio, a foto não fica esquecida no Supabase.
+ */
+function vigiarPastas_(pastas) {
+  try {
+    var nomes = pastas.map(function (x) { return x[0]; }), vence = agora_(1440);
+    guardarFila_(filaDeApagar_().filter(function (x) { return nomes.indexOf(x[0]) < 0; }).concat(pastas.map(function (x) { return [x[0], x[1], vence]; })).slice(-100));
+  } catch (e) { console.warn('Fila de fotos: ' + e.message); }
 }
 
 

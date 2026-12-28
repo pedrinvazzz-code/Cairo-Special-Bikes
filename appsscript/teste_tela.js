@@ -114,4 +114,25 @@ confere('marcação sem travessão', !/[–—]/.test(marcacao.replace(/<!--[\s\
 blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'texto') confere('texto sem travessão nem ponto do meio', !/[–—]|\S · \S/.test(p[1].slice(1, -1)), p[1].slice(0, 80)); }); });
 
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
+// Agenda no computador: o Desfazer da mudança de dia lê esta variável só na hora do toque, e ela já foi trocada por outra lista antes disso
+(function () {
+  var a = html.indexOf('function doDia('), corpo = html.slice(a, html.indexOf('\n}\n', a));
+  confere('o Desfazer do calendário guarda de onde o post saiu', corpo.indexOf("x.chave === f.chave") > 0 && corpo.indexOf('f = CAL.feito') > 0 && (corpo.match(/[^\w.]f = /g) || []).length === 1);
+})();
+
+// Fechar item: o que foi digitado para uma bike não vai para a planilha com outra
+(function () {
+  function pega(ini) { var a = html.indexOf(ini), b = html.indexOf('\n}\n', a); return html.slice(a, b + 3); }
+  var campos = {}, amb = { OPCOES: { hoje: '2026-12-28' }, el: function (id) { return campos[id] || (campos[id] = { value: '' }); } };
+  vm.createContext(amb);
+  vm.runInContext(html.slice(html.indexOf('var DA_SAIDA ='), html.indexOf('function largarSobra')) + pega('function largarSobra'), amb);
+  function encher() { campos = { obsSaida: { value: 'pix' }, compradorNome: { value: 'Zé' }, compradorContato: { value: '34 9' }, canal: { value: 'Online' }, dataSaida: { value: '2026-12-20' } }; }
+  function lido() { return ['obsSaida', 'compradorNome', 'compradorContato', 'canal', 'dataSaida'].map(function (k) { return campos[k].value; }).join('|'); }
+  encher(); amb.sobrouDe('7'); amb.largarSobra('7'); confere('a mesma bike de novo fica com o que foi digitado', lido() === 'pix|Zé|34 9|Online|2026-12-20', lido());
+  amb.largarSobra(''); confere('sem bike escolhida, nada some', lido() === 'pix|Zé|34 9|Online|2026-12-20', lido());
+  amb.largarSobra('8'); confere('outra bike começa limpa', lido() === '|||Física|2026-12-28', lido());
+  encher(); amb.sobrouDe('7'); campos.obsSaida.value = 'boleto'; amb.largarSobra('8'); confere('o que a pessoa digitou depois fica', lido() === 'boleto|||Física|2026-12-28', lido());
+  amb.largarSobra('9'); confere('a limpeza vale uma vez', campos.obsSaida.value === 'boleto', lido());
+  confere('sair da tela, desfazer e a lista mudar anotam de quem era', (html.match(/sobrouDe\(/g) || []).length === 4);
+})();
 console.log(Object.keys(regras).length + ' regras da tela passaram');
