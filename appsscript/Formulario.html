@@ -1325,7 +1325,7 @@ window.addEventListener('load', function () {
           <label for="curioTitulo" id="curioTituloRotulo">Pergunta da capa</label><input id="curioTitulo" type="text" maxlength="90" autocomplete="off" oninput="mudouCurio()">
           <div id="curioCampoTexto" class="oculto"><label for="curioTexto">Texto</label><textarea id="curioTexto" maxlength="220" oninput="mudouCurio()"></textarea></div>
           <label for="curioDesenho">Desenho</label><select id="curioDesenho" onchange="mudouCurio()"></select>
-          <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" class="oculto" onclick="tirarTela()">Tirar esta tela</button></div>
+          <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" class="oculto" onclick="tirarTela()">Tirar esta tela</button><button type="button" id="curioConvite" class="oculto" onclick="porConvite()">Pôr o convite para seguir</button></div>
         </div>
         </details>
         <details id="dobraFonte"><summary><h2>Fonte e descrição</h2><span class="res" id="resFonte"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary>
@@ -1387,7 +1387,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">O app soma a taxa de cada lugar, e a loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.4.3, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.4.4, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -5600,7 +5600,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto mudaram no app. Troque neste lugar tamb�
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.4.2';              // a dos arquivos .gs que esta tela espera. A 5.4.3 só mexeu na tela, e só ela precisa ser colada
+var VERSAO_TELA = '5.4.2';              // a dos arquivos .gs que esta tela espera. A 5.4.3 e a 5.4.4 só mexeram na tela, e só ela precisa ser colada
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6881,6 +6881,8 @@ function imprimir(c, b, x, y, passo, cor) {
 }
 
 /** O logo da loja numa cor só: na capa ele assina, no resto fica escondido na cena. */
+/** Nas telas do meio o logo fica de fundo. No convite para seguir, aparece de verdade. */
+function corDoLogo(d, i, fraca, forte) { var t = d.telas[i - 1]; return t && t.fim ? forte : fraca; }
 function logoEm(c, cor, x, y, larg) {
   if (!POST.logo) return;
   var m = criar('canvas'), k = m.getContext('2d'); m.width = larg; m.height = Math.round(larg * POST.logo.height / POST.logo.width);
@@ -7100,7 +7102,7 @@ var ARTES = {
         // marco de quilômetro: a contagem das telas
         c.save(); c.translate(1080 * i + 726, relevo(1080 * i + 726) + 6); c.scale(1.5, 1.5); forma(c, 'M-27 0 V-62 C-27 -88 27 -88 27 -62 V0Z', K.clara); forma(c, 'M-27 -44 V-62 C-27 -88 27 -88 27 -62 V-44Z', K.sol);
         c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = K.clara; c.font = '800 15px "Bricolage Grotesque", sans-serif'; c.fillText('CAIRO', 0, -53); c.fillStyle = K.chao; c.font = '800 34px "Bricolage Grotesque", sans-serif'; c.fillText(String(i + 1), 0, -10); c.restore();
-        if (i) logoEm(c, '#30353D', 1080 * i + 790, 926, 206);
+        if (i) logoEm(c, corDoLogo(d, i, '#30353D', '#F4F4F4'), 1080 * i + 790, 926, 206);
         c.save(); c.translate(x - 50 * z, relevo(x - 50 * z) - 33 * z + 2); c.rotate(a); c.scale(z, z);
         ciclista(c, { l: K.chao, a: K.sol, b: K.chao, d: K.clara, pele: '#C3C8CF', peleLonge: '#7D838D', camisa: '#FFFFFF', camisaLonge: '#A9AEB6', calca: '#22262C', calcaLonge: '#14161A', casco: '#FFFFFF', cascoRisco: K.sol, faixa: K.sol, sapato: '#FFFFFF', meia: '#FFFFFF', luva: K.chao, oculos: '#14161A', linha: K.chao }, .5 + i * 1.35);
         c.restore();
@@ -7163,7 +7165,7 @@ var ARTES = {
       faixa(560, K.fora, 460); faixa(224, K.tabua, 340); for (j = 0; j < 17; j++) faixa(64 + j * 20, K.veio, 2.500, [150 + (j * 53) % 90, 5]);
       faixa(27, K.costa, 54); faixa(76, K.preto, 6); faixa(136, K.verm, 7); faixa(252, '#6B717B', 7); faixa(396, '#FFFFFF', 10); faixa(410, K.verm, 18);
       // nome pintado na faixa azul, só na reta, e o logo na madeira, como patrocinador de velódromo
-      for (i = 1; i < n; i++) logoEm(c, '#A2A8B0', 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
+      for (i = 1; i < n; i++) logoEm(c, corDoLogo(d, i, '#A2A8B0', '#D22630'), 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
       c.fillStyle = '#FFFFFF'; c.font = '700 26px "Unbounded", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; for (i = 0; i < n - 1; i++) c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 1180, y0 + 28);
       for (i = 1; i < n; i++) { c.save(); c.translate(1080 * i + 838, 506); c.scale(.8, .8); c.lineCap = c.lineJoin = 'round'; if (i < n - 1) PECAS[d.telas[i - 1].desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 7 }); c.restore(); }
       // perseguição: um sozinho na frente, o grupo encosta a cada tela
@@ -7202,7 +7204,7 @@ var ARTES = {
         c.save(); c.translate(v[0], Y - v[1]); var k = (v[1] - 62) / 200; c.scale(k, k); c.lineCap = c.lineJoin = 'round';
         PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#F4F4F4', a: '#3A3F48', b: '#6B717B', d: K.verm, f: K.f, w: 6.5 }); c.restore();
         c.save(); c.fillStyle = K.branco; c.font = '400 29px "Bebas Neue", sans-serif'; emArco(c, 'CAIRO SPECIAL BIKES', v[0], Y - v[1], v[1] + 30.5, -1.57); c.restore();
-        if (i) logoEm(c, '#2A2E36', 1080 * i + 790, 958, 190);
+        if (i) logoEm(c, corDoLogo(d, i, '#2A2E36', '#F4F4F4'), 1080 * i + 790, 958, 190);
         // quem pedala em cima da faixa
         var z = 1.5; c.save(); c.translate(1080 * i + (i ? 110 + 34 * i : 96), Y - 47 - 34 * z); c.scale(z, z);
         ciclista(c, { l: '#8A909A', a: K.verm, b: '#3A3F48', d: K.branco, pele: '#C3C8CF', peleLonge: '#7D838D', camisa: K.branco, camisaLonge: '#A9AEB6', calca: '#565C66', calcaLonge: '#3A3F48', casco: K.verm, cascoRisco: K.branco, faixa: K.verm, sapato: K.branco, meia: K.branco, luva: '#565C66', oculos: '#14161A', linha: '#565C66' }, .5 + i * 1.35); c.restore();
@@ -7256,7 +7258,7 @@ var ARTES = {
           k.translate(74, 258); k.scale(z, z); ciclista(k, { l: K.l, a: K.v, b: K.p, d: K.l, pele: K.p, peleLonge: K.p, camisa: K.v, camisaLonge: K.v, calca: K.l, calcaLonge: K.l, casco: K.l, cascoRisco: K.p, faixa: K.p, sapato: K.l, meia: K.p, luva: K.l, oculos: K.l, linha: K.l }, .5 + i * 1.35);
         });
         contornado(c, x - 370, chao(x - 258) - 124, 220, 140, 6, K.p, function (k) { k.translate(112, 128); k.scale(1.3, 1.3); viraLata(k, { corpo: K.l, corte: K.p, coleira: K.v }, i); });
-        if (i) logoEm(c, '#3A3F48', 1080 * i + 790, 952, 190);
+        if (i) logoEm(c, corDoLogo(d, i, '#3A3F48', '#F4F4F4'), 1080 * i + 790, 952, 190);
       }
     },
     caixa: function (i) { return i ? { x: 84, y: 124, w: 912, h: 330 } : { x: 84, y: 122, w: 912, h: 330 }; },
@@ -7313,7 +7315,7 @@ var ARTES = {
       c.save(); c.beginPath(); c.rect(0, 882, W, 80); c.clip(); c.fillStyle = K.pedra; c.fillRect(0, 882, W, 80);
       for (j = -1; j < 4; j++) { c.beginPath(); for (x = -10; x <= W + 10; x += 8) c.lineTo(x, 890 + j * 27 + 10 * Math.sin(x / 21)); for (x = W + 10; x >= -10; x -= 8) c.lineTo(x, 890 + j * 27 + 13 + 10 * Math.sin(x / 21 + .35)); c.closePath(); pinta(c, K.preta); } c.restore();
       c.fillStyle = K.ciclovia; c.fillRect(0, 960, W, 124); c.fillStyle = K.claro; c.fillRect(0, 960, W, 5); for (x = 30; x < W; x += 96) if (x % 1080 < 740 || x % 1080 > 1016) { caixinha(c, x, 1015, 50, 5, 2.5); c.fill(); }     // para antes do logo
-      for (i = 1; i < n; i++) logoEm(c, '#B41D27', 1080 * i + 800, 945, 206);
+      for (i = 1; i < n; i++) logoEm(c, corDoLogo(d, i, '#B41D27', '#FFFFFF'), 1080 * i + 800, 945, 206);
       // coqueiros vistos de cima, na emenda das telas
       function coqueiro(x, y, R, s) {
         r = sorteio(s); var fs = [], k; for (k = 0; k < 11; k++) fs.push([k * VOLTA / 11 + .3 * r(), R * (.82 + .3 * r())]);
@@ -7434,7 +7436,7 @@ var ARTES = {
       // mato
       r = sorteio(9); c.lineCap = 'round'; for (x = -10; x < W + 10; x += 13 + 16 * r()) { var a = 9 + 13 * r(), v = -.5 + r(); y = chao(x) + 5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + a * v * .3, y - a * .7, x + a * v, y - a); risca(c, K.chao, 3.6); }
       for (i = 0; i < n; i++) if (!longe(i)) {
-        if (i) logoEm(c, '#30353D', 1080 * i + 800, 962, 190);
+        if (i) logoEm(c, corDoLogo(d, i, '#30353D', '#F4F4F4'), 1080 * i + 800, 962, 190);
         if (i % 2) { c.save(); c.translate(1080 * i + 224, chao(1080 * i + 224) + 3); c.scale(1.3, 1.3); capivara(c, K.chao, K.lua); c.restore(); c.save(); c.translate(1080 * i + 118, chao(1080 * i + 118) + 3); c.scale(.62, .62); capivara(c, K.chao, K.lua); c.restore(); }
         // no ar, entre um monte e outro
         var z = 1.72, px = 1080 * i + 662, py = 742 + 16 * (i % 2); c.save(); c.translate(px, py); c.rotate(i % 2 ? .1 : -.16); c.scale(z, z);
@@ -7509,12 +7511,17 @@ function desenharCurio(c, d, i) {
     var e = d.telas[i - 1], tem = String(e.titulo || '').trim();
     t = tem ? encaixar(c, tem, A.letra, q.w, q.h * .5, A.tela || Math.round(A.tam * .66), 40, A.passo) : { alt: 0, coube: true }; if (tem) imprimir(c, t, q.x, q.y, A.passo, A.cor);
     alt = tem ? t.alt + 26 : 0; if (A.estica && 'fontStretch' in c) c.fontStretch = 'normal';
-    x = encaixar(c, e.texto, A.corpo, q.lado || Math.min(q.w, 860), q.h - alt, 48, 30, 1.34); imprimir(c, x, q.x, q.y + alt, 1.34, A.cor); cabe = t.coube && x.coube;
+    x = encaixar(c, e.texto, A.corpo, q.lado || Math.min(q.w, 860), q.h - alt - (e.fim ? 70 : 0), 48, 30, 1.34); imprimir(c, x, q.x, q.y + alt, 1.34, A.cor); cabe = t.coube && x.coube;
   }
   if ('fontStretch' in c) c.fontStretch = 'normal';
   // logo na capa; de onde veio a informação na última
   if (!i) logoEm(c, A.assina, A.marca[0], A.marca[1], A.marca[2] || 206);
-  if (i === n - 1) { x = A.pe || q.y + alt + x.alt + 92; c.font = A.corpo.replace('$', 28); c.fillStyle = A.corPe; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('@cairospecialbikes', 84, x); if (d.fonte) c.fillText('Fonte: ' + d.fonte, 84, x - 38, A.peLarg || 912); }
+  if (i === n - 1) {
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; x = q.y + alt + x.alt;
+    if (e.fim) { c.font = A.corpo.replace('$', 46); c.fillStyle = A.cor; c.fillText('@cairospecialbikes', q.x, x + 56); }        // no convite, o endereço é o que importa
+    x = A.pe || x + (e.fim ? 146 : 92); c.font = A.corpo.replace('$', 28); c.fillStyle = A.corPe; if (e.fim) x += 38; else c.fillText('@cairospecialbikes', 84, x);
+    if (d.fonte) c.fillText('Fonte: ' + d.fonte, 84, x - 38, A.peLarg || 912);
+  }
   c.restore(); return cabe;
 }
 
@@ -7570,7 +7577,21 @@ function lerCurios() {
     CURIO.prontas = [emBranco()]; proximaCurio();
   });
 }
-function escreveuCurio(c) { return !!(c.titulo + c.telas.map(function (t) { return t.titulo + t.texto; }).join('')).trim(); }
+// A última tela convida a seguir a loja. É uma só para todos os assuntos: quem troca a frase uma vez não troca de novo.
+var CONVITE = { titulo: 'Curtiu essa?', texto: 'Siga a gente para ver as próximas e mande para quem pedala com você.', desenho: 'roda' };
+function convite() {
+  if (!CURIO.fim) {
+    var g; try { g = JSON.parse(guardado('convite')); } catch (e) {}
+    CURIO.fim = { fim: true };
+    for (var k in CONVITE) CURIO.fim[k] = g && String(g[k] || '').trim() && (k !== 'desenho' || NOME_PECA[g[k]]) ? String(g[k]) : CONVITE[k];
+  }
+  return CURIO.fim;
+}
+function temFim(c) { var u = c.telas[c.telas.length - 1]; return !!u && !!u.fim; }
+/** As telas que são do assunto, sem o convite. */
+function doAssunto(c) { return c.telas.filter(function (t) { return !t.fim; }); }
+function porConvite() { var c = CURIO.atual; guardar('conviteFora', ''); c.telas.push(convite()); desenharTelas(); irTela(c.telas.length); }
+function escreveuCurio(c) { return !!(c.titulo + doAssunto(c).map(function (t) { return t.titulo + t.texto; }).join('')).trim(); }
 /** A primeira que ainda não saiu. A em branco nunca sai, então sempre existe uma. */
 function proximaCurio() { usarCurio(CURIO.prontas.filter(function (c) { return !c.postada; })[0]); }
 /** A que acabou de ser agendada sai da frente: a escrita à mão volta a ficar em branco, a da IA deixa a lista. */
@@ -7633,6 +7654,7 @@ function desenharAssuntos() {
   el('curioMao').setAttribute('aria-pressed', !!CURIO.atual && CURIO.atual.id === 'branco');
 }
 function usarCurio(c, aMao) {
+  if (!temFim(c) && !guardado('conviteFora')) c.telas.push(convite());
   CURIO.atual = c; travarCurio(); CURIO.chave = CURIO.mandou = ''; CURIO.tela = 0; CURIO.pulando = Date.now() + 1500; if (c.id === 'branco') el('dobraTextos').open = aMao || !CURIO.ia && !sugestoesCurio().length;
   estadoCurio(c.id === 'branco' && !aMao && CURIO.ia ? 'Escolha uma sugestão. A IA pesquisa e escreve.' : ''); desenharAssuntos(); montarLegenda(); pintarCurio(); el('palco').scrollLeft = 0; desenharEditor();
   if (aMao) irAoCampo(el('curioTitulo'));
@@ -7643,7 +7665,7 @@ function estadoCurio(txt, lendo, ruim) {
 /** A descrição repete o conteúdo: é o que a busca do Instagram lê. Se a pessoa mexeu nela, fica a dela, mesmo indo olhar outro assunto e voltando. */
 function montarLegenda() {
   var c = CURIO.atual;
-  el('curioLegenda').value = c.legenda !== undefined ? c.legenda : !c.titulo ? '' : [c.titulo].concat(c.telas.map(function (t) { return t.texto; }), c.fonte ? 'Fonte: ' + c.fonte : '', ('#ciclismo #bike #curiosidades #cairospecialbikes ' + (c.tags || '')).trim()).filter(Boolean).join('\n\n');
+  el('curioLegenda').value = c.legenda !== undefined ? c.legenda : !c.titulo ? '' : [c.titulo].concat(doAssunto(c).map(function (t) { return t.texto; }), c.fonte ? 'Fonte: ' + c.fonte : '', ('#ciclismo #bike #curiosidades #cairospecialbikes ' + (c.tags || '')).trim()).filter(Boolean).join('\n\n');
 }
 
 // ------------------------------------------------------------- a prévia
@@ -7699,18 +7721,20 @@ function irTela(i) {
 function desenharEditor() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d, n = d.telas.length + 1, link = /^https?:[/]{2}/.test(d.link || '');
   el('arteQual').textContent = ARTES[d.arte].nome; el('telaQual').textContent = (i + 1) + ' de ' + n; el('telaAntes').disabled = !i; el('telaDepois').disabled = i === n - 1;
-  el('curioTelaTitulo').textContent = i ? 'Tela ' + (i + 1) + ' de ' + n : 'Capa'; resumir(); el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
+  el('curioTelaTitulo').textContent = t.fim ? 'Convite para seguir' : i ? 'Tela ' + (i + 1) + ' de ' + n : 'Capa'; resumir(); el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
   el('curioTitulo').value = t.titulo; el('curioTitulo').maxLength = i ? 60 : 90; el('curioTexto').value = i ? t.texto : ''; el('curioDesenho').value = t.desenho;
-  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioMais').classList.toggle('oculto', n > 4); el('curioTirar').classList.toggle('oculto', !i || n < 3);
+  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
+  el('curioConvite').classList.toggle('oculto', temFim(d));
   el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = d.link;
 }
 function mudouCurio() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d; if (!d) return;
-  t.titulo = el('curioTitulo').value; if (i) t.texto = el('curioTexto').value; t.desenho = el('curioDesenho').value; d.fonte = el('curioFonte').value.trim();
+  t.titulo = el('curioTitulo').value; if (i) t.texto = el('curioTexto').value; t.desenho = el('curioDesenho').value; if (t.fim) guardar('convite', JSON.stringify(t)); d.fonte = el('curioFonte').value.trim();
   montarLegenda(); pintarCurio(i); pintarCurio(d.telas.length); resumir();
 }
-function maisTela() { CURIO.atual.telas.splice(CURIO.tela, 0, { desenho: 'roda', titulo: '', texto: '' }); desenharTelas(); irTela(CURIO.tela + 1); irAoCampo(el('curioTitulo'), { preventScroll: true }); }
-function tirarTela() { CURIO.atual.telas.splice(CURIO.tela - 1, 1); montarLegenda(); desenharTelas(); irTela(CURIO.tela - 1); }
+function maisTela() { var i = Math.min(CURIO.tela, doAssunto(CURIO.atual).length); CURIO.atual.telas.splice(i, 0, { desenho: 'roda', titulo: '', texto: '' }); desenharTelas(); irTela(i + 1); irAoCampo(el('curioTitulo'), { preventScroll: true }); }
+/** Quem tira o convite não o quer em nenhum: ele só volta se a pessoa pedir. */
+function tirarTela() { if (CURIO.atual.telas.splice(CURIO.tela - 1, 1)[0].fim) { guardar('conviteFora', 'sim'); CURIO.prontas.forEach(function (c) { c.telas = doAssunto(c); }); } montarLegenda(); desenharTelas(); irTela(CURIO.tela - 1); }
 
 /** A IA pesquisa e escreve: sobre a sugestão escolhida ou sobre o que a pessoa pediu. */
 function escreverCurio(ideia) {

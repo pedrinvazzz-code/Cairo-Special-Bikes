@@ -531,6 +531,17 @@ caso('anunciar com um rascunho no meio sempre pergunta, com ou sem bike escolhid
   igual(usar('3', false), ['segue', 'limpou', 'abriu', 'bike 7']);
 });
 
+caso('o convite para seguir fecha todo carrossel, com a frase da loja, e não conta como texto do assunto', () => {
+  const pega = n => new RegExp('^function ' + n + '\\([\\s\\S]*?^}|^function ' + n + '\\(.*}$', 'm').exec(tela)[0];
+  const usar = guarda => new Function('guardado', 'CURIO', 'NOME_PECA', /^var CONVITE = .*$/m.exec(tela)[0] + ['convite', 'temFim', 'doAssunto', 'escreveuCurio'].map(pega).join('\n') + 'return { convite, temFim, doAssunto, escreveuCurio };')(() => guarda, {}, { roda: 'Roda', bike: 'Bike' });
+  const g = usar(null), f = g.convite(), c = { titulo: '', telas: [{ titulo: '', texto: '' }] };
+  igual([f.titulo, /Siga/.test(f.texto), f === g.convite(), g.temFim(c)], ['Curtiu essa?', true, true, false]);
+  c.telas.push(f); igual([g.temFim(c), g.doAssunto(c).length, g.escreveuCurio(c)], [true, 1, false]);
+  igual(usar('{"titulo":"Gostou?","texto":"Siga a loja.","desenho":"bike","fim":true}').convite(), { fim: true, titulo: 'Gostou?', texto: 'Siga a loja.', desenho: 'bike' });
+  igual(usar('{"titulo":"  ","texto":"Siga a loja.","desenho":"nave"}').convite(), { fim: true, titulo: 'Curtiu essa?', texto: 'Siga a loja.', desenho: 'roda' });
+  igual(usar('{quebrado').convite().titulo, 'Curtiu essa?');
+});
+
 caso('nenhum nome global repetido, na tela e nos arquivos do Apps Script', () => {
   const gs = GS.map(ler).join('\n');
   igual([globais(tela).length > 300, repetidos(globais(tela)), repetidos(globais(gs))], [true, [], []]);
