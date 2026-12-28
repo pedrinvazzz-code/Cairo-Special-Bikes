@@ -8,9 +8,7 @@ o real em 30 meses, porque nada conferia o numero depois de gravar.
 """
 import os
 
-import requests
-
-from load import CHAVES, get_headers, listar_ids
+from load import CHAVES, listar_ids, pedir
 
 # Abaixo disso, total_vendas_real cheira ao bug de escala pt_BR (a mesma
 # familia do fmt_rm_valor): um valor real da loja nunca fica abaixo de R$1.000.
@@ -19,13 +17,17 @@ LIMIAR_TOTAL_VENDAS_MIN = 1000
 
 def _get(tabela, select, filtro=''):
     url = f"{os.environ['SUPABASE_URL']}/rest/v1/{tabela}?select={select}{filtro}"
-    resp = requests.get(url, headers=get_headers())
+    resp = pedir('get', url)
     resp.raise_for_status()
     return resp.json()
 
 
 def verificar(dados):
-    problemas = []
+    # 0) o que a transformação achou de errado na própria planilha, e aba que veio sem nada
+    problemas = list(dados.get('_problemas') or [])
+    for tabela in list(CHAVES) + ['resumo_mensal']:
+        if not dados.get(tabela):
+            problemas.append(f"{tabela}: nenhuma linha lida da planilha, o banco ficou com o que já tinha")
 
     # 1) contagem no banco bate com a planilha, tabela a tabela — pega upsert
     #    parcial, leitura incompleta da planilha ou apagar_sumidos zerando algo

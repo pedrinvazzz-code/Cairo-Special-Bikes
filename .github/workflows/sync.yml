@@ -2,12 +2,18 @@ name: Cairo Bikes Sync
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    # fora da hora cheia: no minuto 0 o GitHub atrasa e pula execuções agendadas
+    - cron: '23 */2 * * *'
   workflow_dispatch:
+
+# duas cargas ao mesmo tempo gravariam uma por cima da outra
+concurrency:
+  group: sync
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repositório
@@ -26,6 +32,9 @@ jobs:
 
       - name: Rodar testes da carga
         run: cd pipeline && python test_load.py
+
+      - name: Rodar testes do pipeline inteiro
+        run: cd pipeline && python test_pipeline.py
 
       - name: Executar pipeline
         env:

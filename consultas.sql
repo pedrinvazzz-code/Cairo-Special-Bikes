@@ -65,7 +65,7 @@ SELECT
     b.id_bike, 
     b.nome_descricao AS nome, 
     c.proprietario, 
-    c.valor
+    c.valor,
     b.tamanho
 FROM bicicletas b
 LEFT JOIN consignacoes c 
@@ -128,7 +128,7 @@ SELECT AVG(c.valor) AS media_preco
 FROM consignacoes AS c
 JOIN componentes AS cp 
 ON cp.id_componente = c.id_componente
-WHERE cp.categoria ILIKE '%rodas%'
+WHERE cp.categoria ILIKE '%rodas%';
 
 
 --TOTAL RECEITA

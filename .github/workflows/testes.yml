@@ -1,0 +1,45 @@
+name: Testes
+
+# Os testes do app e do pipeline a cada envio. Nada aqui usa chave nem dado real.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: App (servidor e tela)
+        run: |
+          for f in appsscript/teste_*.js; do
+            echo "== $f"
+            node "$f" || falhou=1
+          done
+          exit ${falhou:-0}
+
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Pipeline
+        run: |
+          cd pipeline
+          for f in test_*.py; do
+            echo "== $f"
+            python "$f" || falhou=1
+          done
+          exit ${falhou:-0}

@@ -115,6 +115,9 @@ comment on view vw_giro is
 -- Hoje é o caso de uma bike do estoque: nenhuma fonte registra
 -- quando ela chegou. Estimar uma data só para preencher a coluna criaria
 -- exatamente o tipo de dado que este projeto passou a auditoria removendo.
+--
+-- O dia é o da loja. O banco conta em UTC, onde ele vira às 21h daqui: à noite
+-- tudo ficava um dia mais velho, e o item de 89 dias já aparecia como parado.
 -- ---------------------------------------------------------------------
 drop view if exists vw_estoque_parado cascade;
 create view vw_estoque_parado as
@@ -127,17 +130,17 @@ select
     c.proprietario,
     c.valor,
     c.data_entrada,
-    (current_date - c.data_entrada)                    as dias_em_loja,
+    (h.hoje - c.data_entrada)                    as dias_em_loja,
     case
         when c.data_entrada is null                then 'sem data de entrada'
-        when current_date - c.data_entrada > 365   then 'mais de 1 ano'
-        when current_date - c.data_entrada > 180   then '6 a 12 meses'
-        when current_date - c.data_entrada >  90   then '3 a 6 meses'
-        when current_date - c.data_entrada >  30   then '1 a 3 meses'
+        when h.hoje - c.data_entrada > 365   then 'mais de 1 ano'
+        when h.hoje - c.data_entrada > 180   then '6 a 12 meses'
+        when h.hoje - c.data_entrada >  90   then '3 a 6 meses'
+        when h.hoje - c.data_entrada >  30   then '1 a 3 meses'
         else                                            'menos de 1 mes'
     end                                                as faixa_idade,
     (c.data_entrada is not null
-     and current_date - c.data_entrada >= 90)          as parado_90d,
+     and h.hoje - c.data_entrada >= 90)          as parado_90d,
     -- mesma regra de faixa da vw_vendas, aplicada ao que ainda nao vendeu:
     -- quanto a loja ganharia se este item saisse pelo valor de hoje.
     c.valor * case
@@ -146,6 +149,7 @@ select
         else                       0.12
     end                                                as comissao_se_vender
 from consignacoes c
+cross join (select (now() at time zone 'America/Sao_Paulo')::date as hoje) h
 where c.status = 'Em estoque';
 
 comment on view vw_estoque_parado is
