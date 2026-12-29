@@ -736,7 +736,7 @@ window.addEventListener('load', function () {
   /* no notebook, a tira toma o lugar da foto grande: o formulário não cresce e a tela continua sem rolar */
   @media (min-width: 1000px) and (max-height: 860px) { #postFotos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (min-width: 1000px) and (max-height: 960px) { .fotoEntrada.comFotos { height: 72px; } .comFotos ~ .minis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-  #barraPost .dentro, #barraCurio .dentro { display: flex; gap: 10px; } #botaoAgendar:not(.oculto) + .enviar, #curioAgendar:not(.oculto) + .enviar { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; color: var(--tinta); background: var(--campo2); }
+  .enviar.apagado { color: var(--grafite); background: var(--campo2); }
   #postLegenda, #legendaAgenda { height: 230px; } #postLegenda:placeholder-shown { height: 136px; } #telaPost .dica:empty { display: none; } .marcar { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0 0; font-size: 15px; color: var(--tinta); cursor: pointer; } .marcar input[type=checkbox] { flex: none; position: relative; width: 22px; height: 22px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; border: none; border-radius: calc(var(--r-mini) - 2px); background: none; box-shadow: inset 0 0 0 1.5px var(--prata); cursor: inherit; } .marcar input[type=checkbox]:checked { background: var(--carbono); box-shadow: none; } .marcar input[type=checkbox]:checked::after { content: ''; position: absolute; inset: 3px; background: var(--sobre-carbono); -webkit-mask: var(--certo) center / contain no-repeat; mask: var(--certo) center / contain no-repeat; } .marcar input[type=checkbox]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; } .marcar small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--grafite); }
   .it.post { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; } .it.post > .foto { width: 60px; aspect-ratio: 3 / 2; } .it.post:has(> .foto) { grid-template-columns: 60px minmax(0, 1fr) auto; } .it.post > img, .it.post i { display: block; width: 56px; height: 56px; object-fit: cover; background: var(--campo); border-radius: var(--r-mini); } .it.post .ruim, .menu .ruim { color: var(--vermelho-tx); } .menu .ruim { display: block; margin: -2px 0 9px; font-size: 13px; white-space: normal; } .capaAgenda { display: block; width: 100%; max-width: 260px; margin: 0 auto 6px auto; border-radius: var(--r-campo); } .textoPost { font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   .rede + .rede { border-top: var(--fio) solid var(--linha); } .rede { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px 0; } .rede .marcar { flex: 1 1 200px; align-items: center; min-height: 48px; margin: 0; padding: 6px 0; } .rede .marcar small { margin-top: 1px; } .rede input:disabled { opacity: .5; } .rede:has(input:disabled) .marcar { color: var(--grafite); cursor: default; }
@@ -1260,7 +1260,7 @@ window.addEventListener('load', function () {
       <div class="quadroArte">
         <canvas id="arte" width="1080" height="1350" tabindex="0" role="img" aria-label="Prévia da arte. Com a foto escolhida, as setas do teclado movem a imagem."></canvas>
         <button type="button" class="escolherFoto" onclick="el('arquivoFoto').click()">Escolher fotos da bike</button>
-        <button type="button" class="baixar" id="arteBaixar" aria-label="Baixar esta imagem" onclick="baixarArte()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg></button>
+        <button type="button" class="baixar" id="arteBaixar" aria-label="Baixar imagem" onclick="salvarPost()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg></button>
       </div>
       <input type="file" id="arquivoFoto" class="oculto" multiple onchange="escolherFotos(this)">
       <div class="minis" id="postFotos"></div>
@@ -1433,8 +1433,8 @@ window.addEventListener('load', function () {
   </div>
 </div>
 
-<div class="barra oculto" id="barraPost"><div class="dentro"><button type="button" class="enviar oculto" id="botaoAgendar" onclick="agendar()">Agendar</button><button type="button" class="enviar" id="botaoSalvar" onclick="salvarPost()">Salvar imagem</button></div></div>
-<div class="barra oculto" id="barraCurio"><div class="dentro"><button type="button" class="enviar oculto" id="curioAgendar" onclick="agendarCurio()">Agendar</button><button type="button" class="enviar" id="curioSalvar" onclick="salvarCurio()">Salvar imagens</button></div></div>
+<div class="barra oculto" id="barraPost"><div class="dentro"><button type="button" class="enviar" id="botaoAgendar" onclick="agendar()">Anunciar</button></div></div>
+<div class="barra oculto" id="barraCurio"><div class="dentro"><button type="button" class="enviar" id="curioAgendar" onclick="agendarCurio()">Agendar</button></div></div>
 
 <div class="barra oculto" id="barraChat">
   <div class="dentro linhaChat">
@@ -5115,7 +5115,7 @@ function arrastarOrdem(grade, pega, passa, larga, capa) {
   grade.addEventListener('click', function (e) { if (fui) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function desenharMinis() {
-  if (!POST.indo) el('botaoSalvar').textContent = POST.fotos.length > 1 ? 'Salvar imagens' : 'Salvar imagem';
+  el('arteBaixar').setAttribute('aria-label', POST.fotos.length > 1 ? 'Baixar imagens' : 'Baixar imagem');
   tiraDeFotos(el('postFotos'), POST.fotos.map(function (f) { return f.mini; }), { nome: 'mini', capa: POST.capa, maximo: FOTOS_MAX, tirar: tirarFoto,
     usar: function (n) { POST.tocou = true; usarCapa(n); }, mais: function () { el('arquivoFoto').click(); } });
   el('postArrumar').classList.toggle('oculto', POST.fotos.length < 2);
@@ -5766,11 +5766,15 @@ function resumir() {
   por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
   guardarMeio();
 }
+/** Nada conectado onde este post pode sair. Enquanto a planilha não respondeu, não se sabe. */
+function semConta(qual) { return !!POST.agenda && (!temCanais() || !!ANUN.dados) && !redes().some(function (r) { return r.ligado && !(r.direto && qual === 'Curio'); }); }
+/** Cinza, mas ainda atende o toque: é ele que explica o que falta. */
+function apagar(b, sim) { b.classList.toggle('apagado', sim); }
 function rotuloAgendar() {
   resumir(); desenharLivres();
   var b = el('botaoAgendar');
-  b.classList.toggle('oculto', !marcadas('Anuncio').length && !temCanais());
   if (!POST.indo) b.textContent = verboPost() === 'Agendar' ? agendarPara('postDia') : verboPost();
+  apagar(b, !POST.refaz && semConta('Anuncio'));
   el('postVista').children[0].textContent = POST.refaz ? 'Editar anúncio' : 'Novo';
   if (!el('postLimpar').dataset.sim) el('postLimpar').textContent = POST.refaz ? 'Cancelar edição' : 'Limpar tudo';
   if (!el('postNova').dataset.sim) el('postNova').textContent = 'Nova arte';
@@ -5858,6 +5862,7 @@ function agendar(agora) {
   var f = faltaPost(agora), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), refaz = POST.refaz, d, dito = '', faltas = [];
   if (POST.indo) return;
   calarAviso();
+  if (!refaz && semConta('Anuncio')) return aviso('Nenhuma conta conectada. Baixe a imagem e publique manualmente.');
   if (f) { aviso(f[0]); if (f[1]) irAoCampo(f[1]); return; }
   if (perguntarBike(agora)) return;
   function fim() { POST.indo = false; b.disabled = false; rotuloAgendar(); el('postNovo').inert = false; }
@@ -6950,10 +6955,10 @@ function desenharInicio() {
 el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
 el('postSozinho').checked = guardado('postSozinho') !== 'nao';
 
-/** No celular abre o compartilhar, com o Instagram na lista. Onde o Google bloquear isso, a imagem abre para salvar com o dedo, a não ser que a pessoa já tenha ido fazer outra coisa. */
+/** No iPhone abre o compartilhar, que é de onde a imagem vai para as Fotos; nos outros, baixa. Onde o Google bloquear isso, a imagem abre para salvar com o dedo, a não ser que a pessoa já tenha ido fazer outra coisa. */
 function entregar(arqs, barra, mostrar) {
   function abrir() { if (!FOLHA && !el(barra).classList.contains('oculto')) mostrar(); }
-  if (!matchMedia('(pointer: coarse)').matches) {
+  if (!ehApple()) {
     arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); });
     aviso(arqs.length === 1 ? 'Imagem salva em Downloads.' : 'Imagens salvas em Downloads.'); return;
   }
@@ -6963,8 +6968,6 @@ function entregar(arqs, barra, mostrar) {
 }
 /** iPhone e iPad: baixar um arquivo o deixa longe das fotos, e "Salvar imagem" fica dentro do compartilhar. */
 function ehApple() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; }
-/** Uma imagem só, pelo ícone que fica em cima dela. */
-function entregarUma(arq, barra, mostrar) { if (ehApple()) return entregar([arq], barra, mostrar); baixar(arq, arq.name); aviso('Imagem salva em Downloads.'); }
 function botaoBaixar(rotulo, faz) {
   var b = criar('button', 'baixar'); b.type = 'button'; b.setAttribute('aria-label', rotulo); b.onclick = faz;
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg>'; return b;
@@ -6974,17 +6977,14 @@ function nomeDaArte() { return nomeArquivo(campoPost('nome').value, 'post'); }
 /** A imagem que está na tela, como arquivo. */
 function telaEmArquivo(c, nome) { return new Promise(function (ok, ruim) { c.toBlob(function (b) { if (b) ok(new File([b], nome + '.jpg', { type: 'image/jpeg' })); else ruim(); }, 'image/jpeg', .93); }); }
 var SEM_IMAGEM = 'Não foi possível gerar a imagem. Tente novamente.';        // aparelho sem memória
-function baixarArte() {
-  telaEmArquivo(el('arte'), nomeDaArte()).then(function (a) { entregarUma(a, 'barraPost', function () { mostrarImagens([a], el('postLegenda').value); }); }).catch(function () { aviso(SEM_IMAGEM); });
-}
 /** Todas as imagens do post, na ordem e no formato em que sairiam sozinhas. */
 function salvarPost() {
   if (!POST.foto) { aviso('Adicione as fotos da bike.'); document.querySelector('.escolherFoto').focus(); return; }
   if (POST.indo) return;
   if (POST.fotos.length < 2) return telaEmArquivo(el('arte'), nomeDaArte()).then(function (a) { entregar([a], 'barraPost', function () { mostrarImagens([a], el('postLegenda').value); }); }).catch(function () { aviso(SEM_IMAGEM); });
-  var s = el('botaoSalvar'), b = el('botaoAgendar'), nome = nomeDaArte();
-  function fim() { POST.indo = false; s.disabled = b.disabled = false; el('postNovo').inert = false; s.textContent = 'Salvar imagens'; rotuloAgendar(); }
-  POST.indo = true; s.disabled = b.disabled = true; s.textContent = 'Preparando…'; el('postNovo').inert = true;
+  var b = el('botaoAgendar'), nome = nomeDaArte();
+  function fim() { POST.indo = b.disabled = false; el('postNovo').inert = false; calarAviso(); rotuloAgendar(); }
+  POST.indo = b.disabled = true; aviso('Preparando imagens…'); el('postNovo').inert = true;
   montarFotos().then(function (fotos) {
     var arqs = fotos.map(function (x, n) { return new File([deBase64(x)], nome + '-' + (n + 1) + '.jpg', { type: 'image/jpeg' }); });
     fim(); entregar(arqs, 'barraPost', function () { mostrarImagens(arqs, el('postLegenda').value); });
@@ -8096,7 +8096,7 @@ function desenharTelas(so) {
   var d = CURIO.atual, p = el('palco'), n = d.telas.length + 1, ruins, k;
   if (p.firstChild && p.firstChild.tagName === 'P') p.textContent = '';        // era a espera
   while (p.children.length > n) p.lastChild.remove();
-  while (p.children.length < n) { var q = criar('div', 'tela'), c = criar('canvas'); c.width = c.height = 1080; c.setAttribute('role', 'img'); q.appendChild(c); q.appendChild(botaoBaixar(p.children.length ? 'Baixar tela ' + (p.children.length + 1) : 'Baixar capa', baixarTela.bind(null, p.children.length))); p.appendChild(q); }
+  while (p.children.length < n) { var q = criar('div', 'tela'), c = criar('canvas'); c.width = c.height = 1080; c.setAttribute('role', 'img'); q.appendChild(c); q.appendChild(botaoBaixar('Baixar imagens', salvarCurio)); p.appendChild(q); }
   if (so) for (k in so) delete CURIO.sujas[k]; else CURIO.sujas = {};
   [].forEach.call(p.children, function (q, n) { q.classList.toggle('vista', n === CURIO.tela); });
   CURIO.cabe = [].map.call(p.querySelectorAll('canvas'), function (c, i) {
@@ -8186,25 +8186,26 @@ function faltaCurio(agendando, agora) {
   if (new Date(quando) < Date.now() - 300000) return ['Este horário já passou. Selecione outro.', 'curioHora'];
 }
 function acusarCurio(f) { aviso(f[0]); if (f[2] !== undefined && f[2] !== CURIO.tela) irTela(f[2]); if (f[1]) irAoCampo(el(f[1])); }
-function rotuloCurio() { resumir(); el('curioAgendar').classList.toggle('oculto', !comHora('Curio').length); if (!CURIO.indo) el('curioAgendar').textContent = agendarPara('curioDia'); }
+function rotuloCurio() { resumir(); apagar(el('curioAgendar'), semConta('Curio')); if (!CURIO.indo) el('curioAgendar').textContent = comHora('Curio').length ? agendarPara('curioDia') : 'Agendar'; }
 /** Espera letra e logo: sem eles a imagem sairia com outra cara. */
 function montarCurio() {
   return Promise.all([CURIO.letras, comLogo()]).then(function () { desenharTelas(); return [].slice.call(el('palco').querySelectorAll('canvas')); });
 }
-/** Um pedido por vez: enquanto agenda ou prepara as imagens, os dois botões e a tela esperam. */
-function ocuparCurio(qual, texto) {
-  CURIO.indo = !!texto;
-  el('curioAgendar').disabled = el('curioSalvar').disabled = CURIO.indo; el('curioSalvar').textContent = 'Salvar imagens';
-  if (texto) el(qual).textContent = texto; else rotuloCurio();
+/** Um pedido por vez: enquanto agenda ou prepara as imagens, o botão e a tela esperam. texto: o que o botão diz; true, para só esperar. */
+function ocuparCurio(texto) {
+  CURIO.indo = el('curioAgendar').disabled = !!texto;
+  if (typeof texto === 'string') el('curioAgendar').textContent = texto; else if (!texto) rotuloCurio();
   travarCurio();
 }
 function agendarCurio(agora) {
   var f = faltaCurio(true, agora), onde = comHora('Curio'), d = CURIO.atual, quando = agora ? agoraPara(CURIO) : el('curioDia').value + 'T' + el('curioHora').value;
   if (CURIO.indo) return;
   calarAviso();
+  if (semConta('Curio')) return aviso('Nenhuma rede social conectada. Baixe as imagens e publique manualmente.');
   if (f) return acusarCurio(f);
+  if (!onde.length) { aviso('Selecione onde publicar.'); el('ondeCurio').closest('details').open = true; el('ondeCurio').scrollIntoView({ block: 'center' }); return; }
   function falha(e) { ocuparCurio(); estadoCurio(traduzir(e)); aviso(traduzir(e)); }
-  ocuparCurio('curioAgendar', 'Agendando…'); estadoCurio('Enviando telas', true);
+  ocuparCurio('Agendando…'); estadoCurio('Enviando telas', true);
   montarCurio().then(function (cs) {
     var q = { curiosidade: true, nome: d.titulo.trim(), legenda: el('curioLegenda').value, quando: quando, onde: onde, fotos: cs.map(function (c) { return c.toDataURL('image/jpeg', .92).split(',')[1]; }) };
     mandarPost(CURIO, 'curio-', q, function () {
@@ -8218,20 +8219,11 @@ function salvarCurio() {
   var f = faltaCurio();
   if (CURIO.indo) return;
   if (f) return acusarCurio(f);
-  ocuparCurio('curioSalvar', 'Preparando…');
+  ocuparCurio(true); aviso('Preparando imagens…');
   montarCurio().then(function (cs) { return Promise.all(cs.map(function (c, i) { return telaEmArquivo(c, nomeDaCurio(i)); })); }).then(function (arqs) {
-    ocuparCurio();
+    ocuparCurio(); calarAviso();
     entregar(arqs, 'barraCurio', function () { mostrarImagens(arqs, el('curioLegenda').value); });
   }).catch(function (e) { ocuparCurio(); aviso(e && /logo/.test(e.message) ? e.message : 'Não foi possível gerar as imagens. Tente novamente.'); });
-}
-/** Só a tela tocada. */
-function baixarTela(i) {
-  var f = faltaCurio();
-  if (CURIO.indo) return;
-  if (f) return acusarCurio(f);
-  montarCurio().then(function (cs) { return telaEmArquivo(cs[i], nomeDaCurio(i)); }).then(function (a) {
-    entregarUma(a, 'barraCurio', function () { mostrarImagens([a], el('curioLegenda').value); });
-  }).catch(function (e) { aviso(e && /logo/.test(e.message) ? e.message : SEM_IMAGEM); });
 }
 
 montarBusca('dono', { tirar: function () { el('donoNovo').value = el('donoContato').value = el('donoCidade').value = ''; desmarcar('dono'); }, tirarTx: 'Remover proprietário',

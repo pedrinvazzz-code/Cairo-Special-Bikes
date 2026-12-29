@@ -205,8 +205,8 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
 (function () {
   function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
   function abre(ua, dedos) {
-    var amb = { navigator: { userAgent: ua, maxTouchPoints: dedos || 0 }, foi: [], entregar: function (l) { amb.foi.push('compartilhar ' + l.length); }, baixar: function (b, n) { amb.foi.push('baixar ' + n); }, aviso: function () {} };
-    vm.createContext(amb); vm.runInContext(['function sem(', 'function nomeArquivo(', 'function ehApple(', 'function entregarUma('].map(pega).join('\n'), amb); amb.entregarUma({ name: 'a.jpg' }); return amb;
+    var amb = { navigator: { userAgent: ua, maxTouchPoints: dedos || 0, canShare: function () { return true; }, share: function (o) { amb.foi.push('compartilhar ' + o.files.length); return { catch: function () {} }; } }, foi: [], setTimeout: function (f) { f(); }, FOLHA: null, el: function () {}, baixar: function (b, n) { amb.foi.push('baixar ' + n); }, aviso: function () {} };
+    vm.createContext(amb); vm.runInContext(['function sem(', 'function nomeArquivo(', 'function ehApple(', 'function entregar('].map(pega).join('\n'), amb); amb.entregar([{ name: 'a.jpg' }], 'barraPost'); return amb;
   }
   var x = abre('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile'), nomes = ['Por que o freio a disco segura melhor na chuva?', 'Trek Émonda SL/7', '???', ''].map(function (n) { return x.nomeArquivo(n, 'post'); });
   confere('nome do arquivo sem acento, espaço ou sinal', nomes.join('|') === 'por-que-o-freio-a-disco-segura-melhor-na-chuva|trek-emonda-sl-7|post|post', nomes.join('|'));
