@@ -726,7 +726,7 @@ window.addEventListener('load', function () {
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #161618; background: #FFF; border: none; border-radius: var(--r-campo); cursor: pointer; } .comFoto .escolherFoto { display: none; }
   .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte input { flex: 1 1 120px; } #postModo { margin-top: 12px; } .ajustesArte:not(.comFoto *) { display: none; }
   .sobTexto { display: flex; gap: 20px; } .sobTexto .linkBt { margin: 0; } #tirarFrase { display: block; margin: 0; }
-  .ferramentas { display: flex; gap: 8px; margin-top: 12px; } .ferramentas:not(.comFoto *) { display: none; } .ferramentas button, .ordemBt button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; }
+  .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ferramentas:not(.comFoto *) { display: none; } .ferramentas button, .ordemBt button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; }
   .ordem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ordem button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .ordem img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } .ordem span { position: absolute; top: 6px; left: 6px; min-width: 24px; height: 24px; padding: 0 7px; font: 500 13px/24px Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; color: #FFF; background: rgba(0,0,0,.65); border-radius: var(--r-mini); } .ordem button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--tinta); } .ordem .indo { opacity: .35; } .ordemIndo { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
   .ordemBt { display: flex; gap: 8px; margin: 8px 0 10px; } .ordemBt button { background: var(--campo2); } .ordemBt button:disabled { opacity: .4; cursor: default; } .ordemBt button:has(svg) { flex: 0 0 48px; padding: 0; } .ordemBt svg { display: block; width: 20px; height: 20px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: none; border-radius: var(--r-mini); overflow: hidden; }
@@ -743,7 +743,7 @@ window.addEventListener('load', function () {
   .rede .segmento { flex: 1 1 100%; margin: 0 0 10px 34px; } .rede > button:not(.segmento *) { min-height: 44px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .cartao > .dica:last-child { margin-bottom: 0; }
   .palco { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--papel); border-radius: var(--r-campo); -webkit-overflow-scrolling: touch; } .palco::-webkit-scrollbar { display: none; } .palco .tela { flex: none; position: relative; width: 88%; aspect-ratio: 1; scroll-snap-align: start; } .palco .tela + .tela { margin-left: -1px; } .palco canvas { display: block; width: 100%; height: 100%; }
   /* na curiosidade, embaixo à esquerda: à direita fica o logo da loja, em cima o título. Na última, a fonte está embaixo; na bike, o tamanho */
-  .baixar { position: absolute; left: 4px; bottom: 4px; width: 44px; height: 44px; padding: 5px; color: #FFF; background: none; border: none; border-radius: 50%; cursor: pointer; } .outroLado .baixar, .emCima .baixar, #arteBaixar { left: auto; right: 4px; } .emCima .baixar, #arteBaixar { top: 4px; bottom: auto; } .palco .baixar { transition: opacity .15s, visibility .15s; } .palco .tela:not(.vista) .baixar { opacity: 0; visibility: hidden; } .baixar svg { display: block; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; background: rgba(0,0,0,.7); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #arteBaixar:not(.comFoto *) { display: none; } .imagem { position: relative; margin: 14px 0; } .imagem .pronta { margin: 0; } .palco p { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; aspect-ratio: 1 / .88; margin: 0; font-size: 14px; color: var(--grafite); }
+  .baixar { position: absolute; left: 4px; bottom: 4px; width: 44px; height: 44px; padding: 5px; color: #FFF; background: none; border: none; border-radius: 50%; cursor: pointer; } .emCima .baixar, #arteBaixar { left: auto; right: 4px; } .palco .tela:not(:last-child) .baixar { left: auto; right: calc(4px - 100% * 12 / 88); } .palco .vista { z-index: 1; } .emCima .baixar, #arteBaixar { top: 4px; bottom: auto; } .palco .baixar { transition: opacity .15s, visibility .15s; } .palco .tela:not(.vista) .baixar { opacity: 0; visibility: hidden; } .baixar svg { display: block; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; background: rgba(0,0,0,.7); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #arteBaixar:not(.comFoto *) { display: none; } .imagem { position: relative; margin: 14px 0; } .imagem .pronta { margin: 0; } .palco p { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; aspect-ratio: 1 / .88; margin: 0; font-size: 14px; color: var(--grafite); }
   .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .passos > div { display: flex; align-items: center; min-height: 52px; background: var(--campo2); border-radius: var(--r-campo); } .passos button { flex: none; width: 44px; height: 52px; padding: 12px; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .passos button:disabled { opacity: .25; cursor: default; } .passos svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .passos span { flex: 1; min-width: 0; text-align: center; line-height: 1.25; } .passos small { display: block; font-size: 12px; color: var(--grafite); } .passos b { display: block; min-height: 1.25em; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .ideias { display: grid; gap: 8px; } .ideias button:not(.linkBt) { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; font: inherit; font-size: 15px; line-height: 1.35; text-align: left; text-wrap: pretty; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .ideias button[aria-pressed="true"] { color: var(--sobre-carbono); background: var(--carbono); } .ideias > i { height: 48px; background: var(--papel); border-radius: var(--r-campo); } .ideias .dica { margin: 0; } .ideias .indo { justify-content: space-between; gap: 12px; }
   .ideias.pensa > i { animation: respira 1.4s ease-in-out infinite; } .ideias.pensa > i + i { animation-delay: .15s; } .ideias.pensa > i + i + i { animation-delay: .3s; } @keyframes respira { 50% { opacity: .45; } }
@@ -1264,7 +1264,7 @@ window.addEventListener('load', function () {
       </div>
       <input type="file" id="arquivoFoto" class="oculto" multiple onchange="escolherFotos(this)">
       <div class="minis" id="postFotos"></div>
-      <div class="ferramentas"><button type="button" id="postCentro" onclick="centralizarFoto()">Centralizar</button><button type="button" id="postGirar" onclick="girarFoto(POST.capa)">Girar</button><button type="button" id="postArrumar" class="oculto" onclick="arrumarFotos()">Organizar fotos</button></div>
+      <div class="ferramentas"><button type="button" id="postCentro" onclick="centralizarFoto()">Centralizar</button><button type="button" id="postGirar" onclick="girarFoto(POST.capa)">Girar</button><button type="button" id="postArrumar" class="oculto" onclick="arrumarFotos()">Organizar fotos</button><button type="button" id="postNova" onclick="recomecarPost(this)">Nova arte</button></div>
       <div class="segmento" id="postModo" role="group" aria-label="Como a capa sai"><button type="button" data-modo="arte" aria-pressed="true" onclick="mudarModo(false)">Com a arte</button><button type="button" data-modo="crua" aria-pressed="false" onclick="mudarModo(true)">Sem arte</button></div>
       <div class="ajustesArte">
         <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
@@ -3875,8 +3875,9 @@ function porMeio(x, fs) {
   });
 }
 function descartarMeio(b) {
-  setTimeout(function () { delete b.dataset.sim; b.textContent = 'Descartar'; }, 5000);
-  duasVezes(b, 'Toque novamente', function () { delete b.dataset.sim; b.textContent = 'Descartar'; limparPost(); if (POST.agenda) sugerirQuando(); aviso('Anúncio descartado'); });
+  function volta() { clearTimeout(b.relogio); delete b.dataset.sim; b.textContent = 'Descartar'; }
+  clearTimeout(b.relogio); b.relogio = setTimeout(volta, 5000);
+  duasVezes(b, 'Toque novamente', function () { volta(); limparPost(); if (POST.agenda) sugerirQuando(); aviso('Anúncio descartado'); });
 }
 
 function sucesso(msg, resumo) {
@@ -5274,13 +5275,20 @@ function valorDaLinha(r) {
 }
 /** O nome é a primeira linha que começa por Bicicleta e não é elogio nem frase. */
 function nomeNoTexto(l) {
-  var n = '';
-  l.some(function (x) {
-    if (!/^(?:bicicleta|bike|e-bike)\s/i.test(x) || /^\S+\s+(?:e|em|toda|todo|muito|bem|super|revisad\S*|impec\S*|conservad\S*|est[áa]|com|c\/|\d{4})(?:\s|$)/i.test(x)) return false;
+  function limpo(x) {
+    if (/^\S+\s+(?:e|em|toda|todo|muito|bem|super|revisad\S*|impec\S*|conservad\S*|est[áa]|com|c\/|\d{4})(?:\s|$)/i.test(x)) return '';
     x = x.replace(/\s+[\u2013\u2014-]\s.*$/, '').replace(/[,.]?\s*(?:tam(?:anho)?\.?:?\s*\S+(?:\s?cm)?|imperd[ií]vel|impec[áa]vel)\s*!*$/i, '').replace(/\s*\(?\b(?:19|20)\d\d\)?(?=\s|$)/, '').replace(/[\s!.,:;-]+$/, '');
-    if (x.length > 60 || x.split(' ').length < 2 || /\s(?:que|foi|n[ãa]o|[ée] uma?|projetad\S+|desenvolvid\S+|com foco|de alta performance)(?:\s|$)/i.test(x)) return false;
-    n = x; return true;
-  });
+    return x.length > 60 || x.split(' ').length < 2 || /\s(?:que|foi|n[ãa]o|[ée] uma?|projetad\S+|desenvolvid\S+|com foco|de alta performance)(?:\s|$)/i.test(x) ? '' : x;
+  }
+  /** Sem a palavra Bicicleta, só no começo do texto e só com marca de bike que a loja já teve: "Mountain bike Merida Big Nine", "Scott Foil RC". */
+  function daLoja(x) {
+    var r = x.replace(/^(?:(?:mountain bike|mtb|speed|gravel|road|triathlon|tt)\s+)+/i, ''), s = sem(r);
+    if (/[:?]|\b(?:bikes?|rodas?|selim|guid[a-z]+|pedal|pedais|sapatilhas?|capacete)\b/.test(s)) return false;
+    return (OPCOES.bikes || []).some(function (b) { var m = sem(b.marca || '').split(' ')[0]; return m.length > 2 && s.indexOf(m + ' ') === 0 && /^[A-Z\u00c0-\u00dd\d]/.test(r.slice(m.length + 1)); });
+  }
+  var n = '';
+  l.some(function (x) { return /^(?:bicicleta|bike|e-bike)\s/i.test(x) && (n = limpo(x)); });
+  if (!n) l.slice(0, 4).some(function (x) { return daLoja(x) && (n = limpo(x)); });
   return n;
 }
 /** "R$ 28900 com rodas X" e "R$ 33900 com rodas Y" são a mesma bike: vale a roda do preço da planilha. Sem preço, a primeira. */
@@ -5765,14 +5773,17 @@ function rotuloAgendar() {
   if (!POST.indo) b.textContent = verboPost() === 'Agendar' ? agendarPara('postDia') : verboPost();
   el('postVista').children[0].textContent = POST.refaz ? 'Editar anúncio' : 'Novo';
   if (!el('postLimpar').dataset.sim) el('postLimpar').textContent = POST.refaz ? 'Cancelar edição' : 'Limpar tudo';
+  if (!el('postNova').dataset.sim) el('postNova').textContent = 'Nova arte';
+  el('postNova').classList.toggle('oculto', !!POST.refaz);
 }
 /** Dois toques quando há trabalho a perder. O primeiro vale por pouco tempo, para um toque sem querer mais tarde não apagar tudo. */
 function recomecarPost(b) {
   var refazia = !!POST.refaz;
-  function faz() { delete b.dataset.sim; limparPost(); if (POST.agenda) sugerirQuando(); if (refazia) verVista('anuncios'); else { window.scrollTo(0, 0); document.querySelector('.escolherFoto').focus({ preventScroll: true }); } }
+  function volta() { clearTimeout(b.relogio); delete b.dataset.sim; rotuloAgendar(); }      // quem faz várias seguidas toca de novo antes dos 5 segundos
+  function faz() { volta(); limparPost(); if (POST.agenda) sugerirQuando(); if (refazia) verVista('anuncios'); else { window.scrollTo(0, 0); document.querySelector('.escolherFoto').focus({ preventScroll: true }); } }
   if (!postMexido()) return faz();
-  setTimeout(function () { delete b.dataset.sim; rotuloAgendar(); }, 5000);
-  duasVezes(b, 'Toque novamente para excluir', faz);
+  clearTimeout(b.relogio); b.relogio = setTimeout(volta, 5000);
+  duasVezes(b, b.id === 'postNova' ? 'Toque novamente' : 'Toque novamente para excluir', faz);
 }
 /**
  * O mesmo pedido, mandado de novo, leva a mesma chave, e o servidor não faz duas vezes. Mudou foto, texto ou hora: chave nova, e as
@@ -8087,8 +8098,7 @@ function desenharTelas(so) {
   while (p.children.length > n) p.lastChild.remove();
   while (p.children.length < n) { var q = criar('div', 'tela'), c = criar('canvas'); c.width = c.height = 1080; c.setAttribute('role', 'img'); q.appendChild(c); q.appendChild(botaoBaixar(p.children.length ? 'Baixar tela ' + (p.children.length + 1) : 'Baixar capa', baixarTela.bind(null, p.children.length))); p.appendChild(q); }
   if (so) for (k in so) delete CURIO.sujas[k]; else CURIO.sujas = {};
-  [].forEach.call(p.children, function (q, n) { q.classList.toggle('vista', n === CURIO.tela); if (n) q.classList.remove('outroLado'); });
-  k = ARTES[d.arte].marca; p.firstChild.classList.toggle('outroLado', k[0] < 300 && k[1] > 700);      // capa que assina no canto do ícone
+  [].forEach.call(p.children, function (q, n) { q.classList.toggle('vista', n === CURIO.tela); });
   CURIO.cabe = [].map.call(p.querySelectorAll('canvas'), function (c, i) {
     if (so && !so[i]) return CURIO.cabe[i];
     var t = d.telas[i - 1]; c.parentNode.classList.toggle('emCima', !!(t && t.fim)); c.setAttribute('aria-label', i ? 'Tela ' + (i + 1) + ': ' + [t.titulo, t.texto].filter(Boolean).join('. ') : 'Capa: ' + d.titulo);
