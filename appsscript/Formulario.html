@@ -722,10 +722,12 @@ window.addEventListener('load', function () {
   @media (max-width: 370px) { .fatos > * { padding-right: 8px; } .fatos > * + * { padding-left: 9px; } .fatos b { font-size: 16px; } .fatos small { font-size: 12px; } .pag button { font-size: 14px; } .p-topo h1 { font-size: 20px; } .p-roda { width: 108px; height: 108px; } .p-meta .valor { font-size: 32px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
 
   /* --------------------------------------------------- post do Instagram */
-  .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-campo); } .comFoto #arte { touch-action: none; cursor: grab; } .comFoto #arte:active { cursor: grabbing; }
+  .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-campo); } .comFoto #arte { touch-action: pan-y; cursor: grab; } .comFoto #arte.movendo { touch-action: none; box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
+  @media (max-width: 999px) { .quadroArte { width: min(100%, 48vh * var(--lado, .8)); width: min(100%, 48svh * var(--lado, .8)); min-width: min(100%, 220px); margin-left: auto; margin-right: auto; } } .comFoto #arte:active { cursor: grabbing; }
   .escolherFoto { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; color: #161618; background: #FFF; border: none; border-radius: var(--r-campo); cursor: pointer; } .comFoto .escolherFoto { display: none; }
   .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte input { flex: 1 1 120px; } #postModo { margin-top: 12px; } .ajustesArte:not(.comFoto *) { display: none; }
   .sobTexto { display: flex; gap: 20px; } .sobTexto .linkBt { margin: 0; } #tirarFrase { display: block; margin: 0; }
+  #postMover[aria-pressed="true"] { color: var(--sobre-carbono); background: var(--carbono); } @media not all and (any-pointer: coarse) { #postMover { display: none; } }
   .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ferramentas:not(.comFoto *) { display: none; } .ferramentas button, .ordemBt button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; }
   .ordem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ordem button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .ordem img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } .ordem span { position: absolute; top: 6px; left: 6px; min-width: 24px; height: 24px; padding: 0 7px; font: 500 13px/24px Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; color: #FFF; background: rgba(0,0,0,.65); border-radius: var(--r-mini); } .ordem button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--tinta); } .ordem .indo { opacity: .35; } .ordemIndo { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
   .ordemBt { display: flex; gap: 8px; margin: 8px 0 10px; } .ordemBt button { background: var(--campo2); } .ordemBt button:disabled { opacity: .4; cursor: default; } .ordemBt button:has(svg) { flex: 0 0 48px; padding: 0; } .ordemBt svg { display: block; width: 20px; height: 20px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1264,7 +1266,7 @@ window.addEventListener('load', function () {
       </div>
       <input type="file" id="arquivoFoto" class="oculto" multiple onchange="escolherFotos(this)">
       <div class="minis" id="postFotos"></div>
-      <div class="ferramentas"><button type="button" id="postCentro" onclick="centralizarFoto()">Centralizar</button><button type="button" id="postGirar" onclick="girarFoto(POST.capa)">Girar</button><button type="button" id="postArrumar" class="oculto" onclick="arrumarFotos()">Organizar fotos</button><button type="button" id="postNova" onclick="recomecarPost(this)">Nova arte</button></div>
+      <div class="ferramentas"><button type="button" id="postMover" aria-pressed="false" onclick="modoMover(!POST.movendo)">Mover foto</button><button type="button" id="postCentro" onclick="centralizarFoto()">Centralizar</button><button type="button" id="postGirar" onclick="girarFoto(POST.capa)">Girar</button><button type="button" id="postArrumar" class="oculto" onclick="arrumarFotos()">Organizar fotos</button><button type="button" id="postNova" onclick="recomecarPost(this)">Nova arte</button></div>
       <div class="segmento" id="postModo" role="group" aria-label="Como a capa sai"><button type="button" data-modo="arte" aria-pressed="true" onclick="mudarModo(false)">Com a arte</button><button type="button" data-modo="crua" aria-pressed="false" onclick="mudarModo(true)">Sem arte</button></div>
       <div class="ajustesArte">
         <label for="postZoom">Tamanho da foto</label><input type="range" id="postZoom" min="1" max="3" step="0.01" value="1" oninput="if (POST.foto) ampliar(Number(this.value))">
@@ -4941,7 +4943,7 @@ function tirarBikePost() {
 function deOutraBike(f) { return !!f.de && f.de !== el('postBike').value; }
 /** O que já foi mandado daqui não tem mais a ver com o que está no formulário. */
 function esquecerEnvio() { POST.agoraEm = ''; POST.chave = POST.mandou = ''; POST.antes = []; POST.kit = {}; }
-function semFoto() { POST.vez++; POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); }
+function semFoto() { modoMover(false); POST.vez++; POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); }
 
 function reduzir(img, max, w, h) {
   var c = criar('canvas'), k = Math.min(1, max / Math.max(w, h)), x = c.getContext('2d');
@@ -5125,7 +5127,10 @@ function ampliar(vezes, x, y) {
   prender(POST.foto, POST.alt, p); el('postZoom').value = k / m; pintarPost();
 }
 function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = POST.tocou = true; prender(POST.foto, POST.alt, POST.p); pintarPost(); }
-/** Um dedo arrasta, dois ampliam, a roda do mouse amplia e as setas do teclado movem. */
+/** No toque, um dedo sobre a arte rola a página. Para mover a foto: dois dedos, ou um depois de tocar em Mover foto. */
+function modoMover(sim) { POST.movendo = sim; el('arte').classList.toggle('movendo', sim); el('postMover').setAttribute('aria-pressed', sim); }
+document.addEventListener('pointerdown', function (e) { if (POST.movendo && !e.target.closest('#arte, #postMover, #postZoom, #postCentro, #postGirar')) modoMover(false); });
+/** O mouse arrasta, dois dedos movem e ampliam, a roda do mouse amplia e as setas do teclado movem. */
 (function () {
   var c = el('arte'), dedos = {};
   function lista() { return Object.keys(dedos).map(function (k) { return dedos[k]; }); }
@@ -5135,12 +5140,13 @@ function mover(dx, dy) { POST.p.x += dx; POST.p.y += dy; POST.ajustou = POST.toc
     var a = dedos[ev.pointerId], n = onde(ev), antes, l;
     if (!a) return;
     l = lista();
-    if (l.length === 1) mover(n.x - a.x, n.y - a.y);
-    if (l.length > 1) antes = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
+    if (l.length === 1 && (ev.pointerType !== 'touch' || POST.movendo)) mover(n.x - a.x, n.y - a.y);
+    if (l.length > 1) { mover((n.x - a.x) / 2, (n.y - a.y) / 2); antes = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); }
     dedos[ev.pointerId] = n;
     if (antes) { l = lista(); ampliar(POST.p.k / minimoFoto(POST.foto, POST.alt) * Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) / antes, (l[0].x + l[1].x) / 2, (l[0].y + l[1].y) / 2); }
   };
   c.onpointerup = c.onpointercancel = function (ev) { delete dedos[ev.pointerId]; };
+  ['touchstart', 'touchmove'].forEach(function (n) { c.addEventListener(n, function (e) { if (POST.foto && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }); });      // com dois dedos a página não rola junto
   c.onkeydown = function (ev) {
     var d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
     if (d && POST.foto) { ev.preventDefault(); mover(d[0], d[1]); }
@@ -5154,7 +5160,7 @@ function mudarModo(crua) {
   if (!POST.formato) marcarFormato(crua ? 1080 : 1350);
   if (POST.foto) enquadrar(); else pintarPost(); resumir(); if (POST.lido) prontoPost();
 }
-function marcarFormato(h) { POST.alt = h; [].forEach.call(el('postFormato').children, function (b) { b.setAttribute('aria-pressed', Number(b.dataset.alt) === h); }); }
+function marcarFormato(h) { POST.alt = h; el('arte').parentNode.style.setProperty('--lado', 1080 / h); [].forEach.call(el('postFormato').children, function (b) { b.setAttribute('aria-pressed', Number(b.dataset.alt) === h); }); }
 function mudarFormato(h) { POST.formato = h; marcarFormato(h); enquadrar(); }
 
 /** falta: o primeiro campo vazio, para ir direto a ele. calado: sem abrir os textos. */
@@ -6433,7 +6439,7 @@ function limparPost() {
   var refazia = POST.refaz;
   POST.vez++; POST.repete = POST.calma = POST.voltou = false; POST.formato = 0; POST.certeza = ''; MEIO.frase = ''; el('postVoltou').classList.add('oculto');
   POST.refaz = null; POST.trouxe = ''; esquecerEnvio(); POST.pedido++;
-  mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.vale = {}; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
+  mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; modoMover(false); POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.vale = {}; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
   textosDaPlanilha(); desenharMinis(); lerFoto(); if (refazia) desenharOnde();
   guardarMeio(true);
