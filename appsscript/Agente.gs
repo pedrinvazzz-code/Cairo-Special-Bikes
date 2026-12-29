@@ -41,7 +41,7 @@
  * permite àquele papel.
  */
 
-var VERSAO_AGENTE = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_AGENTE = '5.5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /**
  * Qual modelo responde. Vazio escolhe sozinho: Claude se a ANTHROPIC_API_KEY
@@ -764,6 +764,7 @@ function perguntar(texto, historico) {
  * é muito mais barato que falhar com o Cairo olhando.
  */
 function testarConfiguracao() {
+  if (!_temAcesso_()) throw new Error('Você não tem acesso aos dados desta loja.');      // toda função sem _ no fim pode ser chamada por quem tem o link
   var quem = provedor_(), chaveModelo = quem === 'nvidia' ? 'NVIDIA_API_KEY' : 'ANTHROPIC_API_KEY';
   Logger.log('provedor: %s (%s)', quem, MODELOS[quem]);
   [chaveModelo, 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'AGENTE_EMAIL', 'AGENTE_SENHA']

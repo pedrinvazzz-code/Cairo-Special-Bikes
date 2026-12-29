@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.5.2';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.5.3';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -193,6 +193,7 @@ function conferirLegenda_(legenda) {
   legenda = String(legenda || '').trim();
   if (legenda.length > LEGENDA_MAX) throw new Error('Descrição longa demais: o Instagram aceita até ' + LEGENDA_MAX + ' letras.');
   if ((legenda.match(/#[^\s#]/g) || []).length > 30) throw new Error('O Instagram aceita até 30 hashtags.');
+  if ((legenda.match(/(^|[^\w.])@\w/g) || []).length > 20) throw new Error('O Instagram aceita até 20 marcações com @.');
   if (!legenda) throw new Error('Informe a descrição.');
   return legenda;
 }
@@ -248,6 +249,7 @@ function agendarPost(f) {
   }
   var velhos = postsDaTroca_(troca, bike);
   velhos.forEach(conferirSeSaiu_);
+  faltam.forEach(function (r) { recusarIgual_(r, legenda, quando, troca.concat(chave + REDES[r].fim)); });
   vigiarPastas_(faltam.map(function (r) { return [chave + REDES[r].fim, fotos.length]; }).concat(velhos.map(function (p) { return [p.ID, Number(p.Fotos)]; })));
   faltam.forEach(function (r) { guardarFotos_(chave + REDES[r].fim, fotos); });
   var trava = travar_();
@@ -299,6 +301,20 @@ function exigirColunasPosts_(cols) {
 }
 function limparLinha_(t, max) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, max); }
 
+/**
+ * Quando a resposta se perde, é pela descrição que o app descobre se o post saiu. Dois iguais na mesma rede no mesmo
+ * dia se confundiriam, e um passaria por publicado sem ter saído. menos: os que este substitui.
+ * O que falhou não conta: só volta a valer se for agendado de novo, e aí passa por aqui.
+ */
+function recusarIgual_(rede, legenda, quando, menos) {
+  var dia = 86400000, q = Date.parse(quando + 'Z');
+  var igual = postsDaAba_().filter(function (p) {
+    if (menos.indexOf(p.ID) >= 0 || redeDe_(p) !== rede || /^(Cancelado|Falhou)$/.test(p['Situação']) || liso_(p.Legenda) !== liso_(legenda)) return false;
+    return p['Situação'] === 'Publicado' ? p['Mexido em'] >= quando : Math.abs(Date.parse(p.Quando + 'Z') - q) < dia;
+  })[0];
+  if (igual) throw new Error('Já existe um post com esta mesma descrição no ' + REDES[rede].nome + ', em ' + igual.Quando.slice(8, 10) + '/' + igual.Quando.slice(5, 7) + ' às ' + igual.Quando.slice(11, 16) + '. Altere a descrição ou selecione outro dia.');
+}
+
 /** Muda hora e legenda de um post que ainda não saiu. */
 var MEXIVEL = ['Agendado', 'Falhou'];
 function corrigirPost(id, f) {
@@ -307,6 +323,7 @@ function corrigirPost(id, f) {
   if (p) conferirSeSaiu_(p);        // e o contêiner guarda a legenda velha
   var item = p && itemDoPost_(p['ID_Consignação']);
   if (item && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, item.valor, legenda);
+  if (p) recusarIgual_(redeDe_(p), legenda, quando, [p.ID]);
   mudarPost_(id, { 'Quando': quando, 'Legenda': legenda, 'Valor': String(item ? item.valor : ''), 'Situação': 'Agendado', 'Contêiner': '', 'Tentativas': 0, 'Aviso': '' }, MEXIVEL);
   return true;
 }
@@ -320,6 +337,7 @@ function remarcarPost(ids, quando) {
   exigirAcesso_();
   quando = conferirQuando_(quando);
   if (!Array.isArray(ids) || !ids.length || ids.length > Object.keys(REDES).length) throw new Error('Selecione o post.');
+  ids.map(acharPost_).forEach(function (p) { if (p) recusarIgual_(redeDe_(p), p.Legenda, quando, ids.map(String)); });
   mudarPosts_(ids, { 'Quando': quando }, ['Agendado']);
   return true;
 }
@@ -539,9 +557,14 @@ function publicarFb_(p, alvo) {
 
 // ----------------------------------------------------- publicar na hora
 
+/** O Google só mostra a cada pessoa os acionadores dela. */
+function acionadorMeu_() {
+  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'publicarPosts'; }); } catch (e) { return false; }
+}
 /** Chamada pelo acionador, a cada 5 minutos. */
 function publicarPosts() {
   exigirAcesso_();
+  if (!acionadorMeu_()) exigirEdicao_();      // o acionador roda como quem o criou; chamado por fora, só para quem edita
   // o Google corta tudo aos 6 minutos: cada parte só começa se ainda cabe
   var props = PropertiesService.getScriptProperties(), comeco = Date.now();
   props.setProperty('POSTS_RELOGIO', String(comeco));
@@ -608,7 +631,9 @@ function publicarUm_(p) {
     if (p.Quando < agora_(-1440)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O horário agendado passou há mais de um dia. Selecione outro.' });
     if (p.Tipo !== CURIOSIDADE) {
       var item = itemDoPost_(p['ID_Consignação']);
-      if (!item || item.status !== 'Em estoque') {
+      // bike que sumiu da planilha não foi vendida: tenta de novo e, se não voltar, o post vira Falhou, com as fotos guardadas
+      if (!item || (item.status !== 'Em estoque' && !saiuDoEstoque_(item))) throw new Error('A bike não está na planilha, ou está sem situação. Corrija a planilha e agende novamente.');
+      if (item.status !== 'Em estoque') {
         mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da publicação.' });
         return apagarFotos_(p.ID, 1, Number(p.Fotos));
       }
@@ -820,6 +845,7 @@ function provarPasta_() {
 
 /** Rodar no editor depois de configurar. Não publica nada. */
 function testarInstagram() {
+  exigirEdicao_();
   var ok = true, props = PropertiesService.getScriptProperties();
   function diz(certo, texto) { if (!certo) ok = false; Logger.log('%s %s', certo ? 'OK  ' : 'FALTA', texto); }
   CacheService.getScriptCache().removeAll(['conta_ig']);

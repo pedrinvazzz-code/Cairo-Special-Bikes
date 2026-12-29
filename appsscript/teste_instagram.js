@@ -97,6 +97,22 @@ function igual(a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 function falha(fn, trecho) { try { fn(); } catch (e) { if (!e.message.includes(trecho)) throw new Error('erro errado: ' + e.message); return; } throw new Error('deveria ter recusado'); }
 
 // ------------------------------------------------------------------ a fila
+caso('dois posts com a mesma descrição na mesma rede em menos de um dia: recusa, para um não passar pelo outro', () => {
+  const g = agendado(), outro = { ...PEDIDO, chave: 'post-xyz-999' };
+  falha(() => g.agendarPost({ ...outro, quando: '2026-12-25T10:00' }), 'mesma descrição no Instagram, em 24/12 às 19:00'); igual(g.abas.Posts.length, 2);
+  g.agendarPost({ ...outro, quando: '2026-12-26T10:00' }); igual(g.abas.Posts.length, 3);
+  falha(() => g.remarcarPost(['post-xyz-999'], '2026-12-25T09:00'), 'mesma descrição'); falha(() => g.corrigirPost('post-xyz-999', { quando: '2026-12-25T09:00', legenda: PEDIDO.legenda }), 'mesma descrição');
+  g.corrigirPost('post-xyz-999', { quando: '2026-12-25T09:00', legenda: 'Outro texto' }); g.remarcarPost(['post-abc-123'], '2026-12-24T20:00'); g.cancelarPost('post-xyz-999');
+  g.agendarPost({ ...outro, chave: 'post-xyz-777', legenda: 'Outro texto', quando: '2026-12-25T09:00' });
+});
+caso('mais de 20 marcações com @: o Instagram recusaria. E-mail no texto não conta', () => {
+  const g = carregar(), com = n => ({ ...PEDIDO, legenda: 'fale em loja@exemplo.com ' + Array(n).fill('@alguem').join(' ') });
+  falha(() => g.agendarPost(com(21)), 'até 20 marcações'); g.agendarPost(com(20)); igual(g.abas.Posts.length, 2);
+});
+caso('bike que some da planilha não cancela o post; se a linha volta, ele sai', () => {
+  const g = agendado(), certa = g.abas['Consignações'].map(l => [...l]); g.abas['Consignações'].length = 1; g.passar(190); igual([g.post().Situação, Object.keys(g.guardadas).length], ['Publicando', 3]);
+  g.abas['Consignações'] = certa; g.passar(11); igual(g.post().Situação, 'Publicado');
+});
 caso('agendar cria a aba, guarda as fotos e não publica antes da hora', () => {
   const g = agendado(); g.passar(55); igual([g.post()['Situação'], g.saidos.length, Object.keys(g.guardadas).length, g.post().Quem], ['Agendado', 0, 3, 'cairo@loja.com']);
   g.passar(5); const p = g.post(); igual([p['Situação'], p.Link, g.saidos.length, p.Aviso], ['Publicado', 'https://www.instagram.com/p/c4', 1, '']);

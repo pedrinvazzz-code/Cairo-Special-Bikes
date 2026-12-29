@@ -1400,7 +1400,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.2, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.3, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2467,7 +2467,7 @@ function abrirDetalhe(id) {
     c.appendChild(criar('h3', '', 'Anunciada em'));
     var l = criar('div', 'ondeEsta');
     no.forEach(function (x) {
-      var e = criar(x.link ? 'a' : 'div'); if (x.link) { e.href = x.link; e.target = '_blank'; e.rel = 'noopener'; }
+      var e = criar(x.link ? 'a' : 'div'); if (x.link) { e.href = soLink(x.link); e.target = '_blank'; e.rel = 'noopener'; }
       e.appendChild(criar('span', '', x.nome)); e.appendChild(criar('small', '', x.link ? 'Abrir' : x.situacao)); l.appendChild(e);
     });
     c.appendChild(l);
@@ -5907,6 +5907,8 @@ var ANUN = { dados: null, erro: '', limite: 12 }, AVISADO = '';
 var ONDE = { mercadolivre: 'https://www.mercadolivre.com.br/', semexe: 'https://www.semexe.com/quero-vender/', olx: 'https://www.olx.com.br/', marketplace: 'https://www.facebook.com/marketplace/create/item' };
 
 function temCanais() { return typeof google.script.run.listarAnuncios === 'function'; }
+/** Endereço que veio da planilha ou da IA só vira link se for página da internet. */
+function soLink(u) { return /^https?:[/][/]/i.test(u || '') ? u : '#'; }
 function dinheiro(n) { return 'R$\u00a0' + brl(n); }
 function kitDe(id) { return ((ANUN.dados && ANUN.dados.kits) || []).filter(function (k) { return k.id === String(id); })[0]; }
 function lugarDe(k, canal) { return k && k.canais.filter(function (c) { return c.canal === canal; })[0]; }
@@ -5920,8 +5922,8 @@ function lerAnuncios(depois) {
 
 /** O que precisa de alguém neste lugar, em uma frase, ou ''. */
 function problemaDe(c) {
-  if (c.tirar) return 'Bike vendida ou retirada. Remova o anúncio.';
   var a = (c.aviso || '').replace(/ ?FOTOS: .*$/, '');
+  if (c.tirar && !/^PREÇO: esta bike não/.test(a)) return 'Bike vendida ou retirada. Remova o anúncio.';
   if (c.situacao === 'Falhou' || /^(VENDEU|PREÇO)/.test(a)) return a.replace(/^PREÇO: /, '').replace(/^./, function (l) { return l.toUpperCase(); });
   if (c.problema === 'baixo') return 'Preço anunciado abaixo do necessário para cobrir o valor da planilha.';
   if (c.problema === 'mudou') return 'O preço foi alterado na planilha.';
@@ -5933,7 +5935,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.5.2';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.5.3';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6277,7 +6279,7 @@ function abrirFora(id, valor, x) {
     t.appendChild(criar('small', '', a.nome + (a.preco ? ', ' + dinheiro(a.preco) : '')));
     if (a.outra) t.appendChild(criar('small', 'ruim', 'Pode ser a bike ainda em estoque: ' + a.outra));
     l.appendChild(i); l.appendChild(t); d.appendChild(l);
-    if (a.link) { s = criar('a', '', 'Abrir'); s.href = a.link; s.target = '_blank'; s.rel = 'noopener'; s.setAttribute('aria-label', 'Abrir ' + a.titulo); d.appendChild(s); }
+    if (a.link) { s = criar('a', '', 'Abrir'); s.href = soLink(a.link); s.target = '_blank'; s.rel = 'noopener'; s.setAttribute('aria-label', 'Abrir ' + a.titulo); d.appendChild(s); }
     corpo.appendChild(d);
   }
   function pintarBotao() { var b = el('foraTirar'), n = quais().length; if (!b) return; b.disabled = !n || !!indo; b.textContent = indo || (n > 1 ? 'Tirar os ' + n + ' do ar' : 'Tirar do ar'); }
@@ -6292,7 +6294,7 @@ function abrirFora(id, valor, x) {
     if (x.viu.indexOf('mercadolivre') < 0 && !x.falhou.some(function (y) { return y.nome === 'Mercado Livre'; })) mao.unshift(['Mercado Livre', ONDE.mercadolivre]);
     f.appendChild(criar('h3', '', 'Verificar manualmente'));
     l = criar('div', 'ondeEsta');
-    mao.forEach(function (m) { var e = criar(m[1] ? 'a' : 'div'); if (m[1]) { e.href = m[1]; e.target = '_blank'; e.rel = 'noopener'; } e.appendChild(criar('span', '', m[0])); if (m[1]) e.appendChild(criar('small', '', 'Abrir')); l.appendChild(e); });
+    mao.forEach(function (m) { var e = criar(m[1] ? 'a' : 'div'); if (m[1]) { e.href = soLink(m[1]); e.target = '_blank'; e.rel = 'noopener'; } e.appendChild(criar('span', '', m[0])); if (m[1]) e.appendChild(criar('small', '', 'Abrir')); l.appendChild(e); });
     f.appendChild(l);
   }, rodape: function (q) {
     var a = criar('div', 'acoes'), podem = x && x.achados.some(function (y) { return y.pode; }), b;
@@ -6809,7 +6811,7 @@ function abrirPostAgenda(g) {
     texto = campo(corpo, 'textarea', 'legendaAgenda', 'Descrição', g.legenda);
   }, rodape: mexem.length || links.length || deNovo ? function (r) {
     var a = criar('div', 'acoes pares'), s, x; r.appendChild(a);
-    if (!mexem.length) { links.forEach(function (p, i) { s = criar('a', i ? 'secundario' : 'primario', 'Abrir no ' + (p.rede === 'facebook' ? 'Facebook' : 'Instagram')); s.href = p.link; s.target = '_blank'; s.rel = 'noopener'; a.appendChild(s); }); if (deNovo) { s = criar('button', links.length ? 'secundario' : 'primario', g.situacao === 'Cancelado' ? 'Agendar novamente' : 'Publicar novamente'); s.type = 'button'; s.id = 'deNovo'; s.onclick = function () { deNovo(s); }; a.appendChild(s); } return; }
+    if (!mexem.length) { links.forEach(function (p, i) { s = criar('a', i ? 'secundario' : 'primario', 'Abrir no ' + (p.rede === 'facebook' ? 'Facebook' : 'Instagram')); s.href = soLink(p.link); s.target = '_blank'; s.rel = 'noopener'; a.appendChild(s); }); if (deNovo) { s = criar('button', links.length ? 'secundario' : 'primario', g.situacao === 'Cancelado' ? 'Agendar novamente' : 'Publicar novamente'); s.type = 'button'; s.id = 'deNovo'; s.onclick = function () { deNovo(s); }; a.appendChild(s); } return; }
     s = criar('button', 'primario', g.situacao === 'Falhou' ? 'Agendar novamente' : 'Salvar'); x = criar('button', 'secundario', 'Cancelar post'); s.type = x.type = 'button';
     s.onclick = function () {
       var q = dia.value + 'T' + hora.value, fora = mexem.filter(function (p) { return caixas[p.id] && !caixas[p.id].checked; });
@@ -8076,7 +8078,7 @@ function desenharEditor() {
   el('curioTitulo').value = t.titulo; el('curioTitulo').maxLength = i ? 60 : 90; el('curioTexto').value = i ? t.texto : ''; el('curioDesenho').value = t.desenho;
   el('curioCampoTexto').classList.toggle('oculto', !i); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
   el('curioConvite').classList.toggle('oculto', temFim(d));
-  el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = d.link;
+  el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = soLink(d.link);
 }
 function mudouCurio() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d; if (!d) return;

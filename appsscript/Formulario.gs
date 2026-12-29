@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.5.2';
+var VERSAO = '5.5.3';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -232,6 +232,9 @@ function situacao_(v) {
   var s = String(v === undefined || v === null ? '' : v).trim(), n = semAcento_(s);
   return n === 'em estoque' ? 'Em estoque' : /^vendid[oa]$/.test(n) ? 'Vendido' : /^retirad[oa]$/.test(n) ? 'Retirado' : s;
 }
+
+/** Saiu mesmo da loja? Linha que sumiu, situação em branco ou coluna renomeada não é venda: é planilha com defeito. */
+function saiuDoEstoque_(item) { return !!item && /^(Vendido|Retirado)$/.test(item.status); }
 
 /**
  * Uma gravação por vez. getDocumentLock() pode devolver null em app da Web (está

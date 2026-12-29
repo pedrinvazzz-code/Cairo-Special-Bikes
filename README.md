@@ -258,14 +258,16 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Pipeline inteiro (`pipeline/test_pipeline.py`) | 29 casos em que a carga roda do começo ao fim contra uma planilha e um banco de mentira: aba que não abre, coluna renomeada, número repetido, linha apagada que ainda tem venda, internet que cai no meio. Ou o banco fica igual à planilha, ou a execução termina em erro dizendo o quê; nome e telefone de cliente nunca aparecem no registro, que é público | antes de toda carga, no GitHub Actions |
 | Carga (`pipeline/test_load.py`) | 5 casos contra um Supabase simulado: dono apagado da planilha, registro que ainda o referencia, falha no meio da carga | antes de toda carga, no GitHub Actions |
 | App (`appsscript/teste_formulario.js`) | 80 casos contra uma planilha falsa em memória: dados que alimentam o painel, leitura de valores digitados como texto, correção de registros, desfazer, conferência e a validação de entradas malformadas (valor, data, status, fórmula na célula, dono duplicado), incluindo conflito de edição e histórico, repetição do mesmo envio depois de uma queda de internet e falha no meio da gravação, dois itens com o mesmo número na planilha. O projeto, a planilha e a loja ficam em três fusos diferentes de propósito, e todos os arquivos precisam dizer a mesma versão | `node appsscript/teste_formulario.js` |
-| Servidor do app (`appsscript/teste_servidor.js`) | 135 casos contra uma planilha que se comporta como a do Google nos piores dias: aba cheia, lista suspensa que recusa o valor, célula protegida, coluna renomeada, texto que vira data, gravação cortada em cada uma das chamadas, pessoa que só pode ver, produto apagado por fora, resposta que se perde no caminho e duas pessoas mexendo na mesma bike. Cada função que a tela chama recebe 24 entradas tortas. Ou a gravação entra inteira, ou nada muda | `node appsscript/teste_servidor.js` |
+| Servidor do app (`appsscript/teste_servidor.js`) | 141 casos contra uma planilha que se comporta como a do Google nos piores dias: aba cheia, lista suspensa que recusa o valor, célula protegida, coluna renomeada, texto que vira data, gravação cortada em cada uma das chamadas, pessoa que só pode ver, produto apagado por fora, resposta que se perde no caminho e duas pessoas mexendo na mesma bike. Cada função que a tela chama recebe 24 entradas tortas. Fórmula digitada num campo entra como texto. Ou a gravação entra inteira, ou nada muda | `node appsscript/teste_servidor.js` |
 | Assistente (`appsscript/teste_agente.js`) | 17 casos sem rede: conversa longa, nova tentativa quando o provedor falha, token vencido, limites das consultas | `node appsscript/teste_agente.js` |
 | Posts (`appsscript/teste_instagram.js`) | 147 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, post trocado no mesmo minuto em que o antigo sai, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
-| Anúncios (`appsscript/teste_canais.js`) | 400 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, fotos trocadas depois de publicar, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
+| Anúncios (`appsscript/teste_canais.js`) | 401 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, fotos trocadas depois de publicar, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
 | Contas (`appsscript/teste_contas.js`) | 72 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, permissão da Shopify que falta dita pelo nome, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
 | Fichas (`appsscript/teste_fichas.js`) | 72 casos: foto do site que não é da bike, foto tirada por um aparelho enquanto outro troca a capa, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir nem ir para endereço torto | `node appsscript/teste_fichas.js` |
 | Anúncios de fora (`appsscript/teste_fora.js`) | 46 casos: anúncio parecido que é de outra bike, lista pública atrasada, bike ainda em estoque que não pode sair do ar, anúncio de outra bike recusado mesmo que alguém o marque, um lugar que falha sem segurar o outro, pôr de volta quando a venda cai, e os dias fixos com hora ou dia tortos | `node appsscript/teste_fora.js` |
 | Descrições (`appsscript/teste_descricao.js`) | 235 casos com trechos de anúncios que a loja já publicou: cada campo lido do texto corrido e do texto em ficha, o preço da bike separado de parcela, preço antigo e valor de compra, a ordem das peças na hora de escrever, o texto e as fotos que são de outra bike e o que impede o post de ser agendado | `node appsscript/teste_descricao.js` |
+| Segurança do app (`appsscript/teste_seguranca.js`) | 2.880 chamadas às 64 funções que o navegador alcança, como estranho com o link, como leitor e como editor: chave que não pode voltar em resposta nem em erro, estranho que não pode ver dado, gastar a conta da loja nem mudar configuração, leitor que não pode publicar | `node appsscript/teste_seguranca.js` |
+| Desastre (`appsscript/teste_desastre.js`) | 26 ensaios com anúncios no ar e post marcado: aba apagada ou renomeada, coluna renomeada, linhas apagadas, situação em branco. Nada sai do ar, nenhum post é cancelado, nenhuma foto é apagada, e tudo volta quando a planilha volta | `node appsscript/teste_desastre.js` |
 | Tela (`appsscript/teste_tela.js`) | 79 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhuma resposta atrasada do servidor fecha a tela que a pessoa abriu depois, nenhum resto de teste | `node appsscript/teste_tela.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
 | Assistente (`testarConfiguracao`) | papel do token, bloqueio da tabela pelo banco, e 4 perguntas com gabarito calculado pelas ferramentas | antes de liberar uma versão |
@@ -295,6 +297,8 @@ node ../appsscript/teste_servidor.js     # gravação cortada, planilha mexida, 
 node ../appsscript/teste_agente.js       # testes do assistente (sem rede)
 node ../appsscript/teste_instagram.js    # testes dos posts (sem rede)
 node ../appsscript/teste_canais.js       # testes dos anúncios e do preço (sem rede)
+node ../appsscript/teste_seguranca.js    # ataque às funções públicas (sem rede)
+node ../appsscript/teste_desastre.js     # planilha quebrada com anúncios no ar (sem rede)
 node ../appsscript/teste_contas.js       # testes das contas ligadas ao app (sem rede)
 node ../appsscript/teste_fichas.js       # testes das fotos, da ficha e dos avisos (sem rede)
 node ../appsscript/teste_fora.js         # testes dos anúncios de fora e dos dias fixos (sem rede)
@@ -327,7 +331,7 @@ As chaves ficam nas propriedades do script, nunca no código. O que não tiver c
 | Site da loja | `SHOPIFY_LOJA`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | aplicativo no Dev Dashboard da Shopify, com `write_products`, `write_files`, `write_inventory`, `read_locations` e `write_publications`. Permissão marcada depois precisa ser aprovada na loja |
 | Mercado Livre | `ML_APP_ID`, `ML_SECRET`, `ML_RETORNO` | aplicativo no Mercado Livre Developers; o app já mostra o endereço de retorno para copiar |
 
-O que ainda não foi conferido contra os serviços de verdade: Instagram, Facebook, Shopify, Mercado Livre e Anthropic foram testados só com servidores de mentira. O frete não entra na conta do preço.
+O que falta provar em uso real: Facebook, Shopify, Mercado Livre e Anthropic foram testados só com servidores de mentira. As consultas à Shopify foram validadas contra o esquema oficial da versão 2026-10, e as chamadas da Meta contra a documentação. A versão 24.0 da API da Meta vale até 18/02/2028; antes disso, trocar em `IG_API` e `FB_API` (`Instagram.gs`). O frete não entra na conta do preço.
 
 ## Estrutura
 
@@ -361,6 +365,8 @@ appsscript/
 ├── teste_agente.js         → testes do assistente
 ├── teste_instagram.js      → testes dos posts e das curiosidades
 ├── teste_canais.js         → testes dos anúncios e do preço
+├── teste_seguranca.js      → ataque às funções públicas
+├── teste_desastre.js       → planilha quebrada com anúncios no ar
 ├── teste_contas.js         → testes das contas ligadas ao app
 ├── teste_fichas.js         → testes das fotos, da ficha e dos avisos
 ├── teste_fora.js           → testes dos anúncios de fora e dos dias fixos
@@ -375,10 +381,21 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 ---
 
+### Se a planilha quebrar
+
+O app não toma decisão sobre planilha com defeito: anúncio só sai do ar, e post só é cancelado, quando a situação da bike está escrita como Vendido ou Retirado. Bike que some da planilha vira aviso no app e por e-mail.
+
+1. **Aba, coluna ou linhas apagadas:** na planilha, Arquivo, Histórico de versões, Ver histórico de versões. Abrir a última versão certa e tocar em Restaurar. Coluna ou aba renomeada: só voltar o nome.
+2. **Planilha inteira apagada:** no Google Drive, Lixeira, Restaurar. Ela fica lá por 30 dias. O app volta junto, porque o código mora dentro dela.
+3. **Planilha perdida de vez:** o Supabase guarda as quatro abas da operação, copiadas a cada 2 horas. Exportar cada tabela em CSV e colar numa planilha nova, com os cabeçalhos da lista `ESSENCIAIS` de `pipeline/extract.py`. As abas `Posts`, `Kits`, `Anúncios`, `Taxas`, `Fotos` e `Compradores` não estão no Supabase: por isso vale a cópia do passo 5.
+4. **Depois de voltar:** abrir o app. Os avisos somem sozinhos em alguns minutos.
+5. **Prevenir:** uma vez por mês, Arquivo, Fazer uma cópia. As chaves das contas não vão na cópia: guardar em lugar seguro de onde cada uma foi tirada.
+
 ## Histórico de versões
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.5.3** | dez/2026 | Segurança e desastre: planilha com linha apagada, coluna renomeada ou situação em branco não tira mais anúncio do ar, não cancela post nem apaga foto, só avisa; as funções de conferência das contas exigem acesso; dois posts com a mesma descrição na mesma rede em menos de um dia são recusados; rascunho criado na Shopify sem resposta é encontrado; limite de 20 marcações do Instagram; roteiro de recuperação da planilha; 1.369 testes do app, mais 2.880 tentativas de invasão |
 | **v5.5.2** | dez/2026 | Correções: post publicado de novo com o mesmo texto não é confundido com o antigo; cancelar um post que falhou confere antes se ele já saiu; falha passageira de um serviço não vira aviso de conta desconectada, e o aviso sai sozinho quando ela volta; e-mail de pendências não se repete em lista longa; a arte não sai sem o logo sem avisar; "Alterar fotos" abre sempre o post escolhido; o anúncio não finalizado guarda a ordem e o giro das fotos e continua salvo depois de o app ficar em segundo plano; 1.330 testes do app |
 | **v5.5.1** | dez/2026 | Textos do app revistos do começo ao fim: rótulos, botões, avisos e mensagens de erro no vocabulário comum de software |
 | **v5.5** | dez/2026 | Funções básicas que faltavam: o anúncio pela metade sobrevive a fechar o app; Desfazer ao tirar foto; ordem, giro e centralização das fotos; copiar e limpar a descrição; publicar agora; X no item e no proprietário escolhidos; limpar a entrada; corrigir os dados da bike e o nome do cliente; postar de novo; conversa nova no assistente. Descrição que promete link de parcelamento sem ter link é avisada; 1.319 testes do app |

@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -406,10 +406,19 @@ function salvarKit(f) {
 }
 /** Das pastas trocadas ontem e das que podiam sobrar (vigiarPastas_, em Instagram.gs), some só a que ninguém usa. */
 function apagarVencidas_() {
+  if (!abasInteiras_()) return;                        // sem a aba, toda foto parece sem dono: espera ela voltar
   var agora = agora_(), venceram = filaDeApagar_().filter(function (x) { return x[2] < agora; }).slice(0, 5);
   if (!venceram.length) return;
   venceram.forEach(function (x) { if (!pastaEmUso_(x[0])) apagarFotos_(x[0], 1, x[1]); });
   guardarFila_(filaDeApagar_().filter(function (x) { return !venceram.some(function (v) { return v[0] === x[0] && v[2] === x[2]; }); }));
+}
+/** As abas do app que já existiram continuam na planilha? Apagada sem querer, ela volta pelo histórico de versões do Google. */
+function abasInteiras_() {
+  var props = PropertiesService.getScriptProperties(), antes = (props.getProperty('ABAS_DO_APP') || '').split(',').filter(Boolean), ss = SpreadsheetApp.getActive();
+  var hoje = [ABA_KITS, ABA_ANUNCIOS, 'Posts', 'Fotos'].filter(function (n) { return !!ss.getSheetByName(n); }), falta = antes.filter(function (n) { return hoje.indexOf(n) < 0; });
+  if (falta.length) { console.warn('Aba ausente: ' + falta.join(', ')); return false; }
+  if (hoje.length > antes.length) props.setProperty('ABAS_DO_APP', hoje.join(','));
+  return true;
 }
 /** O anúncio, um post ou a ficha de alguma bike ainda mostra as fotos dessa pasta? */
 function pastaEmUso_(pasta) {
@@ -614,6 +623,9 @@ function textoDoSite_(p) {
 }
 function fotoDoSite_(k, i) { return k['Nome'] + ', foto ' + (i + 1); }
 
+function enderecoNoSite_(nome, id) { return semAcento_(nome).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) + '-' + codigo_(id).toLowerCase(); }
+function produtoPeloEndereco_(endereco) { return shopify_('query pelo($identifier: ProductIdentifierInput!) { productByIdentifier(identifier: $identifier) { id handle } }', { identifier: { handle: endereco } }).productByIdentifier; }
+
 /** Rascunho no site, para alguém olhar antes. f: { id, preco, mesmoAssim }. */
 function criarNoSite(f) {
   exigirEdicao_(); pedido_(f);
@@ -624,7 +636,7 @@ function criarNoSite(f) {
 
   var lugar = shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes[0];
   if (!lugar) throw new Error('A loja não tem um local de estoque na Shopify.');
-  var cod = codigo_(f.id), endereco = semAcento_(k['Nome']).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) + '-' + cod.toLowerCase();
+  var cod = codigo_(f.id), endereco = enderecoNoSite_(k['Nome'], f.id);
   reservar_(f.id, 'site', c);
   try {
     // pelo endereço: repetir a chamada atualiza o mesmo produto em vez de criar outro
@@ -989,7 +1001,7 @@ function adotado_(a) {
 }
 /** O código fica anotado, para dar para pôr de volta se a venda cair. */
 function acharAdotado_(a) {
-  var p = shopify_('query pelo($identifier: ProductIdentifierInput!) { productByIdentifier(identifier: $identifier) { id } }', { identifier: { handle: decodeURIComponent(a['Link'].slice((SITE + '/products/').length).split(/[?#\/]/)[0]) } }).productByIdentifier;
+  var p = produtoPeloEndereco_(decodeURIComponent(a['Link'].slice((SITE + '/products/').length).split(/[?#\/]/)[0]));
   if (!p) throw new Error('produto não encontrado na Shopify.');
   gravarAnuncio_(a['ID_Consignação'], 'site', { 'ID no canal': p.id });
   return p.id;
@@ -1198,16 +1210,18 @@ function devolverDeFora(id) {
 // ------------------------------------------------- o que roda sem ninguém
 
 var PAUSE_JA = 'Falha ao pausar. Pause manualmente agora.';
+var SEM_LINHA = 'PREÇO: esta bike não está na planilha, ou está sem situação. O anúncio continua no ar. Corrija a planilha ou tire do ar.';
 /**
  * A criação ficou sem resposta e ninguém tentou de novo. No Mercado Livre o anúncio pode ter nascido no ar: o app
- * procura pelo código da bike e passa a cuidar dele. Na Shopify ele nasce rascunho, que ninguém vê.
+ * procura pelo código da bike e passa a cuidar dele. Na Shopify ele nasce rascunho, achado pelo endereço.
  */
 function acharCriado_(a, item) {
-  var id = a['ID_Consignação'], c = canalDaLinha_(a), aberta = item && item.status === 'Em estoque', x = null;
+  var id = a['ID_Consignação'], c = canalDaLinha_(a), aberta = !saiuDoEstoque_(item), x = null;
   if (!c || !c.api) return;
   if (c.id === 'mercadolivre') x = procurarMl_(ml_('get', '/users/me').id, codigo_(id));
   var k = lerAba_(ABA_KITS).filter(function (l) { return l['ID_Consignação'] === id; })[0], mudou = k && k['Mexido em'] > a['Mexido em'];      // saiu com as fotos que valiam naquela hora
-  gravarAnuncio_(id, c.id, x ? { 'Situação': 'No ar', 'ID no canal': x.id, 'Link': x.permalink || '', 'Aviso': mudou ? MUDOU : '' }
+  if (c.id === 'site' && k) x = produtoPeloEndereco_(enderecoNoSite_(k['Nome'], id));
+  gravarAnuncio_(id, c.id, x ? { 'Situação': c.id === 'site' ? 'Rascunho' : 'No ar', 'ID no canal': x.id, 'Link': c.id === 'site' ? SITE + '/products/' + x.handle : x.permalink || '', 'Aviso': mudou ? MUDOU : '' }
                             : aberta ? { 'Situação': 'Falhou', 'Aviso': 'Sem resposta do servidor. O anúncio não foi criado. Tente novamente.' } : { 'Situação': 'Fora do ar', 'Aviso': '' }, null, function (agora) {
     if (!agora || agora['Situação'] !== 'Criando' || agora['Mexido em'] !== a['Mexido em']) throw new Error('outra tentativa em andamento.');
   });
@@ -1217,7 +1231,7 @@ function acharCriado_(a, item) {
 function cuidarAnuncios_() {
   try { apagarVencidas_(); } catch (e) { console.warn('Fila de fotos: ' + e.message); }
   var kits = lerAba_(ABA_KITS);
-  if (!kits.length) return;
+  if (!kits.length && !lerAba_(ABA_ANUNCIOS).length) return;
   var props = PropertiesService.getScriptProperties(), itens = {}, aba = aba_('consignacoes'), cols = colunas_(aba), feitas = {}, fim = Date.now() + 90000;
   dados_(aba).forEach(function (l) { var r = registro_(l, cols); itens[r.id] = r; });
   lerAba_(ABA_ANUNCIOS).forEach(function (a) {
@@ -1232,7 +1246,15 @@ function cuidarAnuncios_() {
   // bike fechada: sai do ar já, para ninguém comprar o que não existe mais
   var abertos = lerAba_(ABA_ANUNCIOS).filter(function (a) { return NO_AR.indexOf(a['Situação']) >= 0 && (a['ID no canal'] || adotado_(a)); }).filter(function (a) {
     var id = a['ID_Consignação'], i = itens[id];
-    if (i && i.status === 'Em estoque') return !!a['ID no canal'];
+    if (i && i.status === 'Em estoque') {
+      if (semFotos_(a) === SEM_LINHA) { a['Aviso'] = comFotos_(a, ''); gravarAnuncio_(id, canalDaLinha_(a).id, { 'Aviso': a['Aviso'] }); }
+      return !!a['ID no canal'];
+    }
+    // só sai do ar por venda ou retirada escrita na planilha. Linha apagada ou coluna renomeada derrubaria a loja inteira
+    if (!saiuDoEstoque_(i)) {
+      if (semFotos_(a) !== SEM_LINHA && Date.now() < fim) gravarAnuncio_(id, canalDaLinha_(a).id, { 'Aviso': comFotos_(a, SEM_LINHA) });
+      return false;
+    }
     if (!feitas[id] && Date.now() < fim) { feitas[id] = true; tirar_(id); }
     return false;
   });
@@ -1287,6 +1309,7 @@ function cuidarAnuncios_() {
 
 /** Rodar pelo editor depois de colar as chaves. Não publica nem muda nada. */
 function testarCanais() {
+  exigirEdicao_();
   function diz(nome, f) { try { Logger.log('ok   ' + nome + ': ' + f()); return true; } catch (e) { Logger.log('ERRO ' + nome + ': ' + e.message); return false; } }
   var bom = diz('conta', function () { var c = conta_(5390000, 1500, 0); if (c.preco !== 6350000 || c.recebe !== 5397500) throw new Error('a conta de exemplo não bateu'); return 'R$ 53.900 com 15% sai por R$ 63.500 e a loja recebe R$ 53.975'; });
   CANAIS.forEach(function (c) { if (c.taxa) bom = diz('taxa de ' + c.nome, function () { var t = lerTaxas_()[c.id]; if (t.erro || t.bp === null) throw new Error(t.erro || 'não cadastrada'); return porcento_(t.bp); }) && bom; });

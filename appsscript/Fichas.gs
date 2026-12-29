@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -368,9 +368,9 @@ function pendencias_() {
     if (p['Situação'] === 'Falhou') xs.push({ id: 'post ' + p.ID + ' ' + p.Quando, texto: 'O post de "' + p.Bike + '" no ' + REDES[redeDe_(p)].nome + ' não saiu. ' + p.Aviso });
   });
   lerAba_(ABA_ANUNCIOS).forEach(function (a) {
-    if (!/^VENDEU/.test(a['Aviso'])) return;
+    if (!/^VENDEU/.test(a['Aviso']) && a['Aviso'].indexOf(SEM_LINHA) < 0) return;
     var item = itemDoPost_(a['ID_Consignação']);
-    xs.push({ id: 'venda ' + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '": ' + a['Aviso'] });
+    xs.push({ id: (/^VENDEU/.test(a['Aviso']) ? 'venda ' : 'planilha ') + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '" (' + a['Canal'] + '): ' + a['Aviso'].replace(/^PREÇO: e/, 'E') });
   });
   if (typeof estadoContas === 'function') estadoContas().forEach(function (c) { if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto }); });
   return xs;
