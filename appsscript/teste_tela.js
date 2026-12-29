@@ -201,6 +201,19 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   x = abre(false, ['a!']); confere('tudo usado e sem IA: explica em vez de deixar assunto velho', x.ver() === '' && /Não há mais sugestões prontas\. Ative a IA em Configurações para gerar novas/.test(x.dica()), x.dica());
 })();
 
+// Baixar as artes: o nome do arquivo e o caminho de cada aparelho
+(function () {
+  function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
+  function abre(ua, dedos) {
+    var amb = { navigator: { userAgent: ua, maxTouchPoints: dedos || 0 }, foi: [], entregar: function (l) { amb.foi.push('compartilhar ' + l.length); }, baixar: function (b, n) { amb.foi.push('baixar ' + n); }, aviso: function () {} };
+    vm.createContext(amb); vm.runInContext(['function sem(', 'function nomeArquivo(', 'function ehApple(', 'function entregarUma('].map(pega).join('\n'), amb); amb.entregarUma({ name: 'a.jpg' }); return amb;
+  }
+  var x = abre('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile'), nomes = ['Por que o freio a disco segura melhor na chuva?', 'Trek Émonda SL/7', '???', ''].map(function (n) { return x.nomeArquivo(n, 'post'); });
+  confere('nome do arquivo sem acento, espaço ou sinal', nomes.join('|') === 'por-que-o-freio-a-disco-segura-melhor-na-chuva|trek-emonda-sl-7|post|post', nomes.join('|'));
+  var v = [x.foi, abre('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)').foi, abre('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5).foi, abre('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)').foi].join('|');
+  confere('iPhone e iPad compartilham para cair nas Fotos, os outros baixam', v === 'baixar a.jpg|compartilhar 1|compartilhar 1|baixar a.jpg', v);
+})();
+
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade
 (function () {
   function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
