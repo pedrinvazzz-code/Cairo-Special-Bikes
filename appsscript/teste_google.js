@@ -99,7 +99,7 @@ function carregar(o = {}) {
     if (/publishablePublish/.test(q)) { sh.publicados.push(v.id); return { data: { publishablePublish: { userErrors: [] } } }; }
     if (/productVariantsBulkUpdate/.test(q)) { const p = sh.produtos[v.productId]; p.price = v.variants[0].price; return { data: { productVariantsBulkUpdate: { productVariants: [{ id: 'V', price: p.price }], userErrors: [] } } }; }
     if (/fileUpdate\(/.test(q)) { v.files.forEach(f => f.referencesToRemove.forEach(id => { const p = sh.produtos[id]; p.fotos = p.fotos.filter(x => x.id !== f.id); })); return { data: { fileUpdate: { files: [], userErrors: [] } } }; }
-    if (/media\(first/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { media: { nodes: p.fotos.map(f => ({ id: f.id })) } } : null } }; }
+    if (/query fotos/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { media: { nodes: p.fotos.map(f => ({ id: f.id, status: f.status || 'READY' })) } } : null } }; }
     if (/product\(id/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { status: p.status, totalInventory: p.totalInventory, tracksInventory: p.tracksInventory, variants: { nodes: [{ id: 'V', price: p.price }] } } : null } }; }
     throw new Error('consulta desconhecida: ' + q);
   };

@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.5.4';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -367,12 +367,20 @@ function pendencias_() {
   postsDaAba_().forEach(function (p) {
     if (p['Situação'] === 'Falhou') xs.push({ id: 'post ' + p.ID + ' ' + p.Quando, texto: 'O post de "' + p.Bike + '" no ' + REDES[redeDe_(p)].nome + ' não saiu. ' + p.Aviso });
   });
+  var noMl = 0;
   lerAba_(ABA_ANUNCIOS).forEach(function (a) {
-    if (!/^VENDEU/.test(a['Aviso']) && a['Aviso'].indexOf(SEM_LINHA) < 0) return;
+    if (a['Canal'] === 'Mercado Livre' && a['ID no canal'] && NO_AR.indexOf(a['Situação']) >= 0) noMl++;
+    // vendida e ainda à venda: uma queda curta se resolve sozinha, mais de uma hora precisa de alguém
+    var presa = a['Aviso'].indexOf(NAO_SAIU) === 0 && NO_AR.indexOf(a['Situação']) >= 0 && a['Mexido em'] <= agora_(-60);
+    if (!presa && !/^VENDEU/.test(a['Aviso']) && a['Aviso'].indexOf(SEM_LINHA) < 0) return;
     var item = itemDoPost_(a['ID_Consignação']);
-    xs.push({ id: (/^VENDEU/.test(a['Aviso']) ? 'venda ' : 'planilha ') + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '" (' + a['Canal'] + '): ' + a['Aviso'].replace(/^PREÇO: e/, 'E') });
+    xs.push({ id: (presa ? 'tirar ' : /^VENDEU/.test(a['Aviso']) ? 'venda ' : 'planilha ') + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '" (' + a['Canal'] + '): ' + a['Aviso'].replace(/^PREÇO: e/, 'E') });
   });
-  if (typeof estadoContas === 'function') estadoContas().forEach(function (c) { if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto }); });
+  if (typeof estadoContas === 'function') estadoContas().forEach(function (c) {
+    if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto });
+    // caiu com anúncio no ar: sem a conta, o app não tira a bike vendida de lá
+    else if (c.id === 'mercadolivre' && c.estado === 'entrar' && noMl) xs.push({ id: 'conta ml', texto: 'O Mercado Livre foi desconectado com ' + (noMl > 1 ? noMl + ' anúncios' : '1 anúncio') + ' no ar. Conecte novamente em Configurações, Contas.' });
+  });
   return xs;
 }
 /** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. */

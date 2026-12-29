@@ -1400,7 +1400,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.3, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.4, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -5935,7 +5935,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.5.3';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.5.4';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6187,8 +6187,10 @@ function abrirMl(k, q) {
     conta = criar('div'); corpo.appendChild(s); corpo.appendChild(conta); pintar();
     corpo.appendChild(criar('p', 'p-frase', 'Tarifa consultada agora no Mercado Livre' + (q.categoria ? ', na categoria ' + q.categoria : '') + '. Sai como usada, uma unidade, sem frete grátis.')); escolhaFotos(corpo, lugarDe(k, 'mercadolivre'));
     q.pedidos.forEach(function (p, n) {
-      var l = criar('label', '', p.nome), i = criar(p.valores.length ? 'select' : 'input'); l.htmlFor = i.id = 'pedidoMl' + n; campos[p.id] = i;
-      if (p.valores.length) { i.appendChild(criar('option', '', 'Selecione')).value = ''; p.valores.forEach(function (v) { i.appendChild(criar('option', '', v)); }); }
+      var fechada = p.valores.length && !p.livre, l = criar('label', '', p.nome + (p.unidade ? ' (' + p.unidade + ')' : '')), i = criar(fechada ? 'select' : 'input'), d; l.htmlFor = i.id = 'pedidoMl' + n; campos[p.id] = i;
+      if (!fechada) { i.type = 'text'; i.maxLength = 80; i.autocomplete = 'off'; if (p.numero) i.inputMode = 'decimal'; }
+      if (p.livre && p.valores.length) { d = criar('datalist'); d.id = i.id + 'Lista'; p.valores.forEach(function (v) { d.appendChild(criar('option')).value = v; }); i.setAttribute('list', d.id); corpo.appendChild(d); }
+      if (fechada) { i.appendChild(criar('option', '', 'Selecione')).value = ''; p.valores.forEach(function (v) { i.appendChild(criar('option', '', v)); }); }
       corpo.appendChild(l); corpo.appendChild(i);
     });
   }, rodape: function (r) {
@@ -6196,6 +6198,8 @@ function abrirMl(k, q) {
       var at = {}, falta = '';
       for (var a in campos) { at[a] = campos[a].value.trim(); if (!at[a] && !falta) falta = a; }
       if (falta) { aviso('Preencha as informações exigidas pelo Mercado Livre.'); campos[falta].focus(); return; }
+      var torto = q.pedidos.filter(function (p) { return p.numero && !/^\D*\d+([.,]\d+)?\D*$/.test(at[p.id]); })[0];
+      if (torto) { aviso('Informe só o número em ' + torto.nome + '.'); campos[torto.id].focus(); return; }
       mandarLugar(b, 'Publicando…', 'publicarNoMercadoLivre', [{ id: k.id, tipo: tipo.tipo, preco: tipo.preco, atributos: at }], k.id, 'mercadolivre', 'No ar no Mercado Livre por ' + dinheiro(tipo.preco) + '.');
     }]]);
     botao = r.querySelector('.primario');

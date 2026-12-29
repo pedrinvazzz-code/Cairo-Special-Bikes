@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.5.3';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.5.4';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -644,7 +644,7 @@ function criarNoSite(f) {
                      'product { id handle status variants(first: 1) { nodes { id price } } } userErrors { field message } } }', {
       identifier: { handle: endereco },
       input: {
-        title: titulo_(k, 100), handle: endereco, descriptionHtml: textoDoSite_(p), status: 'DRAFT', productType: 'Bicicleta', vendor: marcaDe_(p.item) || 'Cairo Special Bikes', tags: ['app-cairo'],
+        title: titulo_(k, 100), handle: endereco, descriptionHtml: textoDoSite_(p), status: 'DRAFT', productType: p.item.tipo || 'Bicicleta', vendor: marcaDe_(p.item) || 'Cairo Special Bikes', tags: ['app-cairo'],
         files: fotos.map(function (u, i) { return { originalSource: u, contentType: 'IMAGE', alt: fotoDoSite_(k, i) }; }),
         productOptions: [{ name: 'Title', values: [{ name: 'Default Title' }] }],
         variants: [{ optionValues: [{ optionName: 'Title', name: 'Default Title' }], price: decimal_(c.preco), sku: cod, inventoryPolicy: 'DENY', inventoryItem: { tracked: true },
@@ -696,17 +696,19 @@ function provarSite_() {
  * Sem poder tirar, nem começa: cada tentativa deixaria o produto com mais fotos repetidas.
  */
 function fotosNoSite_(produto, p) {
-  var k = p.kit, la = shopify_('query fotos($id: ID!) { product(id: $id) { media(first: 100) { nodes { id } } } }', { id: produto }).product;
+  var k = p.kit, la = shopify_('query fotos($id: ID!) { product(id: $id) { media(first: 100) { nodes { id status } } } }', { id: produto }).product;
   if (!la) throw recusa_('O produto não existe mais na Shopify.');
-  if (la.media.nodes.length) exigirPermissoes_(['write_files']);
+  var antigas = la.media.nodes.filter(function (m) { return m.status !== 'FAILED'; });       // a que falhou não aparece no site, e a Shopify não deixa mexer nela
+  if (antigas.some(function (m) { return /^(PROCESSING|UPLOADED)$/.test(m.status); })) throw new Error('A Shopify ainda está processando as fotos anteriores. Tente novamente em um minuto.');
+  if (antigas.length) exigirPermissoes_(['write_files']);
   shopify_('mutation novas($product: ProductUpdateInput!, $media: [CreateMediaInput!]) { productUpdate(product: $product, media: $media) { product { id } userErrors { field message } } }', {
     product: { id: produto, title: titulo_(k, 100), descriptionHtml: textoDoSite_(p) },
     media: fotosDoLugar_(k, canal_('site')).map(function (u, i) { return { originalSource: u, mediaContentType: 'IMAGE', alt: fotoDoSite_(k, i) }; })
   });
-  if (!la.media.nodes.length) return;
+  if (!antigas.length) return;
   try {
     shopify_('mutation velhas($files: [FileUpdateInput!]!) { fileUpdate(files: $files) { files { id } userErrors { field message } } }',
-             { files: la.media.nodes.map(function (m) { return { id: m.id, referencesToRemove: [produto] }; }) });
+             { files: antigas.map(function (m) { return { id: m.id, referencesToRemove: [produto] }; }) });
   } catch (e) { throw new Error('As fotos novas foram adicionadas, mas as antigas não foram removidas. Tente novamente em um minuto. ' + e.message); }
 }
 
@@ -856,7 +858,7 @@ function categoriaMl_(nome) {
   return { id: x.category_id, nome: String(x.category_name || '') };
 }
 function marcaDe_(item) {
-  var b = itens_('bicicletas', { id: 'ID_Bike', marca: 'Marca' }).filter(function (x) { return x.id && x.id === item.idBike; })[0];
+  var bike = !!item.idBike, b = itens_(bike ? 'bicicletas' : 'componentes', { id: bike ? 'ID_Bike' : 'ID_Componente', marca: 'Marca' }).filter(function (x) { return x.id && x.id === (bike ? item.idBike : item.idComp); })[0];
   return b ? b.marca : '';
 }
 /** O que o app sabe preencher. O resto que a categoria exigir, a pessoa responde. */
@@ -864,9 +866,27 @@ function atributosMl_(p) {
   var marca = marcaDe_(p.item), modelo = limparLinha_(p.kit['Nome'].replace(/^(bicicleta|bike)\s+/i, '').replace(marca, ''), 60);
   return { BRAND: marca, MODEL: modelo, SELLER_SKU: codigo_(p.item.id) };
 }
-function pedidosMl_(categoria, tem) {
-  return ml_('get', '/categories/' + categoria + '/attributes').filter(function (a) { return a.tags && a.tags.required && !tem[a.id] && a.id !== 'ITEM_CONDITION'; })
-    .map(function (a) { return { id: a.id, nome: a.name, valores: (a.values || []).slice(0, 60).map(function (v) { return v.name; }) }; });
+/** Lista fechada só em "list" e "boolean". No resto, os valores que o Mercado Livre manda são sugestões: há 48 marcas de bike lá, e a Cervélo não é uma delas. */
+function pedidosMl_(lista, tem) {
+  return lista.filter(function (a) { return a.tags && a.tags.required && !tem[a.id] && a.id !== 'ITEM_CONDITION'; }).map(function (a) {
+    var livre = !!a.value_type && !/^(list|boolean)$/.test(a.value_type), p = { id: a.id, nome: a.name, valores: (a.values || []).slice(0, livre ? 60 : 500).map(function (v) { return v.name; }) };
+    if (livre) p.livre = true;
+    if (/^number/.test(a.value_type)) p.numero = true;
+    if (a.value_type === 'number_unit' && a.default_unit) p.unidade = a.default_unit;
+    return p;
+  });
+}
+function camposMl_(categoria) { return ml_('get', '/categories/' + categoria + '/attributes'); }
+/** O que a pessoa respondeu, do jeito que o Mercado Livre aceita. '' quando não serve. */
+function respostaMl_(a, v) {
+  v = limparLinha_(v, 80);
+  if (a.numero) { var n = v.replace(',', '.').match(/^\D*(\d+(?:\.\d+)?)([^\d]*)$/); v = n ? n[1] + (a.unidade ? ' ' + (n[2].trim() || a.unidade) : '') : ''; }
+  return !a.livre && a.valores.length && a.valores.indexOf(v) < 0 ? '' : v;
+}
+/** Usada, sem a caixa: a loja não tem o código de barras, e a categoria pede o motivo. */
+function semCodigoDeBarras_(lista) {
+  var a = lista.filter(function (x) { return x.id === 'EMPTY_GTIN_REASON'; })[0], v = a && (a.values || []).filter(function (x) { return /outro motivo/i.test(x.name); })[0];
+  return v ? v.name : '';
 }
 
 /** A revisão antes de publicar: categoria, o que falta responder e a conta de cada tipo de anúncio. */
@@ -874,7 +894,7 @@ function cotarMercadoLivre(id) {
   exigirAcesso_();
   var p = paraAnunciar_(id), cat = categoriaMl_(p.kit['Nome']);
   return {
-    categoria: cat.nome, pedidos: pedidosMl_(cat.id, atributosMl_(p)),
+    categoria: cat.nome, pedidos: pedidosMl_(camposMl_(cat.id), atributosMl_(p)),
     tipos: Object.keys(ML_TIPOS).map(function (t) { var v = naTela_(contaMl_(p.valorC, cat.id, t)); v.tipo = t; v.nome = ML_TIPOS[t]; return v; })
   };
 }
@@ -885,11 +905,12 @@ function publicarNoMercadoLivre(f) {
   if (!ML_TIPOS[f && f.tipo]) throw new Error('Escolha Clássico ou Premium.');
   var p = paraAnunciar_(f.id), k = p.kit, cat = categoriaMl_(k['Nome']), c = contaMl_(p.valorC, cat.id, f.tipo);
   conferirVisto_(f.preco, c);
-  var tem = atributosMl_(p), falta = [];
-  pedidosMl_(cat.id, tem).forEach(function (a) {
-    var v = limparLinha_((f.atributos || {})[a.id], 80);
-    if (!v || (a.valores.length && a.valores.indexOf(v) < 0)) falta.push(a.nome); else tem[a.id] = v;
+  var tem = atributosMl_(p), falta = [], lista = camposMl_(cat.id);
+  pedidosMl_(lista, tem).forEach(function (a) {
+    var v = respostaMl_(a, (f.atributos || {})[a.id]);
+    if (!v) falta.push(a.nome + (a.numero ? ' (só o número)' : '')); else tem[a.id] = v;
   });
+  tem.EMPTY_GTIN_REASON = semCodigoDeBarras_(lista);
   if (falta.length) throw new Error('O Mercado Livre pede: ' + falta.join(', ') + '.');
 
   var eu = ml_('get', '/users/me'), titulo = titulo_(k, canal_('mercadolivre').titulo), texto = textoLimpo_(k['Descrição'], p.valorC, true);
@@ -978,6 +999,7 @@ function tirarDoAr(id, canal) {
   tirar_(id, canal);
   return listarAnuncios();
 }
+var NAO_SAIU = 'Não foi possível tirar do ar: ';
 /** Devolve o que ainda depende de alguém. Um canal fora do ar não impede os outros. */
 function tirar_(id, so) {
   var sobrou = [];
@@ -989,7 +1011,11 @@ function tirar_(id, so) {
       if (!a['ID no canal']) a['ID no canal'] = acharAdotado_(a);
       if (pausar_(a, c.id)) gravarAnuncio_(id, c.id, { 'Situação': 'Fora do ar', 'Aviso': comFotos_(a, '') }); else esquecerCodigo_(id, c.id);
     }
-    catch (e) { sobrou.push(c.nome); gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, 'Não foi possível tirar do ar: ' + e.message.slice(0, 200)) }); }
+    catch (e) {
+      sobrou.push(c.nome);
+      var aviso = comFotos_(a, NAO_SAIU + e.message.slice(0, 200));
+      if (aviso !== a['Aviso']) gravarAnuncio_(id, c.id, { 'Aviso': aviso });        // o horário da linha diz desde quando: é ele que decide o e-mail
+    }
   });
   return sobrou;
 }
@@ -1279,7 +1305,7 @@ function cuidarAnuncios_() {
           if (recebe < Math.round(itens[id].valor * 100)) aviso = 'PREÇO: a tarifa do Mercado Livre subiu, e a loja receberia ' + reais_(recebe) + '. Atualize o preço.';
         }
       } else {
-        var s = shopify_('query um($id: ID!) { product(id: $id) { status totalInventory tracksInventory variants(first: 1) { nodes { price } } } }', { id: a['ID no canal'] }).product;
+        var s = shopify_('query um($id: ID!) { product(id: $id) { status totalInventory tracksInventory variants(first: 1) { nodes { price } } media(first: 30) { nodes { status } } } }', { id: a['ID no canal'] }).product;
         if (!s && a['Situação'] === 'Rascunho') { esquecerCodigo_(id, 'site'); return; }        // nunca foi ao ar: é só criar de novo
         if (!s) aviso = 'PREÇO: produto excluído na Shopify. Toque em Tirar do ar para criar novamente.';
         else if (s.status !== 'ACTIVE' && a['Situação'] === 'No ar') aviso = zerou_(s) ? 'VENDEU no site. Feche a bike no app e remova dos outros canais.' : 'PREÇO: produto inativo na Shopify. Ative na Shopify ou tire do ar.';
@@ -1288,6 +1314,7 @@ function cuidarAnuncios_() {
           if (a['Situação'] === 'Rascunho') gravarAnuncio_(id, 'site', { 'Situação': 'No ar' });
           if (zerou_(s)) aviso = 'VENDEU no site. Feche a bike no app e remova dos outros canais.';
           else if (la !== no) aviso = 'PREÇO: no site está ' + reais_(la) + ', diferente do que o app publicou.';
+          else if (s.media && s.media.nodes.some(function (m) { return m.status === 'FAILED'; })) aviso = 'PREÇO: a Shopify não carregou todas as fotos deste anúncio. Exclua as que falharam e adicione novamente na Shopify.';
         }
       }
       if (aviso !== semFotos_(a) && (aviso || /^(VENDEU|PREÇO)/.test(a['Aviso']))) gravarAnuncio_(id, c.id, { 'Aviso': comFotos_(a, aviso) });
