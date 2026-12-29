@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -404,8 +404,7 @@ function salvarKit(f) {
   }
   return listarAnuncios();
 }
-/** Fotos trocadas: [pasta, quantas, quando]. O site e o Mercado Livre copiam aos poucos, então só são apagadas um dia depois. */
-/** Amanhã: das pastas que podiam sobrar (vigiarPastas_, em Instagram.gs), some só a que ninguém usa. */
+/** Das pastas trocadas ontem e das que podiam sobrar (vigiarPastas_, em Instagram.gs), some só a que ninguém usa. */
 function apagarVencidas_() {
   var agora = agora_(), venceram = filaDeApagar_().filter(function (x) { return x[2] < agora; }).slice(0, 5);
   if (!venceram.length) return;

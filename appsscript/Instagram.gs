@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.5.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.5.2';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -286,7 +286,9 @@ function postsDaTroca_(ids, bike, semRecusar) {
 }
 /** Falhou no meio: pode ter saído sem a resposta chegar. */
 function conferirSeSaiu_(p) {
-  var antes = redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p);
+  recusarSeSaiu_(p, redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p));
+}
+function recusarSeSaiu_(p, antes) {
   if (!antes || !antes.saiu) return;
   saiu_(p, antes.link);
   throw new Error('Este post já foi publicado no ' + REDES[redeDe_(p)].nome + '.');
@@ -324,6 +326,11 @@ function remarcarPost(ids, quando) {
 function cancelarPost(id) {
   exigirAcesso_();
   var p = acharPost_(id);
+  if (p && p['Situação'] === 'Falhou') {        // pode ter saído sem a resposta chegar. Sem conseguir perguntar, cancela assim mesmo
+    var antes = null;
+    try { antes = redeDe_(p) === 'facebook' ? situacaoFb_(p) : situacaoIg_(p); } catch (e) { console.warn('Conferir antes de cancelar: ' + e.message); }
+    recusarSeSaiu_(p, antes);
+  }
   if (p) vigiarPastas_([[p.ID, Number(p.Fotos)]]);
   // já cancelado é a mesma resposta: a primeira vez pode ter valido sem a tela ficar sabendo
   if (!p || p['Situação'] !== 'Cancelado') p = mudarPost_(id, { 'Situação': 'Cancelado', 'Aviso': '' }, MEXIVEL);
@@ -515,7 +522,7 @@ function montarIg_(p, conta) {
  */
 function situacaoFb_(p) {
   if (!p['Contêiner']) return { alvo: '' };
-  var igual = fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message,permalink_url&limit=10').data.filter(function (m) { return liso_(m.message) === liso_(p.Legenda); })[0];
+  var igual = fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message,permalink_url,created_time&limit=10').data.filter(function (m) { return liso_(m.message) === liso_(p.Legenda) && desteHorario_(p, m.created_time); })[0];
   return igual ? { saiu: true, link: igual.permalink_url || '' } : { alvo: p['Contêiner'] };
 }
 function publicarFb_(p, alvo) {
@@ -589,7 +596,7 @@ function situacaoIg_(p) {
   if (!p['Contêiner']) return { alvo: '' };
   try { estado = estadoIg_(p['Contêiner']); } catch (e) { if (!e.sumiu) throw e; }
   if (estado === 'FINISHED' || estado === 'IN_PROGRESS') return { alvo: p['Contêiner'] };
-  try { link = linkRecente_(p.Legenda); } catch (e) { if (estado !== 'PUBLISHED') throw e; }
+  try { link = linkRecente_(p); } catch (e) { if (estado !== 'PUBLISHED') throw e; }
   return estado === 'PUBLISHED' || link ? { saiu: true, link: link } : { alvo: '' };
 }
 
@@ -635,8 +642,16 @@ function saiu_(p, link) {
   apagarFotos_(p.ID, 2, Number(p.Fotos));               // a capa fica: é a miniatura da agenda
 }
 function liso_(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
-function linkRecente_(legenda) {
-  var c = contaIg_(), igual = ig_('get', (c.base === IG_API ? 'me' : c.id) + '/media?fields=caption,permalink&limit=10').data.filter(function (m) { return liso_(m.caption) === liso_(legenda); });
+/**
+ * A mesma bike pode ser publicada de novo com o mesmo texto: o post antigo não prova que este saiu. Só conta o que foi
+ * ao ar da hora marcada para cá, com um minuto de folga entre os relógios. Sem a data, conta: melhor não sair do que sair duas vezes.
+ */
+function desteHorario_(p, data) {
+  var t = Date.parse(String(data || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
+  return !t || Utilities.formatDate(new Date(t + 60000), FUSO, "yyyy-MM-dd'T'HH:mm") >= p.Quando;
+}
+function linkRecente_(p) {
+  var c = contaIg_(), igual = ig_('get', (c.base === IG_API ? 'me' : c.id) + '/media?fields=caption,permalink,timestamp&limit=10').data.filter(function (m) { return liso_(m.caption) === liso_(p.Legenda) && desteHorario_(p, m.timestamp); });
   return igual.length ? igual[0].permalink : '';
 }
 

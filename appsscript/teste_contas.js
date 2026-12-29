@@ -156,9 +156,10 @@ caso('parou de rodar: troca o acionador velho por um novo', () => { const g = ca
 caso('sem autorização não anota que criou', () => { const g = carregar({ semGatilho: true }); falha(() => g.ligarPublicador(), 'Authorization'); igual(g.conta('relogio').estado, 'falta'); });
 caso('criado e nunca rodou: volta a dizer que está parado', () => { const g = carregar(); g.ligarPublicador(); g.relogio += 16 * 60000; igual(g.conta('relogio').estado, 'falta'); });
 caso('confere as contas uma vez por dia, sem ninguém pedir', () => {
-  const g = carregar({ props: { ...TODAS } }); g.publicarPosts(); const n = g.idas.length; igual(n > 5, true); g.relogio += 300000; g.publicarPosts(); igual(g.idas.length - n < 3, true); g.venceu = true; g.relogio += 86400000; g.publicarPosts(); igual(g.contasRuins_(), ['Instagram']);
+  const g = carregar({ props: { ...TODAS } }); g.publicarPosts(); const n = g.idas.length; igual(n > 5, true); g.relogio += 300000; g.publicarPosts(); igual(g.idas.length - n < 3, true); g.venceu = true; g.relogio += 86400000; g.publicarPosts(); igual(g.contasRuins_(), []); g.relogio += 300000; g.publicarPosts(); igual(g.contasRuins_(), ['Instagram']); g.venceu = false; g.relogio += 1800000; g.publicarPosts(); igual(g.contasRuins_(), ['Instagram']); g.relogio += 1800000; g.publicarPosts(); igual(g.contasRuins_(), []);
 });
-caso('conta quebrada não para o publicador', () => { const g = carregar({ props: { ...TODAS } }); g.fora = 'fotos'; g.publicarPosts(); igual([g.contasRuins_(), g.conta('relogio').estado], [['Pasta das fotos'], 'ligada']); });
+caso('serviço que só engasgou numa rodada não vira aviso de conta caída', () => { const g = carregar({ props: { ...TODAS } }); g.fora = 'site'; g.publicarPosts(); igual(g.contasRuins_(), []); g.fora = ''; g.relogio += 300000; g.publicarPosts(); igual(g.contasRuins_(), []); const n = g.idas.length; g.relogio += 300000; g.publicarPosts(); igual(g.idas.length - n < 3, true); });
+caso('conta quebrada não para o publicador', () => { const g = carregar({ props: { ...TODAS } }); g.fora = 'fotos'; g.publicarPosts(); g.relogio += 300000; g.publicarPosts(); igual([g.contasRuins_(), g.conta('relogio').estado], [['Pasta das fotos'], 'ligada']); });
 
 // ------------------------------------------------------------------- pelo editor
 caso('prepararTudo cria as abas, liga o publicador e diz o que falta', () => {

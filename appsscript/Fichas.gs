@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -377,7 +377,7 @@ function pendencias_() {
 }
 /** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. */
 function avisarPorEmail_() {
-  var props = PropertiesService.getScriptProperties(), ditos = [], xs = pendencias_();
+  var props = PropertiesService.getScriptProperties(), ditos = [], xs = pendencias_().slice(-80);      // o que cabe na lista do que já foi dito
   try { ditos = JSON.parse(props.getProperty('AVISOS_DITOS')) || []; } catch (e) { /* primeira vez */ }
   var novos = xs.filter(function (x) { return ditos.indexOf(x.id) < 0; });
   if (novos.length && avisosLigados_()) {
@@ -386,7 +386,7 @@ function avisarPorEmail_() {
     MailApp.sendEmail({ to: para, name: 'App da Cairo', subject: novos.length === 1 ? 'App da Cairo: 1 pendência' : 'App da Cairo: ' + novos.length + ' pendências',
                         body: novos.map(function (x) { return x.texto; }).join('\n\n') + '\n\nAbra o app para resolver.\nPara não receber mais, desative os avisos em Configurações.' });
   }
-  var agora = JSON.stringify(xs.slice(-80).map(function (x) { return x.id; }));
+  var agora = JSON.stringify(xs.map(function (x) { return x.id; }));
   if (agora !== JSON.stringify(ditos)) props.setProperty('AVISOS_DITOS', agora);     // o que se resolveu sai da lista: se voltar, avisa de novo
 }
 

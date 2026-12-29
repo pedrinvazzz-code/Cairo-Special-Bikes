@@ -18,7 +18,7 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '5.5.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.5.2';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
@@ -134,18 +134,32 @@ function completa_(c) {
 /** Confere uma conta já guardada. Devolve o estado de todas. */
 function conferirConta(id) {
   exigirAcesso_();
-  if (id !== CONTA_RELOGIO && completa_(contaPorId_(id))) {
-    esquecerAcesso_(id);
-    try { anotarConta_(id, { dito: provarConta_(id), erro: '', conferida: agora_() }); } catch (e) { anotarConta_(id, { erro: motivoConta_(e), conferida: agora_() }); }
-  }
+  if (id !== CONTA_RELOGIO) provarGuardada_(id);
   return estadoContas();
 }
-/** Uma vez por dia, na carona do publicador: conta que caiu aparece no app antes de um post falhar. */
+/** calma: não acusa ainda, só devolve true se falhou. */
+function provarGuardada_(id, calma) {
+  if (!completa_(contaPorId_(id))) return false;
+  esquecerAcesso_(id);
+  try { anotarConta_(id, { dito: provarConta_(id), erro: '', conferida: agora_() }); return false; }
+  catch (e) { if (!calma) anotarConta_(id, { erro: motivoConta_(e), conferida: agora_() }); return true; }
+}
+/**
+ * Uma vez por dia, na carona do publicador: conta que caiu aparece no app antes de um post falhar. Um serviço que só
+ * engasgou naquele minuto não é conta caída: ela só é acusada se falhar de novo na rodada seguinte. A que está com
+ * erro é conferida de hora em hora, para o aviso sair sozinho quando ela voltar.
+ */
 function vigiarContas_() {
-  var props = PropertiesService.getScriptProperties();
-  if (Date.now() - (Number(props.getProperty('CONTAS_VISTO')) || 0) < 86400000) return;
-  props.setProperty('CONTAS_VISTO', String(Date.now()));
-  CONTAS.forEach(function (c) { conferirConta(c.id); });
+  var props = PropertiesService.getScriptProperties(), agora = Date.now(), duvida = (props.getProperty('CONTAS_DUVIDA') || '').split(',').filter(Boolean), novas = [];
+  function passou(chave, tempo) { if (agora - (Number(props.getProperty(chave)) || 0) < tempo) return false; props.setProperty(chave, String(agora)); return true; }
+  var dia = passou('CONTAS_VISTO', 86400000), hora = passou('CONTAS_HORA', 3600000);
+  if (!dia && !hora && !duvida.length) return;
+  CONTAS.forEach(function (c) {
+    var ruim = !!lerJson_('CONTA_' + c.id).erro, suspeita = duvida.indexOf(c.id) >= 0;
+    if (!dia && !suspeita && !(hora && ruim)) return;
+    if (provarGuardada_(c.id, !ruim && !suspeita) && !ruim && !suspeita) novas.push(c.id);
+  });
+  props.setProperty('CONTAS_DUVIDA', novas.join(','));
 }
 /** Os nomes das que estão com problema, para o aviso da tela inicial. */
 function contasRuins_() { return CONTAS.filter(function (c) { return completa_(c) && lerJson_('CONTA_' + c.id).erro; }).map(function (c) { return c.nome; }); }

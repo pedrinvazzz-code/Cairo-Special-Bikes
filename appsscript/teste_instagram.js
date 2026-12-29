@@ -33,12 +33,12 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     if (/^me\b/.test(c) && face) return erro(100, '(#100) Tried accessing nonexisting field (user_id) on node type (SystemUser)');
     if (/^me\?/.test(c)) return '{"user_id":' + CONTA + ',"username":"loja"}';
     if (/^\d+\?fields=username/.test(c)) return { username: 'loja', id: CONTA };
-    if (/^(me|\d+)\/media\?/.test(c)) return { data: g.saidos.map(s => ({ caption: s.legenda, permalink: s.link })) };
+    if (/^(me|\d+)\/media\?/.test(c)) return { data: g.saidos.map(s => ({ caption: s.legenda, permalink: s.link, ...(/timestamp/.test(c) && s.em && { timestamp: new Date(s.em).toISOString().replace('.000Z', '+0000') }) })) };
     if (/\/media$/.test(c)) { const id = 'c' + (Object.keys(k).length + 1); k[id] = { ...d, faltam: demora, status: '' }; return { id }; }
     if (/\/media_publish$/.test(c)) {
       const x = k[d.creation_id]; if (x.faltam > 0) return erro(9007, 'Media ID is not available');
       if (x.status === 'PUBLISHED') throw new Error('PUBLICOU DUAS VEZES');
-      x.status = 'PUBLISHED'; g.saidos.unshift({ legenda: x.caption, link: 'https://www.instagram.com/p/' + d.creation_id, x });
+      x.status = 'PUBLISHED'; g.saidos.unshift({ legenda: x.caption, link: 'https://www.instagram.com/p/' + d.creation_id, x, em: g.relogio });
       if (g.perderResposta) { g.perderResposta = false; throw new Error('Address unavailable'); }
       return { id: 'm1' };
     }
@@ -50,11 +50,11 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
     const c = url.replace(/^https:\/\/graph\.facebook\.com\/v[\d.]+\//, ''), d = op.payload ? JSON.parse(op.payload) : null;
     g.chamadas.push('fb ' + op.method + ' ' + c); if (op.headers.Authorization !== 'Bearer ' + g.props.FACEBOOK_TOKEN || /token/.test(url)) throw new Error('token fora do cabeçalho');
     const forcado = fb(op.method, c, d, g); if (forcado) return forcado;
-    if (/\/published_posts/.test(c)) return { data: g.face.map(f => ({ message: f.message, permalink_url: f.link })) };
+    if (/\/published_posts/.test(c)) return { data: g.face.map(f => ({ message: f.message, permalink_url: f.link, ...(/created_time/.test(c) && f.em && { created_time: new Date(f.em).toISOString().replace('.000Z', '+0000') }) })) };
     if (/\/photos$/.test(c)) { if (d.published !== false) throw new Error('FOTO SOLTA NA PÁGINA'); return { id: 'f' + (++g.soltas) }; }
     if (/\/feed$/.test(c)) {
       if (g.face.some(f => f.message === d.message && f.attached_media[0].media_fbid === d.attached_media[0].media_fbid)) throw new Error('PUBLICOU DUAS VEZES');
-      g.face.unshift({ ...d, link: 'https://www.facebook.com/77/posts/' + (g.face.length + 1) }); if (g.perderFace) { g.perderFace = false; throw new Error('Address unavailable'); } return { id: '77_1' };
+      g.face.unshift({ ...d, em: g.relogio, link: 'https://www.facebook.com/77/posts/' + (g.face.length + 1) }); if (g.perderFace) { g.perderFace = false; throw new Error('Address unavailable'); } return { id: '77_1' };
     }
     if (/fields=name/.test(c)) return { name: 'Cairo Special Bikes', id: '77' };
     return { permalink_url: g.face[0].link };
@@ -165,6 +165,16 @@ caso('a primeira tentativa já saiu: recusa, em vez de postar as duas versões',
 caso('resposta perdida ao publicar: descobre que saiu e não repete', () => {
   const g = agendado(); g.perderResposta = true; g.passar(60); igual([g.post()['Situação'], g.saidos.length], ['Publicando', 1]);
   g.passar(5); igual(g.post()['Situação'], 'Publicando'); g.passar(10); igual([g.post()['Situação'], g.saidos.length, g.post().Link], ['Publicado', 1, g.saidos[0].link]);
+});
+caso('mesmo texto de um post antigo: contêiner perdido antes de sair não vira "Publicado"', () => {
+  const g = agendado(); g.passar(60); let cai = true; g.agendarPost({ ...PEDIDO, chave: 'post-dois-456', quando: '2026-12-25T19:00' });
+  const h = agendado({ ig: (m, c) => cai && /media_publish/.test(c) && h.saidos.length ? erro(2, 'x', 500) : null }); h.passar(60); h.agendarPost({ ...PEDIDO, chave: 'post-dois-456', quando: '2026-12-25T19:00' }); h.passar(1440); igual([h.saidos.length, h.post(1)['Situação'], !!h.post(1)['Contêiner']], [1, 'Publicando', true]);
+  h.conteineres = {}; cai = false; h.passar(15); igual([h.saidos.length, h.post(1)['Situação']], [2, 'Publicado']);
+});
+caso('cancelar um post que falhou mas já tinha saído: diz que saiu e guarda o link', () => {
+  const g = agendado(); g.perderResposta = true; g.passar(60); g.abas.Posts[1][g.abas.Posts[0].indexOf('Situação')] = 'Falhou';
+  falha(() => g.cancelarPost('post-abc-123'), 'já foi publicado no Instagram'); igual([g.post()['Situação'], !!g.post().Link], ['Publicado', true]);
+  let fora = false; const h = agendado({ ig: (m, c) => fora ? erro(2, 'fora do ar', 500) : null }); h.perderResposta = true; h.passar(60); h.abas.Posts[1][h.abas.Posts[0].indexOf('Situação')] = 'Falhou'; fora = true; h.cancelarPost('post-abc-123'); igual(h.post()['Situação'], 'Cancelado');
 });
 caso('resposta perdida e contêiner apagado: reconhece pela legenda', () => {
   const g = agendado(); g.perderResposta = true; g.passar(60); g.conteineres = {}; const antes = g.chamadas.length;
@@ -323,6 +333,12 @@ caso('Facebook: outro post da Página não é confundido com este ao tentar de n
 caso('Facebook: sem conseguir perguntar se saiu, não publica; reagendar o que já saiu é recusado', () => {
   let mudo = false; const g = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => mudo && /published_posts/.test(c) ? [500, {}] : null }); g.perderFace = true; g.passar(60); mudo = true; for (let i = 0; i < 6; i++) g.passar(30); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Falhou']);
   mudo = false; falha(() => g.corrigirPost('curio-abc-123-fb', { quando: '2027-01-10T10:00', legenda: 'outra' }), 'já foi publicado no Facebook'); igual(g.face.length, 1);
+});
+caso('Facebook: a mesma bike publicada de novo com o mesmo texto; se a primeira tentativa falha, o post antigo não conta como este', () => {
+  let cai = false; const g = curiosa({ pedido: { onde: ['facebook'] }, fb: (m, c) => cai && /feed/.test(c) ? [500, { error: { message: 'x' } }] : null }); g.passar(60); igual([g.face.length, linhas(g)[0]['Situação']], [1, 'Publicado']);
+  g.agendarPost({ ...CURIOSA, chave: 'curio-dois-456', onde: ['facebook'], quando: '2026-12-25T19:00' }); cai = true; g.passar(1440); igual([g.face.length, linhas(g)[1]['Situação']], [1, 'Publicando']);
+  cai = false; g.passar(15); igual([g.face.length, linhas(g)[1]['Situação'], linhas(g)[1].Link], [2, 'Publicado', 'https://www.facebook.com/77/posts/2']);
+  const h = curiosa({ pedido: { onde: ['facebook'] } }); h.passar(60); h.agendarPost({ ...CURIOSA, chave: 'curio-dois-456', onde: ['facebook'], quando: '2026-12-25T19:00' }); h.perderFace = true; h.passar(1440); h.passar(15); h.passar(15); igual([h.face.length, linhas(h)[1]['Situação']], [2, 'Publicado']);
 });
 caso('tocar de novo só cria a linha que faltou', () => { const g = curiosa({ pedido: { onde: ['instagram'] } }); g.agendarPost(CURIOSA); g.agendarPost(CURIOSA); igual(linhas(g).map(p => p.Onde), ['Instagram', 'Facebook']); igual(g.agendarPost(CURIOSA).repetido, true); });
 caso('onde sai: rede desconhecida, vazia ou desligada é recusada e não deixa nada para trás; sem dizer, é o Instagram', () => {

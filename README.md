@@ -379,7 +379,8 @@ demo/gerar_dados_demo.py    → base de demonstração do Power BI (nomes fictí
 
 | Versão | Data | Destaques |
 |---|---|---|
-| **v5.5.1** | dez/2026 | Textos do app revistos do começo ao fim: rótulos, botões, avisos e mensagens de erro no vocabulário comum de software; 1.322 testes do app |
+| **v5.5.2** | dez/2026 | Correções: post publicado de novo com o mesmo texto não é confundido com o antigo; cancelar um post que falhou confere antes se ele já saiu; falha passageira de um serviço não vira aviso de conta desconectada, e o aviso sai sozinho quando ela volta; e-mail de pendências não se repete em lista longa; a arte não sai sem o logo sem avisar; "Alterar fotos" abre sempre o post escolhido; o anúncio não finalizado guarda a ordem e o giro das fotos e continua salvo depois de o app ficar em segundo plano; 1.330 testes do app |
+| **v5.5.1** | dez/2026 | Textos do app revistos do começo ao fim: rótulos, botões, avisos e mensagens de erro no vocabulário comum de software |
 | **v5.5** | dez/2026 | Funções básicas que faltavam: o anúncio pela metade sobrevive a fechar o app; Desfazer ao tirar foto; ordem, giro e centralização das fotos; copiar e limpar a descrição; publicar agora; X no item e no proprietário escolhidos; limpar a entrada; corrigir os dados da bike e o nome do cliente; postar de novo; conversa nova no assistente. Descrição que promete link de parcelamento sem ter link é avisada; 1.319 testes do app |
 | **v5.4.2** | dez/2026 | Das observações só passa para o anúncio o trecho em que todas as palavras são de peça: defeito, valor e recado ficam na planilha; 1.283 testes do app |
 | **v5.4.3** | dez/2026 | Anunciar pelo Estoque com um rascunho sem bike não mistura mais os dois: o app pergunta antes. A bike escolhida tem um X para sair do anúncio, e o texto de outra bike pode ser trocado pelo dela. Só o `Formulario.html` mudou; 1.284 testes do app |

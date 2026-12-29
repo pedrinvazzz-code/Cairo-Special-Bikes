@@ -1400,7 +1400,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.2, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2601,10 +2601,12 @@ function trocarDeAnuncio(perde, segue) {
  * Abre de novo um anúncio já guardado, para trocar foto ou texto. p: { posts, quando, legenda } de um post da agenda
  * que ainda não saiu: ele sai de lá quando este entrar. novo: é para postar outra vez, sem mexer no que já saiu. b: o botão tocado.
  */
+/** O que a pessoa pediu para mudar. Outro post da mesma bike, ou a folha com outro texto, é outro pedido. */
+function pedidoRefaz(p) { return JSON.stringify(p ? [p.posts.map(function (x) { return x.id; }), p.quando, p.legenda] : []); }
 function refazerAnuncio(id, p, b) {
   var era = b.textContent, cfg = FOLHA;
   function falhou(e) { b.disabled = false; b.textContent = era; aviso(traduzir(e)); }
-  if (POST.refaz && !(p && p.novo) && el('postBike').value === String(id) && postMexido()) { verVista('novo'); fecharTudo(); ir('post'); return; }
+  if (POST.refaz && POST.refaz.pediu === pedidoRefaz(p) && el('postBike').value === String(id) && postMexido()) { verVista('novo'); fecharTudo(); ir('post'); return; }
   b.disabled = true; b.textContent = 'Abrindo…';
   if (!ANUN.dados) return lerAnuncios(function () { if (FOLHA !== cfg) return; if (!ANUN.dados) return falhou(new Error(ANUN.erro)); b.disabled = false; b.textContent = era; refazerAnuncio(id, p, b); });
   function abrir(k) {
@@ -2624,7 +2626,7 @@ function encherPost(id, k, p) {
   limparPost();
   posts.forEach(function (x) { onde[x.rede || 'instagram'] = true; });
   if (site && site.cuidado && estaNoAr(site)) onde.site = true;
-  POST.refaz = p && p.novo ? null : { onde: onde, troca: posts.map(function (x) { return { id: x.id, rede: x.rede || 'instagram' }; }) };
+  POST.refaz = p && p.novo ? null : { pediu: pedidoRefaz(p), onde: onde, troca: posts.map(function (x) { return { id: x.id, rede: x.rede || 'instagram' }; }) };
   el('postBike').value = id; atualizarRotulo('postBike');
   el('postLegenda').value = (p && p.legenda) || k.texto || ''; POST.escrita = !!el('postLegenda').value.trim();
   ['nome', 'tamanho', 'ano'].forEach(function (c) { if (k[c]) { campoPost(c).value = k[c]; POST.mexido[c] = 'app'; } });
@@ -3782,11 +3784,12 @@ var CAMPOS_MEIO = ['escrita', 'trouxe', 'leu', 'lido', 'mexido', 'crua', 'format
 function bancoMeio() {
   return MEIO.banco || (MEIO.banco = new Promise(function (ok, falha) {
     var p = indexedDB.open('oficina', 1);
-    p.onupgradeneeded = function () { p.result.createObjectStore('post'); }; p.onsuccess = function () { ok(p.result); }; p.onerror = function () { falha(p.error); };
+    p.onupgradeneeded = function () { p.result.createObjectStore('post'); }; p.onsuccess = function () { p.result.onclose = function () { MEIO.banco = null; }; ok(p.result); }; p.onerror = function () { falha(p.error); };
   }));
 }
-/** faz: recebe a gaveta e pede o que quiser dela; a promessa termina quando tudo foi gravado. */
-function naGaveta(modo, faz) {
+/** faz: recebe a gaveta e pede o que quiser dela; a promessa termina quando tudo foi gravado. O iPhone derruba a conexão com o app no fundo: aí abre outra e tenta mais uma vez. */
+function naGaveta(modo, faz) { return usarGaveta(modo, faz).catch(function () { MEIO.banco = null; return usarGaveta(modo, faz); }); }
+function usarGaveta(modo, faz) {
   return bancoMeio().then(function (b) {
     return new Promise(function (ok, falha) {
       var t = b.transaction('post', modo), r = faz(t.objectStore('post'));
@@ -3832,13 +3835,13 @@ window.addEventListener('pagehide', function () { if (MEIO.tempo) guardarMeio(tr
 function retomarMeio() {
   if (MEIO.pronto || MEIO.lendo) return;
   MEIO.lendo = true;
-  var x, r;
+  var x, r, leu = true;
   Promise.resolve().then(function () { return naGaveta('readonly', function (g) { return g.get('estado'); }); }).then(function (y) {
     x = y; if (!x || Date.now() - x.quando > MEIO_DIAS * 864e5) return;
     r = registro(x.idBike);
     if (x.idBike && !(r && r.status === 'Em estoque')) return aviso('Rascunho do anúncio descartado: ' + (r ? r.item : 'a bike') + ' não está mais em estoque.');
     return Promise.all(x.fotos.map(function (f) { return naGaveta('readonly', function (g) { return g.get('foto-' + f.k); }); })).then(function (fs) { if (!postMexido() && !el('postBike').value && !POST.fotos.length) return porMeio(x, fs); });
-  }).catch(function (e) { console.warn('Anúncio não finalizado: ' + (e && e.message)); }).then(function () { MEIO.pronto = true; MEIO.ultimo = '?'; guardarMeio(); });
+  }).catch(function (e) { leu = false; console.warn('Anúncio não finalizado: ' + (e && e.message)); }).then(function () { MEIO.pronto = true; MEIO.ultimo = leu ? '?' : ''; guardarMeio(); });      // não deu para ler: o formulário vazio não apaga o que está guardado
 }
 function porMeio(x, fs) {
   var fotos = [], era = x.fotos[x.post.capa], d = new Date(x.quando), p, capa, perdeu;
@@ -4852,12 +4855,20 @@ function trazer(campo, endereco) {
     i.src = endereco;
   });
 }
+var LOGO_ARTE = 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720';
+/** Antes de montar as imagens. O logo que não baixou é pedido de novo; se ainda assim não vier, avisa uma vez, e depois a arte sai sem ele. */
+function comLogo() {
+  return Promise.resolve(POST.pronta).then(function () { return POST.logo || trazer('logo', LOGO_ARTE); }).then(function () {
+    if (POST.logo || POST.semLogo) return;
+    POST.semLogo = true; throw new Error('Não foi possível carregar o logo da arte. Verifique a conexão e tente novamente. Se continuar, a imagem será criada sem o logo.');
+  });
+}
 /** A letra e o logo da arte só são baixados por quem abre esta tela. */
 function abrirPost() {
   pintarPost(); lerAgenda();
   if (POST.pronta) return;
   if (POST.voltou && POST.lido) prontoPost(); else lerFoto();       // o que a IA já leu não é lido de novo
-  POST.pronta = Promise.all([trazer('logo', 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720'), new Promise(function (ok) {
+  POST.pronta = Promise.all([trazer('logo', LOGO_ARTE), new Promise(function (ok) {
     var l = criar('link'), usa = ['400', '500', '600']; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap';
     l.onload = function () { Promise.all(usa.map(function (p) { return document.fonts.load(p + ' 40px Figtree', 'Aã'); })).then(function () { pintarPost(); ok(); }, ok); }; l.onerror = ok; setTimeout(ok, 8000);
     document.head.appendChild(l);
@@ -5102,6 +5113,7 @@ function desenharMinis() {
   tiraDeFotos(el('postFotos'), POST.fotos.map(function (f) { return f.mini; }), { nome: 'mini', capa: POST.capa, maximo: FOTOS_MAX, tirar: tirarFoto,
     usar: function (n) { POST.tocou = true; usarCapa(n); }, mais: function () { el('arquivoFoto').click(); } });
   el('postArrumar').classList.toggle('oculto', POST.fotos.length < 2);
+  guardarMeio();      // trocar a ordem, girar ou remover uma que não é a capa não repinta a arte
 }
 
 /** Encaixa a bike entre o nome e os dados, com as rodas sempre na mesma altura. Sem saber onde ela está, vai a foto inteira, de lado a lado. */
@@ -5654,7 +5666,7 @@ function prontoPost(sozinho) {
 }
 /** As outras fotos vão no formato da capa: cortadas quando é pouco; quando a deitada perderia mais de um quinto da largura, ela vai inteira na mesma parede preta. */
 function montarFotos() {
-  var saem = [], fila = POST.pronta.then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
+  var saem = [], fila = (POST.crua ? POST.pronta : comLogo()).then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
   POST.fotos.forEach(function (f, n) {
     if (n === POST.capa) return;
     fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
@@ -5921,7 +5933,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.5.1';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.5.2';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -8120,7 +8132,7 @@ function acusarCurio(f) { aviso(f[0]); if (f[2] !== undefined && f[2] !== CURIO.
 function rotuloCurio() { resumir(); el('curioAgendar').classList.toggle('oculto', !comHora('Curio').length); if (!CURIO.indo) el('curioAgendar').textContent = agendarPara('curioDia'); }
 /** Espera letra e logo: sem eles a imagem sairia com outra cara. */
 function montarCurio() {
-  return Promise.all([CURIO.letras, POST.pronta]).then(function () { desenharTelas(); return [].slice.call(el('palco').children); });
+  return Promise.all([CURIO.letras, comLogo()]).then(function () { desenharTelas(); return [].slice.call(el('palco').children); });
 }
 /** Um pedido por vez: enquanto agenda ou prepara as imagens, os dois botões e a tela esperam. */
 function ocuparCurio(qual, texto) {
@@ -8158,7 +8170,7 @@ function salvarCurio() {
         arqs.forEach(function (a, n) { var i = criar('img', 'pronta'); i.src = URL.createObjectURL(a); i.alt = 'Tela ' + (n + 1); corpo.appendChild(i); });
       } });
     });
-  }).catch(function () { ocuparCurio(); aviso('Não foi possível gerar as imagens. Tente novamente.'); });
+  }).catch(function (e) { ocuparCurio(); aviso(e && /logo/.test(e.message) ? e.message : 'Não foi possível gerar as imagens. Tente novamente.'); });
 }
 
 montarBusca('dono', { tirar: function () { el('donoNovo').value = el('donoContato').value = el('donoCidade').value = ''; desmarcar('dono'); }, tirarTx: 'Remover proprietário',
