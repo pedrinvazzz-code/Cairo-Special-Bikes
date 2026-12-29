@@ -214,6 +214,13 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   confere('iPhone e iPad compartilham para cair nas Fotos, os outros baixam', v === 'baixar a.jpg|compartilhar 1|compartilhar 1|baixar a.jpg', v);
 })();
 
+// Curiosidades: a peça escolhida para a capa tem de entrar no desenho, em todas as artes. Oficina e Pista já ignoraram a escolha
+(function () {
+  var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
+  for (var i = 1; i < ps.length; i += 2) { n++; if (!/\bd\.desenho\b/.test(ps[i + 1])) sem.push(ps[i]); }
+  confere('trocar o desenho da capa muda a arte, em todas as nove', n === 9 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
+})();
+
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade
 (function () {
   function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }

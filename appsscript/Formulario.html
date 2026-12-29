@@ -1340,7 +1340,7 @@ window.addEventListener('load', function () {
         <div class="cartao">
           <label for="curioTitulo" id="curioTituloRotulo">Pergunta da capa</label><input id="curioTitulo" type="text" maxlength="90" autocomplete="off" oninput="mudouCurio()">
           <div id="curioCampoTexto" class="oculto"><label for="curioTexto">Texto</label><textarea id="curioTexto" maxlength="220" oninput="mudouCurio()"></textarea></div>
-          <label for="curioDesenho">Desenho</label><select id="curioDesenho" onchange="mudouCurio()"></select>
+          <div id="curioCampoDesenho"><label for="curioDesenho">Desenho</label><select id="curioDesenho" onchange="mudouCurio()"></select></div>
           <div class="doisBt"><button type="button" id="curioMais" onclick="maisTela()">Adicionar tela</button><button type="button" id="curioTirar" class="oculto" onclick="tirarTela()">Remover tela</button><button type="button" id="curioConvite" class="oculto" onclick="porConvite()">Adicionar convite para seguir</button></div>
         </div>
         </details>
@@ -7505,13 +7505,14 @@ var ARTES = {
     nome: 'Oficina', letra: '800 $px "Archivo", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .98, tam: 118, estica: true,
     cor: '#FFFFFF', fraco: '#FFFFFF', assina: '#FFFFFF',
     fundo: function (c, n, d) {
-      var W = 1080 * n, K = { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: '#5C636E', f: '#D22630', w: 7 }, p = 62, N1 = 44, N2 = 15, R1 = raioDente(N1, p), R2 = raioDente(N2, p), i, j;
+      var W = 1080 * n, K = { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: '#5C636E', f: '#D22630', w: 7 }, p = 62, peca = d.desenho || 'roda', fim = (d.telas[n - 2] || {}).desenho || 'roda', braco = peca === 'pedivela', N1 = braco ? 44 : 32, N2 = 15, R1 = raioDente(N1, p), R2 = raioDente(N2, p), i, j;
       c.fillStyle = K.f; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
-      // coroa na capa, cassete na última, e a corrente ligando as duas: o passo tem de fechar certinho
-      var a = [812, 1030], b = [W - 330, 1010], dy = b[1] - a[1], L, D;
+      // coroa na capa, cassete na última, e a corrente ligando as duas: o passo tem de fechar certinho.
+      // Com o pedivela, a coroa é a grande, com o braço. Com outra peça, é uma menor, inteira na tela, e a peça fica dentro dela
+      var a = braco ? [812, 1030] : [790, 826], b = [W - 330, 1010], dy = b[1] - a[1], L, D;
       L = Math.round(Math.sqrt(Math.pow(b[0] - a[0], 2) + dy * dy - Math.pow(R1 - R2, 2)) / p) * p; D = Math.sqrt(L * L + Math.pow(R1 - R2, 2)); b[0] = a[0] + Math.sqrt(D * D - dy * dy);
       var g = Math.atan2(dy, b[0] - a[0]) - Math.acos((R1 - R2) / D), u = [-Math.sin(g), Math.cos(g)], pinos = [];
-      for (j = 26; j > 0; j--) pinos.push([a[0] + R1 * Math.cos(g - j * VOLTA / N1), a[1] + R1 * Math.sin(g - j * VOLTA / N1)]);
+      for (j = braco ? 26 : 16; j > 0; j--) pinos.push([a[0] + R1 * Math.cos(g - j * VOLTA / N1), a[1] + R1 * Math.sin(g - j * VOLTA / N1)]);
       for (j = 0; j <= L / p + .01; j++) pinos.push([a[0] + R1 * Math.cos(g) + u[0] * j * p, a[1] + R1 * Math.sin(g) + u[1] * j * p]);
       for (j = 1; j < 9; j++) pinos.push([b[0] + R2 * Math.cos(g + j * VOLTA / N2), b[1] + R2 * Math.sin(g + j * VOLTA / N2)]);
       // cassete e roda de trás
@@ -7520,12 +7521,15 @@ var ARTES = {
       [[36, K.a], [29, K.b], [22, K.a]].forEach(function (q, z) { if (z) { bola(c, b[0], b[1], raioDente(q[0], p) + 30); pinta(c, K.l); } dentes(c, b[0], b[1], q[0], p, z * .4); pinta(c, q[1]); risca(c, K.l, z ? 4 : K.w); });
       bola(c, b[0], b[1], R2 + 34); pinta(c, K.l); dentes(c, b[0], b[1], N2, p, g); pinta(c, K.d); risca(c, K.l, 4); bola(c, b[0], b[1], 74); pinta(c, K.b); risca(c, K.l, K.w); bola(c, b[0], b[1], 40); pinta(c, K.f); risca(c, K.l, K.w);
       // coroa
-      dentes(c, a[0], a[1], N1, p, g); pinta(c, K.a); risca(c, K.l, K.w); bola(c, a[0], a[1], 338); pinta(c, K.f); risca(c, K.l, K.w);
-      for (j = 0; j < 22; j++) { var t = j * VOLTA / 22 + .1; bola(c, a[0] + 374 * Math.cos(t), a[1] + 374 * Math.sin(t), 13); pinta(c, K.f); risca(c, K.l, 5); }
+      dentes(c, a[0], a[1], N1, p, g); pinta(c, K.a); risca(c, K.l, K.w); bola(c, a[0], a[1], R1 - 97); pinta(c, K.f); risca(c, K.l, K.w);
+      for (j = 0; j < N1 / 2; j++) { var t = j * VOLTA / (N1 / 2) + .1; bola(c, a[0] + (R1 - 61) * Math.cos(t), a[1] + (R1 - 61) * Math.sin(t), 13); pinta(c, K.f); risca(c, K.l, 5); }
       corrente(c, pinos, p, { dentro: K.b, fora: K.a, pino: K.l, linha: K.l, w: 5 });
+      function pecaEm(q, x, y, k) { c.save(); c.translate(x, y); c.scale(k, k); PECAS[q](c, { l: K.l, a: K.a, b: K.b, d: K.d, f: K.f, w: 6 }); c.restore(); }
+      if (!braco) pecaEm(peca, a[0], a[1], .94);
+      if (fim !== 'roda') { bola(c, b[0], b[1], 432); pinta(c, K.f); pecaEm(fim, b[0], 812, 1.08); }      // a roda desenhada já é a peça
       c.save(); c.translate(a[0], a[1]);
-      for (j = 0; j < 4; j++) { c.save(); c.rotate(j * VOLTA / 4 + .62); forma(c, 'M0 -84 L250 -54 Q330 -44 350 0 Q330 44 250 54 L0 84Z', K.b, K.l, K.w); bola(c, 318, 0, 19); pinta(c, K.a); risca(c, K.l, 5); c.restore(); }
-      c.rotate(-2.62); c.save(); c.translate(500, 0); c.rotate(2.62); caixinha(c, -118, -34, 236, 68, 20); pinta(c, K.l); caixinha(c, -96, -14, 60, 28, 8); pinta(c, K.f); caixinha(c, 36, -14, 60, 28, 8); pinta(c, K.f); c.restore(); forma(c, 'M0 -96 A96 96 0 1 0 0 96 L560 56 A56 56 0 0 0 560 -56Z', '#2B3038', K.l, K.w); forma(c, 'M136 -36 L472 -24 V24 L136 36Z', K.f, K.l, 5); c.save(); c.rotate(Math.PI); c.fillStyle = K.a; c.font = '800 25px "Archivo", sans-serif'; if ('fontStretch' in c) c.fontStretch = 'expanded'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CAIRO SPECIAL BIKES', -304, 1, 306); c.restore(); bola(c, 0, 0, 54); pinta(c, K.b); risca(c, K.l, K.w); bola(c, 0, 0, 22); pinta(c, K.l);
+      if (braco) for (j = 0; j < 4; j++) { c.save(); c.rotate(j * VOLTA / 4 + .62); forma(c, 'M0 -84 L250 -54 Q330 -44 350 0 Q330 44 250 54 L0 84Z', K.b, K.l, K.w); bola(c, 318, 0, 19); pinta(c, K.a); risca(c, K.l, 5); c.restore(); }
+      if (braco) { c.rotate(-2.62); c.save(); c.translate(500, 0); c.rotate(2.62); caixinha(c, -118, -34, 236, 68, 20); pinta(c, K.l); caixinha(c, -96, -14, 60, 28, 8); pinta(c, K.f); caixinha(c, 36, -14, 60, 28, 8); pinta(c, K.f); c.restore(); forma(c, 'M0 -96 A96 96 0 1 0 0 96 L560 56 A56 56 0 0 0 560 -56Z', '#2B3038', K.l, K.w); forma(c, 'M136 -36 L472 -24 V24 L136 36Z', K.f, K.l, 5); c.save(); c.rotate(Math.PI); c.fillStyle = K.a; c.font = '800 25px "Archivo", sans-serif'; if ('fontStretch' in c) c.fontStretch = 'expanded'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CAIRO SPECIAL BIKES', -304, 1, 306); c.restore(); bola(c, 0, 0, 54); pinta(c, K.b); risca(c, K.l, K.w); bola(c, 0, 0, 22); pinta(c, K.l); }
       c.restore();
       // peça do assunto, na frente da corrente
       for (i = 1; i < n - 1; i++) {
@@ -7557,6 +7561,7 @@ var ARTES = {
       for (i = 1; i < n; i++) logoEm(c, corDoLogo(d, i, '#A2A8B0', '#D22630'), 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
       c.fillStyle = '#FFFFFF'; c.font = '700 26px "Unbounded", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; for (i = 0; i < n - 1; i++) c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 1180, y0 + 28);
       for (i = 1; i < n; i++) { c.save(); c.translate(1080 * i + 838, 506); c.scale(.8, .8); c.lineCap = c.lineJoin = 'round'; if (i < n - 1) PECAS[d.telas[i - 1].desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 7 }); c.restore(); }
+      c.save(); c.translate(876, 548); c.scale(.6, .6); c.lineCap = c.lineJoin = 'round'; PECAS[d.desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 8 }); c.restore();
       // perseguição: um sozinho na frente, o grupo encosta a cada tela
       var cores = [[K.verm, '#FFFFFF', '7'], ['#FFFFFF', '#14161A', '12'], ['#2B3038', K.verm, '3'], ['#FFFFFF', K.verm, '21'], ['#6B717B', '#FFFFFF', '9']];
       for (i = 0; i < n; i++) {
@@ -7568,8 +7573,9 @@ var ARTES = {
         });
       }
     },
-    caixa: function (i, n) { return !i ? { x: 380, y: 88, w: 640, h: 424 } : i === n - 1 ? { x: 84, y: 88, w: 640, h: 500 } : { x: 84, y: 88, w: 912, h: 480, lado: 560 }; },
-    pe: 612, corPe: '#14161A', marca: [800, 560]
+    semPecaNoFim: true,   // a curva da pista sobe onde ela iria
+    caixa: function (i, n) { return !i ? { x: 380, y: 88, w: 640, h: 310 } : i === n - 1 ? { x: 84, y: 88, w: 640, h: 500 } : { x: 84, y: 88, w: 912, h: 480, lado: 560 }; },
+    pe: 612, corPe: '#14161A', marca: [516, 520, 190]
   },
 
   faixa: {
@@ -8115,13 +8121,13 @@ function desenharEditor() {
   el('arteQual').textContent = ARTES[d.arte].nome; el('telaQual').textContent = (i + 1) + ' de ' + n; el('telaAntes').disabled = !i; el('telaDepois').disabled = i === n - 1;
   el('curioTelaTitulo').textContent = t.fim ? 'Convite para seguir' : i ? 'Tela ' + (i + 1) + ' de ' + n : 'Capa'; resumir(); el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
   el('curioTitulo').value = t.titulo; el('curioTitulo').maxLength = i ? 60 : 90; el('curioTexto').value = i ? t.texto : ''; el('curioDesenho').value = t.desenho;
-  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
+  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioCampoDesenho').classList.toggle('oculto', !!ARTES[d.arte].semPecaNoFim && i === n - 1); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
   el('curioConvite').classList.toggle('oculto', temFim(d));
   el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = soLink(d.link);
 }
 function mudouCurio() {
   var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d; if (!d) return;
-  t.titulo = el('curioTitulo').value; if (i) t.texto = el('curioTexto').value; t.desenho = el('curioDesenho').value; if (t.fim) guardar('convite', JSON.stringify(t)); d.fonte = el('curioFonte').value.trim();
+  t.titulo = el('curioTitulo').value; if (i) t.texto = el('curioTexto').value; if (t.desenho !== el('curioDesenho').value) { t.desenho = el('curioDesenho').value; pintarCurio(); } if (t.fim) guardar('convite', JSON.stringify(t)); d.fonte = el('curioFonte').value.trim();
   montarLegenda(); pintarCurio(i); pintarCurio(d.telas.length); resumir();
 }
 function maisTela() { var i = Math.min(CURIO.tela, doAssunto(CURIO.atual).length); CURIO.atual.telas.splice(i, 0, { desenho: 'roda', titulo: '', texto: '' }); desenharTelas(); irTela(i + 1); irAoCampo(el('curioTitulo'), { preventScroll: true }); }
