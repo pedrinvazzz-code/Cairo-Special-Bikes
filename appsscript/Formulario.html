@@ -583,7 +583,7 @@ window.addEventListener('load', function () {
   .cfg { margin-top: 12px; } #telaConfig .cfg { margin-top: 0; } .cfg > .p-frase { margin-bottom: 12px; } .cfg h2 + div > .ajuste:first-child { border-top: none; } .cfg h2 { margin: 0 0 4px 0; font-size: 17px; font-weight: 500; line-height: 1.2; }
   .ajuste { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; border-top: var(--fio) solid var(--linha); } .cfg h2 + .ajuste { border-top: none; } .ajuste:last-child { padding-bottom: 0; }
   .ajuste > :first-child { flex: 1 1 116px; min-width: 0; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; } .ajuste small { display: block; font-size: 13px; font-weight: 400; color: var(--grafite); }
-  .ajuste .segmento { flex: 1 1 240px; box-shadow: none; } #cfgTemaTx { flex: 1 1 44px; } #cfgTema { flex-basis: 226px; } .ajuste > #cfgInicio { flex-basis: 156px; } .ajuste select { flex: 0 1 190px; background-color: var(--campo); min-width: 130px; width: 0; height: 44px; }
+  .ajuste .segmento { flex: 1 1 240px; box-shadow: none; } #cfgTemaTx { flex: 1 1 44px; } #cfgTema { flex-basis: 226px; } .ajuste select { flex: 0 1 190px; background-color: var(--campo); min-width: 130px; width: 0; height: 44px; }
   .ajuste > .bt { display: flex; align-items: center; min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 400; text-decoration: none; color: var(--grafite); background: none; border: none; cursor: pointer; } .ajuste > .bt::before { content: ''; position: absolute; inset: 0; } .ajuste > .bt.girando { opacity: .5; }
   @media (hover: hover) { .ajuste > .bt:hover { color: var(--tinta); } }
   .dia { margin-top: 12px; } .it:disabled { cursor: default; opacity: 1; }
@@ -1394,7 +1394,6 @@ window.addEventListener('load', function () {
     <div class="p-topo"><h1>Configurações</h1></div>
     <section class="p-cartao cfg" id="cfgGeral" role="tabpanel" aria-labelledby="cfg_geral">
       <div class="ajuste"><div id="cfgTemaTx">Tema</div><div class="segmento" id="cfgTema" role="group" aria-labelledby="cfgTemaTx"><button type="button" data-tema="sistema" onclick="mudarTema(this.dataset.tema)">Automático</button><button type="button" data-tema="claro" onclick="mudarTema(this.dataset.tema)">Claro</button><button type="button" data-tema="escuro" onclick="mudarTema(this.dataset.tema)">Escuro</button></div></div>
-      <div class="ajuste"><label for="cfgInicio">Abrir o app em</label><select id="cfgInicio" onchange="mudarInicio(this.value)"></select></div>
       <div class="ajuste"><div>Conta Google<small id="cfgConta"></small></div><button type="button" class="bt" onclick="abrirConta()">Trocar</button></div>
       <div class="ajuste"><div>Planilha<small id="cfgPlanilha"></small></div><a class="bt" id="cfgLink" target="_blank" rel="noopener" aria-label="Abrir planilha">Abrir</a></div>
       <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
@@ -3019,22 +3018,9 @@ function preferir(chave, valor) {
   try { google.script.run.salvarPreferencia(chave, valor); } catch (e) {}
 }
 function mudarTema(t) { TEMA_SALVO = t; aplicarTema(t); preferir('tema', t); mostrarConfig(); }
-function mudarInicio(v) { INICIO = v; preferir('inicio', v); aviso('O app vai abrir em ' + el('cfgInicio').selectedOptions[0].text); }
-
-var INICIO = '';
-try { INICIO = localStorage.getItem('inicio') || ''; } catch (e) {}
-[].concat(itensDoMenu().filter(function (b) { return /^(inicio|post)/.test(b.dataset.ir); }), [].slice.call(el('paginas').children), itensDoMenu().filter(function (b) { return /^(entrada|saida|estoque|clientes|chat)$/.test(b.dataset.ir); })).forEach(function (b) {
-  var o = criar('option', '', (b.dataset.pag ? 'Dashboard: ' : '') + b.textContent); o.value = b.dataset.ir || 'painel/' + b.dataset.pag; el('cfgInicio').appendChild(o);
-});
-/** Ao abrir, vai para a página escolhida nas configurações. */
-function irParaInicio() {
-  var existe = [].some.call(el('cfgInicio').options, function (o) { return o.value === INICIO; });
-  if (existe) ir(INICIO); else trocar(ABA);
-}
 function mostrarConfig() {
   var u = (OPCOES && OPCOES.usuario) || {}, tema = TEMA_SALVO || 'sistema';
   [].forEach.call(el('cfgTema').children, function (b) { b.setAttribute('aria-pressed', b.dataset.tema === tema); });
-  el('cfgInicio').value = INICIO || 'inicio';
   var velhos = arquivosVelhos();
   el('cfgVelhos').textContent = velhos.length ? '. Arquivos desatualizados no Apps Script: ' + velhos.join(' e ') + '.' : '';
   el('cfgConta').textContent = u.email || 'Não identificada';
@@ -3174,7 +3160,6 @@ function mostrarConta() {
   var u = (OPCOES && OPCOES.usuario) || {};
   // escolhas feitas em outro aparelho, quando este não tem a própria
   if (u.tema && !TEMA_SALVO) { TEMA_SALVO = u.tema; aplicarTema(u.tema); try { localStorage.setItem('tema', u.tema); } catch (e) {} }
-  if (u.inicio && !INICIO) INICIO = u.inicio;
   el('planilhaConta').textContent = u.planilha || '';
   if (ABA === 'config') mostrarConfig();
   if (!u.email) return;
@@ -8259,7 +8244,7 @@ function abrirApp() {
   lerPlanilha(function () {
     clearTimeout(tempoDemora);
     retomarRascunho(); retomarMeio();
-    irParaInicio();
+    trocar(ABA);
     document.body.classList.remove('abrindo');
     if (ABA !== 'post') lerAgenda();
     if (temCanais()) lerAnuncios();
