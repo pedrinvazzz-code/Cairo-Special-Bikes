@@ -770,7 +770,7 @@ function trocarToken_(corpo) {
   var r = UrlFetchApp.fetch(ML_API + '/oauth/token', { method: 'post', muteHttpExceptions: true, headers: { Accept: 'application/json' }, payload: corpo }), d = json_(r), c = r.getResponseCode();
   if (c !== 200 || !d.access_token || !d.refresh_token) {
     if (c === 400 && d.error === 'invalid_grant') { props.deleteProperty('ML_REFRESH'); throw recusa_('O Mercado Livre foi desconectado. Conecte novamente em Configurações.'); }
-    throw new Error('O Mercado Livre não autorizou o acesso (' + c + ').');
+    throw new Error(c >= 500 ? 'O Mercado Livre não respondeu (' + c + '). Tente novamente em alguns minutos.' : 'O Mercado Livre não autorizou o acesso (' + c + ').');
   }
   // cada token de renovação vale uma vez só: o novo é guardado antes de qualquer outra coisa
   props.setProperty('ML_REFRESH', d.refresh_token);

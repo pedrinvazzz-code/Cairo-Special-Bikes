@@ -1431,7 +1431,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.6, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.7, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1534,6 +1534,8 @@ function servidor(ms, nome) {
     var p = noPrazo(ok, falha, ms, nome); return google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
   } }; } };
 }
+/** O Google fala em inglês, e com o endereço interno, quando não alcança a Shopify, a Meta, o Mercado Livre ou a pasta de fotos. A mensagem também chega no meio de outra. */
+function semEndereco(t) { return String(t || '').replace(/(Exception: )?(Address unavailable|DNS error|Endereço indisponível|Erro de DNS|Timeout|Tempo limite|Bandwidth quota exceeded|Connection (reset|refused|closed)|SSL Error|Unexpected error|Erro inesperado)(:? ?https?:\S+|:?(?= |$|\.))/gi, 'O serviço não respondeu. Tente novamente em alguns minutos.').replace(/\.\./g, '.'); }
 /** Erro do servidor em português: tira o "Exception: " e troca as mensagens em inglês do Google. */
 function traduzir(e) {
   var x = String((e && typeof e === 'object' ? e.message : e) || '').replace(/(^|: )(Exception|Error): /g, '$1').trim();
@@ -1543,7 +1545,7 @@ function traduzir(e) {
   if (/data validation|validação de dados/i.test(x)) return 'A planilha recusou o valor informado' + (cel ? ' na célula ' + cel[0] : '') + '. Escolha uma opção da lista ou inclua a nova opção na planilha.';
   if (/protected (cell|range|sheet)|protegid[ao]/i.test(x)) return 'Área protegida da planilha. Solicite acesso ao proprietário da planilha.';
   if (!x || /^Servi(ce|ço) |maximum execution|tempo máximo|server error|erro no servidor|timed out|with id |too many/i.test(x)) return 'A planilha do Google não respondeu. Tente novamente em alguns segundos.';
-  return x;
+  return semEndereco(x);
 }
 /** Na conversa, código e nome de sistema não ajudam quem perguntou. */
 function traduzirConversa(e) {
@@ -1597,6 +1599,14 @@ function enviarErros() {
 window.addEventListener('error', function (e) { if (e.message) anotarErro('tela', e.message + (e.lineno ? ' (linha ' + e.lineno + ')' : '')); });
 window.addEventListener('unhandledrejection', function (e) { anotarErro('tela', e.reason); });
 window.addEventListener('online', enviarErros);
+
+/** Uma leitura que não veio: o motivo e o botão que tenta de novo. Sem ele, só fechando e abrindo o app. */
+function naoVeio(txt, refazer) {
+  var e = criar('div', 'recadoErro'), b = criar('button', 'linkBt', 'Tentar novamente'); b.type = 'button';
+  b.onclick = function () { b.disabled = true; b.textContent = 'Carregando…'; refazer(); };
+  e.setAttribute('role', 'alert'); e.appendChild(criar('span', '', txt)); e.appendChild(b); return e;
+}
+function trocarPor(id, x) { el(id).innerHTML = ''; el(id).appendChild(x); }
 
 /** O número não se separa do que ele conta. */
 function colar(t) { return t.replace(/ /g, '\u00a0'); }
@@ -2554,10 +2564,11 @@ function cartao(r, termo) {
 // =========================================================== ficha da bike
 /** Tudo de uma bike num lugar só. O que está na tela aparece na hora; contato, fotos e histórico vêm da planilha logo depois. */
 function abrirDetalhe(id) {
-  var r = registro(id), d = null, erro = '', subindo = 0, editando = false, tirando = '', mudando = false, devolvendo = false, partes = {}, cfg;
+  var r = registro(id), d = null, erro = '', subindo = 0, editando = false, tirando = '', mudando = false, devolvendo = false, partes = {}, salvas = null, cfg;
   if (!r) return;
   function botao(classe, texto, fazer) { var b = criar('button', classe, texto); b.type = 'button'; b.onclick = fazer; return b; }
-  function chegou(x) { d = x; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharLista(); }
+  /** Foto salva enquanto a ficha ainda carregava: a ficha foi lida antes dela e não a traria. */
+  function chegou(x) { d = x; erro = ''; if (salvas) { d.fotos = salvas.fotos; d.conferir = salvas.conferir; d.origem = salvas.origem; } trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharLista(); }
   function falhou(e) { subindo = 0; mudando = false; aviso(traduzir(e)); encher(); }
 
   function pintarFotos() {
@@ -2594,7 +2605,7 @@ function abrirDetalhe(id) {
     var q = criar('div', 'ehEssa'), s = criar('span', '', texto), n = botao('secundario', 'Não', aoNao); n.id = 'naoTirar'; s.setAttribute('role', 'status');
     [s, botao('primario', sim, aoSim), n].forEach(function (x) { q.appendChild(x); }); return q;
   }
-  function chegouFotos(x) { subindo = 0; mudando = false; if (d) { d.fotos = x.fotos; d.conferir = x.conferir; d.origem = x.origem; } if (!x.fotos.length) editando = false; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharEstoque(); }
+  function chegouFotos(x) { subindo = 0; mudando = false; salvas = x; if (d) { d.fotos = x.fotos; d.conferir = x.conferir; d.origem = x.origem; } if (!x.fotos.length) editando = false; trocarFotos(r.id, x.fotos, x.conferir); encher(); if (ABA === 'estoque') desenharEstoque(); }
   function mudarFoto(funcao, u, feito) { tirando = ''; mudando = true; encher(); pedir(funcao, [r.id, u], function (x) { chegouFotos(x); aviso(feito); }, falhou); }
   function subir(campo) {
     var arqs = [].slice.call(campo.files), livres = Math.min(FICHA_FOTOS, FOTOS_POR_BIKE - (d ? d.fotos.length : 0)); campo.value = '';
@@ -2603,7 +2614,7 @@ function abrirDetalhe(id) {
     prepararFotos(arqs, livres, function (x) { var s = el('fichaFotosTx'); if (s) s.textContent = x; }).then(function (xs) {
       if (!xs.length) throw new Error(faltouFoto(xs));
       subindo = xs.length; encher();
-      pedir('salvarFotosDaBike', [{ id: r.id, chave: novaChave(), fotos: xs.map(semCabecalho) }], function (x) { chegouFotos(x); aviso(faltouFoto(xs) || (xs.length === 1 ? 'Foto salva' : 'Fotos salvas')); }, falhou);
+      subirFotos(r.id, novaChave(), xs, function (x) { chegouFotos(x); aviso(faltouFoto(xs) || (xs.length === 1 ? 'Foto salva' : 'Fotos salvas')); }, falhou);
     }).catch(falhou);
   }
 
@@ -2617,7 +2628,7 @@ function abrirDetalhe(id) {
   function pintarGente() {
     partes.gente.innerHTML = '';
     if (r.dono) pessoa('Proprietário', r.dono, !d ? erro || 'Carregando contato…' : d.dono.contato ? telefoneBR(d.dono.contato) : 'Telefone não cadastrado', d ? d.dono.cidade : '',
-      function () { abrirFicha(r.donoId, r.dono); }, d && botao('secundario', 'Mensagem', function () { abrirRecado(r.id, 'dono', '', d); }));
+      function () { abrirFicha(r.donoId, r.dono); }, d ? botao('secundario', 'Mensagem', function () { abrirRecado(r.id, 'dono', '', d); }) : erro && botao('secundario', 'Tentar novamente', ler));
     if (r.status !== 'Vendido' || !d) return;
     if (d.comprador) pessoa('Comprador', d.comprador.nome || 'Sem nome', d.comprador.contato ? telefoneBR(d.comprador.contato) : 'Sem telefone', '', null, botao('secundario', 'Mensagem', function () { abrirRecado(r.id, 'comprador', '', d); }));
     else pessoa('Comprador', '', 'Comprador não informado.', '', null, botao('secundario', 'Adicionar', function () { anotarComprador(r.id, d); }));
@@ -2646,7 +2657,7 @@ function abrirDetalhe(id) {
     devolvendo = true; encher();
     pedir('devolverDeFora', [String(r.id)], function (x) {
       devolvendo = false;
-      aviso((x.voltaram.length ? 'Publicado novamente: ' + listaDe(x.voltaram.map(function (y) { return y.nome; })) + '. ' : '') + x.falhou.map(function (y) { return y.nome + ': ' + y.motivo; }).join(' '));
+      aviso((x.voltaram.length ? 'Publicado novamente: ' + listaDe(x.voltaram.map(function (y) { return y.nome; })) + '. ' : '') + x.falhou.map(function (y) { return y.nome + ': ' + semEndereco(y.motivo); }).join(' '));
       pedir('fichaDaBike', [r.id], chegou, function (e) { console.warn('Ficha: ' + e.message); encher(); });
     }, function (e) { devolvendo = false; falhou(e); });
   }
@@ -2662,6 +2673,7 @@ function abrirDetalhe(id) {
     });
     c.appendChild(ol);
   }
+  function ler() { erro = ''; encher(); pedir('fichaDaBike', [r.id], chegou, function (e) { erro = 'Não foi possível carregar o contato. ' + traduzir(e); encher(); }); }
   function encher() { if (FOLHA !== cfg) return; r = registro(id) || r; pintarFotos(); pintarGente(); pintarAnuncios(); pintarPassado(); }
 
   cfg = {
@@ -2710,8 +2722,7 @@ function abrirDetalhe(id) {
     }
   };
   abrirFolha(cfg);
-  encher();
-  pedir('fichaDaBike', [r.id], chegou, function (e) { erro = traduzir(e); encher(); });
+  ler();
   if (temCanais() && !ANUN.dados) lerAnuncios(encher);
 }
 /** Abre um post novo com a bike já escolhida e as fotos da ficha. lote: as da entrada que acabou de ser gravada, que ainda estão no aparelho. */
@@ -2725,7 +2736,7 @@ function anunciarBike(id, d, lote) {
     abrir(); el('postBike').value = id; atualizarRotulo('postBike'); escolherBikePost();
     if (POST.fotos.length || POST.abrindo) return;
     function levar(x) { trazerDaFicha(fotosDeAnuncio(x), id); }
-    if (lote) trazerFotos(arquivosDaEntrada(lote), id); else if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { console.warn('Ficha: ' + e.message); });
+    if (lote) trazerFotos(arquivosDaEntrada(lote), id); else if (d) levar(d); else pedir('fichaDaBike', [id], levar, function (e) { aviso('Não foi possível carregar as fotos da ficha. ' + traduzir(e)); });
   });
 }
 /** As fotos da ficha que servem para anunciar: a primeira do site já é uma arte, e as que ninguém confirmou podem ser de outra bike. */
@@ -3018,8 +3029,23 @@ function guardarFotosDaEntrada(id) {
     if (!lote.length || desfeita()) return chegou();
     semSerieNaCapa(lote); var serie = daRota(lote, 'serie') + 1;
     if (GRAVADA && GRAVADA.fotos === lote) { el('fotoOk').innerHTML = ''; el('fotoOk').appendChild(fotoDaEntrada(lote)); }
-    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave() + (serie ? '-serie' + serie : ''), fotos: lote.map(semCabecalho) }], function (x) { fotosSubiram(lote, x.fotos); chegou(); if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto salva' : 'Fotos salvas'); },
+    subirFotos(id, novaChave() + (serie ? '-serie' + serie : ''), lote, function (x) { fotosSubiram(lote, x.fotos); chegou(); if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto salva' : 'Fotos salvas'); },
           function (e) { fotosSubiram(lote, null); chegou(); if (!desfeita()) aviso('Entrada registrada, mas a foto não foi salva. Adicione pela ficha do item. ' + traduzir(e)); });
+  });
+}
+/**
+ * Sem resposta não quer dizer sem gravar. Antes de dizer que falhou, a ficha conta se este envio chegou; e se nem ela
+ * responde, as mesmas fotos escolhidas de novo vão com o mesmo código, que o servidor reconhece e não guarda duas vezes.
+ */
+var ENVIOS = {};
+function subirFotos(id, chave, fotos, ok, falha) {
+  var xs = fotos.map(semCabecalho), qual = id + '|' + xs.join('|');
+  chave = ENVIOS[qual] || chave;
+  function foi(x) { delete ENVIOS[qual]; ok(x); }
+  pedir('salvarFotosDaBike', [{ id: id, chave: chave, fotos: xs }], foi, function (e) {
+    if (!e.prazo && !/NetworkError|HTTP 0|Failed to fetch/i.test(e.message)) return falha(e);
+    ENVIOS[qual] = chave;
+    pedir('fichaDaBike', [id], function (x) { if (x.fotos.some(function (u) { return u.indexOf(chave) >= 0; })) foi(x); else falha(e); }, function () { falha(e); });
   });
 }
 /** As fotos da entrada já podem estar na Oficina quando chegam à ficha: aí ganham o endereço, para não entrarem lá duas vezes. Se não chegaram, passam a ser da pessoa, e vão com o anúncio. */
@@ -3615,7 +3641,8 @@ function montarCliente(corpo, c, aoLado) {
   var f = criar('div', 'ficha fichaCli'), topo = criar('div', 'cliTopo'), t = criar('div'), bts = criar('div', 'acoes'), xs = c.itens.map(function (r) { return r.entrada; }).concat(c.compras.map(function (r) { return r.saida; })).filter(Boolean).sort();
   function soma(ys) { return ys.reduce(function (n, r) { return n + r.valor; }, 0); }
   if (aoLado) t.appendChild(criar('h2', '', c.nome));
-  t.appendChild(criar('p', 'cliContato', (c.contato ? telefoneBR(c.contato) : CLI.dados ? 'Sem telefone' : CLI.erro || 'Carregando contato…') + (c.cidade ? ', ' + c.cidade : '')));
+  t.appendChild(criar('p', 'cliContato', (c.contato ? telefoneBR(c.contato) : CLI.dados ? 'Sem telefone' : CLI.erro ? 'Não foi possível carregar o contato.' : 'Carregando contato…') + (c.cidade ? ', ' + c.cidade : '')));
+  if (!CLI.dados && CLI.erro) { var de = criar('button', 'linkBt', 'Tentar novamente'); de.type = 'button'; de.onclick = function () { de.disabled = true; de.textContent = 'Carregando…'; lerClientes(); }; t.appendChild(de); }
   if (xs.length) t.appendChild(criar('p', '', 'Cliente desde ' + mesCurto(xs[0]) + '/' + xs[0].slice(0, 4)));
   topo.appendChild(t);
   if (c.fone) {
@@ -5982,7 +6009,7 @@ function desenharOnde() {
     }
     mantendoLugar(c, function () {
       c.innerHTML = '';
-      if (!POST.agenda) return c.appendChild(criar('p', 'dica', POST.erroAgenda || 'Carregando…'));
+      if (!POST.agenda) return c.appendChild(POST.erroAgenda ? naoVeio(POST.erroAgenda, lerAgenda.bind(null, null)) : criar('p', 'dica', 'Carregando…'));
       var todas = linha('todas', 'Marcar todas', '', ligadas.length > 0 && sim.length === ligadas.length, ligadas.length > 0, function (v) { marcar(ligadas.map(function (r) { return r.id; }), v); }).querySelector('input');
       todas.indeterminate = sim.length > 0 && sim.length < ligadas.length;
       rs.forEach(function (r) {
@@ -6186,13 +6213,14 @@ function estaNoAr(c) { return /^(No ar|Rascunho|Criando)$/.test(c.situacao); }
 
 function lerAnuncios(depois) {
   if (!temCanais()) { ANUN.erro = 'Arquivo Canais.gs ausente no projeto do Google.'; desenharAnuncios(); return; }
-  pedir('listarAnuncios', [], function (d) { ANUN.dados = d; ANUN.erro = ''; desenharAnuncios(); avisarNoMenu(); desenharOnde(); if (depois) depois(); },
+  var n = ANUN.leitura = (ANUN.leitura || 0) + 1;
+  pedir('listarAnuncios', [], function (d) { if (n !== ANUN.leitura && ANUN.dados) { if (depois) depois(); return; } ANUN.dados = d; ANUN.erro = ''; desenharAnuncios(); avisarNoMenu(); desenharOnde(); if (depois) depois(); },
         function (e) { ANUN.erro = traduzir(e); desenharAnuncios(); if (depois) depois(); });
 }
 
 /** O que precisa de alguém neste lugar, em uma frase, ou ''. */
 function problemaDe(c) {
-  var a = (c.aviso || '').replace(/ ?FOTOS: .*$/, '');
+  var a = semEndereco(c.aviso).replace(/ ?FOTOS: .*$/, '');
   if (c.tirar && !/^PREÇO: esta bike não/.test(a)) return 'Bike vendida ou retirada. Remova o anúncio.';
   if (c.situacao === 'Falhou' || /^(VENDEU|PREÇO)/.test(a)) return a.replace(/^PREÇO: /, '').replace(/^./, function (l) { return l.toUpperCase(); });
   if (c.problema === 'baixo') return 'Preço anunciado abaixo do necessário para cobrir o valor da planilha.';
@@ -6248,7 +6276,7 @@ function desenharAnuncios() {
   }
   mantendoLugar(c, function () {
     c.innerHTML = '';
-    if (!d) return c.appendChild(criar('p', 'p-cartao dia', ANUN.erro || 'Carregando…'));
+    if (!d) return c.appendChild(ANUN.erro ? naoVeio(ANUN.erro, function () { lerAnuncios(); }) : criar('p', 'p-cartao dia', 'Carregando…'));
     var ruins = d.kits.filter(function (k) { return k.canais.some(problemaDe); });
     grupo('Pendentes', ruins); grupo('Na loja', d.kits.filter(function (k) { return ruins.indexOf(k) < 0; }));
     var falta = REGISTROS.filter(function (r) { return r.status === 'Em estoque' && r.tipo === 'Bicicleta' && !kitDe(r.id); }).sort(function (a, b) { return a.entrada < b.entrada ? 1 : -1; });
@@ -6538,7 +6566,7 @@ function abrirFora(id, valor, x) {
     var vao = quais(); indo = 'Removendo…'; mostrar();
     pedir('tirarDeFora', [String(id), vao.map(function (a) { return { canal: a.canal, codigo: a.codigo }; })], function (d) {
       var ruins = d.falhou.map(function (f) { return f.titulo; }), sairam = vao.filter(function (a) { return ruins.indexOf(a.titulo) < 0 || d.tirados.some(function (t) { return t.codigo === a.codigo; }); }), dito = listaDe(sairam.map(function (a) { return a.nome; }));
-      indo = ''; erro = d.falhou.map(function (f) { return f.nome + ': ' + f.motivo; }).join(' ');
+      indo = ''; erro = d.falhou.map(function (f) { return f.nome + ': ' + semEndereco(f.motivo); }).join(' ');
       x.achados = x.achados.filter(function (a) { return sairam.indexOf(a) < 0; });
       var naTela = !el('telaOk').classList.contains('oculto') && AVISAR && String(AVISAR.id) === String(id), acabou = !erro && !x.achados.length;
       if (naTela) contarFora(id, x, valor, dito);
@@ -6562,7 +6590,7 @@ function abrirFora(id, valor, x) {
     if (erro) { l = criar('p', 'alerta', erro); l.setAttribute('role', 'alert'); f.appendChild(l); }
     if (!x) { if (!erro) { l = criar('p', 'p-frase', 'Buscando no site e no Mercado Livre…'); l.setAttribute('role', 'status'); f.appendChild(l); } return; }
     podem = x.achados.some(function (a) { return a.pode; });
-    x.falhou.forEach(function (y) { f.appendChild(criar('p', 'alerta', y.nome + ': ' + y.motivo)); });
+    x.falhou.forEach(function (y) { f.appendChild(criar('p', 'alerta', y.nome + ': ' + semEndereco(y.motivo))); });
     f.appendChild(criar('p', 'p-frase', !x.achados.length ? (x.viu.length ? 'Nenhum outro anúncio ' + essa(id) + ' ' + listaDe(x.viu.map(function (c) { return c === 'site' ? 'no site' : 'no Mercado Livre'; })) + '.' : 'Não foi possível buscar.') : acheiFora(x.achados.length, id) + (podem ? ' Confira a foto e o preço e selecione apenas os anúncios de ' + essa(id).slice(1) + '.' : ' Conecte a Shopify para remover pelo app. Por enquanto, remova pelo site.')));
     x.achados.forEach(function (a) { linha(f, a); });
     if (x.viu.indexOf('mercadolivre') < 0 && !x.falhou.some(function (y) { return y.nome === 'Mercado Livre'; })) mao.unshift(['Mercado Livre', ONDE.mercadolivre]);
@@ -6584,7 +6612,7 @@ function abrirFora(id, valor, x) {
 // ---------------------------------------------- lugares e contas, em Configurações
 function lerTaxas() {
   if (ANUN.taxas) desenharTaxas(); else el('cfgTaxasLista').textContent = 'Carregando…';
-  pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; desenharTaxas(); }, function (e) { if (ANUN.taxas) aviso(traduzir(e)); else el('cfgTaxasLista').textContent = traduzir(e); });
+  pedir('listarTaxas', [], function (ts) { ANUN.taxas = ts; desenharTaxas(); }, function (e) { if (ANUN.taxas) aviso(traduzir(e)); else trocarPor('cfgTaxasLista', naoVeio(traduzir(e), lerTaxas)); });
 }
 function porCento(t) { return String(t).replace('.', ',') + '%'; }
 function desenharTaxas() {
@@ -6633,7 +6661,7 @@ var CONTAS = null, SINAIS = { ligada: ['Conectado', ''], indo: ['Começando', ''
 function contaDe(id) { return (CONTAS || []).filter(function (c) { return c.id === id; })[0]; }
 function lerContas(depois) {
   if (CONTAS) desenharContas(); else el('cfgContasLista').textContent = 'Carregando…';
-  pedir('estadoContas', [], function (cs) { CONTAS = cs; desenharContas(); if (depois) depois(); }, function (e) { if (CONTAS) aviso(traduzir(e)); else el('cfgContasLista').textContent = traduzir(e); });
+  pedir('estadoContas', [], function (cs) { CONTAS = cs; desenharContas(); if (depois) depois(); }, function (e) { if (CONTAS) aviso(traduzir(e)); else trocarPor('cfgContasLista', naoVeio(traduzir(e), function () { lerContas(); })); });
 }
 function desenharContas() {
   var c = el('cfgContasLista');
@@ -6728,10 +6756,11 @@ function barrasPost() {
 }
 /** Também roda na abertura do app: post que não saiu aparece no menu, sem ninguém precisar procurar. */
 function lerAgenda(depois) {
-  var n = ++CAL.leitura;
-  desenharAgenda();
+  var n = ++CAL.leitura, primeira = !POST.agenda;
+  function mostrar() { desenharAgenda(); if (primeira) { desenharOnde(); if (ABA === 'inicio') desenharInicio(); } }
+  POST.erroAgenda = ''; mostrar();
   pedir('listarPosts', [], function (a) {
-    if (n === CAL.leitura) {                     // resposta velha não desfaz na tela o que acabou de mudar
+    if (n === CAL.leitura || !POST.agenda) {     // resposta velha não desfaz na tela o que acabou de mudar
       var mudou = JSON.stringify(a) !== JSON.stringify(POST.agenda);
       POST.agenda = a;
       avisarNoMenu();
@@ -6739,7 +6768,7 @@ function lerAgenda(depois) {
       if (mudou) desenharAgenda();
     }
     if (depois) depois();
-  }, function (e) { POST.erroAgenda = traduzir(e); desenharAgenda(); desenharOnde(); if (ABA === 'inicio') desenharInicio(); if (depois) depois(); });
+  }, function (e) { if (n === CAL.leitura) { POST.erroAgenda = traduzir(e); mostrar(); } if (depois) depois(); });
 }
 /** "hoje às 18:00", "sexta, 26/12, às 18:00" */
 function quandoTexto(q) {
@@ -6882,7 +6911,7 @@ function desenharAgenda() {
   mantendoLugar(c, function () {
     var foco = document.activeElement && document.activeElement.dataset.dia, x;
     c.innerHTML = '';
-    if (!a) return c.appendChild(criar('p', 'p-cartao dia', POST.erroAgenda || 'Carregando…'));
+    if (!a) return c.appendChild(POST.erroAgenda ? naoVeio(POST.erroAgenda, lerAgenda.bind(null, null)) : criar('p', 'p-cartao dia', 'Carregando…'));
     function recado(id, dito, acao, faz) { x = criar('button', 'aviso2 dia'); x.type = 'button'; x.id = id; x.appendChild(criar('b', '', dito)); x.appendChild(criar('span', '', acao)); x.onclick = faz; c.appendChild(x); }
     if (!liga) recado('calLigar', 'Nenhuma rede conectada', 'Conectar', function () { ir('config/contas'); });
     else if (!a.relogio) recado('calRelogio', 'Publicador inativo', 'Ativar', function () { ir('config/contas'); abrirLigacao('relogio'); });
@@ -6958,7 +6987,7 @@ function linhaPost(g, comDia) {
   if (mexiveis(g).length) d.appendChild(xisDoPost(g));
   return d;
 }
-function avisosDe(g) { return g.posts.map(function (p) { return p.aviso; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' '); }
+function avisosDe(g) { return g.posts.map(function (p) { return semEndereco(p.aviso); }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' '); }
 function doDia(gs, hoje) {
   var s = criar('section', 'p-cartao dia doDia'), cab = criar('div', 'p-cab'), dia = CAL.dia, f = CAL.feito, vem, d, b; s.id = 'doDia';
   cab.appendChild(criar('h2', '', (dia === hoje ? 'Hoje, ' + dataBR(dia).slice(0, 5) : diaPorExtenso(dia).replace(/^./, function (l) { return l.toUpperCase(); })))); s.appendChild(cab);
@@ -7185,7 +7214,8 @@ function desenharInicio() {
     p.innerHTML = '';
     p.classList.toggle('oculto', !LARGA.matches && !!prox && prox.quando.slice(0, 10) <= somarDias(hoje, 6));
     if (prox) { p.textContent = 'Próximo post '; p.appendChild(criar('b', '', quandoTexto(prox.quando))); p.appendChild(document.createTextNode('.')); return; }
-    p.textContent = !POST.agenda ? POST.erroAgenda || 'Carregando agenda…' : !liga ? 'Conecte o Instagram para publicar automaticamente. ' : 'Nenhum post agendado.';
+    p.textContent = !POST.agenda ? POST.erroAgenda ? 'Não foi possível carregar a agenda. ' : 'Carregando agenda…' : !liga ? 'Conecte o Instagram para publicar automaticamente. ' : 'Nenhum post agendado.';
+    if (!POST.agenda && POST.erroAgenda) { d = criar('button', 'linkBt', 'Tentar novamente'); d.type = 'button'; d.onclick = function () { lerAgenda(); }; p.appendChild(d); }
     if (POST.agenda && !liga) { d = criar('button', 'linkBt', 'Conectar'); d.type = 'button'; d.onclick = function () { ir('config/contas'); abrirLigacao('instagram'); }; p.appendChild(d); }
   });
   est = REGISTROS.filter(function (x) { return x.status === 'Em estoque'; }).length;
@@ -7223,11 +7253,15 @@ function abrirBuscaGeral() {
     grupo('Posts', grupos().filter(function (g) { return g.situacao !== 'Cancelado' && tem(g.nome); }).reverse(), function (g) {
       linha(g.nome, g.situacao + ', ' + quandoTexto(g.quando), g.capa ? quadroFoto(g.capa, 'speed', 200) : null, function () { abrirPostAgenda(g); });
     });
-    if (!n) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+    // faltando clientes ou posts, "nada encontrado" seria um palpite
+    var falta = [[!CLI.dados, CLI.erro, 'clientes'], [!POST.agenda, POST.erroAgenda, 'posts']].filter(function (x) { return x[0]; }), caiu = falta.filter(function (x) { return x[1]; });
+    if (caiu.length) corpo.appendChild(naoVeio('Não foi possível buscar em ' + caiu.map(function (x) { return x[2]; }).join(' e ') + '.', ler));
+    else if (falta.length) { var q = criar('div', 'semResultado', 'Buscando em ' + falta.map(function (x) { return x[2]; }).join(' e ') + '…'); q.setAttribute('role', 'status'); corpo.appendChild(q); }
+    else if (!n) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
   } };
+  function ler() { if (!CLI.dados) lerClientes(); if (!POST.agenda) lerAgenda(cfg.encher); }
   abrirFolha(cfg);
-  if (!CLI.dados) lerClientes();
-  if (!POST.agenda) lerAgenda(cfg.encher);
+  ler();
 }
 
 // ---------------------------------------------------- prévia do perfil
@@ -7240,8 +7274,9 @@ function gradeDoPerfil() {
   return vem.concat(PERFIL.dados ? PERFIL.dados.posts : desta(/^Publicado$/).map(function (g) { return { foto: g.capa, nome: g.nome, quando: g.quando, link: noInsta(g).link }; }));
 }
 function abrirPerfil() {
-  var lendo = !!(POST.agenda && POST.agenda.ligado) && typeof google.script.run.perfilDoInstagram === 'function', falhou = false, cfg = { titulo: 'Prévia do perfil', alta: true, desenhar: function (corpo) {
+  var lendo = true, falhou = false, cfg = { titulo: 'Prévia do perfil', alta: true, desenhar: function (corpo) {
     var xs = gradeDoPerfil(), n = xs.filter(function (x) { return x.vem; }).length, topo = criar('div', 'perfilTopo'), c = criar('div', 'grade');
+    if (!POST.agenda) return corpo.appendChild(lendo ? criar('p', 'dica', 'Carregando…') : naoVeio(POST.erroAgenda || 'Não foi possível carregar a agenda.', ler));
     topo.appendChild(criar('b', '', PERFIL.dados && PERFIL.dados.nome ? '@' + PERFIL.dados.nome : 'Instagram')); topo.appendChild(criar('span', '', n ? plural(n, 'post agendado', 'posts agendados') : 'Nenhum post agendado')); corpo.appendChild(topo);
     if (lendo) corpo.appendChild(criar('p', 'dica', 'Carregando o perfil…')); else if (falhou) corpo.appendChild(criar('p', 'dica', 'Não foi possível carregar o perfil. Exibindo apenas os posts do app.'));
     if (!xs.length) { if (!lendo) corpo.appendChild(criar('div', 'semResultado', 'Os posts agendados aparecem aqui.')); return; }
@@ -7257,8 +7292,14 @@ function abrirPerfil() {
     corpo.appendChild(c);
   } };
   function chegou() { lendo = false; if (FOLHA === cfg) redesenharFolha(); }
+  /** Os agendados saem da agenda, que pode ainda não ter chegado. Só com ela dá para saber se há um perfil para buscar. */
+  function ler() {
+    if (!POST.agenda) return lerAgenda(function () { if (POST.agenda) { ler(); if (FOLHA === cfg) redesenharFolha(); } else chegou(); });
+    if (!POST.agenda.ligado || typeof google.script.run.perfilDoInstagram !== 'function') return chegou();
+    pedir('perfilDoInstagram', [], function (d) { PERFIL.dados = d; chegou(); }, function (e) { falhou = !PERFIL.dados; console.warn('Perfil: ' + e.message); chegou(); });
+  }
   abrirFolha(cfg);
-  if (lendo) pedir('perfilDoInstagram', [], function (d) { PERFIL.dados = d; chegou(); }, function (e) { falhou = !PERFIL.dados; console.warn('Perfil: ' + e.message); chegou(); });
+  ler();
 }
 el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
 el('postSozinho').checked = guardado('postSozinho') !== 'nao';
@@ -8575,6 +8616,7 @@ function abrirApp() {
     trocar(ABA);
     document.body.classList.remove('abrindo');
     if (ABA !== 'post') lerAgenda();
+    clearTimeout(ERROS.relogio); ERROS.relogio = setTimeout(enviarErros, 3000);        // os que ficaram da última vez
     if (temCanais()) lerAnuncios();
   }, function (e) {
     clearTimeout(tempoDemora);

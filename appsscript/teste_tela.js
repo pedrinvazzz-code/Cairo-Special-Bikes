@@ -67,11 +67,39 @@ marcacao.replace(/\son\w+="([^"]+)"/g, function (t, cod) {
   cod.replace(/(^|[^.\w$])([a-zA-Z_$][\w$]*)\(/g, function (u, a, n) { if (['if', 'for', 'while', 'return', 'function'].indexOf(n) < 0) confere('função do botão existe', nomes[n] === 1, n); return u; }); return t;
 });
 // o Google responde em inglês ou em português; a pessoa lê sempre uma frase que diz o que fazer
-var traduzir = new Function('navigator', js.match(/function traduzir\(e\) \{[\s\S]*?\n\}/)[0] + '\nreturn traduzir;')({ onLine: true });
+var traduzir = new Function('navigator', js.match(/function semEndereco\(t\) \{.*\}/)[0] + js.match(/function traduzir\(e\) \{[\s\S]*?\n\}/)[0] + '\nreturn traduzir;')({ onLine: true });
 [['Exception: You do not have permission to access the requested document.', 'não tem acesso à planilha'], ['Exceeded maximum execution time', 'não respondeu'], ['Exception: Service Spreadsheets failed while accessing document with id abc.', 'não respondeu'], ['Serviço Planilhas falhou', 'não respondeu'], ['', 'não respondeu'],
  ['Exception: The data you entered in cell J3 violates the data validation rules set on this cell.', 'na célula J3. Escolha uma opção'], ['Os dados inseridos na célula J3 violam as regras de validação de dados definidas nesta célula.', 'na célula J3. Escolha uma opção'],
- ['Exception: You are trying to edit a protected cell or object. Please contact the spreadsheet owner to remove protection if you need to edit.', 'Área protegida da planilha. Solicite acesso ao proprietário da planilha'], ['NetworkError: Connection failure due to HTTP 0', 'Sem conexão'], ['Error: Selecione o item.', 'Selecione o item.']
-].forEach(function (x) { var t = traduzir({ message: x[0] }); confere('erro do Google em português', t.indexOf(x[1]) >= 0 && !/Exception|permission|violates/.test(t), x[0] + ' virou ' + t); });
+ ['Exception: You are trying to edit a protected cell or object. Please contact the spreadsheet owner to remove protection if you need to edit.', 'Área protegida da planilha. Solicite acesso ao proprietário da planilha'], ['NetworkError: Connection failure due to HTTP 0', 'Sem conexão'], ['Error: Selecione o item.', 'Selecione o item.'],
+ ['Exception: Address unavailable: https://abc.supabase.co/storage/v1/object/posts/x/1.jpg', 'O serviço não respondeu'], ['Exception: Address unavailable', 'O serviço não respondeu'], ['As fotos novas foram adicionadas, mas as antigas não foram removidas. Tente novamente em um minuto. Timeout: https://loja.myshopify.com/admin/api', 'não foram removidas. Tente novamente em um minuto. O serviço não respondeu'], ['DNS error: https://api.mercadolibre.com/items/1', 'O serviço não respondeu']
+].forEach(function (x) { var t = traduzir({ message: x[0] }); confere('erro do Google em português', t.indexOf(x[1]) >= 0 && !/Exception|permission|violates|https?:|unavailable|Timeout|DNS/.test(t), x[0] + ' virou ' + t); });
+
+// Google lento, caído ou com a resposta perdida: a tela diz, deixa tentar de novo e não repete o que já foi gravado
+(function () {
+  // toda leitura que falha oferece o botão; sem ele a pessoa só sai da tela fechando o app
+  ['lerAgenda', 'lerAnuncios'].forEach(function (f) { confere(f + ': resposta atrasada não passa por cima da nova', new RegExp('function ' + f + '\\([\\s\\S]{0,1500}?leitura').test(js)); });
+  confere('a leitura que falha oferece tentar de novo em cada tela', (js.match(/naoVeio\(/g) || []).length >= 7, (js.match(/naoVeio\(/g) || []).length);
+  confere('nenhuma foto é enviada sem conferir se a anterior chegou', (js.match(/pedir\('salvarFotosDaBike'/g) || []).length === 1);
+  // o envio de fotos com a resposta perdida, passo a passo
+  var corpo = js.match(/var ENVIOS = \{\};[\s\S]*?\n\}/)[0];
+  function ensaio(rede, vezes, foto) {
+    var foi = [], guardadas = {}, deu = [];
+    function pedir(nome, d, ok, falha) {
+      var r = rede.shift() || 'ok';
+      if (nome === 'fichaDaBike') return r === 'ok' ? ok({ fotos: Object.keys(guardadas) }) : falha(new Error('NetworkError: HTTP 0'));
+      foi.push(d[0].chave); if (r === 'recusa') return falha(new Error('Cabem 12 fotos por bike.'));
+      if (r !== 'cai') guardadas['posts/item-1-' + d[0].chave + '/1.jpg'] = 1;
+      if (r === 'ok') ok({ fotos: Object.keys(guardadas) }); else falha(new Error('NetworkError: HTTP 0'));
+    }
+    var subir = new Function('pedir', 'semCabecalho', corpo + '\nreturn subirFotos;')(pedir, String);
+    for (var i = 0; i < vezes; i++) subir('1', 'chave-' + i, [foto && i ? foto : 'A'], function () { deu.push('salva'); }, function () { deu.push('falhou'); });
+    return [deu.join(), Object.keys(guardadas).length].join(' ');
+  }
+  [['resposta perdida e a ficha responde: conta como salva', ['perde', 'ok'], 1, '', 'salva 1'], ['resposta perdida e a ficha também cai: escolher a mesma foto não duplica', ['perde', 'cai', 'ok'], 2, '', 'falhou,salva 1'],
+   ['não gravou: diz que falhou, e a segunda vez salva', ['cai', 'ok', 'ok'], 2, '', 'falhou,salva 1'], ['recusa do servidor não é tratada como queda', ['recusa'], 1, '', 'falhou 0'],
+   ['outra foto depois da queda é outra foto', ['perde', 'cai', 'ok'], 2, 'B', 'falhou,salva 2'], ['a mesma foto de propósito, com a rede boa, entra duas vezes', ['ok', 'ok'], 2, '', 'salva,salva 2']
+  ].forEach(function (x) { var r = ensaio(x[1], x[2], x[3]); confere(x[0], r === x[4], r); });
+})();
 
 // uns poucos nascem no código: por nome direto, na lista de busca e nos ponteiros do relógio
 function nasceNoCodigo(n) { return [".id = '" + n + "'", "id: '" + n + "'", "['" + n + "', "].some(function (q) { return js.indexOf(q) >= 0; }) || (/Busca$/.test(n) && ids[n.replace(/Busca$/, '')] === 1); }
