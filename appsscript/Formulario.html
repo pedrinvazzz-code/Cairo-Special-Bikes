@@ -768,6 +768,7 @@ window.addEventListener('load', function () {
   .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--grafite); } .estadoPost:empty { min-height: 0; margin: 0; } .estadoPost button, #dicaPreco button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; }
   .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
   .camposPost .conferir input { border-color: var(--tinta); } .camposPost .falta input { border-color: var(--vermelho); } .camposPost .falta .dica { color: var(--vermelho-tx); } #telaPost .titulo .p-frase { margin-top: 4px; } #telaPost .cartao > .bt { margin-top: 12px; }
+  .salvarTodas { margin-top: 14px; }
   .pronta { display: block; width: 100%; margin: 14px 0; border-radius: var(--r-campo); -webkit-touch-callout: default; }
   /* ================================================================ dobras: o que já vem resolvido cabe numa linha */
   .dobras { margin-top: 28px; padding: 0 16px; background: var(--papel); border-radius: var(--r-card); } .dobras details:not(.oculto) ~ details { border-top: var(--fio) solid var(--linha); }
@@ -1485,6 +1486,29 @@ function brl2(n) { return Number(n).toLocaleString('pt-BR', { minimumFractionDig
 var CALMA = window.matchMedia('(prefers-reduced-motion: reduce)');
 function rolar(e, bloco) { e.scrollIntoView({ behavior: CALMA.matches ? 'auto' : 'smooth', block: bloco }); }
 
+/**
+ * O Google às vezes não devolve nem sucesso nem erro: o iPhone suspende a página no meio do pedido, ou a internet cai. Sem um
+ * prazo a tela esperaria para sempre. Vale a primeira resposta, e a que chega depois do prazo é ignorada. De volta de outro
+ * app, espera mais um pouco, porque a resposta pode estar a caminho. O servidor desiste sozinho em seis minutos.
+ */
+var PRAZO = { curto: 90000, longo: 380000, volta: 15000 }, VOLTOU = 0;
+document.addEventListener('visibilitychange', function () { if (!document.hidden) VOLTOU = Date.now(); });
+function noPrazo(ok, falha, ms) {
+  var fim = false, relogio;
+  function uma(f) { return function (x) { if (fim) return; fim = true; clearTimeout(relogio); if (f) f(x); }; }
+  function venceu() {
+    if (document.hidden || Date.now() - VOLTOU < PRAZO.volta) { relogio = setTimeout(venceu, PRAZO.volta); return; }
+    var e = new Error('Sem resposta do Google. Verifique a conexão e tente novamente.'); e.prazo = true; uma(falha)(e);
+  }
+  relogio = setTimeout(venceu, ms || PRAZO.curto);
+  return { ok: uma(ok), falha: uma(falha) };
+}
+/** Igual ao google.script.run, com prazo. */
+function servidor(ms) {
+  return { withSuccessHandler: function (ok) { return { withFailureHandler: function (falha) {
+    var p = noPrazo(ok, falha, ms); return google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
+  } }; } };
+}
 /** Erro do servidor em português: tira o "Exception: " e troca as mensagens em inglês do Google. */
 function traduzir(e) {
   var x = String((e && typeof e === 'object' ? e.message : e) || '').replace(/(^|: )(Exception|Error): /g, '$1').trim();
@@ -1635,7 +1659,7 @@ function aplicarOpcoes(d) {
 var PEDIDAS = 0, RECEBIDA = 0;
 function lerPlanilha(ok, falhou) {
   var n = ++PEDIDAS;
-  google.script.run.withSuccessHandler(function (d) {
+  servidor().withSuccessHandler(function (d) {
     if (n > RECEBIDA) { RECEBIDA = n; aplicarOpcoes(d); }
     if (ok) ok();
   }).withFailureHandler(falhou).carregarOpcoes();
@@ -1836,7 +1860,7 @@ function enviarPergunta() {
   var alvo = bolha('Assistente', '');
   alvo.appendChild(pontos());
 
-  google.script.run
+  servidor(PRAZO.longo)
     .withSuccessHandler(function (r) {
       if (vez !== CONVERSA) return;
       escreverResposta(alvo, r.resposta);
@@ -1969,7 +1993,7 @@ var FICHA_FOTOS = 8, FOTOS_POR_BIKE = 12;
 function prepararFotos(arquivos, livres) {
   var fila = Promise.resolve([]), cabem = livres === undefined ? FICHA_FOTOS : livres;
   [].slice.call(arquivos, 0, cabem).forEach(function (a) {
-    fila = fila.then(function (xs) { return abrirArquivo(a).then(function (i) { xs.push(reduzir(i, 1280, i.naturalWidth, i.naturalHeight).toDataURL('image/jpeg', .82)); return xs; }).catch(function () { xs.ruins = (xs.ruins || 0) + 1; return xs; }); });
+    fila = fila.then(function (xs) { return abrirArquivo(a).then(function (i) { var c = reduzir(i, 1280, i.naturalWidth, i.naturalHeight); xs.push(c.toDataURL('image/jpeg', .82)); soltar(c); return xs; }).catch(function () { xs.ruins = (xs.ruins || 0) + 1; return xs; }); });
   });
   return fila.then(function (xs) { xs.sobraram = Math.max(0, arquivos.length - cabem); return xs; });
 }
@@ -2909,7 +2933,7 @@ function desenharRevisao(corpo) {
   var aqui = criar('button', 'primario', 'Sim, continua na loja'); aqui.type = 'button';
   aqui.onclick = function () {
     var cfg = FOLHA, rev = REV; aqui.disabled = true; aqui.innerHTML = '<span class="giro"></span>Registrando…';
-    google.script.run
+    servidor()
       .withSuccessHandler(function () {
         CONFERENCIAS[r.id] = OPCOES.hoje; rev.conferidos++; rev.i++; if (FOLHA === cfg) redesenharFolha();
       })
@@ -3009,8 +3033,8 @@ function desfazer() {
     }, function () { aviso('Desfeito, mas a lista não foi atualizada. Toque em Atualizar no Dashboard.'); });
   };
   var falhou = function (e) { b.disabled = false; aviso(traduzir(e)); };
-  if (d.tipo === 'entrada') google.script.run.withSuccessHandler(ok).withFailureHandler(falhou).desfazerEntrada(d.dados);
-  else google.script.run.withSuccessHandler(ok).withFailureHandler(falhou).desfazerSaida(d.dados);
+  if (d.tipo === 'entrada') servidor().withSuccessHandler(ok).withFailureHandler(falhou).desfazerEntrada(d.dados);
+  else servidor().withSuccessHandler(ok).withFailureHandler(falhou).desfazerSaida(d.dados);
 }
 
 // ======================================================== configurações
@@ -3097,7 +3121,7 @@ var CAMPOS = { item: 'Descrição', valor: 'Valor', entrada: 'Entrada', saida: '
 var LIDO = null;
 function lerHistorico() {
   H.erro = ''; desenharHistorico();
-  google.script.run.withSuccessHandler(function (xs) { LIDO = xs; H.erro = ''; desenharHistorico(); }).withFailureHandler(function (e) {
+  servidor().withSuccessHandler(function (xs) { LIDO = xs; H.erro = ''; desenharHistorico(); }).withFailureHandler(function (e) {
     H.erro = 'Não foi possível carregar o histórico. ' + traduzir(e); desenharHistorico();
   }).listarHistorico();
 }
@@ -3610,7 +3634,7 @@ function salvarCorrecao(antes, dep, pecaAntes, peca) {
   var depois = {};
   ['status', 'item', 'donoId', 'valor', 'entrada', 'saida', 'loja', 'obs'].forEach(function (k) { depois[k] = dep[k]; });
   depois.valor = String(lerValor(dep.valor));
-  google.script.run
+  servidor()
     .withSuccessHandler(function (msg) {
       // corrigido de dentro da revisão dos parados: volta para ela, no próximo item
       var naRevisao = PILHA.length && PILHA[PILHA.length - 1].desenhar === desenharRevisao;
@@ -3978,7 +4002,7 @@ function enviarEntrada() {
   };
   var resumo = f.descricao + ', R$\u00a0' + brl(f.valor) + ', de ' + (f.donoNovo || el('dono').selectedOptions[0].textContent);
   ocupado(true);
-  google.script.run
+  servidor()
     .withSuccessHandler(function (r) {
       ocupado(false);
       DESFAZER = { tipo: 'entrada', dados: r };
@@ -4009,7 +4033,7 @@ function enviarSaida() {
   var resumo = el('item').selectedOptions[0].textContent + (status === 'Vendido' ? ', R$\u00a0' + brl(valor) : '');
   var venda = { canal: el('canal').value, valor: valor, dataSaida: el('dataSaida').value, observacoes: el('obsSaida').value.trim() };
   ocupado(true);
-  google.script.run
+  servidor()
     .withSuccessHandler(function (msg) {
       ocupado(false);
       DESFAZER = antes ? { tipo: 'saida', dados: { id: antes.id, status: status, valor: antes.valor, loja: antes.loja, obs: antes.obs, venda: venda } } : null;
@@ -4033,7 +4057,7 @@ function falhouGravar(tipo, idAviso, e) {
   var txt = traduzir(e);
   // a planilha já tinha esta gravação, com outros dados: a próxima é outra
   if (/já foi salvo na consignação/.test(txt)) CHAVE[tipo] = novaChave();
-  erro(idAviso, txt);
+  erro(idAviso, e && e.prazo ? 'Sem resposta do Google. Verifique a conexão e toque em Registrar novamente. Se o registro já tiver sido salvo, não será duplicado.' : txt);
 }
 
 // ================================================================ painel
@@ -4656,7 +4680,7 @@ function folhaDe(w, h) { var c = criar('canvas'); c.width = w; c.height = h; ret
 function tonsDe(f) {
   if (f.tons) return f.tons;
   var m = folhaDe(256, Math.max(8, Math.round(256 * f.height / f.width))), t = folhaDe(16, 24), x = m.getContext('2d');
-  x.imageSmoothingQuality = 'high'; x.drawImage(f, 0, 0, m.width, m.height); x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, t.width, t.height);
+  x.imageSmoothingQuality = 'high'; x.drawImage(f, 0, 0, m.width, m.height); x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, t.width, t.height); soltar(m);
   return f.tons = t;
 }
 /** Um grão bem fino, sempre o mesmo: sem ele o escuro sai em faixas depois de comprimido. */
@@ -4725,7 +4749,7 @@ function parede(c, h, f, p, y0, y1, b) {
     var q = folhaDe(Math.ceil(dw), Math.ceil(dh)), z = q.getContext('2d'), l = deitado ? z.createLinearGradient(0, 0, 0, q.height) : z.createLinearGradient(0, 0, q.width, 0);
     z.imageSmoothingQuality = 'high'; z.drawImage(t, sx, sy, sw, sh, 0, 0, q.width, q.height); z.globalCompositeOperation = 'destination-in';
     for (i = 0; i <= 6; i++) l.addColorStop(i / 6, 'rgba(0,0,0,' + suave(volta ? i / 6 : 1 - i / 6).toFixed(3) + ')');
-    z.fillStyle = l; z.fillRect(0, 0, q.width, q.height); c.drawImage(q, dx, dy);
+    z.fillStyle = l; z.fillRect(0, 0, q.width, q.height); c.drawImage(q, dx, dy); soltar(q);
   }
   if (y > 0 && !cima) desfaz(x, y - 1, w, 60, 0, 0, T, 1, true, false);
   if (y + a < h) desfaz(x, y + a - 24, w, 25, 0, U - 1, T, 1, true, true);
@@ -4834,9 +4858,10 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 
 /** Chama o servidor. Sem o Instagram.gs no projeto, a função nem existe. */
 function pedir(nome, dados, ok, falha) {
-  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
+  var p = noPrazo(ok, falha, /^(listar|cliente|ficha|abrirKit|kitDo|estado|link|salvar(Avisos|Comprador|Contato|Horarios|Taxa))/.test(nome) ? PRAZO.curto : PRAZO.longo);
+  var r = google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
+  else setTimeout(function () { p.falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -4945,6 +4970,8 @@ function deOutraBike(f) { return !!f.de && f.de !== el('postBike').value; }
 function esquecerEnvio() { POST.agoraEm = ''; POST.chave = POST.mandou = ''; POST.antes = []; POST.kit = {}; }
 function semFoto() { modoMover(false); POST.vez++; POST.foto = null; POST.capa = 0; POST.pedido++; el('telaPost').classList.remove('comFoto'); barrasPost(); desenharMinis(); pintarPost(); }
 
+/** O iPhone tem um teto de memória para imagens desenhadas, e só devolve a de cada uma quando o tamanho vai a zero. */
+function soltar() { [].forEach.call(arguments, function (c) { if (c && c.getContext) c.width = c.height = 0; }); }
 function reduzir(img, max, w, h) {
   var c = criar('canvas'), k = Math.min(1, max / Math.max(w, h)), x = c.getContext('2d');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
@@ -4973,7 +5000,7 @@ function escolherFotos(campo) {
       if (!i || POST.fotos !== destino || deOutraBike(arq)) return;
       var m = reduzir(i, 1280, i.naturalWidth, i.naturalHeight);
       POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82), vem: arq.vem || '', de: arq.de || '' });
-      desenharMinis(); if (POST.fotos.length === 1) return usarCapa(0);
+      soltar(m); desenharMinis(); if (POST.fotos.length === 1) return usarCapa(0);
     }).catch(function () { ruins++; });
   });
   fila.then(function () {
@@ -4990,6 +5017,7 @@ function usarCapa(n, bike) {
   return abrirArquivo(f.arq).then(function (i) {
     solta(); n = POST.fotos.indexOf(f);
     if (n < 0 || vez !== POST.vez) return;
+    if (POST.foto && !POST.foto.guarda) soltar(POST.foto);
     bike = f.q; POST.capa = n; POST.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); POST.ajustou = false; ondeEsta(bike, f);
     el('telaPost').classList.add('comFoto'); barrasPost(); desenharMinis(); enquadrar();
   }, function (e) { solta(); throw e; });
@@ -5001,6 +5029,7 @@ function ondeEsta(q, f) {
 }
 function tirarFoto(n) {
   var xs = POST.fotos, f = xs[n], era = n === POST.capa ? { foto: POST.foto, bike: POST.bike, ajustou: POST.ajustou, p: { x: POST.p.x, y: POST.p.y, k: POST.p.k }, alt: POST.alt, crua: POST.crua } : null, vez;
+  if (era && era.foto) era.foto.guarda = true;                // o Desfazer ainda pode precisar dela
   xs.splice(n, 1); POST.tocou = true;
   if (!xs.length) { semFoto(); lerFoto(); }
   else { if (era) usarCapa(0); else if (n < POST.capa) POST.capa--; desenharMinis(); if (POST.outra) lerFoto(); }
@@ -5030,7 +5059,7 @@ function girarFoto(n, depois) {
     return new Promise(function (ok, falha) { if (giro) g.toBlob(function (b) { if (b) ok(new File([b], 'foto-girada.jpg', { type: 'image/jpeg' })); else falha(new Error('Não foi possível girar a foto. Tente novamente.')); }, 'image/jpeg', .92); else ok(base); }).then(function (arq) {
       solta(); if (POST.fotos !== xs || xs.indexOf(f) < 0) return;
       if (f.q) f.q = { x1: f.h - f.q.y2, y1: f.q.x1, x2: f.h - f.q.y1, y2: f.q.x2 };
-      f.base = base; f.giro = giro; f.arq = arq; f.k = ''; f.vem = giro ? '' : base.vem || ''; f.w = m.width; f.h = m.height; f.mini = m.toDataURL('image/jpeg', .82);
+      f.base = base; f.giro = giro; f.arq = arq; f.k = ''; f.vem = giro ? '' : base.vem || ''; f.w = m.width; f.h = m.height; f.mini = m.toDataURL('image/jpeg', .82); soltar(c, g, m);
       POST.tocou = true; if (xs.indexOf(f) === POST.capa) return usarCapa(POST.capa);
       desenharMinis();
     });
@@ -5676,9 +5705,9 @@ function montarFotos() {
     fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
       var c = criar('canvas'), w = i.naturalWidth, a = i.naturalHeight, x = c.getContext('2d'), k;
       c.width = 1080; c.height = POST.alt; k = Math.max(1080 / w, POST.alt / a);
-      if (!POST.crua && w * k > 1350) { i = reduzir(i, 2400, w, a); k = 1080 / i.width; parede(x, POST.alt, i, { x: 0, y: (POST.alt - i.height * k) / 2, k: k }, null); saem.push(c.toDataURL('image/jpeg', .88)); return; }
+      if (!POST.crua && w * k > 1350) { i = reduzir(i, 2400, w, a); k = 1080 / i.width; parede(x, POST.alt, i, { x: 0, y: (POST.alt - i.height * k) / 2, k: k }, null); saem.push(c.toDataURL('image/jpeg', .88)); soltar(i, c); return; }
       x.fillStyle = '#FFF'; x.fillRect(0, 0, 1080, POST.alt); x.imageSmoothingQuality = 'high'; x.drawImage(i, (1080 - w * k) / 2, (POST.alt - a * k) / 2, w * k, a * k);
-      saem.push(c.toDataURL('image/jpeg', .88));
+      saem.push(c.toDataURL('image/jpeg', .88)); soltar(c);
     });
   });
   return fila.then(function () { return saem.map(function (u) { return u.split(',')[1]; }); });
@@ -5905,7 +5934,7 @@ function fotosLimpas() {
       var c = criar('canvas'), k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), x = c.getContext('2d');
       c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
       x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
-      saem.push(c.toDataURL('image/jpeg', .86).split(',')[1]); vindas.push(f.vem); giradas.push(f.vem ? '' : f.era || f.giro && f.base.vem || '');
+      saem.push(c.toDataURL('image/jpeg', .86).split(',')[1]); soltar(c); vindas.push(f.vem); giradas.push(f.vem ? '' : f.era || f.giro && f.base.vem || '');
     });
   });
   return fila.then(function () { return { fotos: saem, vindas: vindas, giradas: giradas }; });
@@ -6953,10 +6982,12 @@ function entregar(arqs, barra, mostrar) {
     arqs.forEach(function (a, n) { setTimeout(function () { baixar(a, a.name); }, n * 350); });
     aviso(arqs.length === 1 ? 'Imagem salva em Downloads.' : 'Imagens salvas em Downloads.'); return;
   }
-  if (!navigator.canShare || !navigator.canShare({ files: arqs })) return abrir();
-  // desistiu, ou tocou de novo com o compartilhar já aberto
-  navigator.share({ files: arqs }).catch(function (e) { if (!/^(AbortError|InvalidStateError)$/.test(e.name)) abrir(); });
+  if (!daParaCompartilhar(arqs)) return abrir();
+  compartilhar(arqs, abrir);
 }
+function daParaCompartilhar(arqs) { return ehApple() && !!navigator.canShare && navigator.canShare({ files: arqs }); }
+/** Quem desistiu, ou tocou de novo com o compartilhar já aberto, não precisa de aviso. */
+function compartilhar(arqs, falhou) { navigator.share({ files: arqs }).catch(function (e) { if (!/^(AbortError|InvalidStateError)$/.test(e.name)) falhou(); }); }
 /** iPhone e iPad: baixar um arquivo o deixa longe das fotos, e "Salvar imagem" fica dentro do compartilhar. */
 function ehApple() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; }
 function botaoBaixar(rotulo, faz) {
@@ -6987,12 +7018,14 @@ function baixar(b, nome) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
 }
 function mostrarImagens(arqs, legenda) {
-  var uma = arqs.length === 1;
+  var uma = arqs.length === 1, junto = daParaCompartilhar(arqs);
+  function semCompartilhar() { aviso('Não foi possível abrir as opções do iPhone. Toque e segure a imagem para salvar.'); }
   abrirFolha({ titulo: uma ? 'Imagem pronta' : 'Imagens prontas', alta: true, desenhar: function (corpo) {
-    corpo.appendChild(criar('p', 'p-frase', uma ? 'Toque e segure a imagem para salvar.' : 'Toque e segure cada imagem para salvar. Publique nesta ordem.'));
+    corpo.appendChild(criar('p', 'p-frase', junto ? (uma ? 'A imagem está pronta para salvar no Fotos.' : 'As ' + arqs.length + ' imagens estão na ordem de publicação.') : uma ? 'Toque e segure a imagem para salvar.' : 'Toque e segure cada imagem para salvar. Publique nesta ordem.'));
+    if (junto) { var s = criar('button', 'enviar salvarTodas', uma ? 'Salvar imagem' : 'Salvar imagens'); s.type = 'button'; s.onclick = function () { compartilhar(arqs, semCompartilhar); }; corpo.appendChild(s); }
     arqs.forEach(function (a, n) {
       var q = criar('div', 'imagem'), i = criar('img', 'pronta'); i.src = URL.createObjectURL(a); i.alt = 'Imagem ' + (n + 1);
-      q.appendChild(i); q.appendChild(botaoBaixar(uma ? 'Baixar imagem' : 'Baixar imagem ' + (n + 1), function () { baixar(a, a.name); })); corpo.appendChild(q);
+      q.appendChild(i); q.appendChild(botaoBaixar(uma ? 'Baixar imagem' : 'Baixar imagem ' + (n + 1), function () { if (daParaCompartilhar([a])) compartilhar([a], semCompartilhar); else baixar(a, a.name); })); corpo.appendChild(q);
     });
     if (legenda.trim()) {
       var c = criar('div', 'copia'), t = criar('div'), b = criar('button', '', 'Copiar'); b.type = 'button'; b.onclick = function () { copiar(legenda, b); };

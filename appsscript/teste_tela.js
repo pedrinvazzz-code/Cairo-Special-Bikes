@@ -137,7 +137,7 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   confere('sair da tela, desfazer e a lista mudar anotam de quem era', (html.match(/sobrouDe\(/g) || []).length === 4);
 })();
 // O Desfazer leva o que esta tela gravou, lido antes de enviar: depois o formulário já é outro
-(function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('google.script.run') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
+(function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('  servidor()') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
 // Fechar a bike por "Corrigir registro" também tira do ar na hora
 (function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true, antes.valor);") > 0); })();
 // Clientes: junta quem deixou bike com quem comprou só quando dá para ter certeza
@@ -206,7 +206,7 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   function pega(cab) { var a = html.indexOf(cab), l = html.slice(a, html.indexOf('\n', a)); return /\}\s*$/.test(l) ? l : html.slice(a, html.indexOf('\n}\n', a) + 3); }
   function abre(ua, dedos) {
     var amb = { navigator: { userAgent: ua, maxTouchPoints: dedos || 0, canShare: function () { return true; }, share: function (o) { amb.foi.push('compartilhar ' + o.files.length); return { catch: function () {} }; } }, foi: [], setTimeout: function (f) { f(); }, FOLHA: null, el: function () {}, baixar: function (b, n) { amb.foi.push('baixar ' + n); }, aviso: function () {} };
-    vm.createContext(amb); vm.runInContext(['function sem(', 'function nomeArquivo(', 'function ehApple(', 'function entregar('].map(pega).join('\n'), amb); amb.entregar([{ name: 'a.jpg' }], 'barraPost'); return amb;
+    vm.createContext(amb); vm.runInContext(['function sem(', 'function nomeArquivo(', 'function ehApple(', 'function daParaCompartilhar(', 'function compartilhar(', 'function entregar('].map(pega).join('\n'), amb); amb.entregar([{ name: 'a.jpg' }], 'barraPost'); return amb;
   }
   var x = abre('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile'), nomes = ['Por que o freio a disco segura melhor na chuva?', 'Trek Émonda SL/7', '???', ''].map(function (n) { return x.nomeArquivo(n, 'post'); });
   confere('nome do arquivo sem acento, espaço ou sinal', nomes.join('|') === 'por-que-o-freio-a-disco-segura-melhor-na-chuva|trek-emonda-sl-7|post|post', nomes.join('|'));
@@ -255,6 +255,19 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
    ['Fichas.gs', 'E-mail inválido', '/e-mail/i.test(dica.textContent)']].forEach(function (x) {
     confere('servidor e tela com a mesma frase: ' + x[1], gs(x[0]).indexOf(x[1]) > 0 && html.indexOf(x[2]) > 0);
   });
+})();
+
+// O Google pode não responder nunca: toda chamada tem prazo, e só vale a primeira resposta
+(function () {
+  var soltas = html.split('\n').filter(function (l) { return /google\.script\.run\s*(\.with|$)/.test(l) && !/noPrazo|p\.ok/.test(l); });
+  confere('nenhuma chamada ao servidor sem prazo', !soltas.length, soltas.join(' / ').slice(0, 200));
+  var i = html.indexOf('var PRAZO ='), j = html.indexOf('/** Igual ao google.script.run'), tempos = [], amb = { document: { hidden: false, addEventListener: function (n, f) { amb.volta = f; } }, Date: { now: function () { return amb.agora; } }, agora: 1e6, setTimeout: function (f, ms) { tempos.push([f, ms]); return tempos.length; }, clearTimeout: function (n) { if (n) tempos[n - 1][0] = null; }, Error: Error };
+  vm.createContext(amb); vm.runInContext(html.slice(i, j), amb);
+  function toca(n) { if (tempos[n][0]) { var f = tempos[n][0]; tempos[n][0] = null; f(); } }
+  var dito = [], p = amb.noPrazo(function (x) { dito.push('ok ' + x); }, function (e) { dito.push(e.prazo ? 'prazo' : e.message); });
+  p.ok(1); toca(0); p.falha(new Error('x')); confere('respondeu: o prazo não vale mais', dito.join() === 'ok 1', dito.join());
+  dito.length = tempos.length = 0; p = amb.noPrazo(function (x) { dito.push('ok ' + x); }, function (e) { dito.push(e.prazo ? 'prazo' : e.message); }); toca(0); p.ok(2); confere('não respondeu: avisa uma vez e ignora a resposta atrasada', dito.join() === 'prazo', dito.join());
+  dito.length = tempos.length = 0; p = amb.noPrazo(null, function () { dito.push('prazo'); }); amb.volta(); toca(0); var antes = dito.join(); amb.agora += 20000; toca(1); confere('acabou de voltar para o app: espera mais um pouco', antes === '' && dito.join() === 'prazo', antes + '|' + dito.join());
 })();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
