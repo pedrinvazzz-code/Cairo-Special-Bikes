@@ -249,3 +249,55 @@ function prepararTudo() {
   Logger.log(bom ? 'Tudo pronto.' : velhas.length ? 'Cole primeiro os arquivos que ficaram para trás e rode de novo.' : 'O que está em FALTA se resolve no app, em Configurações, Contas.');
   return bom;
 }
+
+
+// ------------------------------------------------------ prévia do perfil
+/** Os últimos posts do Instagram da loja, para a tela mostrar como a grade fica com os agendados. Vídeo sem capa e post com música protegida vêm sem imagem. */
+function perfilDoInstagram() {
+  exigirAcesso_();
+  var c = contaIg_(), r = ig_('get', (c.base === IG_API ? 'me' : c.id) + '/media?fields=media_type,media_url,thumbnail_url,permalink,timestamp&limit=12');
+  return { nome: c.nome || '', posts: (r.data || []).map(function (m) {
+    var t = Date.parse(String(m.timestamp || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
+    return { foto: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url) || '', link: m.permalink || '', quando: Utilities.formatDate(new Date(t || Date.now()), FUSO, "yyyy-MM-dd'T'HH:mm") };
+  }) };
+}
+
+
+// ------------------------------------------------------ registro de erros
+/**
+ * O que falhou nos aparelhos da loja, para quem cuida do app. Só aparece em Configurações, e não vira aba na planilha.
+ * A tela já manda sem telefone, e-mail, nome entre aspas nem chave, e aqui passa pela mesma limpeza: a lista é copiada
+ * e enviada para outra pessoa. Uma propriedade do Google aceita 9 KB: os mais antigos saem para os novos entrarem.
+ */
+var ERROS_MAX = 40, ERROS_BYTES = 8500;
+function errosGuardados_() { var xs = lerJson_('REGISTRO_ERROS'); return Array.isArray(xs) ? xs : []; }
+function semDadoPessoal_(t) {
+  return String(t || '').replace(/https?:\S+/g, '(endereço)').replace(/[^\s@]+@[^\s@]+/g, '(e-mail)').replace(/(["“])[^"“”]{2,}(["”])/g, '$1…$2')
+    .replace(/\+?\(?\d[\d\s().-]{7,}\d/g, '(número)').replace(/[\w-]{24,}/g, '(código)').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+function lerErros() { exigirAcesso_(); return errosGuardados_(); }
+function salvarErros(vieram) {
+  exigirAcesso_();
+  if (!Array.isArray(vieram)) throw new Error('Registro de erros inválido.');
+  var trava = LockService.getScriptLock(), quem = String(Session.getActiveUser().getEmail() || '').split('@')[0].slice(0, 30), xs, t;
+  if (!trava.tryLock(5000)) throw new Error('A planilha está ocupada. Tente novamente em alguns segundos.');
+  try {
+    xs = errosGuardados_();
+    vieram.slice(0, 20).forEach(function (x) {
+      if (!x || typeof x !== 'object') return;
+      var e = { q: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.q) ? x.q : agora_(), t: semDadoPessoal_(x.t), f: semDadoPessoal_(x.f).slice(0, 40), a: semDadoPessoal_(x.a).slice(0, 20), d: semDadoPessoal_(x.d).slice(0, 40), v: semDadoPessoal_(x.v).slice(0, 10), u: quem, n: Math.min(999, Math.max(1, Math.floor(Number(x.n)) || 1)) };
+      if (!e.t) return;
+      var igual = xs.filter(function (y) { return y.t === e.t && y.f === e.f && y.d === e.d && y.u === e.u && y.v === e.v; })[0];
+      if (igual) { e.n = Math.min(999, igual.n + e.n); if (igual.q > e.q) e.q = igual.q; xs.splice(xs.indexOf(igual), 1); }
+      xs.push(e);
+    });
+    xs.sort(function (a, b) { return a.q < b.q ? -1 : a.q > b.q ? 1 : 0; });
+    xs = xs.slice(-ERROS_MAX);
+    while (unescape(encodeURIComponent(t = JSON.stringify(xs))).length > ERROS_BYTES) xs.shift();
+    PropertiesService.getScriptProperties().setProperty('REGISTRO_ERROS', t);
+  } finally {
+    trava.releaseLock();
+  }
+  return xs.length;
+}
+function limparErros() { exigirEdicao_(); PropertiesService.getScriptProperties().deleteProperty('REGISTRO_ERROS'); return []; }

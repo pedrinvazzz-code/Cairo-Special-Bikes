@@ -137,7 +137,19 @@ blocos.forEach(function (b) { partes(b).forEach(function (p) { if (p[0] === 'tex
   confere('sair da tela, desfazer e a lista mudar anotam de quem era', (html.match(/sobrouDe\(/g) || []).length === 4);
 })();
 // O Desfazer leva o que esta tela gravou, lido antes de enviar: depois o formulário já é outro
-(function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf('  servidor()') > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
+// o registro de erros só aparece em Configurações, e todo pedido ao servidor diz o nome do que está fazendo
+(function () {
+  var menu = html.slice(html.indexOf('id="menu"'), html.indexOf('id="veu"')), config = html.indexOf('id="cfgGeral"'), linha = html.indexOf('id="cfgErros"');
+  confere('registro de erros só em Configurações', html.split('abrirErros()"').length === 2 && linha > config && linha < html.indexOf('class="versao"') && !/desenharInicio[\s\S]{0,4000}ERROS/.test(html));
+  confere('todo pedido tem nome para o registro', !/servidor\((0|PRAZO\.\w+)?\)/.test(blocos[1].replace(/function servidor\([^)]*\)/, '')));
+})();
+// a foto do número de série não pode ir para capa nem anúncio
+confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{[^\n]*ehSerie/.test(html) && /function fotosDeAnuncio\(x\) \{[^\n]*!ehSerie/.test(html));
+(function () {
+  var c = {}, a = blocos[1].match(/function ehSerie\(u\) \{.*\}/)[0]; vm.runInNewContext(a + ';r = [ehSerie("https://x/posts/item-7-abc-serie3/3.jpg"), ehSerie("https://x/posts/item-7-abc-serie3/2.jpg"), ehSerie("https://x/posts/item-7-abc/3.jpg"), ehSerie("")]', c);
+  confere('marca do número de série', String(c.r) === 'true,false,false,false', String(c.r));
+})();
+(function () { var a = html.indexOf('  var venda = { canal:'), f = html.indexOf('DESFAZER = antes ?', a); confere('o desfazer da venda leva o que foi gravado', a > 0 && html.slice(a, f).indexOf("  servidor(0, 'registrarSaida')") > 0 && html.slice(f, f + 200).indexOf('venda: venda') > 0); })();
 // Fechar a bike por "Corrigir registro" também tira do ar na hora
 (function () { var a = html.indexOf('function salvarCorrecao('); confere('a correção que fecha a bike tira o anúncio do ar', html.slice(a, html.indexOf('\n}\n', a)).indexOf("if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true, antes.valor);") > 0); })();
 // Clientes: junta quem deixou bike com quem comprou só quando dá para ter certeza

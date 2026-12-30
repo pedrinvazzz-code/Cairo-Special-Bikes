@@ -52,7 +52,8 @@ for (const papel of ['estranho', 'leitor', 'editor']) for (const nome of PUBLICA
     for (const k in SEGREDOS) if ((saiu + erro).includes(SEGREDOS[k])) uma('devolveu ' + k);
     if (/<script>alert|<img onerror/.test(saiu)) uma('devolveu HTML de quem chamou');
     if (papel === 'estranho') { if (g.idas.length) uma('chamou ' + g.idas[0].slice(0, 90)); if (g.pub.length) uma('mudou a configuração ' + g.pub[0]); if (g.mail) uma('mandou e-mail'); if (/SIGILOSO|34900000000|24900/.test(saiu + erro)) uma('recebeu dado da loja'); }
-    if (papel === 'leitor') { const manda = g.idas.filter(x => /^(post|put|patch|delete)/i.test(x) && !/auth\/v1|oauth|anthropic/.test(x) && (!/graphql/.test(x) || /mutation/.test(x))); if (manda.length) uma('mandou ' + manda[0].slice(0, 110)); const p = g.pub.filter(k => !/VISTO|HORA|DUVIDA|^CONTA_|CACHE|AVISOS_DITOS|FOTOS_APAGAR/.test(k)); if (p.length) uma('mudou a configuração ' + p.join()); }
+    // quem só vê pode anotar um erro (é quem mais precisa: "sua conta não pode editar"), e mais nada
+    if (papel === 'leitor') { const manda = g.idas.filter(x => /^(post|put|patch|delete)/i.test(x) && !/auth\/v1|oauth|anthropic/.test(x) && (!/graphql/.test(x) || /mutation/.test(x))); if (manda.length) uma('mandou ' + manda[0].slice(0, 110)); const p = g.pub.filter(k => !/VISTO|HORA|DUVIDA|^CONTA_|CACHE|AVISOS_DITOS|FOTOS_APAGAR/.test(k) && !(nome === 'salvarErros' && k === 'REGISTRO_ERROS')); if (p.length) uma('mudou a configuração ' + p.join()); }
   }
 }
 console.log(falhas ? '\n' + falhas + ' falha(s)' : tentativas + ' tentativas de invasão em ' + PUBLICAS.length + ' funções: nenhuma passou'); process.exit(falhas ? 1 : 0);

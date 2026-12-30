@@ -286,6 +286,23 @@ window.addEventListener('load', function () {
   .buscaLista { position: relative; margin-top: 10px; }
   .buscaLista input { padding-left: 42px; }
   .buscaLista svg { position: absolute; left: 14px; top: 15px; color: var(--fraco); }
+  .comBotao { display: flex; gap: 8px; } .comBotao input { flex: 1 1 0; min-width: 0; width: 0; text-overflow: ellipsis; }
+  .comBotao button { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 50px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .comBotao button svg { position: static; width: 22px; height: 22px; color: inherit; } .comBotao button span { display: none; }
+  .comBotao button i { min-width: 20px; height: 20px; padding: 0 5px; font-size: 12px; font-style: normal; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; color: var(--sobre-carbono); background: var(--carbono); border-radius: var(--r-mini); } .comBotao button i:empty { display: none; }
+  .aplicados { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .aplicados > span { margin-right: 4px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; }
+  .aplicados button { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 6px 0 14px; font: inherit; font-size: 13px; font-weight: 500; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .aplicados button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; } .aplicados button.linkBt { margin: 0; padding: 0 8px; color: var(--grafite); background: none; }
+  .faceta { margin: 0 0 22px; } .faceta h3 { margin: 0 0 10px; font-size: 15px; font-weight: 500; } .faceta > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .faceta button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: pointer; } .faceta button small { font-size: 12px; color: var(--grafite); font-variant-numeric: tabular-nums; } .faceta button[aria-pressed="true"], .faceta button[aria-pressed="true"] small { color: var(--sobre-carbono); background: var(--carbono); } .faceta button:disabled { opacity: .45; cursor: default; }
+  .hjBusca { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; margin-top: 14px; padding: 0 14px; font: inherit; font-size: 15px; text-align: left; color: var(--grafite); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .hjBusca svg { flex: none; width: 20px; height: 20px; } .hjBusca span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grupoBusca { margin: 18px 0 2px; font-size: 14px; font-weight: 500; color: var(--grafite); } .grupoBusca:first-child { margin-top: 4px; }
+  .roteiro { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 12px; padding: 10px 16px; font: inherit; text-align: left; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .roteiro span { flex: 1; min-width: 0; } .roteiro b { display: block; font-size: 15px; font-weight: 500; } .roteiro small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--grafite); } .roteiro i { flex: none; font-style: normal; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; } .roteiro ~ .cartao { margin-top: 12px; }
+  .passo { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: var(--fio) solid var(--linha); cursor: pointer; } .passo > span { flex: 1; min-width: 0; } .passo b { display: block; font-size: 15px; font-weight: 500; } .passo small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--grafite); } .passo > em { flex: none; font-style: normal; font-size: 14px; color: var(--grafite); }
+  .passo > i { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; overflow: hidden; color: var(--grafite); background: var(--campo2); border-radius: var(--r-mini); } .passo img { display: block; width: 100%; height: 100%; object-fit: cover; } .passo > i svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .soltas { padding: 12px 0 14px; border-bottom: var(--fio) solid var(--linha); } .soltas p { margin: 0 0 10px; font-size: 14px; color: var(--grafite); } .soltas .minis { margin-top: 0; }
+  .perfilTopo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; color: var(--grafite); } .perfilTopo b { min-width: 0; font-size: 16px; font-weight: 500; color: var(--tinta); overflow-wrap: anywhere; }
+  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -20px; } .grade > * { position: relative; display: block; aspect-ratio: 3 / 4; min-width: 0; padding: 0; overflow: hidden; font: inherit; color: var(--tinta); background: var(--campo2); border: none; border-radius: 0; cursor: pointer; } .grade img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .grade em { position: absolute; left: 6px; bottom: 6px; padding: 4px 7px; font-size: 12px; line-height: 16px; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; color: #FFF; background: rgba(0,0,0,.78); border-radius: var(--r-mini); } .perfilTopo + .dica { margin: -4px 0 12px; } .grade .semCapa { position: absolute; inset: 0; padding: 10px; font-size: 13px; line-height: 1.3; text-align: left; overflow: hidden; color: var(--grafite); }
+  .erroLinha { padding: 12px 0; border-bottom: var(--fio) solid var(--linha); overflow-wrap: anywhere; } .erroLinha b { display: block; font-size: 15px; font-weight: 500; line-height: 1.4; } .erroLinha small { display: block; margin-top: 2px; font-size: 13px; color: var(--grafite); } .erros { margin: 14px 0 6px; }
 
   .lista { margin-top: 12px; }
   /* no Safari um <button> não encolhe o texto: bloco e min-width 0 resolvem */
@@ -813,13 +830,15 @@ window.addEventListener('load', function () {
   @media (max-width: 339px), (max-width: 999px) and (max-height: 539px) { .hjFazer { min-height: 236px; } }   /* aqui a página rola */
   .linkBt { min-height: 44px; margin: -14px 0; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--grafite); background: none; border: none; cursor: pointer; } .p-frase .linkBt, .hjNota p .linkBt { color: var(--tinta); }
   .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 -10px; } .cal td small { font-size: 12px; } .semana button small { font-size: 13px; line-height: 1; color: var(--grafite); }
-  .recado::after, .p-cab > .linkBt::after, .p-topo > .linkBt:not(.reto)::after, .ajuste > .bt:not(#cfgAtualizar)::after, #curioLink::after { content: ''; display: inline-block; flex: none; width: 6px; height: 6px; margin: 0 2px 1px 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); } .recado { max-width: 100%; } .recado span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recado::after, .roteiro::after, .p-cab > .linkBt::after, .p-topo > .linkBt:not(.reto)::after, .ajuste > .bt:not(#cfgAtualizar)::after, #curioLink::after { content: ''; display: inline-block; flex: none; width: 6px; height: 6px; margin: 0 2px 1px 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); } .recado { max-width: 100%; } .recado span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hjLado { display: contents; } .hjDias, .hjLoja { flex: none; margin-top: 10px; } .p-cartao.hjDias { padding: 14px 16px 10px; } .hjDias .p-cab { margin-bottom: 8px; } .semana .diaBt { min-height: 68px; } .semana .diaBt > i { font-style: normal; font-size: 12px; line-height: 1.3; white-space: nowrap; color: var(--grafite); font-variant-numeric: tabular-nums; } .semana .diaBt > i.ruim { color: var(--vermelho-tx); }
   .p-cartao.hjLoja { padding: 0 6px; } .hjLoja h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   #hjLoja { display: flex; }
   #hjLoja button { position: relative; flex: 1 1 0; min-height: 46px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } #hjLoja button:active { opacity: .6; } #hjLoja button + button::before { content: ''; position: absolute; top: 15px; bottom: 15px; left: 0; width: var(--fio); background: var(--risco); }
   @media (hover: hover) { #hjLoja button:hover, .linkBt:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; } .diaBt:not(:disabled):not(.porCima):hover { background: var(--campo); } .xis:hover { color: var(--tinta); } .porCima .xis:hover svg { background: var(--vermelho); } }
   @media (max-width: 389px) { .hjTopo { column-gap: 12px; } }
+  /* tela baixa: a busca vai para o topo, no lugar do atalho de entrada, e as imagens não perdem altura */
+  .topo .buscaTopo { position: absolute; right: 4px; } .buscaTopo svg { stroke-width: 1.5; } @media (min-height: 721px), (min-width: 1000px) { .buscaTopo { display: none; } } @media (max-height: 720px) and (max-width: 999px) { .hjBusca { display: none; } }
   @media (max-width: 370px) { .hj h1 { font-size: 20px; } .hjFazer b { font-size: 15px; } .hjFazer button { padding: 12px 13px; } #hjLoja button { font-size: 13px; padding: 0 5px; } }
   @media (max-width: 340px) { .hjFazer b { font-size: 14px; } }
 
@@ -856,10 +875,10 @@ window.addEventListener('load', function () {
     /* perguntar: as sugestões lado a lado, a conversa de uma margem à outra e o texto numa largura boa de ler */
     .sugestoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; } .fala .texto { max-width: 640px; }
     /* início: a frase e a hora em cima, os quatro atalhos com imagem e a semana embaixo, tudo na mesma grade */
-    .hj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0 20px; padding-top: 0; }
+    .hj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0 20px; padding-top: 0; }
     .hjTopo { display: contents; } .hj h1 { grid-area: 1 / 1; } #hjOla, .hjHora { display: block; } .hj h1, .hjHora { align-self: end; font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; }
     .hjNota { grid-area: 2 / 1; display: flex; align-items: baseline; gap: 18px; margin-top: 7px; font-size: 16px; line-height: 1.4; } #hjAgora { font-size: 16px; } #hjAgora .linkBt { font-size: 16px; color: var(--grafite); } #hjRecados { display: flex; flex-wrap: wrap; gap: 20px 18px; } .recado { margin: -11px 0; font-size: 16px; }
-    .hjHora { grid-area: 1 / 2; justify-self: end; color: var(--tinta); } .hjData { display: block; grid-area: 2 / 2; justify-self: end; margin: 7px 0 0; font-size: 16px; line-height: 1.4; color: var(--grafite); } #hjRoda { grid-area: 1 / 3 / 3 / 4; align-self: auto; } .p-roda.relogio { width: 92px; height: 92px; }
+    .hjBusca { grid-area: 1 / 2 / 3 / 3; align-self: center; width: clamp(170px, 21vw, 320px); margin: 0 12px 0 0; } .hjHora { grid-area: 1 / 3; justify-self: end; color: var(--tinta); } .hjData { display: block; grid-area: 2 / 3; justify-self: end; margin: 7px 0 0; font-size: 16px; line-height: 1.4; color: var(--grafite); } #hjRoda { grid-area: 1 / 4 / 3 / 5; align-self: auto; } .p-roda.relogio { width: 92px; height: 92px; }
     .hjFazer { grid-area: 3 / 1 / 4 / -1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
     .hjFazer button { padding: 20px 22px; }
     #hjAnuncio { --tx: 42px; } .hjFazer b { font-size: 20px; } .hjFazer small { max-width: 34ch; margin-top: 4px; font-size: 14px; }
@@ -867,7 +886,7 @@ window.addEventListener('load', function () {
     .semana { gap: 0; margin: 0 -12px; } .hjDias .semana .diaBt { flex-flow: row wrap; align-content: flex-start; align-items: baseline; justify-content: flex-start; gap: 0; height: auto; min-height: 44px; padding: 4px 11px 6px; text-align: left; } .semana .diaBt + .diaBt::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: -2px; width: 1px; background: var(--linha); }
     .semana .diaBt small { font-size: 14px; } .semana .diaBt .num { margin-left: 6px; font-size: 15px; } .semana .diaBt[aria-current] .num { text-align: center; }
     .postDia { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px 10px; width: 100%; margin-top: 10px; font-size: 14px; line-height: 1.3; } .postDia .capinha { width: 44px; height: 44px; } .postDia b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; } .postDia i { font-style: normal; color: var(--grafite); } .postDia .nome { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .postDia.ruim b { color: var(--vermelho-tx); }
-    .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .faixa { min-height: 36px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 17px; } .estNums .mes-nums span { font-size: 14px; }
+    .estDuas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; } .estNums { grid-area: 1 / 2; position: sticky; top: 20px; } .estLista { grid-area: 1 / 1; min-width: 0; } .comBotao button span { display: inline; } .estLista .chips { margin: 10px 0 0; padding: 0; } .dobras #dobraNumeros summary { display: none; } .estNums .dobras { padding-top: 14px; } .estNums .faixa { min-height: 36px; } .estNums .mes-nums { grid-template-columns: 1fr; gap: 10px; } .estNums .mes-nums div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; } .estNums .mes-nums div + div { padding: 0; border: none; } .estNums .mes-nums b { font-size: 17px; } .estNums .mes-nums span { font-size: 14px; }
     #telaClientes .chips { margin: 10px 0 0; padding: 0; } .cliDuas { display: grid; grid-template-columns: clamp(296px, 36%, 380px) minmax(0, 1fr); gap: 24px; align-items: start; } .cliLado { min-width: 0; }
     .cliente { padding: 10px 12px; border-radius: var(--r-campo); } .cliente + .cliente::before { right: 12px; left: 12px; } .cliente[aria-current] { background: var(--papel); } .cliente[aria-current]::before, .cliente[aria-current] + .cliente::before { opacity: 0; }
     #fichaCliente { margin-top: 10px; padding: 24px 26px 28px; } .cliTopo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; } .cliTopo > :first-child { flex: 1 1 230px; min-width: 0; } .cliTopo .acoes { flex: none; margin: 0; } .cliTopo .acoes > * { flex: none; height: 44px; padding: 0 18px; } #fichaCliente .ficha-stats { grid-template-columns: repeat(auto-fill, minmax(100px, 150px)); } .folha .cliTopo { display: block; } .folha .cliTopo .acoes { margin-top: 14px; }
@@ -929,7 +948,7 @@ window.addEventListener('load', function () {
   @media (max-height: 640px) and (max-width: 999px) { #cfgGeral .ajuste { padding: 0; } #cfgGeral { padding: 8px 16px 6px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } }
   @media (min-width: 1140px) and (max-width: 1259px) { .hjFazer { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); } .hjFazer button { padding: 18px 16px; } .hjFazer b { font-size: 17px; } }
   @media (min-width: 1000px) and (max-width: 1139px) { .hjFazer { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); } .hjFazer button { padding: 14px 16px; } .hjFazer b { font-size: 17px; } #hjAnuncio { --tx: 36px; } }
-  @media (min-width: 1260px) { #hjOla { display: inline; } .fatosLoja { --cols: 3; } .d3 { grid-column: span 3; } .d3 .fatosDia { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 1000px) and (max-width: 1259px) { #hjOla { display: none; } #hjAgora:has(+ #hjRecados .recado) { display: none; } }   /* faltou largura: primeiro o que pede atenção */
+  @media (min-width: 1580px) { #hjOla { display: inline; } } @media (min-width: 1260px) { .fatosLoja { --cols: 3; } .d3 { grid-column: span 3; } .d3 .fatosDia { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 1000px) and (max-width: 1579px) { #hjOla, #hjAgora:has(+ #hjRecados .recado) { display: none; } } @media (min-width: 1000px) and (max-width: 1259px) { .hj .hjBusca { justify-content: center; width: 48px; padding: 0; } .hjBusca span { display: none; } } @media (min-width: 1000px) and (max-width: 1139px) { .hj h1 { font-size: 28px; } }   /* faltou largura: primeiro o que pede atenção */
   @media (min-height: 540px) and (min-width: 1000px) {
     .fixa main { padding-bottom: 24px; } .fixa main:has(> .dentro > #telaEstoque:not(.oculto), > .dentro > #telaClientes:not(.oculto), > .dentro > #telaHistorico:not(.oculto)) { padding-bottom: 0; } .fixa .hj { max-height: clamp(620px, 420px + 20vw, 800px); margin: auto 0; width: 100%; } 
     .depois { margin-top: 18px; padding-top: 14px; border-top: var(--fio) solid var(--linha); } .depois h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--grafite); } .fixa .doDia .depois { flex: 0 1 auto; min-height: 0; overflow: hidden auto; } .depois .mover { display: none; }
@@ -965,6 +984,7 @@ window.addEventListener('load', function () {
   <button type="button" class="riscos" id="botaoMenu" onclick="alternarMenu()" aria-label="Abrir o menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
   <button type="button" class="logo" id="logoTopo" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button>
   <button type="button" class="nova" id="botaoNova" aria-label="Registrar entrada" onclick="ir('entrada')">+ Entrada</button>
+  <button type="button" class="riscos buscaTopo" id="buscaTopo" onclick="abrirBuscaGeral()" aria-label="Buscar bike, cliente ou post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
 </header>
 
 <nav class="menu" id="menu" aria-label="Menu" onclick="var b = event.target.closest('[data-ir]'); if (b) ir(b.dataset.ir)">
@@ -1035,6 +1055,7 @@ window.addEventListener('load', function () {
       <button type="button" class="fotoEntrada" id="fotoEntrada" onclick="el('arquivoEntrada').click()"><b>Foto do item</b><small id="fotoEntradaTx">Tirar ou escolher</small></button>
       <input type="file" id="arquivoEntrada" class="oculto" multiple aria-label="Fotos do item" onchange="fotosDaEntrada(this)">
       <div class="minis" id="minisEntrada"></div>
+      <button type="button" class="roteiro" id="roteiroEntrada" onclick="abrirRoteiro()"><span><b>Fotos recomendadas</b><small id="roteiroTx"></small></span><i id="roteiroN"></i></button>
       <div class="cartao">
         <label for="descricao">Descrição</label>
         <input id="descricao" required placeholder="ex: Bicicleta road Specialized Tarmac SL7">
@@ -1205,10 +1226,12 @@ window.addEventListener('load', function () {
       <button type="button" data-filtro="Vendido" aria-pressed="false" onclick="filtrar('Vendido')">Vendidos <span class="n" id="nVendidos"></span></button>
       <button type="button" data-filtro="Retirado" aria-pressed="false" onclick="filtrar('Retirado')">Retirados <span class="n" id="nRetirados"></span></button>
     </div>
-    <div class="buscaLista">
+    <div class="buscaLista comBotao">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
       <input id="buscaEstoque" type="search" aria-label="Buscar item ou proprietário" enterkeyhint="search" placeholder="Buscar item ou proprietário" autocomplete="off" oninput="desenharLista()">
+      <button type="button" id="estFiltrar" onclick="abrirFacetas()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="2.6"></circle><circle cx="8" cy="16" r="2.6"></circle></svg><span>Ordenar e filtrar</span><i id="estFiltrarN"></i></button>
     </div>
+    <div class="aplicados oculto" id="estAplicados"></div>
     <div class="lista" id="lista"></div>
     </div></div>
   </div>
@@ -1239,6 +1262,7 @@ window.addEventListener('load', function () {
   <div id="telaInicio" class="oculto">
     <div class="hj">
       <div class="hjTopo"><div><h1><span id="hjOla"></span>O que deseja fazer hoje?</h1><div class="hjHoje"><p class="hjData" id="hjData"></p><time class="hjHora" id="hjHora"></time><div class="hjNota"><p id="hjAgora"></p><div id="hjRecados"></div></div></div></div><div id="hjRoda" aria-hidden="true"></div></div>
+      <button type="button" class="hjBusca" id="hjBusca" aria-label="Buscar bike, cliente ou post" onclick="abrirBuscaGeral()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span>Buscar bike, cliente ou post</span></button>
       <div class="hjFazer">
         <button type="button" id="hjAnuncio" onclick="comecarPost('novo')"><img alt="" width="1180" height="944" decoding="async"><b>Anunciar uma bike</b><small>Criar e agendar&nbsp;post.</small></button>
         <button type="button" id="hjCurio" onclick="comecarPost('curio')"><img alt="" width="1000" height="741" decoding="async"><b>Criar curiosidade</b><small>Escolha o&nbsp;assunto.</small></button>
@@ -1254,7 +1278,7 @@ window.addEventListener('load', function () {
 
   <!-- ================================================= post do Instagram -->
   <div id="telaPost" class="oculto">
-    <div class="p-topo"><h1 id="ofTitulo">Oficina de posts</h1><button type="button" class="linkBt" id="ofAgenda" onclick="ir('post/agenda')">Ver agenda</button><button type="button" class="linkBt oculto" id="ofDias" onclick="abrirDiasFixos()">Dias fixos</button></div>
+    <div class="p-topo"><h1 id="ofTitulo">Oficina de posts</h1><button type="button" class="linkBt" id="ofAgenda" onclick="ir('post/agenda')">Ver agenda</button><button type="button" class="linkBt oculto" id="ofPerfil" aria-label="Prévia do perfil do Instagram" onclick="abrirPerfil()">Perfil</button><button type="button" class="linkBt oculto" id="ofDias" onclick="abrirDiasFixos()">Dias fixos</button></div>
     <div id="ofAnuncio" role="tabpanel" aria-labelledby="of_anuncio">
     <div class="segmento" id="postVista" role="group" aria-label="Anúncio"><button type="button" data-v="novo" aria-pressed="true" onclick="verVista('novo')">Novo</button><button type="button" id="botaoAnuncios" data-v="anuncios" aria-pressed="false" onclick="verVista('anuncios')">Anúncios</button></div>
     <div id="postNovo">
@@ -1403,10 +1427,11 @@ window.addEventListener('load', function () {
       <div class="ajuste" id="cfgAvisos"><div>Avisos por e-mail<small id="cfgAvisosTx"></small></div><button type="button" class="bt" id="cfgAvisosBt" onclick="abrirAvisos()">Alterar</button></div>
       <div class="ajuste" id="cfgFotos"><div>Fotos do site da loja<small id="cfgFotosTx"></small></div><button type="button" class="bt" id="cfgFotosBt" onclick="buscarFotos()">Buscar</button></div>
       <div class="ajuste"><div>Regras dos números<small>Meta, comissão, giro e período</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
+      <div class="ajuste" id="cfgErros"><div>Registro de erros<small id="cfgErrosTx"></small></div><button type="button" class="bt" onclick="abrirErros()">Ver</button></div>
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.5, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.6, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1493,7 +1518,7 @@ function rolar(e, bloco) { e.scrollIntoView({ behavior: CALMA.matches ? 'auto' :
  */
 var PRAZO = { curto: 90000, longo: 380000, volta: 15000 }, VOLTOU = 0;
 document.addEventListener('visibilitychange', function () { if (!document.hidden) VOLTOU = Date.now(); });
-function noPrazo(ok, falha, ms) {
+function noPrazo(ok, falha, ms, nome) {
   var fim = false, relogio;
   function uma(f) { return function (x) { if (fim) return; fim = true; clearTimeout(relogio); if (f) f(x); }; }
   function venceu() {
@@ -1501,12 +1526,12 @@ function noPrazo(ok, falha, ms) {
     var e = new Error('Sem resposta do Google. Verifique a conexão e tente novamente.'); e.prazo = true; uma(falha)(e);
   }
   relogio = setTimeout(venceu, ms || PRAZO.curto);
-  return { ok: uma(ok), falha: uma(falha) };
+  return { ok: uma(ok), falha: uma(function (e) { anotarErro(nome || '', e); if (falha) falha(e); }) };
 }
-/** Igual ao google.script.run, com prazo. */
-function servidor(ms) {
+/** Igual ao google.script.run, com prazo. nome: o que se está fazendo, para o registro de erros. */
+function servidor(ms, nome) {
   return { withSuccessHandler: function (ok) { return { withFailureHandler: function (falha) {
-    var p = noPrazo(ok, falha, ms); return google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
+    var p = noPrazo(ok, falha, ms, nome); return google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
   } }; } };
 }
 /** Erro do servidor em português: tira o "Exception: " e troca as mensagens em inglês do Google. */
@@ -1527,6 +1552,51 @@ function traduzirConversa(e) {
   if (/respondeu \d{3}|propriedade de script|token de acesso/.test(x)) { console.warn(x); return 'Não foi possível consultar os dados. Se o problema continuar, contate o suporte.'; }
   return traduzir(e);
 }
+
+// ------------------------------------------------------ registro de erros
+/**
+ * O que falhou neste aparelho, para quem cuida do app descobrir sem depender de print. Só aparece em Configurações.
+ * Fica guardado aqui até o servidor receber (Contas.gs). Telefone, e-mail, endereço, chave e o que vier entre aspas,
+ * que costuma ser nome de alguém, são apagados antes. Falhar ao anotar nunca vira outro erro.
+ */
+var ERROS = { fila: [], dados: null, falha: '', indo: false, relogio: 0 }, ERROS_FILA = 20;
+var TELAS_ERRO = { inicio: 'Início', post: 'Posts', entrada: 'Registrar entrada', saida: 'Fechar item', estoque: 'Estoque', clientes: 'Clientes', painel: 'Dashboard', chat: 'Perguntar', historico: 'Histórico', config: 'Configurações' };
+try { ERROS.fila = JSON.parse(localStorage.getItem('errosPorEnviar')) || []; if (!Array.isArray(ERROS.fila)) ERROS.fila = []; } catch (e) { ERROS.fila = []; }
+function guardarErros() { try { localStorage.setItem('errosPorEnviar', JSON.stringify(ERROS.fila)); } catch (e) {} }
+function textoDoErro(e) {
+  return String((e && typeof e === 'object' ? e.message : e) || '').replace(/https?:\S+/g, '(endereço)').replace(/[^\s@]+@[^\s@]+/g, '(e-mail)')
+    .replace(/(["“])[^"“”]{2,}(["”])/g, '$1…$2').replace(/\+?\(?\d[\d\s().-]{7,}\d/g, '(número)').replace(/[\w-]{24,}/g, '(código)').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+/** "iPhone, iOS 18.5", "Android 15", "Computador, Chrome" */
+function qualAparelho() {
+  var u = navigator.userAgent, m = /(iPhone|iPad)(?:.*? OS (\d+(?:_\d+)?))?/.exec(u);
+  if (m) return m[1] + (m[2] ? ', iOS ' + m[2].replace('_', '.') : '');
+  if ((m = /Android (\d+)/.exec(u))) return 'Android ' + m[1];
+  return 'Computador, ' + (/Edg/.test(u) ? 'Edge' : /Firefox/.test(u) ? 'Firefox' : /Chrome/.test(u) ? 'Chrome' : 'Safari');
+}
+function anotarErro(onde, e) {
+  try {
+    var t = textoDoErro(e), quando, igual;
+    if (!t || /Erros$/.test(onde) || /ResizeObserver|^Script error/i.test(t)) return;
+    quando = hojeIso() + 'T' + horaIso(new Date()); igual = ERROS.fila.filter(function (x) { return x.f === onde && x.t === t; })[0];
+    if (igual) { igual.n++; igual.q = quando; } else ERROS.fila = ERROS.fila.concat({ q: quando, t: t, f: onde, a: ABA, d: qualAparelho(), v: (document.querySelector('.versao').textContent.match(/[\d.]+/) || [''])[0], n: 1 }).slice(-ERROS_FILA);
+    guardarErros(); clearTimeout(ERROS.relogio); ERROS.relogio = setTimeout(enviarErros, 3000);
+  } catch (x) { /* anotar é um favor: o app segue */ }
+}
+function temErros() { return typeof google.script.run.lerErros === 'function'; }
+/** Uma tentativa por vez. Se não for, espera a próxima abertura, a internet voltar ou outro erro: nunca fica insistindo. */
+function enviarErros() {
+  var vao = ERROS.fila.map(function (x) { return { x: x, n: x.n }; });
+  if (ERROS.indo || !vao.length || navigator.onLine === false || !temErros()) return;
+  ERROS.indo = true;
+  pedir('salvarErros', [ERROS.fila], function () {
+    ERROS.indo = false; vao.forEach(function (v) { v.x.n -= v.n; });        // o que se repetiu enquanto a lista subia continua na fila
+    ERROS.fila = ERROS.fila.filter(function (x) { return x.n > 0; }); guardarErros();
+  }, function () { ERROS.indo = false; });
+}
+window.addEventListener('error', function (e) { if (e.message) anotarErro('tela', e.message + (e.lineno ? ' (linha ' + e.lineno + ')' : '')); });
+window.addEventListener('unhandledrejection', function (e) { anotarErro('tela', e.reason); });
+window.addEventListener('online', enviarErros);
 
 /** O número não se separa do que ele conta. */
 function colar(t) { return t.replace(/ /g, '\u00a0'); }
@@ -1659,7 +1729,7 @@ function aplicarOpcoes(d) {
 var PEDIDAS = 0, RECEBIDA = 0;
 function lerPlanilha(ok, falhou) {
   var n = ++PEDIDAS;
-  servidor().withSuccessHandler(function (d) {
+  servidor(0, 'carregarOpcoes').withSuccessHandler(function (d) {
     if (n > RECEBIDA) { RECEBIDA = n; aplicarOpcoes(d); }
     if (ok) ok();
   }).withFailureHandler(falhou).carregarOpcoes();
@@ -1747,7 +1817,7 @@ function marcarMenu() {
   itensDoMenu().forEach(function (b) {
     if (b.dataset.ir === (ABA === 'post' && POST.vista === 'agenda' ? 'post/agenda' : ABA)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  el('botaoNova').classList.toggle('some', /^(entrada|inicio|post)$/.test(ABA));
+  el('botaoNova').classList.toggle('some', /^(entrada|inicio|post)$/.test(ABA)); el('buscaTopo').classList.toggle('oculto', ABA !== 'inicio');
 }
 /** No celular abrem a gaveta; no computador escondem e mostram a coluna. */
 function alternarMenu() {
@@ -1860,7 +1930,7 @@ function enviarPergunta() {
   var alvo = bolha('Assistente', '');
   alvo.appendChild(pontos());
 
-  servidor(PRAZO.longo)
+  servidor(PRAZO.longo, 'conversar')
     .withSuccessHandler(function (r) {
       if (vez !== CONVERSA) return;
       escreverResposta(alvo, r.resposta);
@@ -1958,7 +2028,9 @@ function cadastroDe(r) {
   var bike = r.tipo === 'Bicicleta', id = bike ? r.idBike : r.idComp;
   return (id && OPCOES && ((bike ? OPCOES.bikes : OPCOES.comps) || []).filter(function (x) { return x.id === id; })[0]) || {};
 }
-function capaDe(r) { return (r && OPCOES && OPCOES.fotos && OPCOES.fotos[r.id]) || null; }
+function capaDe(r) { var f = (r && OPCOES && OPCOES.fotos && OPCOES.fotos[r.id]) || null; return f && ehSerie(f[0]) ? null : f; }
+/** A foto do número de série leva a marca no nome da pasta ("-serie3" quando ela é a 3): fica na ficha, mas não vira capa nem vai para anúncio. */
+function ehSerie(u) { var m = /-serie(\d+).(\d+)\.jpg$/.exec(u || ''); return !!m && m[1] === m[2]; }
 /** O site da loja entrega a foto já no tamanho pedido. */
 function naLargura(u, l) { return /^https:..(cdn\.shopify\.com|cairospecialbikes\.com\.br.cdn)\b/.test(u) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'width=' + l : u; }
 /** Cada desenho é aberto uma vez só e vira um endereço curto: repetir o texto inteiro em 40 cartões pesava no toque. */
@@ -1990,10 +2062,11 @@ function trocarFotos(id, fotos, conferir) {
 }
 /** Lê, reduz e devolve em base64, uma de cada vez: várias fotos de celular abertas juntas derrubam a página. */
 var FICHA_FOTOS = 8, FOTOS_POR_BIKE = 12;
-function prepararFotos(arquivos, livres) {
-  var fila = Promise.resolve([]), cabem = livres === undefined ? FICHA_FOTOS : livres;
-  [].slice.call(arquivos, 0, cabem).forEach(function (a) {
-    fila = fila.then(function (xs) { return abrirArquivo(a).then(function (i) { var c = reduzir(i, 1280, i.naturalWidth, i.naturalHeight); xs.push(c.toDataURL('image/jpeg', .82)); soltar(c); return xs; }).catch(function () { xs.ruins = (xs.ruins || 0) + 1; return xs; }); });
+/** conta: recebe "Abrindo foto 2 de 5" a cada uma. */
+function prepararFotos(arquivos, livres, conta) {
+  var fila = Promise.resolve([]), cabem = livres === undefined ? FICHA_FOTOS : livres, total = Math.min(arquivos.length, Math.max(0, cabem));
+  [].slice.call(arquivos, 0, cabem).forEach(function (a, n) {
+    fila = fila.then(function (xs) { if (conta) conta('Abrindo ' + numerada('foto', n, total)); return abrirArquivo(a).then(function (i) { var c = reduzir(i, 1280, i.naturalWidth, i.naturalHeight); xs.push(c.toDataURL('image/jpeg', .82)); soltar(c); return xs; }).catch(function () { xs.ruins = (xs.ruins || 0) + 1; return xs; }); });
   });
   return fila.then(function (xs) { xs.sobraram = Math.max(0, arquivos.length - cabem); return xs; });
 }
@@ -2019,6 +2092,10 @@ function tiraDeFotos(caixa, fotos, o) {
     var m = criar('button', 'maisFotos', 'Mais'); m.type = 'button'; m.id = o.nome + 'Mais'; m.setAttribute('aria-label', 'Escolher mais fotos'); m.onclick = o.mais; caixa.appendChild(m);
   });
 }
+/** "foto 3 de 8". Uma só não precisa de conta. */
+function numerada(nome, n, total) { return total > 1 ? nome + ' ' + (n + 1) + ' de ' + total : nome; }
+/** Troca só o texto de um estado que já está na tela: refazer tudo reiniciava a animação a cada foto. */
+function dizerConta(id, txt) { var s = el(id).querySelector('span:not(.pensando)'); if (s) s.textContent = txt; }
 function semCabecalho(u) { return u.split(',')[1]; }
 
 // ================================================================= folha
@@ -2041,17 +2118,17 @@ function mostrarFolha(cfg) {
   el('corpoFolha').innerHTML = '';
   el('corpoFolha').scrollTop = 0;
   if (cfg.busca) {
-    el('campoFolha').value = '';
+    el('campoFolha').value = cfg.termo || '';                  // só a busca geral lembra: volta-se de uma bike para os mesmos resultados
     el('campoFolha').placeholder = cfg.busca;
     el('campoFolha').setAttribute('aria-label', cfg.busca);
   }
-  cfg.desenhar(el('corpoFolha'), '');
+  cfg.desenhar(el('corpoFolha'), cfg.termo || '');
   el('veu').classList.add('aberto');
   el('folha').classList.add('aberta'); el('folha').inert = false; moverAviso();
   document.body.style.overflow = 'hidden';
   fundoParado(true);
   (cfg.volta && el(cfg.volta) || el('folha')).focus({ preventScroll: true });
-  if (cfg.busca) setTimeout(function () { if (FOLHA === cfg) el('campoFolha').focus(); }, 280);
+  if (cfg.busca && !cfg.termo) setTimeout(function () { if (FOLHA === cfg) el('campoFolha').focus(); }, 280);
   armarVoltar();
 }
 function fundoParado(sim, quais) {
@@ -2087,6 +2164,7 @@ function dispensar() {
 function filtrarFolha() {
   if (!FOLHA) return;
   el('corpoFolha').innerHTML = '';
+  if (FOLHA.lembra) FOLHA.termo = el('campoFolha').value.trim();
   FOLHA.desenhar(el('corpoFolha'), el('campoFolha').value.trim());
 }
 function fecharTudo() {
@@ -2217,6 +2295,81 @@ var FAIXAS = [
 ];
 // mesma fronteira da vw_estoque_parado: 90 dias ou mais é parado
 var LIMITE_PARADO = 90;
+/** Além dos botões de situação: a ordem da lista ('' é a de sempre), as categorias e uma faixa de preço. O tempo na loja é a FAIXA. */
+var EST = { ordem: '', cats: [], preco: null };
+var FAIXAS_PRECO = [{ nome: 'Até R$ 5 mil', de: 0, ate: 5000 }, { nome: 'R$ 5 a 10 mil', de: 5000, ate: 10000 }, { nome: 'R$ 10 a 20 mil', de: 10000, ate: 20000 }, { nome: 'R$ 20 a 30 mil', de: 20000, ate: 30000 }, { nome: 'Acima de R$ 30 mil', de: 30000, ate: Infinity }];
+function semFacetas() { EST = { ordem: '', cats: [], preco: null }; FAIXA = null; LIMITE = 40; }
+function naLojaAgora() { return /^(estoque|parados|semfoto)$/.test(FILTRO); }
+function ordens() { return (naLojaAgora() ? [['', 'Mais tempo na loja'], ['novo', 'Menos tempo na loja']] : [['', 'Saída mais recente'], ['novo', 'Saída mais antiga']]).concat([['barato', 'Menor preço'], ['caro', 'Maior preço']]); }
+function categoriaDe(r) { return cadastroDe(r).categoria || 'Sem categoria'; }
+function daSituacao(r) {
+  return FILTRO === 'estoque' ? r.status === 'Em estoque' : FILTRO === 'parados' ? r.status === 'Em estoque' && r.dias !== null && r.dias >= LIMITE_PARADO : FILTRO === 'semfoto' ? r.status === 'Em estoque' && !capaDe(r) : r.status === FILTRO;
+}
+/** menos: o filtro que fica de fora da conta, para cada opção dizer quantos itens teria. */
+function passaFacetas(r, menos) {
+  var p = FAIXAS_PRECO[EST.preco], f = FAIXAS[FAIXA];
+  return (menos === 'cat' || !EST.cats.length || EST.cats.indexOf(categoriaDe(r)) >= 0) && (menos === 'preco' || !p || (r.valor > p.de && r.valor <= p.ate)) &&
+    (menos === 'tempo' || !f || (r.dias !== null && r.dias >= f.de && r.dias <= f.ate));
+}
+/** Os itens da situação e da busca, antes dos filtros. */
+function baseDaLista() {
+  var termo = sem(el('buscaEstoque').value.trim());
+  return REGISTROS.filter(function (r) { return daSituacao(r) && (!termo || sem(r.item + ' ' + r.dono + ' ' + r.id).indexOf(termo) >= 0); });
+}
+function ordenarLista(xs) {
+  var o = EST.ordem;
+  function tempo(r) { return r.dias === null ? (o === 'novo' ? Infinity : -1) : r.dias; }
+  if (naLojaAgora()) xs.sort(function (a, b) { var x = tempo(a), y = tempo(b); return x === y ? 0 : (o === 'novo' ? x > y : x < y) ? 1 : -1; });
+  else xs.sort(function (a, b) { return o !== 'novo' ? (b.saida || '').localeCompare(a.saida || '') : (a.saida || '9').localeCompare(b.saida || '9'); });
+  if (o === 'barato' || o === 'caro') xs.sort(function (a, b) { return !a.valor || !b.valor ? (b.valor ? 1 : 0) - (a.valor ? 1 : 0) : o === 'caro' ? b.valor - a.valor : a.valor - b.valor; });      // sem preço, sempre no fim
+  return xs;
+}
+/** O que está valendo, com o que tira cada um. */
+function facetasAtivas() {
+  var xs = EST.cats.map(function (c) { return [c, function () { EST.cats = EST.cats.filter(function (x) { return x !== c; }); }]; });
+  if (FAIXAS_PRECO[EST.preco]) xs.push([FAIXAS_PRECO[EST.preco].nome, function () { EST.preco = null; }]);
+  if (FAIXAS[FAIXA]) xs.push([FAIXAS[FAIXA].nome, function () { FAIXA = null; }]);
+  if (EST.ordem) xs.push([ordens().filter(function (o) { return o[0] === EST.ordem; })[0][1], function () { EST.ordem = ''; }]);
+  return xs;
+}
+function desenharAplicados(n, de) {
+  var c = el('estAplicados'), xs = facetasAtivas(); c.classList.toggle('oculto', !xs.length);
+  el('estFiltrarN').textContent = xs.length || ''; el('estFiltrar').setAttribute('aria-label', 'Ordenar e filtrar' + (xs.length ? ', ' + plural(xs.length, 'opção ativa', 'opções ativas') : ''));
+  mantendoLugar(c, function () {
+    c.innerHTML = ''; if (!xs.length) return;
+    var s = criar('span', '', n === de ? plural(n, 'item', 'itens') : n + ' de ' + plural(de, 'item', 'itens')), b; s.setAttribute('role', 'status'); c.appendChild(s);
+    xs.forEach(function (x) {
+      b = criar('button', '', x[0]); b.type = 'button'; b.setAttribute('aria-label', 'Remover: ' + x[0]); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg>');
+      b.onclick = function () { x[1](); LIMITE = 40; desenharEstoque(); el('estFiltrar').focus({ preventScroll: true }); }; c.appendChild(b);
+    });
+    if (xs.length > 1) { b = criar('button', 'linkBt', 'Limpar'); b.type = 'button'; b.onclick = function () { semFacetas(); desenharEstoque(); el('estFiltrar').focus({ preventScroll: true }); }; c.appendChild(b); }
+  });
+}
+function abrirFacetas() {
+  var ver, cfg = { titulo: 'Ordenar e filtrar', alta: true, desenhar: function (corpo) {
+    var base = baseDaLista(), cats = {};
+    function grupo(titulo, id, itens) {
+      var s = criar('section', 'faceta'), d = criar('div'), h = criar('h3', '', titulo); h.id = 'fc_' + id; d.setAttribute('role', 'group'); d.setAttribute('aria-labelledby', h.id); s.appendChild(h); s.appendChild(d); corpo.appendChild(s);
+      itens.forEach(function (x, i) {
+        var b = criar('button', '', x.nome); b.type = 'button'; b.id = 'fc_' + id + i; b.setAttribute('aria-pressed', !!x.sim); if (x.n !== undefined) { b.appendChild(criar('small', '', String(x.n))); b.disabled = !x.n && !x.sim; }
+        b.onclick = function () { x.faz(); LIMITE = 40; desenharEstoque(); mantendoLugar(corpo, function () { corpo.innerHTML = ''; cfg.desenhar(corpo); }); }; d.appendChild(b);
+      });
+    }
+    function quantos(menos, serve) { return base.filter(function (r) { return passaFacetas(r, menos) && serve(r); }).length; }
+    grupo('Ordem', 'ordem', ordens().map(function (o) { return { nome: o[1], sim: EST.ordem === o[0], faz: function () { EST.ordem = o[0]; } }; }));
+    base.forEach(function (r) { cats[categoriaDe(r)] = 1; }); EST.cats.forEach(function (c) { cats[c] = 1; });
+    grupo('Categoria', 'cat', Object.keys(cats).sort(function (a, b) { return (a === 'Sem categoria') - (b === 'Sem categoria') || a.localeCompare(b); }).map(function (c) {
+      var sim = EST.cats.indexOf(c) >= 0; return { nome: c, sim: sim, n: quantos('cat', function (r) { return categoriaDe(r) === c; }), faz: function () { EST.cats = sim ? EST.cats.filter(function (x) { return x !== c; }) : EST.cats.concat(c); } };
+    }));
+    grupo('Preço', 'preco', FAIXAS_PRECO.map(function (p, i) { return { nome: p.nome, sim: EST.preco === i, n: quantos('preco', function (r) { return r.valor > p.de && r.valor <= p.ate; }), faz: function () { EST.preco = EST.preco === i ? null : i; } }; }));
+    if (FILTRO === 'estoque') grupo('Tempo na loja', 'tempo', FAIXAS.map(function (f, i) { return { nome: f.nome, sim: FAIXA === i, n: quantos('tempo', function (r) { return r.dias !== null && r.dias >= f.de && r.dias <= f.ate; }), faz: function () { FAIXA = FAIXA === i ? null : i; } }; }));
+    if (ver) { var n = quantos('', function () { return true; }); ver.textContent = n ? 'Ver ' + plural(n, 'item', 'itens') : 'Nenhum item'; }
+  }, rodape: function (r) {
+    var d = criar('div', 'dupla-acao'), l = criar('button', 'secundario', 'Limpar'); ver = criar('button', 'primario', 'Ver itens'); l.type = ver.type = 'button'; ver.id = 'fc_ver';
+    l.onclick = function () { semFacetas(); desenharEstoque(); redesenharFolha(); }; ver.onclick = fecharFolha; d.appendChild(l); d.appendChild(ver); r.appendChild(d);
+  } };
+  abrirFolha(cfg);
+}
 
 function mediana(xs) {
   if (!xs.length) return null;
@@ -2298,7 +2451,7 @@ function montarEstoque(animar) {
   FAIXAS.forEach(function (f, i) {
     var b = criar('button', 'faixa' + (f.critica ? ' critica' : '') + (FAIXA === i || (f.critica && FILTRO === 'parados') ? ' ativa' : ''));
     b.type = 'button';
-    b.setAttribute('aria-pressed', f.critica ? FILTRO === 'parados' : FAIXA === i);
+    b.setAttribute('aria-pressed', FAIXA === i || (!!f.critica && FILTRO === 'parados'));
     b.appendChild(criar('span', 'nome', f.nome));
     var trilho = criar('span', 'trilho'), barra = criar('span', 'preench');
     barra.style.width = (contagens[i] / maior * 100) + '%';
@@ -2333,24 +2486,8 @@ function filtrar(f) {
 
 function desenharLista() {
   var termo = el('buscaEstoque').value.trim();
-  var xs = REGISTROS.filter(function (r) {
-    if (FILTRO === 'estoque') {
-      if (r.status !== 'Em estoque') return false;
-      if (FAIXA !== null) { var f = FAIXAS[FAIXA]; return r.dias !== null && r.dias >= f.de && r.dias <= f.ate; }
-      return true;
-    }
-    if (FILTRO === 'parados') return r.status === 'Em estoque' && r.dias !== null && r.dias >= LIMITE_PARADO;
-    if (FILTRO === 'semfoto') return r.status === 'Em estoque' && !capaDe(r);
-    return r.status === FILTRO;
-  });
-  if (termo) xs = xs.filter(function (r) { return sem(r.item + ' ' + r.dono + ' ' + r.id).indexOf(sem(termo)) >= 0; });
-
-  // em estoque: o mais antigo primeiro (é o que pede ação); fechados: o mais recente
-  if (/^(estoque|parados|semfoto)$/.test(FILTRO)) {
-    xs.sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); });
-  } else {
-    xs.sort(function (a, b) { return (b.saida || '').localeCompare(a.saida || ''); });
-  }
+  var base = baseDaLista(), xs = ordenarLista(base.filter(function (r) { return passaFacetas(r); }));
+  desenharAplicados(xs.length, base.length);
 
   var lista = el('lista'); lista.innerHTML = '';
   if (termo.length >= 2) {
@@ -2370,7 +2507,8 @@ function desenharLista() {
   }
   xs.slice(0, LIMITE).forEach(function (r) { lista.appendChild(cartao(r, termo)); });
   if (!xs.length) {
-    var nada = criar('div', 'semResultado', termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhum item aqui.'), sai;
+    var nada = criar('div', 'semResultado', base.length ? 'Nenhum item com estes filtros.' : termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhum item aqui.'), sai;
+    if (base.length) { sai = criar('button', 'linkBt', 'Limpar filtros'); sai.type = 'button'; sai.onclick = function () { semFacetas(); desenharEstoque(); }; nada.appendChild(sai); termo = ''; }
     if (termo) { sai = criar('button', 'linkBt', 'Limpar busca'); sai.type = 'button'; sai.onclick = function () { el('buscaEstoque').value = ''; desenharLista(); el('buscaEstoque').focus(); }; nada.appendChild(sai); }
     lista.appendChild(nada);
   }
@@ -2439,7 +2577,7 @@ function abrirDetalhe(id) {
       if (editando) {
         var tira = criar('div', 'minis'); c.appendChild(tira); tira.inert = !!(subindo || mudando);
         tiraDeFotos(tira, fotos.map(function (u) { return naLargura(u, 240); }), { nome: 'ficFoto', capa: 0, maximo: FOTOS_POR_BIKE, saindo: tirando ? vendo : -1,
-          usar: function (n) { if (n) mudarFoto('capaDaBike', fotos[n], 'Capa alterada'); }, tirar: function (n) { tirando = fotos[n]; encher(); el('naoTirar').focus({ preventScroll: true }); }, mais: function () { partes.campo.click(); } });
+          usar: function (n) { if (ehSerie(fotos[n])) aviso(SEM_CAPA_SERIE); else if (n) mudarFoto('capaDaBike', fotos[n], 'Capa alterada'); }, tirar: function (n) { tirando = fotos[n]; encher(); el('naoTirar').focus({ preventScroll: true }); }, mais: function () { partes.campo.click(); } });
         if (tirando) {
           // a do anúncio sai da ficha, mas o anúncio que está no ar continua com ela
           c.appendChild(pergunta('Remover foto?', 'Tirar', function () { var u = tirando; mudarFoto('tirarFotosDaBike', u, /\/posts\/(?!item-)/.test(u) ? 'Foto removida da ficha. O anúncio não foi alterado.' : 'Foto removida'); }, function () { tirando = ''; encher(); }));
@@ -2447,6 +2585,7 @@ function abrirDetalhe(id) {
         }
       }
       pe.appendChild(criar('span', '', subindo ? 'Salvando ' + plural(subindo, 'foto', 'fotos') + '…' : mudando ? 'Salvando…' : editando ? 'Toque em uma foto para usar como capa.' : !fotos.length ? 'Imagem ilustrativa' : (d ? plural(fotos.length, 'foto', 'fotos') : '') + (d && d.origem === 'site' ? ' do site da loja' : '')));
+      pe.firstChild.id = 'fichaFotosTx';
       if (!subindo && !mudando && (d || !fotos.length)) { var b = botao('linkBt', editando ? 'Pronto' : fotos.length ? 'Editar fotos' : 'Adicionar foto', function () { if (!fotos.length) { partes.campo.click(); return; } editando = !editando; encher(); }); b.id = 'fichaFotosBt'; pe.appendChild(b); }
       c.appendChild(pe);
     });
@@ -2461,8 +2600,9 @@ function abrirDetalhe(id) {
     var arqs = [].slice.call(campo.files), livres = Math.min(FICHA_FOTOS, FOTOS_POR_BIKE - (d ? d.fotos.length : 0)); campo.value = '';
     if (!arqs.length || subindo || mudando) return;
     subindo = Math.min(arqs.length, livres); encher();
-    prepararFotos(arqs, livres).then(function (xs) {
+    prepararFotos(arqs, livres, function (x) { var s = el('fichaFotosTx'); if (s) s.textContent = x; }).then(function (xs) {
       if (!xs.length) throw new Error(faltouFoto(xs));
+      subindo = xs.length; encher();
       pedir('salvarFotosDaBike', [{ id: r.id, chave: novaChave(), fotos: xs.map(semCabecalho) }], function (x) { chegouFotos(x); aviso(faltouFoto(xs) || (xs.length === 1 ? 'Foto salva' : 'Fotos salvas')); }, falhou);
     }).catch(falhou);
   }
@@ -2589,7 +2729,7 @@ function anunciarBike(id, d, lote) {
   });
 }
 /** As fotos da ficha que servem para anunciar: a primeira do site já é uma arte, e as que ninguém confirmou podem ser de outra bike. */
-function fotosDeAnuncio(x) { return x.conferir ? [] : x.origem === 'site' ? x.fotos.slice(1) : x.fotos; }
+function fotosDeAnuncio(x) { return x.conferir ? [] : (x.origem === 'site' ? x.fotos.slice(1) : x.fotos).filter(function (u) { return !ehSerie(u); }); }
 /** Baixa fotos que o app já guarda, para o formulário usar como se tivessem saído do aparelho. As que não abrem ficam de fora, e a conta vai em faltaram. */
 function baixarFotos(us, id) {
   return Promise.all(us.map(function (u, n) {
@@ -2755,13 +2895,62 @@ function anotarComprador(id, d) {
 /** As fotos desta entrada. `fila` é o que ainda está abrindo: quem registra antes disso leva a foto junto, e ela não sobra para a próxima. */
 var FOTOS_ENTRADA = [], AVISAR = null;
 function fotoDaEntrada(fotos) { return quadroFoto((fotos || FOTOS_ENTRADA)[0] || '', estudioDe(TIPO, el(TIPO === 'Bicicleta' ? 'categoriaBike' : 'categoriaComp').value, el('descricao').value), 1080); }
+/** O que vale fotografar quando o item chega. Só recomenda: a entrada é registrada com ou sem. lote.rota guarda qual foto é qual. */
+var ROTEIRO = {
+  bike: [['lado', 'Lado da transmissão', 'Bike inteira, com a corrente à vista. Usada como capa.'], ['cambio', 'Câmbio', 'Câmbio traseiro e cassete, de perto.'], ['freios', 'Freios', 'Pinças ou discos, de perto.'],
+         ['serie', 'Número de série', 'Costuma ficar embaixo do quadro. Não entra no anúncio.'], ['riscos', 'Marcas de uso', 'Riscos, amassados e desgastes.']],
+  peca: [['lado', 'Peça inteira', 'Usada como capa.'], ['marca', 'Marca e modelo', 'Inscrição na peça.'], ['riscos', 'Marcas de uso', 'Riscos e desgastes.']]
+}, SEM_CAPA_SERIE = 'O número de série não entra no anúncio. Escolha outra foto para a capa.';
+function roteiro() { return ROTEIRO[TIPO === 'Bicicleta' ? 'bike' : 'peca']; }
+/** Em que posição está a foto de um passo, ou -1. Tirada da tira, o passo volta a faltar; desfeita a retirada, volta a contar. */
+function daRota(xs, k) { return xs.rota && xs.rota[k] ? xs.indexOf(xs.rota[k]) : -1; }
+function porNaRota(xs, k, foto) {
+  var i = daRota(xs, k);
+  if (xs.indexOf(foto) < 0) { if (i < 0) xs.push(foto); else xs[i] = foto; }
+  xs.rota = xs.rota || {}; xs.rota[k] = foto;
+  if (k === 'lado' && !xs.capaMinha) xs.unshift(xs.splice(xs.indexOf(foto), 1)[0]);
+}
+/** A do número de série só fica na frente quando é a única. */
+function semSerieNaCapa(xs) { if (xs.length > 1 && !daRota(xs, 'serie')) xs.push(xs.shift()); }
+function desenharRoteiro() {
+  var xs = FOTOS_ENTRADA, todos = roteiro(), faltam = todos.filter(function (p) { return daRota(xs, p[0]) < 0; }), nomes = faltam.map(function (p) { return p[1].charAt(0).toLowerCase() + p[1].slice(1); }), fim = nomes.pop();
+  el('roteiroTx').textContent = !fim ? 'Completas' : (faltam.length === todos.length ? '' : faltam.length === 1 ? 'Falta ' : 'Faltam ') + (nomes.length ? nomes.join(', ') + ' e ' : '') + fim;
+  if (faltam.length === todos.length) el('roteiroTx').textContent = maiuscula(el('roteiroTx').textContent);
+  el('roteiroN').textContent = todos.length - faltam.length + ' de ' + todos.length;
+}
+function abrirRoteiro() {
+  var passo = '', aberto = '', campo, cfg = { titulo: 'Fotos recomendadas', alta: true, encher: redesenharFolha, desenhar: function (corpo) {
+    var xs = FOTOS_ENTRADA, soltas = xs.filter(function (u) { return !roteiro().some(function (p) { return xs[daRota(xs, p[0])] === u; }); });
+    campo = criar('input', 'oculto'); campo.type = 'file'; campo.accept = 'image/' + '*'; campo.setAttribute('aria-label', 'Foto');
+    campo.onchange = function () {
+      var arqs = [].slice.call(campo.files, 0, 1), k = passo || (roteiro().filter(function (p) { return daRota(xs, p[0]) < 0; })[0] || ['riscos'])[0]; passo = '';
+      if (arqs.length) abrirNaEntrada(arqs, function (lote, vieram) { if (vieram[0]) porNaRota(lote, k, vieram[0]); }, daRota(xs, k) >= 0);
+    };
+    corpo.appendChild(campo);
+    function escolherArquivo(k) { passo = k; campo.click(); }
+    roteiro().forEach(function (p) {
+      var k = p[0], i = daRota(xs, k), b = criar('button', 'passo'), q = criar('i'), t = criar('span'), f; b.type = 'button'; b.id = 'passo_' + k;
+      if (i >= 0) { f = criar('img'); f.src = xs[i]; f.alt = ''; q.appendChild(f); } else q.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
+      t.appendChild(criar('b', '', p[1])); t.appendChild(criar('small', '', p[2])); b.appendChild(q); b.appendChild(t); b.appendChild(criar('em', '', i >= 0 ? 'Trocar' : 'Adicionar'));
+      b.onclick = function () { if (!soltas.length) return escolherArquivo(k); aberto = aberto === k ? '' : k; redesenharFolha(); el('passo_' + k).focus({ preventScroll: true }); };
+      if (soltas.length) b.setAttribute('aria-expanded', aberto === k);
+      corpo.appendChild(b);
+      if (aberto !== k || !soltas.length) return;
+      var d = criar('div', 'soltas'), m = criar('div', 'minis'), n = criar('button', 'maisFotos', 'Nova'); d.appendChild(criar('p', '', 'Selecione uma foto já adicionada ou tire outra.'));
+      soltas.forEach(function (u, j) { var c = criar('div', 'mini'), v = criar('button', 'ver'), g = criar('img'); v.type = 'button'; v.setAttribute('aria-label', 'Usar foto ' + (xs.indexOf(u) + 1)); v.id = 'solta' + j; g.src = u; g.alt = ''; v.appendChild(g); c.appendChild(v); v.onclick = function () { porNaRota(xs, k, u); aberto = ''; desenharFotoEntrada(); redesenharFolha(); el('passo_' + k).focus({ preventScroll: true }); }; m.appendChild(c); });
+      n.type = 'button'; n.setAttribute('aria-label', 'Tirar ou escolher outra foto'); n.onclick = function () { aberto = ''; escolherArquivo(k); }; m.appendChild(n); d.appendChild(m); corpo.appendChild(d);
+    });
+  }, rodape: function (r) { var b = criar('button', 'enviar', 'Pronto'); b.type = 'button'; b.onclick = fecharFolha; r.appendChild(b); } };
+  FOTOS_ENTRADA.folha = cfg; abrirFolha(cfg);
+}
 function desenharFotoEntrada() {
   var b = el('fotoEntrada'), xs = FOTOS_ENTRADA, velha = b.querySelector('.foto');
+  semSerieNaCapa(xs); desenharRoteiro();
   if (velha) velha.remove();
   b.insertBefore(fotoDaEntrada(), b.firstChild); b.classList.toggle('comFotos', !!xs.length);
-  el('fotoEntradaTx').textContent = xs.abrindo ? 'Abrindo…' : xs.length ? plural(xs.length, 'foto escolhida', 'fotos escolhidas') : 'Tirar ou escolher';
+  el('fotoEntradaTx').textContent = xs.abrindo ? xs.dito || 'Abrindo foto' : xs.length ? plural(xs.length, 'foto escolhida', 'fotos escolhidas') : 'Tirar ou escolher';
   tiraDeFotos(el('minisEntrada'), xs, { nome: 'entFoto', capa: 0, maximo: FICHA_FOTOS,
-    usar: function (n) { xs.unshift(xs.splice(n, 1)[0]); desenharFotoEntrada(); },
+    usar: function (n) { if (xs.length > 1 && n === daRota(xs, 'serie')) return aviso(SEM_CAPA_SERIE); xs.capaMinha = true; xs.unshift(xs.splice(n, 1)[0]); desenharFotoEntrada(); },
     tirar: function (n) {
       var f = xs.splice(n, 1)[0]; desenharFotoEntrada(); if (!xs.length) b.focus({ preventScroll: true });
       aviso('Foto removida', function () { if (xs === FOTOS_ENTRADA && xs.length < FICHA_FOTOS) { xs.splice(n, 0, f); desenharFotoEntrada(); } });
@@ -2770,14 +2959,18 @@ function desenharFotoEntrada() {
   mostrarLimpar();
 }
 function fotosDaEntrada(campo) {
-  var arqs = [].slice.call(campo.files), lote = FOTOS_ENTRADA;
+  var arqs = [].slice.call(campo.files);
   campo.value = '';
-  if (!arqs.length) return;
-  lote.abrindo = (lote.abrindo || 0) + 1; desenharFotoEntrada();
-  lote.fila = (lote.fila || Promise.resolve()).then(function () { return prepararFotos(arqs, FICHA_FOTOS - lote.length); }).then(function (xs) {
-    [].push.apply(lote, xs); lote.abrindo--;
+  if (arqs.length) abrirNaEntrada(arqs, function (lote, xs) { [].push.apply(lote, xs); });
+}
+/** por: o que fazer com as que abriram. troca: a foto entra no lugar de outra, e cabe mesmo com o limite atingido. */
+function abrirNaEntrada(arqs, por, troca) {
+  var lote = FOTOS_ENTRADA;
+  lote.abrindo = (lote.abrindo || 0) + 1; lote.dito = ''; desenharFotoEntrada();
+  lote.fila = (lote.fila || Promise.resolve()).then(function () { return prepararFotos(arqs, FICHA_FOTOS - lote.length + (troca ? 1 : 0), function (x) { lote.dito = x; if (lote === FOTOS_ENTRADA) el('fotoEntradaTx').textContent = x; }); }).then(function (xs) {
+    por(lote, xs); lote.abrindo--;
     if (faltouFoto(xs)) aviso(faltouFoto(xs));
-    if (lote === FOTOS_ENTRADA) desenharFotoEntrada();
+    if (lote === FOTOS_ENTRADA) { desenharFotoEntrada(); if (lote.folha && FOLHA === lote.folha) redesenharFolha(); }
   });
 }
 /** Foto arrastada da pasta ou colada: entra no campo de fotos da tela aberta, como se tivesse sido escolhida nele. */
@@ -2819,12 +3012,13 @@ function fotosDaEntrada(campo) {
 })();
 /** A entrada já está gravada quando a foto começa a subir: sem sinal, perde-se a foto, não o registro. Entrada desfeita no meio devolve as fotos ao formulário. */
 function guardarFotosDaEntrada(id) {
-  var lote = GRAVADA.fotos = FOTOS_ENTRADA, chegou; FOTOS_ENTRADA = []; lote.de = String(id); lote.envio = new Promise(function (ok) { chegou = ok; });
+  var lote = GRAVADA.fotos = FOTOS_ENTRADA, chegou; FOTOS_ENTRADA = []; lote.de = String(id); lote.arqs = lote.foi = null; lote.envio = new Promise(function (ok) { chegou = ok; });
   function desfeita() { return FOTOS_ENTRADA === lote; }
   (lote.fila || Promise.resolve()).then(function () {
     if (!lote.length || desfeita()) return chegou();
+    semSerieNaCapa(lote); var serie = daRota(lote, 'serie') + 1;
     if (GRAVADA && GRAVADA.fotos === lote) { el('fotoOk').innerHTML = ''; el('fotoOk').appendChild(fotoDaEntrada(lote)); }
-    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave(), fotos: lote.map(semCabecalho) }], function (x) { fotosSubiram(lote, x.fotos); chegou(); if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto salva' : 'Fotos salvas'); },
+    pedir('salvarFotosDaBike', [{ id: id, chave: novaChave() + (serie ? '-serie' + serie : ''), fotos: lote.map(semCabecalho) }], function (x) { fotosSubiram(lote, x.fotos); chegou(); if (desfeita()) return; trocarFotos(id, x.fotos, x.conferir); aviso(lote.length === 1 ? 'Foto salva' : 'Fotos salvas'); },
           function (e) { fotosSubiram(lote, null); chegou(); if (!desfeita()) aviso('Entrada registrada, mas a foto não foi salva. Adicione pela ficha do item. ' + traduzir(e)); });
   });
 }
@@ -2842,7 +3036,7 @@ function arquivoDe(u, n) {
 function arquivosDaEntrada(lote) {
   return (lote.fila || Promise.resolve()).then(function () {
     lote.arqs = lote.arqs || lote.map(function (u, n) { var a = arquivoDe(u, n); a.de = lote.de; a.vem = (lote.foi && lote.foi[n]) || ''; a.lote = lote.foi ? null : lote; return a; });      // pode já ter subido
-    return lote.arqs;
+    return lote.arqs.filter(function (a, n) { return n !== daRota(lote, 'serie'); });
   });
 }
 /** Da tela de pronto direto para o anúncio, com a bike, os dados e as fotos que acabaram de entrar. A lista pode ainda estar voltando da planilha: aí espera. */
@@ -2933,7 +3127,7 @@ function desenharRevisao(corpo) {
   var aqui = criar('button', 'primario', 'Sim, continua na loja'); aqui.type = 'button';
   aqui.onclick = function () {
     var cfg = FOLHA, rev = REV; aqui.disabled = true; aqui.innerHTML = '<span class="giro"></span>Registrando…';
-    servidor()
+    servidor(0, 'registrarConferencia')
       .withSuccessHandler(function () {
         CONFERENCIAS[r.id] = OPCOES.hoje; rev.conferidos++; rev.i++; if (FOLHA === cfg) redesenharFolha();
       })
@@ -3033,8 +3227,8 @@ function desfazer() {
     }, function () { aviso('Desfeito, mas a lista não foi atualizada. Toque em Atualizar no Dashboard.'); });
   };
   var falhou = function (e) { b.disabled = false; aviso(traduzir(e)); };
-  if (d.tipo === 'entrada') servidor().withSuccessHandler(ok).withFailureHandler(falhou).desfazerEntrada(d.dados);
-  else servidor().withSuccessHandler(ok).withFailureHandler(falhou).desfazerSaida(d.dados);
+  if (d.tipo === 'entrada') servidor(0, 'desfazerEntrada').withSuccessHandler(ok).withFailureHandler(falhou).desfazerEntrada(d.dados);
+  else servidor(0, 'desfazerSaida').withSuccessHandler(ok).withFailureHandler(falhou).desfazerSaida(d.dados);
 }
 
 // ======================================================== configurações
@@ -3053,7 +3247,7 @@ function mostrarConfig() {
   el('cfgPlanilha').textContent = u.planilha || '';
   el('cfgLink').classList.toggle('oculto', !u.link);
   if (u.link) el('cfgLink').href = u.link;
-  mostrarAvisos();
+  mostrarAvisos(); mostrarErros(); lerErros(mostrarErros);
   el('cfgFotos').classList.toggle('oculto', !OPCOES || !OPCOES.fotos);
   if (OPCOES && OPCOES.fotos) contarFotos('');
   verConfig(CFG);
@@ -3094,6 +3288,40 @@ function abrirAvisos() {
   } };
   abrirFolha(cfg);
 }
+/** Os do servidor e os que este aparelho ainda não conseguiu mandar, do mais novo para o mais velho. */
+function todosErros() { return ERROS.fila.concat(ERROS.dados || []).sort(function (a, b) { return a.q < b.q ? 1 : a.q > b.q ? -1 : 0; }); }
+function lerErros(depois) {
+  ERROS.falha = '';
+  if (!temErros()) { ERROS.falha = 'Arquivo Contas.gs desatualizado no Apps Script.'; return depois(); }
+  pedir('lerErros', [], function (xs) { ERROS.dados = xs; depois(); }, function (e) { ERROS.falha = traduzir(e); depois(); });
+}
+function mostrarErros() {
+  var n = todosErros().length;
+  el('cfgErrosTx').textContent = ERROS.falha && !n ? ERROS.falha : !ERROS.dados && !ERROS.falha ? 'Carregando…' : !n ? 'Nenhum erro' : plural(n, 'erro registrado', 'erros registrados');
+}
+function quandoErro(q) { return dataBR(q.slice(0, 10)).slice(0, 5) + ' às ' + q.slice(11, 16); }
+function abrirErros() {
+  var cfg = { titulo: 'Registro de erros', alta: true, desenhar: function (corpo) {
+    var xs = todosErros(), a, b, c;
+    corpo.appendChild(criar('p', 'p-frase', 'Falhas do app nos aparelhos da loja, sem dados de clientes. Copie e envie ao suporte.'));
+    if (ERROS.falha) corpo.appendChild(criar('p', 'dica', ERROS.falha + (xs.length ? ' Exibindo apenas os erros deste aparelho.' : '')));
+    if (!xs.length) { if (!ERROS.falha) corpo.appendChild(criar('div', 'semResultado', ERROS.dados ? 'Nenhum erro registrado.' : 'Carregando…')); return; }
+    a = criar('div', 'dupla-acao erros'); b = criar('button', 'primario', 'Copiar'); c = criar('button', 'secundario', 'Limpar'); b.type = c.type = 'button'; b.id = 'errosCopiar'; c.id = 'errosLimpar';
+    b.onclick = function () { copiar(xs.map(function (x) { return [x.q.replace('T', ' '), 'v' + x.v, x.d, TELAS_ERRO[x.a] || x.a, x.f, (x.n > 1 ? x.n + 'x ' : '') + x.t].filter(Boolean).join(' | '); }).join('\n'), b); };
+    c.onclick = function () { duasVezes(c, 'Toque novamente', function () {
+      function limpo() { ERROS.fila = []; guardarErros(); ERROS.dados = ERROS.dados && []; mostrarErros(); if (naFrente(cfg)) redesenharFolha(); aviso('Registro limpo'); }
+      if (!temErros()) return limpo();
+      c.disabled = true; c.textContent = 'Limpando…'; pedir('limparErros', [], limpo, function (e) { aviso(traduzir(e)); if (naFrente(cfg)) redesenharFolha(); });
+    }); };
+    a.appendChild(b); a.appendChild(c); corpo.appendChild(a);
+    xs.forEach(function (x) {
+      var d = criar('div', 'erroLinha'); d.appendChild(criar('b', '', traduzir({ message: x.t })));
+      d.appendChild(criar('small', '', [quandoErro(x.q), TELAS_ERRO[x.a], x.d, x.u, x.n > 1 ? x.n + ' vezes' : ''].filter(Boolean).join(', '))); corpo.appendChild(d);
+    });
+  } };
+  abrirFolha(cfg);
+  lerErros(function () { mostrarErros(); if (FOLHA === cfg) redesenharFolha(); });
+}
 function contarFotos(extra) {
   var est = REGISTROS.filter(function (r) { return r.status === 'Em estoque'; }), com = est.filter(capaDe).length;
   el('cfgFotosTx').textContent = extra || com + ' de ' + plural(est.length, 'item em estoque já tem foto', 'itens em estoque já têm foto');
@@ -3121,7 +3349,7 @@ var CAMPOS = { item: 'Descrição', valor: 'Valor', entrada: 'Entrada', saida: '
 var LIDO = null;
 function lerHistorico() {
   H.erro = ''; desenharHistorico();
-  servidor().withSuccessHandler(function (xs) { LIDO = xs; H.erro = ''; desenharHistorico(); }).withFailureHandler(function (e) {
+  servidor(0, 'historico').withSuccessHandler(function (xs) { LIDO = xs; H.erro = ''; desenharHistorico(); }).withFailureHandler(function (e) {
     H.erro = 'Não foi possível carregar o histórico. ' + traduzir(e); desenharHistorico();
   }).listarHistorico();
 }
@@ -3634,7 +3862,7 @@ function salvarCorrecao(antes, dep, pecaAntes, peca) {
   var depois = {};
   ['status', 'item', 'donoId', 'valor', 'entrada', 'saida', 'loja', 'obs'].forEach(function (k) { depois[k] = dep[k]; });
   depois.valor = String(lerValor(dep.valor));
-  servidor()
+  servidor(0, 'corrigirRegistro')
     .withSuccessHandler(function (msg) {
       // corrigido de dentro da revisão dos parados: volta para ela, no próximo item
       var naRevisao = PILHA.length && PILHA[PILHA.length - 1].desenhar === desenharRevisao;
@@ -4002,7 +4230,7 @@ function enviarEntrada() {
   };
   var resumo = f.descricao + ', R$\u00a0' + brl(f.valor) + ', de ' + (f.donoNovo || el('dono').selectedOptions[0].textContent);
   ocupado(true);
-  servidor()
+  servidor(0, 'registrarEntrada')
     .withSuccessHandler(function (r) {
       ocupado(false);
       DESFAZER = { tipo: 'entrada', dados: r };
@@ -4033,7 +4261,7 @@ function enviarSaida() {
   var resumo = el('item').selectedOptions[0].textContent + (status === 'Vendido' ? ', R$\u00a0' + brl(valor) : '');
   var venda = { canal: el('canal').value, valor: valor, dataSaida: el('dataSaida').value, observacoes: el('obsSaida').value.trim() };
   ocupado(true);
-  servidor()
+  servidor(0, 'registrarSaida')
     .withSuccessHandler(function (msg) {
       ocupado(false);
       DESFAZER = antes ? { tipo: 'saida', dados: { id: antes.id, status: status, valor: antes.valor, loja: antes.loja, obs: antes.obs, venda: venda } } : null;
@@ -4512,7 +4740,7 @@ function paginaEstoque() {
   b.appendChild(criar('span', '', P.dono ? P.dono.nome : 'Todos os proprietários')); b.insertAdjacentHTML('beforeend', SETA_BAIXO);
   if (P.dono) { var x = criar('button', 'p-limpar', 'Limpar'); x.type = 'button'; x.onclick = function () { P.dono = null; desenharPainel(); el('painelDono').focus({ preventScroll: true }); }; f.appendChild(x); }
   (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
-  function verItens(so) { return function () { FILTRO = 'estoque'; FAIXA = so || null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; }
+  function verItens(so) { return function () { semFacetas(); FILTRO = 'estoque'; FAIXA = so || null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; }
   return {
     titulo: P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora', filtro: f, valor: Math.round(somar(est, valorDe)), fmt: reais, frase: ['em ', plural(est.length, 'item', 'itens'), ' na loja agora' + (P.dono ? ', de ' + P.dono.nome : '')],
     fatos: [[reais(somar(bikes, valorDe)), plural(bikes.length, 'bike', 'bikes')], [reais(somar(comps, valorDe)), plural(comps.length, 'componente', 'componentes')], [reais(somar(parados, valorDe)), parados.length + ' há 90 dias']],
@@ -4858,10 +5086,10 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 
 /** Chama o servidor. Sem o Instagram.gs no projeto, a função nem existe. */
 function pedir(nome, dados, ok, falha) {
-  var p = noPrazo(ok, falha, /^(listar|cliente|ficha|abrirKit|kitDo|estado|link|salvar(Avisos|Comprador|Contato|Horarios|Taxa))/.test(nome) ? PRAZO.curto : PRAZO.longo);
+  var p = noPrazo(ok, falha, /^(listar|cliente|ficha|abrirKit|kitDo|estado|link|perfil|(ler|limpar|salvar)Erros|salvar(Avisos|Comprador|Contato|Horarios|Taxa))/.test(nome) ? PRAZO.curto : PRAZO.longo, nome);
   var r = google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { p.falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
+  else setTimeout(function () { p.falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador|Erros$|^perfil/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -4995,8 +5223,8 @@ function escolherFotos(campo) {
   if (arqs.length > livres) aviso('Limite de 10 fotos por post. Apenas as primeiras foram mantidas.');
   var destino = POST.fotos, fila = Promise.resolve();       // formulário limpo no meio: o que ainda ia abrir é descartado
   POST.abrindo++; lerFoto();
-  arqs.slice(0, livres).forEach(function (arq) {
-    fila = fila.then(function () { return POST.fotos === destino && abrirArquivo(arq); }).then(function (i) {
+  arqs.slice(0, livres).forEach(function (arq, n, xs) {
+    fila = fila.then(function () { if (POST.fotos === destino) dizerConta('estadoPost', 'Carregando ' + numerada('foto', n, xs.length)); return POST.fotos === destino && abrirArquivo(arq); }).then(function (i) {
       if (!i || POST.fotos !== destino || deOutraBike(arq)) return;
       var m = reduzir(i, 1280, i.naturalWidth, i.naturalHeight);
       POST.fotos.push({ arq: arq, w: m.width, h: m.height, mini: m.toDataURL('image/jpeg', .82), vem: arq.vem || '', de: arq.de || '' });
@@ -5698,11 +5926,11 @@ function prontoPost(sozinho) {
   estadoPost('Campos preenchidos. Confira e toque em ' + botao + '.');
 }
 /** As outras fotos vão no formato da capa: cortadas quando é pouco; quando a deitada perderia mais de um quinto da largura, ela vai inteira na mesma parede preta. */
-function montarFotos() {
-  var saem = [], fila = (POST.crua ? POST.pronta : comLogo()).then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
+function montarFotos(conta) {
+  var total = POST.fotos.length, saem = [], fila = (POST.crua ? POST.pronta : comLogo()).then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
   POST.fotos.forEach(function (f, n) {
     if (n === POST.capa) return;
-    fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
+    fila = fila.then(function () { if (conta) conta(numerada('imagem', saem.length, total)); return abrirArquivo(f.arq); }).then(function (i) {
       var c = criar('canvas'), w = i.naturalWidth, a = i.naturalHeight, x = c.getContext('2d'), k;
       c.width = 1080; c.height = POST.alt; k = Math.max(1080 / w, POST.alt / a);
       if (!POST.crua && w * k > 1350) { i = reduzir(i, 2400, w, a); k = 1080 / i.width; parede(x, POST.alt, i, { x: 0, y: (POST.alt - i.height * k) / 2, k: k }, null); saem.push(c.toDataURL('image/jpeg', .88)); soltar(i, c); return; }
@@ -5891,7 +6119,7 @@ function agendar(agora) {
     if (/post a ser substituído|já foi publicado no/.test(t)) { POST.antes = []; if (refaz) refaz.troca = []; lerAgenda(); }      // o antigo já foi: da próxima vez, este entra como um post a mais
     t = (dito ? dito + ' Não salvo para os outros canais: ' : '') + t; fim(); estadoPost(t); aviso(t);
   }
-  POST.indo = true; b.disabled = true; b.textContent = onde.length ? 'Agendando…' : 'Salvando…'; el('postNovo').inert = true; estadoPost('Enviando fotos', true);
+  POST.indo = true; b.disabled = true; b.textContent = onde.length ? 'Agendando…' : 'Salvando…'; el('postNovo').inert = true; estadoPost('Preparando imagens', true);
   d = { id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, preco: lerValor(el('postPreco').value), quando: agora ? agoraPara(POST) : el('postDia').value + 'T' + el('postHora').value, onde: onde };
   function pronto() {
     var id = d.id; fim(); if (onde.length) irAoDia(d.quando.slice(0, 10)); limparPost(); verVista(temCanais() ? 'anuncios' : 'agenda');
@@ -5906,7 +6134,8 @@ function agendar(agora) {
   function guardarTudo(arte) {
     if (!temCanais()) return pronto();
     b.textContent = 'Salvando…';
-    fotosLimpas().then(function (limpas) {
+    fotosLimpas(function (x) { dizerConta('estadoPost', 'Preparando ' + x + ' para os anúncios'); }).then(function (limpas) {
+      dizerConta('estadoPost', 'Salvando ' + plural(limpas.fotos.length, 'foto', 'fotos'));
       var k = { id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: d.legenda, preco: lerValor(el('postPreco').value), fotos: limpas.fotos, vindas: limpas.vindas, giradas: limpas.giradas, arte: arte };
       k.chave = chaveDe(POST.kit, 'post-', [k.id, k.nome, k.tamanho, k.ano, k.descricao, k.preco, arte].concat(k.fotos)); guardarMeio(true);
       pedir('salvarKit', [k],
@@ -5918,19 +6147,19 @@ function agendar(agora) {
             }, falha);
     }).catch(falha);
   }
-  montarFotos().then(function (fotos) {
-    d.fotos = fotos;
+  montarFotos(function (x) { dizerConta('estadoPost', 'Preparando ' + x); }).then(function (fotos) {
+    d.fotos = fotos; dizerConta('estadoPost', onde.length ? 'Enviando ' + plural(fotos.length, 'imagem', 'imagens') : 'Preparando fotos');
     if (!onde.length) return guardarTudo(POST.crua ? '' : fotos[0]);
     d.troca = refaz ? refaz.troca.filter(function (x) { return onde.indexOf(x.rede) >= 0; }).map(function (x) { return x.id; }) : [];
     mandarPost(POST, 'post-', d, function () { dito = agora ? SAI_JA : 'Agendado para ' + quandoTexto(d.quando) + '.'; guardarTudo(POST.crua ? '' : fotos[0]); }, falha);
   }).catch(falha);
 }
 /** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. vindas: de onde o app trouxe cada uma, ou ''. */
-function fotosLimpas() {
+function fotosLimpas(conta) {
   var saem = [], vindas = [], giradas = [], ordem = POST.fotos.slice(), fila = Promise.all(ordem.map(function (f) { var a = f.base || f.arq; return a.lote && a.lote.envio; }));      // as da entrada que ainda sobem: espera saber o endereço delas
   if (POST.capa) ordem.unshift(ordem.splice(POST.capa, 1)[0]);
-  ordem.forEach(function (f) {
-    fila = fila.then(function () { return abrirArquivo(f.arq); }).then(function (i) {
+  ordem.forEach(function (f, n) {
+    fila = fila.then(function () { if (conta) conta(numerada('foto', n, ordem.length)); return abrirArquivo(f.arq); }).then(function (i) {
       var c = criar('canvas'), k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), x = c.getContext('2d');
       c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
       x.fillStyle = '#FFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
@@ -6484,7 +6713,7 @@ function verVista(v, lida) {
   if (v !== 'agenda') POST.aba = v === 'curio' ? 'curiosidade' : 'anuncio';
   curioso = POST.aba === 'curiosidade';
   marcarAba(el('of_anuncio'), !curioso); marcarAba(el('of_curiosidade'), curioso);
-  el('ofTitulo').textContent = v === 'agenda' ? 'Agenda de posts' : 'Oficina de posts'; el('ofAgenda').classList.toggle('oculto', v === 'agenda'); el('ofDias').classList.toggle('oculto', v !== 'agenda');
+  el('ofTitulo').textContent = v === 'agenda' ? 'Agenda de posts' : 'Oficina de posts'; el('ofAgenda').classList.toggle('oculto', v === 'agenda'); el('ofDias').classList.toggle('oculto', v !== 'agenda'); el('ofPerfil').classList.toggle('oculto', v !== 'agenda');
   el('ofAnuncio').classList.toggle('oculto', curioso || v === 'agenda'); el('ofCuriosidade').classList.toggle('oculto', !curioso || v === 'agenda');
   [].forEach.call(el('postVista').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
   el('postNovo').classList.toggle('oculto', v !== 'novo'); el('postAnuncios').classList.toggle('oculto', v !== 'anuncios'); el('postAgenda').classList.toggle('oculto', v !== 'agenda'); el('curioNova').classList.toggle('oculto', v !== 'curio');
@@ -6972,6 +7201,65 @@ function desenharInicio() {
     });
   });
 }
+/** Um campo só para achar bike, cliente ou post. As palavras podem vir em qualquer ordem. */
+function abrirBuscaGeral() {
+  var todos = {}, CABEM = 5, cfg = { titulo: 'Buscar', busca: 'Bike, cliente ou post', alta: true, lembra: true, cliente: true, encher: function () { if (FOLHA === cfg) filtrarFolha(); }, desenhar: function (corpo, termo) {
+    var ps = sem(termo).split(/\s+/).filter(Boolean), n = 0;
+    function tem(x) { x = sem(x); return ps.every(function (p) { return x.indexOf(p) >= 0; }); }
+    function linha(nome, sub, foto, faz) {
+      var b = criar('button', 'opcao'), t = criar('span', 'txt'), x = criar('b'); b.type = 'button'; b.id = 'achado' + n++; destacar(x, nome, termo); t.appendChild(x); t.appendChild(criar('small', '', sub));
+      if (foto) { b.classList.add('comFoto'); b.appendChild(foto); } b.appendChild(t); b.onclick = faz; corpo.appendChild(b);
+    }
+    function grupo(titulo, xs, mostra) {
+      if (!xs.length) return;
+      corpo.appendChild(criar('h3', 'grupoBusca', titulo)); xs.slice(0, todos[titulo] ? 60 : CABEM).forEach(mostra);
+      if (xs.length > CABEM && !todos[titulo]) { var b = criar('button', 'maisItens', 'Ver todos (' + xs.length + ')'); b.type = 'button'; b.onclick = function () { todos[titulo] = true; filtrarFolha(); }; corpo.appendChild(b); }
+    }
+    if (termo.length < 2) { corpo.appendChild(criar('div', 'semResultado', 'Digite o nome da bike, do cliente ou do post.')); return; }
+    grupo('Itens', REGISTROS.filter(function (r) { return tem(r.item + ' ' + r.id + ' ' + categoriaDe(r)) || tem(r.dono); }).sort(function (a, b) {
+      return (b.status === 'Em estoque') - (a.status === 'Em estoque') || tem(b.item) - tem(a.item) || (b.saida || b.entrada || '').localeCompare(a.saida || a.entrada || '');
+    }), function (r) { linha(r.item || '(sem descrição)', precoDe(r) + ', ' + (r.status === 'Em estoque' ? 'em estoque' : r.status.toLowerCase() + (r.saida ? ' em ' + dataBR(r.saida) : '')) + (tem(r.item) || !r.dono ? '' : ', ' + r.dono), fotoDe(r, 200), function () { abrirDetalhe(r.id); }); });
+    grupo('Clientes', clientes().map(function (c) { return [c, achadoPor(c, termo)]; }).filter(function (x) { return x[1] !== null; }).sort(function (a, b) { return !!a[1] - !!b[1]; }), function (x) { linha(x[0].nome, x[1] || resumoCliente(x[0]), null, function () { abrirCliente(x[0].chaves[0]); }); });
+    grupo('Posts', grupos().filter(function (g) { return g.situacao !== 'Cancelado' && tem(g.nome); }).reverse(), function (g) {
+      linha(g.nome, g.situacao + ', ' + quandoTexto(g.quando), g.capa ? quadroFoto(g.capa, 'speed', 200) : null, function () { abrirPostAgenda(g); });
+    });
+    if (!n) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+  } };
+  abrirFolha(cfg);
+  if (!CLI.dados) lerClientes();
+  if (!POST.agenda) lerAgenda(cfg.encher);
+}
+
+// ---------------------------------------------------- prévia do perfil
+var PERFIL = { dados: null };
+/** Como a grade do Instagram vai ficar: os agendados na frente, com a data, e depois o que já está no ar. O perfil de verdade vem do Contas.gs; sem ele, valem os posts que o app publicou. */
+function gradeDoPerfil() {
+  function noInsta(g) { return g.posts.filter(function (p) { return p.rede !== 'facebook'; })[0]; }
+  function desta(sit) { return grupos().filter(function (g) { var p = noInsta(g); return p && sit.test(p.situacao); }).reverse(); }
+  var vem = desta(/^(Agendado|Publicando)$/).map(function (g) { return { foto: g.capa, nome: g.nome, quando: g.quando, vem: true, g: g }; });
+  return vem.concat(PERFIL.dados ? PERFIL.dados.posts : desta(/^Publicado$/).map(function (g) { return { foto: g.capa, nome: g.nome, quando: g.quando, link: noInsta(g).link }; }));
+}
+function abrirPerfil() {
+  var lendo = !!(POST.agenda && POST.agenda.ligado) && typeof google.script.run.perfilDoInstagram === 'function', falhou = false, cfg = { titulo: 'Prévia do perfil', alta: true, desenhar: function (corpo) {
+    var xs = gradeDoPerfil(), n = xs.filter(function (x) { return x.vem; }).length, topo = criar('div', 'perfilTopo'), c = criar('div', 'grade');
+    topo.appendChild(criar('b', '', PERFIL.dados && PERFIL.dados.nome ? '@' + PERFIL.dados.nome : 'Instagram')); topo.appendChild(criar('span', '', n ? plural(n, 'post agendado', 'posts agendados') : 'Nenhum post agendado')); corpo.appendChild(topo);
+    if (lendo) corpo.appendChild(criar('p', 'dica', 'Carregando o perfil…')); else if (falhou) corpo.appendChild(criar('p', 'dica', 'Não foi possível carregar o perfil. Exibindo apenas os posts do app.'));
+    if (!xs.length) { if (!lendo) corpo.appendChild(criar('div', 'semResultado', 'Os posts agendados aparecem aqui.')); return; }
+    xs.forEach(function (x) {
+      var abre = x.vem || !x.link, b = criar(abre ? 'button' : 'a'), i, dia = SEMANA[meioDia(x.quando.slice(0, 10)).getDay()].slice(0, 3) + ', ' + dataBR(x.quando.slice(0, 10)).slice(0, 5);
+      function semCapa() { if (i) i.remove(); b.insertBefore(criar('span', 'semCapa', x.nome || 'Post de ' + dia), b.firstChild); }
+      if (abre) { b.type = 'button'; b.disabled = !x.g; b.onclick = function () { abrirPostAgenda(x.g); }; } else { b.href = soLink(x.link); b.target = '_blank'; b.rel = 'noopener'; }
+      b.setAttribute('aria-label', (x.vem ? 'Agendado, ' : 'Publicado, ') + (x.nome ? x.nome + ', ' : '') + quandoTexto(x.quando));
+      if (x.foto) { i = criar('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = semCapa; i.src = x.foto; b.appendChild(i); } else semCapa();
+      if (x.vem) b.appendChild(criar('em', '', dia));
+      c.appendChild(b);
+    });
+    corpo.appendChild(c);
+  } };
+  function chegou() { lendo = false; if (FOLHA === cfg) redesenharFolha(); }
+  abrirFolha(cfg);
+  if (lendo) pedir('perfilDoInstagram', [], function (d) { PERFIL.dados = d; chegou(); }, function (e) { falhou = !PERFIL.dados; console.warn('Perfil: ' + e.message); chegou(); });
+}
 el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
 el('postSozinho').checked = guardado('postSozinho') !== 'nao';
 
@@ -7007,7 +7295,7 @@ function salvarPost() {
   var b = el('botaoAgendar'), nome = nomeDaArte();
   function fim() { POST.indo = b.disabled = false; el('postNovo').inert = false; calarAviso(); rotuloAgendar(); }
   POST.indo = b.disabled = true; aviso('Preparando imagens…'); el('postNovo').inert = true;
-  montarFotos().then(function (fotos) {
+  montarFotos(function (x) { aviso('Preparando ' + x); }).then(function (fotos) {
     var arqs = fotos.map(function (x, n) { return new File([deBase64(x)], nome + '-' + (n + 1) + '.jpg', { type: 'image/jpeg' }); });
     fim(); entregar(arqs, 'barraPost', function () { mostrarImagens(arqs, el('postLegenda').value); });
   }).catch(function () { fim(); aviso('Não foi possível gerar as imagens. Tente novamente.'); });
@@ -8229,8 +8517,9 @@ function agendarCurio(agora) {
   if (f) return acusarCurio(f);
   if (!onde.length) { aviso('Selecione onde publicar.'); el('ondeCurio').closest('details').open = true; el('ondeCurio').scrollIntoView({ block: 'center' }); return; }
   function falha(e) { ocuparCurio(); estadoCurio(traduzir(e)); aviso(traduzir(e)); }
-  ocuparCurio('Agendando…'); estadoCurio('Enviando telas', true);
+  ocuparCurio('Agendando…'); estadoCurio('Preparando telas', true);
   montarCurio().then(function (cs) {
+    dizerConta('estadoCurio', 'Enviando ' + plural(cs.length, 'tela', 'telas'));
     var q = { curiosidade: true, nome: d.titulo.trim(), legenda: el('curioLegenda').value, quando: quando, onde: onde, fotos: cs.map(function (c) { return c.toDataURL('image/jpeg', .92).split(',')[1]; }) };
     mandarPost(CURIO, 'curio-', q, function () {
       ocuparCurio(); CURIO.quandoMexido = false; CURIO.entrou = true; CURIO.agoraEm = ''; CURIO.antes = []; curioFoi(d, quando); irAoDia(quando.slice(0, 10)); verVista('agenda');

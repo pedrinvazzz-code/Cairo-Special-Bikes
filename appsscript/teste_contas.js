@@ -31,7 +31,7 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
     if (quem === 'ia') return h['x-api-key'] !== b.ANTHROPIC_API_KEY ? R(401, {}) : g.semModelo ? R(404, {}) : g.engasgou ? R(529, {}) : R(200, { id: 'm' });
     // token do login do Facebook: a conta vem numa lista, em outro endereço
     if (h.Authorization === 'Bearer ' + IG_FACE && quem === 'facebook') return g.venceu ? R(400, { error: { code: 190 } }) : /assigned/.test(u) ? R(200, { data: g.contasIg }) : /limit/.test(u) ? R(200, { data: [{ quota_usage: 2 }] }) : /accounts/.test(u) ? R(200, { data: [] }) : R(400, { error: { code: 100 } });
-    if (quem === 'instagram') { if (h.Authorization !== 'Bearer ' + b.INSTAGRAM_TOKEN || g.venceu) return R(400, { error: { code: 190, message: 'x' } }); return /limit/.test(u) ? (g.semPermissao ? R(403, { error: { code: 10 } }) : R(200, { data: [{ quota_usage: 2 }] })) : R(200, { user_id: 178, username: 'cairobikes' }); }
+    if (quem === 'instagram') { if (h.Authorization !== 'Bearer ' + b.INSTAGRAM_TOKEN || g.venceu) return R(400, { error: { code: 190, message: 'x' } }); if (/media_type/.test(u)) return R(200, { data: g.midias || [] }); return /limit/.test(u) ? (g.semPermissao ? R(403, { error: { code: 10 } }) : R(200, { data: [{ quota_usage: 2 }] })) : R(200, { user_id: 178, username: 'cairobikes' }); }
     if (quem === 'facebook') { if (h.Authorization !== 'Bearer ' + b.FACEBOOK_TOKEN || !u.includes(b.FACEBOOK_PAGINA)) return R(400, { error: { code: 190 } }); return R(200, { name: 'Cairo Bikes', data: [] }); }
     if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(400, 'invalid'); if (/accessScopes/.test(op.payload)) return R(200, { data: { currentAppInstallation: { accessScopes: ['write_products', 'write_files', 'write_inventory', 'read_locations', 'write_publications'].filter(x => !(g.faltaEscopo || []).includes(x)).map(handle => ({ handle })) } } }); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
     if (/oauth/.test(u)) return op.payload.client_secret === b.ML_SECRET && (op.payload.code === 'BOM' || /^REFRESH/.test(op.payload.refresh_token)) ? R(200, { access_token: 'ACESSO-1', refresh_token: 'REFRESH-1', expires_in: 21600 }) : R(400, { error: 'invalid_grant' });
@@ -50,7 +50,7 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
     Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'uuid-1', base64Decode: x => x, formatDate, parseDate },
     MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {} }, UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) }
   };
-  Object.assign(g, new Function(...Object.keys(ctx), mexer(codigo) + '\nreturn { partesVelhas_, estadoContas, conferirConta, salvarConta, desligarConta, ligarPublicador, prepararTudo, publicarPosts, listarPosts, linkMercadoLivre, receberMercadoLivre_, prop_, CONTAS, contasRuins_, vigiarContas_ };')(...Object.values(ctx)));
+  Object.assign(g, new Function(...Object.keys(ctx), mexer(codigo) + '\nreturn { partesVelhas_, estadoContas, conferirConta, salvarConta, desligarConta, ligarPublicador, prepararTudo, publicarPosts, listarPosts, linkMercadoLivre, receberMercadoLivre_, prop_, perfilDoInstagram, lerErros, salvarErros, limparErros, CONTAS, contasRuins_, vigiarContas_ };')(...Object.values(ctx)));
   g.conta = id => g.estadoContas().find(c => c.id === id);
   g.salvar = (id, o) => g.salvarConta({ id, valores: { ...BOAS[id], ...o } });
   return g;
@@ -174,5 +174,27 @@ caso('arquivo que ficou numa versão antiga é apontado pelo nome', () => {
   igual(velhos(carregar({ props: { ...TODAS } }))[1], []);
 });
 caso('prepararTudo de novo não repete aba nem acionador', () => { const g = carregar({ props: { ...TODAS } }); g.prepararTudo(); const n = g.abas.Posts.length; g.prepararTudo(); igual([g.abas.Posts.length, g.gatilhos.length], [n, 1]); });
+
+// ------------------------------------------------------ registro de erros
+const ERRO = (t, o) => ({ q: '2026-12-25T09:00', t, f: 'lerFotos', a: 'estoque', d: 'iPhone, iOS 18.5', v: '5.5.6', n: 1, ...o });
+caso('erro guardado perde nome entre aspas, telefone, e-mail, endereço e chave', () => {
+  const g = carregar(); g.salvarErros([ERRO('Já existe outro cliente chamado "Fulano de Tal": (34) 99999-1234, fulano@x.com, https://x.com/a?token=SEGREDO e EAA' + T)]);
+  const s = g.props.REGISTRO_ERROS; for (const x of ['Fulano', '99999', 'fulano', 'SEGREDO', T]) if (s.includes(x)) throw new Error('ficou ' + x + ': ' + s); igual(g.lerErros()[0].u, 'cairo');
+});
+caso('erro repetido soma em vez de ocupar outra linha', () => { const g = carregar(); g.salvarErros([ERRO('caiu'), ERRO('caiu', { q: '2026-12-25T10:00', n: 3 })]); g.salvarErros([ERRO('caiu')]); igual(g.lerErros().map(e => [e.n, e.q]), [[5, '2026-12-25T10:00']]); });
+caso('o registro cabe na propriedade e fica com os mais novos', () => {
+  const g = carregar(); for (let i = 0; i < 90; i++) g.salvarErros([ERRO('ação número ' + i + ' ' + 'ç ã é '.repeat(40), { q: '2026-12-25T' + String(10 + Math.floor(i / 60)) + ':' + String(i % 60).padStart(2, '0') })]);
+  if (Buffer.byteLength(g.props.REGISTRO_ERROS) > 9000) throw new Error(Buffer.byteLength(g.props.REGISTRO_ERROS) + ' bytes'); const xs = g.lerErros(); if (xs.length < 5 || !/número 89/.test(xs[xs.length - 1].t)) throw new Error(xs.length + ' ' + xs[xs.length - 1].t);
+});
+caso('lista torta não derruba nem apaga o que havia', () => { const g = carregar(); g.salvarErros([ERRO('caiu')]); g.salvarErros([null, 7, 'x', {}, { t: '' }, { t: 'outro', q: 'ontem', n: 'mil' }]); igual(g.lerErros().map(e => [e.t, e.n]), [['caiu', 1], ['outro', 1]]); falha(() => g.salvarErros('x'), 'inválido'); g.props.REGISTRO_ERROS = '{ruim'; igual(g.lerErros(), []); });
+caso('quem só vê a planilha anota erro, mas não limpa; estranho não faz nada', () => { const g = carregar({ leitura: true }); igual(g.salvarErros([ERRO('caiu')]), 1); falha(() => g.limparErros(), 'não pode editar'); const e = carregar({ acesso: false }); for (const f of ['lerErros', 'salvarErros', 'limparErros', 'perfilDoInstagram']) falha(() => e[f]([]), 'não tem acesso'); });
+caso('limpar esvazia o registro, e ele não aparece nas contas', () => { const g = carregar({ props: { ...TODAS } }); g.salvarErros([ERRO('caiu feio')]); if (JSON.stringify(g.estadoContas()).includes('caiu feio')) throw new Error('vazou'); g.limparErros(); igual([g.lerErros(), 'REGISTRO_ERROS' in g.props], [[], false]); });
+
+// ------------------------------------------------------ prévia do perfil
+caso('perfil: foto, capa do vídeo, post sem imagem e a hora de cá', () => {
+  const g = carregar({ props: { INSTAGRAM_TOKEN: BOAS.instagram.INSTAGRAM_TOKEN } });
+  g.midias = [{ media_type: 'CAROUSEL_ALBUM', media_url: 'https://a/1.jpg', permalink: 'https://www.instagram.com/p/1/', timestamp: '2026-12-24T21:00:00+0000' }, { media_type: 'VIDEO', media_url: 'https://a/2.mp4', thumbnail_url: 'https://a/2.jpg', timestamp: '2026-12-23T12:00:00+0000' }, { media_type: 'VIDEO' }];
+  const p = g.perfilDoInstagram(); igual(p.posts.map(x => x.foto), ['https://a/1.jpg', 'https://a/2.jpg', '']); igual([p.nome, p.posts[0].quando, p.posts[1].link], ['cairobikes', '2026-12-24T18:00', '']); if (JSON.stringify(p).includes(BOAS.instagram.INSTAGRAM_TOKEN)) throw new Error('token');
+});
 
 console.log('\n' + (falhas ? falhas + ' de ' + total + ' falharam' : total + ' testes passaram')); process.exit(falhas ? 1 : 0);
