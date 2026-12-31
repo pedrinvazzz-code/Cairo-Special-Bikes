@@ -1452,7 +1452,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.6.5, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.6.6, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -8408,28 +8408,33 @@ function acampamento(c, k) {
   forma(c, 'M-120 0 L-52 -112 L8 -112 L52 0Z', k.lona2); forma(c, 'M-120 0 L-52 -112 L12 0Z', k.lona); forma(c, 'M-66 0 L-52 -92 L-32 0Z', k.escuro); traco(c, [[-52, -112], [-56, -122]], k.lona, 4); traco(c, [[8, -112], [74, 0]], k.lona2, 2);
   forma(c, 'M112 -6 C92 -20 104 -40 112 -48 C112 -40 118 -38 120 -44 C126 -56 122 -66 118 -76 C140 -62 150 -36 142 -18 C138 -8 124 -2 112 -6Z', k.fogo); forma(c, 'M120 -6 C112 -16 122 -26 124 -36 C134 -26 136 -12 128 -6Z', k.lona); traco(c, [[98, 0], [148, -10]], k.escuro, 8); traco(c, [[98, -10], [148, 0]], k.escuro, 8);
 }
-/** Outra pessoa, sem óculos: a cara muda com o que a tela conta. humor: 'riso' ou 'susto'. */
+/** Outra pessoa, sem óculos nos olhos: a cara muda com o que a tela conta. humor: 'riso' ou 'susto'. */
 function rostoAberto(c, k, humor) {
-  var w = 8, susto = humor === 'susto'; c.lineCap = c.lineJoin = 'round';
-  // cabelo preso, que sai por baixo do capacete
-  forma(c, susto ? 'M-112 -40 C-124 40 -112 96 -84 128 H84 C112 96 124 40 112 -40Z' : 'M96 -30 C150 0 168 90 128 190 C120 214 104 200 110 178 C122 120 104 70 84 40Z', k.l);
-  forma(c, 'M-60 110 L-66 176 C-120 190 -196 204 -236 262 L-250 420 H250 L236 262 C196 204 120 190 66 176 L60 110Z', susto ? k.cinza : k.d, k.l, w); forma(c, 'M-62 172 C-40 206 40 206 62 172 L74 196 C40 236 -40 236 -74 196Z', k.claro, k.l, w * .7); forma(c, 'M0 222 V420', '', k.l, 5); forma(c, 'M-160 214 L-60 420 M160 214 L60 420', '', k.claro, 16);
-  forma(c, 'M-54 96 L-58 172 C-34 198 34 198 58 172 L54 96Z', k.pele, k.l, w); forma(c, 'M-54 128 C-20 160 30 158 56 122 L57 146 C30 176 -26 176 -56 148Z', k.l);
-  forma(c, susto ? 'M-102 -30 C-104 30 -96 82 -74 116 C-54 146 -32 164 0 164 C32 164 54 146 74 116 C96 82 104 30 102 -30Z' : 'M-102 -30 C-104 30 -100 72 -80 104 C-60 134 -36 148 0 148 C36 148 60 134 80 104 C100 72 104 30 102 -30Z', k.pele, k.l, w);
-  forma(c, 'M-104 -20 L-84 90 L-50 138 M104 -20 L84 90 L50 138', '', k.l, 7);
-  // olhos, sobrancelhas, nariz e boca
+  var w = 8, susto = humor === 'susto', dy = susto ? 14 : 0; c.lineCap = c.lineJoin = 'round';
+  // cabelo: rabo de cavalo de um lado, ou curto por trás da orelha
+  if (!susto) forma(c, 'M84 20 C150 26 176 96 150 176 C146 196 128 218 112 222 C124 178 120 120 84 92Z', k.l);
+  forma(c, 'M-60 110 L-66 176 C-120 190 -196 204 -236 262 L-250 420 H250 L236 262 C196 204 120 190 66 176 L60 110Z', susto ? k.cinza : k.d, k.l, w); forma(c, 'M-160 212 L-62 420 M160 212 L62 420', '', k.claro, 14); forma(c, 'M-62 172 C-40 206 40 206 62 172 L74 196 C40 236 -40 236 -74 196Z', k.claro, k.l, w * .7); forma(c, 'M0 222 V420', '', k.l, 5);
+  forma(c, 'M-52 96 L-58 172 C-34 198 34 198 58 172 L52 96Z', k.pele, k.l, w); forma(c, 'M-52 ' + (112 + dy) + ' C-20 ' + (140 + dy) + ' 24 ' + (140 + dy) + ' 54 ' + (110 + dy) + ' L58 172 C52 180 44 184 34 188 C10 184 -30 176 -55 152Z', k.l);
+  // orelhas e rosto; a testa sobe por baixo do capacete
+  forma(c, 'M-100 -20 C-124 -22 -122 36 -98 40Z M100 -20 C124 -22 122 36 98 40Z', k.pele, k.l, w); if (susto) forma(c, 'M-104 -60 V14 L-92 -8 L-88 -60Z M104 -60 V14 L92 -8 L88 -60Z', k.l);
+  var cara = 'M-100 -100 L-100 0 C-100 50 -88 ' + (84 + dy) + ' -66 ' + (112 + dy) + ' C-46 ' + (136 + dy) + ' -24 ' + (150 + dy) + ' 0 ' + (150 + dy) + ' C24 ' + (150 + dy) + ' 46 ' + (136 + dy) + ' 66 ' + (112 + dy) + ' C88 ' + (84 + dy) + ' 100 50 100 0 L100 -100Z';
+  forma(c, cara, k.pele); c.save(); c.clip(new Path2D(cara)); forma(c, 'M110 -110 V170 H-6 C40 150 66 116 74 74 C80 40 72 6 78 -110Z', k.l); if (susto) forma(c, 'M-104 -60 H-88 L-92 -8 L-104 14Z', k.l); c.restore(); forma(c, cara, '', k.l, w);
+  // tira do capacete, por dentro do contorno
+  forma(c, 'M-84 -40 C-82 20 -76 70 -38 ' + (140 + dy), '', k.l, 6);
   [-1, 1].forEach(function (l) {
-    if (susto) { c.beginPath(); c.ellipse(l * 42, 6, 24, 29, 0, 0, VOLTA); pinta(c, k.claro); risca(c, k.l, 7); bola(c, l * 42 + 3, 8, 8); pinta(c, k.l); forma(c, 'M' + l * 18 + ' -36 Q' + l * 44 + ' -54 ' + l * 72 + ' -34', '', k.l, 9); }
-    else { forma(c, 'M' + l * 16 + ' 12 Q' + l * 42 + ' -18 ' + l * 70 + ' 10 Q' + l * 44 + ' 22 ' + l * 16 + ' 12Z', k.claro, k.l, 7); bola(c, l * 43, 5, 10); pinta(c, k.l); forma(c, 'M' + l * 12 + ' 8 Q' + l * 42 + ' -24 ' + l * 78 + ' 4', '', k.l, 9); forma(c, 'M' + l * 18 + ' -28 Q' + l * 46 + ' -44 ' + l * 78 + ' -24', '', k.l, 8); forma(c, 'M' + l * 78 + ' 56 l' + l * -10 + ' 14 M' + l * 90 + ' 58 l' + l * -8 + ' 12', '', k.d, 5); }
+    if (susto) { c.beginPath(); c.ellipse(l * 38, 6, 20, 23, 0, 0, VOLTA); pinta(c, k.claro); risca(c, k.l, 7); bola(c, l * 38, 8, 7.5); pinta(c, k.l); forma(c, 'M' + l * 20 + ' -38 Q' + l * 40 + ' -50 ' + l * 60 + ' -34', '', k.l, 9); }
+    else { forma(c, 'M' + l * 14 + ' 8 Q' + l * 38 + ' -18 ' + l * 62 + ' 4 Q' + l * 40 + ' 20 ' + l * 14 + ' 8Z', k.claro); c.beginPath(); c.arc(l * 38, 2, 9.5, 0, VOLTA); pinta(c, k.l); bola(c, l * 38 + 3, -1, 2.6); pinta(c, k.claro); forma(c, 'M' + l * 14 + ' 8 Q' + l * 38 + ' -20 ' + l * 66 + ' 2', '', k.l, 8); forma(c, 'M' + l * 24 + ' 16 Q' + l * 40 + ' 19 ' + l * 54 + ' 13', '', k.l, 4); forma(c, 'M' + l * 18 + ' -30 Q' + l * 42 + ' -42 ' + l * 66 + ' -28', '', k.l, 8); }
   });
-  forma(c, 'M4 20 C10 40 14 50 2 54 C-4 56 -10 54 -12 50', '', k.l, 6);
-  if (susto) { c.beginPath(); c.ellipse(0, 108, 26, 34, 0, 0, VOLTA); pinta(c, k.l); forma(c, 'M-20 126 C-10 112 12 112 20 126 C12 144 -12 144 -20 126Z', k.d); }
-  else { forma(c, 'M-52 80 C-24 90 24 90 54 78 C50 122 -40 128 -52 80Z', k.l, k.l, 7); forma(c, 'M-44 84 C-20 92 24 92 47 83 L44 96 C20 104 -20 104 -40 97Z', k.claro); forma(c, 'M-22 114 C-8 104 14 104 26 112 C14 122 -10 122 -22 114Z', k.d); }
-  // capacete vermelho, com os óculos presos em cima
-  forma(c, 'M-124 -40 C-136 -150 -74 -218 0 -218 C74 -218 136 -150 124 -40 C80 -72 -80 -72 -124 -40Z', susto ? k.l : k.d, k.l, w + 1);
-  forma(c, 'M-20 -202 L-34 -100 L-58 -96 C-62 -140 -52 -176 -20 -202Z M20 -202 L34 -100 L58 -96 C62 -140 52 -176 20 -202Z M-74 -176 C-98 -154 -108 -124 -108 -92 L-80 -98 C-84 -124 -82 -150 -74 -176Z M74 -176 C98 -154 108 -124 108 -92 L80 -98 C84 -124 82 -150 74 -176Z', susto ? k.d : k.l);
-  if (!susto) { forma(c, 'M-100 -96 C-60 -116 60 -116 100 -96 C102 -70 84 -56 56 -58 C30 -60 20 -78 0 -78 C-20 -78 -30 -60 -56 -58 C-84 -56 -102 -70 -100 -96Z', k.claro, k.l, 7); forma(c, 'M-84 -92 L-64 -96 L-78 -66 L-88 -72Z M34 -100 L54 -100 L40 -66 L28 -72Z', k.cinza); }
-  else [[-146, -20, 1.1], [150, 0, 1], [-140, 60, .8], [140, 70, .9]].forEach(function (p) { c.save(); c.translate(p[0], p[1]); c.scale(p[2], p[2]); c.rotate(p[0] < 0 ? .7 : -.7); forma(c, 'M0 -18 C8 -4 11 2 11 8 A11 11 0 0 1 -11 8 C-11 2 -8 -4 0 -18Z', k.claro, k.l, 5); c.restore(); });
+  forma(c, 'M-10 46 C-8 56 6 58 12 50', '', k.l, 6);
+  if (susto) { c.beginPath(); c.ellipse(0, 100, 19, 25, 0, 0, VOLTA); pinta(c, k.l); c.save(); c.clip(); c.beginPath(); c.ellipse(0, 122, 17, 12, 0, 0, VOLTA); pinta(c, k.d); c.restore(); }
+  else { forma(c, 'M-40 80 C-14 87 16 87 44 78 C38 108 18 118 0 118 C-20 118 -36 106 -40 80Z', k.claro, k.l, 7); forma(c, 'M-46 76 Q-42 80 -38 80 M50 74 Q46 78 42 79', '', k.l, 6); }
+  // capacete por cima da testa, com a aba
+  forma(c, 'M-126 -38 C-138 -150 -76 -222 0 -222 C76 -222 138 -150 126 -38 C80 -66 -80 -66 -126 -38Z', susto ? k.claro : k.d, k.l, w + 1);
+  if (susto) forma(c, 'M-22 -210 C-8 -214 8 -214 22 -210 L30 -92 C10 -96 -10 -96 -30 -92Z M-70 -188 C-92 -170 -108 -138 -112 -98 L-76 -84 C-78 -120 -76 -154 -70 -188Z M70 -188 C92 -170 108 -138 112 -98 L76 -84 C78 -120 76 -154 70 -188Z', k.d);
+  else forma(c, 'M-10 -204 H10 L13 -126 H-13Z M-34 -202 C-52 -192 -60 -176 -64 -158 L-58 -124 L-36 -126Z M34 -202 C52 -192 60 -176 64 -158 L58 -124 L36 -126Z M-84 -166 C-96 -150 -104 -132 -107 -112 L-82 -118Z M84 -166 C96 -150 104 -132 107 -112 L82 -118Z', k.l);
+  forma(c, 'M-124 -62 C-80 -88 80 -88 124 -62 L126 -38 C80 -66 -80 -66 -126 -38Z', k.l, k.l, w * .8);
+  if (!susto) { forma(c, 'M-98 -106 C-60 -122 60 -122 98 -106 C102 -84 84 -66 56 -66 C32 -66 20 -86 0 -86 C-20 -86 -32 -66 -56 -66 C-84 -66 -102 -84 -98 -106Z', k.claro, k.l, 7); forma(c, 'M-78 -104 L-60 -107 L-72 -76 L-82 -82Z M38 -108 L56 -106 L42 -74 L30 -82Z', k.cinza2); }
+  else [[-150, -16, 1.1, .7], [154, 0, 1, -.7], [-146, 62, .8, .5]].forEach(function (p) { c.save(); c.translate(p[0], p[1]); c.scale(p[2], p[2]); c.rotate(p[3]); forma(c, 'M0 -18 C8 -4 11 2 11 8 A11 11 0 0 1 -11 8 C-11 2 -8 -4 0 -18Z', k.claro, k.l, 5); c.restore(); });
 }
 /** A mão puxando o freio, de perto. Meio na origem. */
 function maoNoFreio(c, k) {
@@ -8907,7 +8912,7 @@ var ARTES = {
         if (m === 0) contornado(c, x - 154, chao(x) - 34 * z - 258, 340, 330, 4, K.l, function (k) { k.translate(74, 258); k.scale(z, z); ciclista(k, pessoa, .5); });
         else if (m === 1) contornado(c, 1080 * i + 860 - 280, chao(1080 * i + 692) - 196, 330, 206, 6, K.p, function (k) { k.translate(168, 194); k.scale(2, 2); viraLata(k, bicho, i); });
         else if (m === 2) talha(330, 290, 1.62, K.p, 6, function (k) { k.translate(-14, 0); jegue(k, bicho); });
-        else if (m === 3) talha(340, 330, 1.7, K.l, 4, function (k) { pessoa.pele = pessoa.peleLonge = K.p; pessoa.camisa = K.v; pessoa.calca = K.l; levando(k, { pele: K.p, peleLonge: K.p, camisa: K.v, camisaLonge: K.v, calca: K.p, calcaLonge: K.p, casco: K.p, sapato: K.l }, { l: K.l, a: K.v, b: K.p, d: K.l }, 1, { chapeu: true }); });
+        else if (m === 3) talha(340, 330, 1.7, K.l, 4, function (k) { pessoa.pele = pessoa.peleLonge = K.p; pessoa.camisa = K.v; pessoa.calca = K.l; levando(k, { pele: K.p, peleLonge: K.p, camisa: K.v, camisaLonge: K.v, calca: K.p, calcaLonge: K.p, casco: K.l, sapato: K.l }, { l: K.l, a: K.v, b: K.p, d: K.l }, 1, { chapeu: true }); });
         else if (m === 4) talha(300, 300, 2.15, K.p, 6, function (k) { k.translate(6, 0); galo(k, bicho); });
         else if (m === 5) talha(340, 340, 1.72, K.l, 4, function (k) { k.scale(-1, 1); k.translate(-50, -34); pessoa.pose = 'aceno'; pessoa.camisa = pessoa.camisaLonge = K.p; pessoa.faixa = K.v; pessoa.casco = K.v; ciclista(k, pessoa, 2); });
         else talha(260, 280, 3.3, K.p, 6, function (k) { k.translate(8, 0); gato(k, bicho); });
@@ -9028,7 +9033,7 @@ var ARTES = {
           var r = sorteio(23 + i), q, t; c.fillStyle = K.v; c.fillRect(-w, -h, 2 * w, 2 * h); for (q = 0; q < 24; q += 2) { t = q * VOLTA / 24 + .1 * i; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 760, t, t + VOLTA / 24); c.closePath(); pinta(c, K.v2); }
           reticula(c, -w, -h, 2 * w, 2 * h, 18, K.l, function (x, y) { return 8.5 * Math.max(0, Math.sqrt(x * x + y * y) / 330 - .82); });
           c.save(); c.translate(0, -18); c.beginPath(); for (q = 0; q < 32; q++) { t = q * VOLTA / 32 + .08; var a = q % 2 ? 188 : 226 + 26 * r(); c.lineTo(a * Math.cos(t), a * Math.sin(t)); } c.closePath(); c.save(); c.translate(10, 12); pinta(c, K.l); c.restore(); pinta(c, K.p); risca(c, K.l, 8);
-          c.translate(0, -6); c.scale(.74, .74); pecaVista(c, d, i, { l: K.l, a: K.p, b: K.g, d: K.v, f: K.p, w: 9 }, 226); c.restore();
+          c.translate(0, -6); c.scale(.74, .74); if (pecaVista(c, d, i, { l: K.l, a: K.p, b: K.g, d: K.v, f: K.p, w: 9 }, 206)) { bola(c, 0, 0, 206); risca(c, K.l, 11); } c.restore();
         });
         // o barulho sai do quadro
         var som = BARULHO[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'] || 'VUUUSH!'; c.save(); c.translate(meio - 10, B - 10); c.rotate(-.08); c.font = '400 112px "Bangers", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
@@ -9170,7 +9175,7 @@ var ARTES = {
         if (tela >= 0 && Math.abs(i - tela) > 1) continue; var X = 1080 * i, vira = i % 2, cx = X + (vira ? 690 : 390), k = { l: K.tinta, a: K.claro, b: '#C3C8CF', d: '#6B717B', f: K.verm, w: 5.5 };
         // o mural: a peça maior que a porta, pintada direto na parede e cortada pela calçada
         c.save(); c.beginPath(); c.rect(X, 0, 1080, CH); c.clip();
-        if (jaSaiu(d, i)) { c.fillStyle = '#C3C8CF'; c.fillRect(X + 60, 470, 960, CH - 470); c.save(); c.translate(X + 540, 696); c.scale(1.4, 1.4); pecaVista(c, d, i, { l: K.tinta, a: K.claro, b: '#8D939C', d: K.verm, f: '#C3C8CF', w: 5 }, [343, 170]); c.restore(); }
+        if (jaSaiu(d, i)) { c.fillStyle = '#C3C8CF'; c.fillRect(X + 60, 470, 960, CH - 470); c.save(); c.translate(X + 540, 696); c.scale(1.4, 1.4); pecaVista(c, d, i, { l: K.tinta, a: K.claro, b: '#8D939C', d: K.verm, f: '#C3C8CF', w: 5 }, [343, 161.4]); c.restore(); }
         else { q = REDONDA[qualPeca(d, i)]; c.translate(cx, q ? 806 : 696); c.scale(q ? 1.75 : 1.42, q ? 1.75 : 1.42); pecaVista(c, d, i, k); }
         c.restore();
       }
@@ -9226,7 +9231,7 @@ var ARTES = {
           else {
             cs.translate(50, 34); cs.scale(.88, .88);
             if (m === 1) { cs.save(); cs.translate(-26, 0); pedestre(cs, rua, 0, { guarda: true }); cs.restore(); cs.translate(62, 0); cs.scale(.72, .72); caoSentado(cs, bicho); }
-            else if (m === 2) { bikeParada(cs, bike); cs.translate(-64, 0); cs.scale(.8, .8); gato(cs, bicho); }
+            else if (m === 2) { bikeParada(cs, bike); cs.translate(-98, 0); cs.scale(.8, .8); bicho.corpo = K.claro; gato(cs, bicho); }
             else if (m === 4) { rua.guarda = K.claro; rua.guardaRisco = '#8D939C'; cs.save(); cs.translate(18, 0); pedestre(cs, { pele: '#8D939C', peleLonge: '#565C66', camisa: K.verm, camisaLonge: '#8F161F', calca: '#6B717B', calcaLonge: '#4A505A', casco: K.claro, sapato: '#C3C8CF' }, 1); cs.restore(); cs.translate(-26, 0); pedestre(cs, rua, 0, { guarda: true }); }
             else if (m === 5) levando(cs, { pele: '#A9AEB6', peleLonge: '#6B717B', camisa: K.verm, camisaLonge: '#8F161F', calca: '#8D939C', calcaLonge: '#565C66', casco: K.claro, sapato: K.claro }, bike, 1, { chapeu: true });
             else { cs.scale(1.7, 1.7); viraLata(cs, bicho, 0); }

@@ -407,6 +407,7 @@ O app não toma decisão sobre planilha com defeito: anúncio só sai do ar, e p
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.6.6** | dez/2026 | Arte de quadrinhos: rostos sem óculos redesenhados e contorno em volta da peça vista de perto. Quadro do Muro sem corte em cima e gato visível na Chuva |
 | **v5.6.5** | dez/2026 | Artes de curiosidade sem figura repetida dentro do carrossel: na HQ cada quadrinho tem outra cena e outro rosto, e nas demais artes mudam a cada tela as pessoas, as poses, os bichos, os objetos e a paisagem |
 | **v5.6.4** | dez/2026 | Artes de curiosidade com montagem própria: cada uma das 20 tem o texto, a cena e a peça em lugares diferentes, a cena muda de uma tela para outra, e a peça que se repete no carrossel aparece de perto |
 | **v5.6.3** | dez/2026 | Gráfico da receita do mês em linha, de um dia de venda ao outro, no lugar da escada |
