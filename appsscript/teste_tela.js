@@ -263,7 +263,7 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
 // Curiosidades: a peça escolhida para a capa tem de entrar no desenho, em todas as artes. Oficina e Pista já ignoraram a escolha
 (function () {
   var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
-  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\b(pecaDe|qualPeca)\(d, i\)/.test(ps[i + 1])) sem.push(ps[i]); }
+  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\b(pecaDe|qualPeca)\(d, i\)|\bpecaVista\(\w+, d, i\b/.test(ps[i + 1])) sem.push(ps[i]); }
   confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 20 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
   // sugestão que aponta para arte apagada sumiria calada da lista
   var nomes = ps.filter(function (_, i) { return i % 2; }), pecas = Object.keys(new Function(html.slice(html.indexOf('var BARULHO = {'), html.indexOf('\n', html.indexOf('var BARULHO = {'))) + ' return BARULHO;')());
@@ -344,6 +344,17 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   var a = html.indexOf('  function linha(ds, ate) {'), f = new Function('X0', 'Y1', 'x', 'y', html.slice(a, html.indexOf('\n  }', a) + 4) + ' return linha;')(0, 100, function (d) { return d; }, function (v) { return 100 - v; });
   var v = f([{ dia: 3, total: 10 }, { dia: 9, total: 40 }], 31), um = f([{ dia: 1, total: 10 }], 31);
   confere('gráfico do mês: linha de ponto a ponto, sem degrau', v === 'M0 100L3.0 90.0L9.0 60.0H31.0' && um === 'M1.0 90.0H31.0', v + ' ' + um);
+})();
+// Curiosidades: as artes já tiveram quase todas a mesma montagem (texto em cima, desenho embaixo) e o mesmo desenho em toda tela
+(function () {
+  function linha(ini) { var i = html.indexOf(ini); return html.slice(i, html.indexOf('\n', i)); }
+  var cs = (html.slice(html.indexOf('var ARTES = {')).match(/\n    caixa: function .*/g) || []).map(function (l) { return new Function('return ' + l.trim().slice(7).replace(/,$/, ''))(); });
+  function repetidas(i) { var v = {}, m = 0; cs.forEach(function (f) { var q = f(i, 5, false), k = [q.x, q.y > 400 ? 'baixo' : 'cima', Math.round(q.w / 60)].join(' '); v[k] = (v[k] || 0) + 1; m = Math.max(m, v[k]); }); return m; }
+  confere('o texto não fica no mesmo lugar em todas as artes', cs.length === 20 && [0, 1, 2, 3].every(function (i) { return repetidas(i) <= 8; }), cs.length + ' artes; no mesmo lugar: ' + [0, 1, 2, 3].map(repetidas));
+  confere('o texto nunca sai da tela', cs.every(function (f) { return [0, 1, 2, 3, 4].every(function (i) { var q = f(i, 5, i === 4); return q.x >= 60 && q.y >= 50 && q.x + q.w <= 1030 && q.y + q.h <= 1010; }); }));
+  var i = html.indexOf('var PERTO = {'), P = new Function(html.slice(i, html.indexOf('};', i) + 2) + ' return PERTO;')(), pecas = Object.keys(new Function(linha('var NOME_PECA = {') + ' return NOME_PECA;')());
+  var sai = new Function('qualPeca', linha('function jaSaiu(') + ' return jaSaiu;')(function (d, k) { return d[k]; });
+  confere('peça que se repete no carrossel aparece de perto', pecas.length === 14 && pecas.every(function (p) { return P[p] && P[p].length === 2 && P[p].every(function (v) { return v.length === 3 && v[2] > 1; }); }) && [0, 1, 2, 3].map(function (k) { return sai(['roda', 'disco', 'roda', 'roda'], k); }).join() === '0,0,1,2');
 })();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
