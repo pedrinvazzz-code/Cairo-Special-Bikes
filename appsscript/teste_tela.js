@@ -263,8 +263,13 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
 // Curiosidades: a peça escolhida para a capa tem de entrar no desenho, em todas as artes. Oficina e Pista já ignoraram a escolha
 (function () {
   var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
-  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\bpecaDe\(d, i\)/.test(ps[i + 1])) sem.push(ps[i]); }
+  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\b(pecaDe|qualPeca)\(d, i\)/.test(ps[i + 1])) sem.push(ps[i]); }
   confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 20 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
+  // sugestão que aponta para arte apagada sumiria calada da lista
+  var nomes = ps.filter(function (_, i) { return i % 2; }), pecas = Object.keys(new Function(html.slice(html.indexOf('var BARULHO = {'), html.indexOf('\n', html.indexOf('var BARULHO = {'))) + ' return BARULHO;')());
+  var b = html.slice(html.indexOf('var COMBINA = ['), html.indexOf('function artesSugeridas(d)')), C = new Function(b + ' return [COMBINA, COMBINA_PECA];')();
+  var usadas = C[0].reduce(function (l, p) { return l.concat(p[1]); }, []).concat.apply([], Object.keys(C[1]).map(function (k) { return C[1][k]; })).concat(C[0].reduce(function (l, p) { return l.concat(p[1]); }, []));
+  confere('toda arte sugerida existe, e toda peça tem sugestão', pecas.length === 14 && usadas.every(function (u) { return nomes.indexOf(u) >= 0; }) && pecas.every(function (p) { return (C[1][p] || []).length === 3; }), usadas.filter(function (u) { return nomes.indexOf(u) < 0; }).join(', '));
 })();
 
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade

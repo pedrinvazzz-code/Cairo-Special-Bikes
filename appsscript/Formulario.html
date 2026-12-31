@@ -765,6 +765,7 @@ window.addEventListener('load', function () {
   .baixar { position: absolute; left: 4px; bottom: 4px; width: 44px; height: 44px; padding: 5px; color: #FFF; background: none; border: none; border-radius: 50%; cursor: pointer; } .emCima .baixar, #arteBaixar { left: auto; right: 4px; } .palco .tela:not(:last-child) .baixar { left: auto; right: calc(4px - 100% * 12 / 88); } .palco .vista { z-index: 1; } .emCima .baixar, #arteBaixar { top: 4px; bottom: auto; } .palco .baixar { transition: opacity .15s, visibility .15s; } .palco .tela:not(.vista) .baixar { opacity: 0; visibility: hidden; } .baixar svg { display: block; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; background: rgba(0,0,0,.7); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #arteBaixar:not(.comFoto *) { display: none; } .imagem { position: relative; margin: 14px 0; } .imagem .pronta { margin: 0; } .palco p { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; aspect-ratio: 1 / .88; margin: 0; font-size: 14px; color: var(--grafite); }
   .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .passos > div { display: flex; align-items: center; min-height: 52px; background: var(--campo2); border-radius: var(--r-campo); } .passos button { flex: none; width: 44px; height: 52px; padding: 12px; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .passos button:disabled { opacity: .25; cursor: default; } .passos svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .passos span { flex: 1; min-width: 0; text-align: center; line-height: 1.25; } .passos small { display: block; font-size: 12px; color: var(--grafite); } .passos b { display: block; min-height: 1.25em; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .passos #arteTodas { flex: 1; width: auto; min-width: 0; padding: 0; font: inherit; line-height: 1.25; } #arteTodas span { display: flex; align-items: center; justify-content: center; gap: 2px; } #arteTodas b { min-width: 0; } #arteTodas svg { flex: none; width: 16px; height: 16px; margin-right: -6px; }
+  .artesNome { margin: 0 0 10px; font-size: 15px; font-weight: 500; } .artes + .artesNome { margin-top: 24px; }
   .artes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 4px 0 8px; } @media (min-width: 900px) { .artes { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .artes button { padding: 0; font: inherit; font-size: 14px; font-weight: 500; text-align: left; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .artes canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 6px; background: var(--campo2); border-radius: var(--r-campo); } .artes [aria-pressed=true] canvas { outline: 2px solid var(--tinta); outline-offset: 2px; }
   .ideias { display: grid; gap: 8px; } .ideias button:not(.linkBt) { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; font: inherit; font-size: 15px; line-height: 1.35; text-align: left; text-wrap: pretty; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .ideias button[aria-pressed="true"] { color: var(--sobre-carbono); background: var(--carbono); } .ideias > i { height: 48px; background: var(--papel); border-radius: var(--r-campo); } .ideias .dica { margin: 0; } .ideias .indo { justify-content: space-between; gap: 12px; }
   .ideias.pensa > i { animation: respira 1.4s ease-in-out infinite; } .ideias.pensa > i + i { animation-delay: .15s; } .ideias.pensa > i + i + i { animation-delay: .3s; } @keyframes respira { 50% { opacity: .45; } }
@@ -1448,7 +1449,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.9, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.10, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -8007,7 +8008,7 @@ function reticula(c, x0, y0, w, h, passo, cor, raio) {
   pinta(c, cor);
 }
 /** O barulho que cada peça faz. */
-var BARULHO = { roda: 'VUUUSH!', disco: 'TSSSS!', cassete: 'TRRREC!', corrente: 'CLAC!', pneu: 'PSSSS!', pedal: 'CLIC!', pedivela: 'TUMP!', capacete: 'TOC!', selim: 'NHEC!', guidao: 'TRIIIM!', quadro: 'TIIIM!', bike: 'VRUUUM!', pelotao: 'VUUUM!', manometro: 'FSSSH!' };
+var BARULHO = { roda: 'VUUUSH!', disco: 'TSSSS!', cassete: 'TRRREC!', corrente: 'CLAC!', pneu: 'PSSSS!', pedal: 'CLIC!', pedivela: 'TUMP!', capacete: 'TOC!', selim: 'NHEC!', guidao: 'TRIIIM!', quadro: 'TIIIM!', bike: 'ZUUUM!', pelotao: 'VUUUM!', manometro: 'FSSSH!' };
 /** Rosto de quem pedala, de frente, com metade na sombra. Centro na ponte do nariz. */
 function rostoDeFrente(c, k) {
   c.lineCap = c.lineJoin = 'round'; var w = 8;
@@ -8120,7 +8121,17 @@ function bikeDeCima(c, k, w) {
   forma(c, 'M7 0 C7 -8 14 -7.6 19 -5 C25 -2.4 31 -2.2 34.5 0 C31 2.2 25 2.4 19 5 C14 7.6 7 8 7 0Z', k.p, k.l, w); forma(c, 'M11 0 H31', '', k.l, w * .6);
 }
 /** A peça da tela i, com o nome certo mesmo quando nada foi escolhido. */
-function pecaDe(d, i) { return PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda']; }
+function qualPeca(d, i) { return (i ? d.telas[i - 1].desenho : d.desenho) || 'roda'; }
+function pecaDe(d, i) { return PECAS[qualPeca(d, i)]; }
+/** As redondas se reconhecem até pela metade. As outras têm que aparecer inteiras: todo assunto serve em toda arte. */
+var REDONDA = { roda: 1, disco: 1, cassete: 1, pneu: 1, pedivela: 1, manometro: 1 };
+/** Onde a peça inteira cabe quando a arte mostra a redonda cortada: giro, tamanho, x e y. */
+var INTEIRA = {
+  gigante: { corrente: [0, 2.05, 700, 740], pedal: [0, 1.9, 676, 760], capacete: [0, 1.9, 690, 740], selim: [0, 1.7, 716, 716], guidao: [0, 1.85, 720, 770], quadro: [0, 1.85, 690, 760], bike: [0, 1.95, 680, 760], pelotao: [0, 1.72, 700, 770] },
+  coluna: { corrente: [-.92, 2.1, 860, 540], pedal: [-1.27, 1.86, 860, 560], capacete: [0, 1.02, 860, 540], selim: [0, 1.04, 860, 520], guidao: [0, 1.14, 872, 560], quadro: [0, 1, 860, 540], bike: [0, 1.02, 858, 540], pelotao: [-1.5708, 1.22, 860, 540] }
+};
+/** Pneu, cassete e bike são escuros: em cena de noite vão com o contorno claro. */
+function corDeNoite(d, i, k) { return /pneu|cassete|bike/.test(qualPeca(d, i)) ? { l: '#F4F4F4', a: '#2B3038', b: '#565C66', d: k.d, f: '#14161A', w: k.w * .7 } : k; }
 /** Linhas paralelas dentro de uma forma já recortada: sulco de lavoura, tábua, ladrilho. */
 function sulcos(c, x, y, r, ang, vao, cor, w) { c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = 'butt'; for (var j = -r; j <= r; j += vao) traco(c, [[-r, j], [r, j]], cor, w); c.restore(); }
 /** Ferramentas penduradas pela ponta de cima, na origem. k: a clara, b cinza, l preto, d cabo. */
@@ -8153,14 +8164,17 @@ var ARTES = {
       function relevo(x) { return 968 - 150 * x / W + 13 * Math.sin(x / 210) + 7 * Math.sin(x / 83); }
       c.fillStyle = K.ceu; c.fillRect(0, 0, W, 1080);
       for (i = 0; i < n * 3; i++) { x = W * r(); var q0 = 500 + 190 * r(), l0 = 120 + 190 * r(); c.fillStyle = K.nevoa; caixinha(c, x, q0, l0, 20, 10); c.fill(); caixinha(c, x + 46, q0 - 18, l0 * .55, 20, 10); c.fill(); }
+      function redonda(i) { return /roda|disco|cassete|pneu/.test(qualPeca(d, i)); }
+      function morro(x) { var j = Math.min(n - 1, Math.max(0, Math.floor(x / 1080))), v = Math.abs(x - 1080 * j - (j ? 812 : 742)) - (j ? 170 : 250); return redonda(j) ? 1 : .2 + .8 * Math.min(1, Math.max(0, v / 90)); }
       // o sol de cada tela é a peça do assunto
       for (i = 0; i < n; i++) {
         var R = i ? 196 : 282, sx = 1080 * i + (i ? 812 : 742), sy = i ? 668 : 706;
         bola(c, sx, sy, R); pinta(c, K.sol); c.save(); c.translate(sx, sy); c.scale(R * .84 / 200, R * .84 / 200); c.lineCap = c.lineJoin = 'round';
-        PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#FFFFFF', a: '#B51E28', b: '#8F161F', d: '#FFFFFF', f: K.sol, w: 5 }); c.restore();
+        if (!redonda(i)) { c.translate(0, i ? -14 : -36); c.scale(.96, .96); }
+        pecaDe(d, i)(c, { l: '#FFFFFF', a: '#B51E28', b: '#8F161F', d: '#FFFFFF', f: K.sol, w: 5 }); c.restore();
       }
       // a base do sol some na neblina do vale
-      var veu = c.createLinearGradient(0, 640, 0, 792); veu.addColorStop(0, 'rgba(226,228,231,0)'); veu.addColorStop(1, K.ceu); c.fillStyle = veu; c.fillRect(0, 640, W, 440);
+      for (i = 0; i < n; i++) { var v0 = redonda(i) ? 640 : i ? 780 : 800, veu = c.createLinearGradient(0, v0, 0, redonda(i) ? 792 : 880); veu.addColorStop(0, 'rgba(226,228,231,0)'); veu.addColorStop(1, K.ceu); c.fillStyle = veu; c.fillRect(1080 * i, v0, 1080, 1080 - v0); }
       function chapadas(cor, sombra, base, alt, vao, semente) {
         var nevoa = c.createLinearGradient(0, base - alt, 0, base + 30); nevoa.addColorStop(0, cor); nevoa.addColorStop(.45, cor); nevoa.addColorStop(1, K.ceu);
         var s = sorteio(semente), x = -120 - 200 * s(), y, h, w, p = [[-200, 1100]], riscos = [];
@@ -8172,8 +8186,9 @@ var ARTES = {
           x += w + 220 + vao * s();
         }
         p.push([W + 300, base], [W + 300, 1100]);
-        c.beginPath(); p.forEach(function (a, j) { if (j) c.lineTo(a[0], a[1]); else c.moveTo(a[0], a[1]); }); c.closePath(); pinta(c, nevoa);
-        c.lineCap = 'round'; riscos.forEach(function (a) { traco(c, [[a[0], a[1]], [a[0] - 3, a[2]]], sombra, 5); });
+        function baixa(x, y) { return y < base ? base - (base - y) * morro(x) : y; }
+        c.beginPath(); p.forEach(function (a, j) { if (!j) return c.moveTo(a[0], a[1]); var b = p[j - 1], m = Math.max(1, Math.ceil((a[0] - b[0]) / 14)), z = 1; for (; z <= m; z++) c.lineTo(b[0] + (a[0] - b[0]) * z / m, baixa(b[0] + (a[0] - b[0]) * z / m, b[1] + (a[1] - b[1]) * z / m)); }); c.closePath(); pinta(c, nevoa);
+        c.lineCap = 'round'; riscos.forEach(function (a) { if (morro(a[0]) === 1) traco(c, [[a[0], a[1]], [a[0] - 3, a[2]]], sombra, 5); });
       }
       chapadas(K.longe, '#AEB4BC', 800, 170, 260, 5); chapadas(K.meio, '#7A818B', 872, 180, 420, 23);
       // mata na base
@@ -8205,7 +8220,7 @@ var ARTES = {
         c.restore();
       }
     },
-    caixa: function (i) { return i ? { x: 84, y: 88, w: 912, h: 400 } : { x: 84, y: 84, w: 912, h: 372 }; },
+    caixa: function (i) { return i ? { x: 84, y: 88, w: 912, h: 400 } : { x: 84, y: 84, w: 912, h: 338 }; },
     pe: 1034, corPe: '#F4F4F4', marca: [790, 936]
   },
 
@@ -8224,7 +8239,7 @@ var ARTES = {
           c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(f, x, y, w, h);
           if (y > 0) { g = c.createLinearGradient(0, y, 0, y + 190); [1, .85, .5, .15, 0].forEach(function (a, z) { g.addColorStop(z / 4, 'rgba(' + PRETO_ARTE + ',' + a + ')'); }); c.fillStyle = g; c.fillRect(0, Math.floor(y) - 1, 1080, 192); }
           g = c.createLinearGradient(0, 0, 0, 1080); [[0, .97], [.38, .95], [.48, .78], [.6, .28], [.7, 0], [.8, 0], [.93, .7], [1, .82]].forEach(function (p) { g.addColorStop(p[0], 'rgba(' + PRETO_ARTE + ',' + p[1] + ')'); }); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
-        } else { c.translate(772, 694); c.scale(1.12, 1.12); c.lineCap = c.lineJoin = 'round'; PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#C3C8CF', a: '#2B3038', b: '#565C66', d: '#D22630', f: '#131417', w: 4 }); }
+        } else { c.translate(REDONDA[qualPeca(d, i)] ? 772 : 744, 694); c.scale(REDONDA[qualPeca(d, i)] ? 1.12 : 1.36, REDONDA[qualPeca(d, i)] ? 1.12 : 1.36); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: '#F4F4F4', a: '#3A3F48', b: '#6B717B', d: '#D22630', f: '#131417', w: 4 }); }
         c.restore(); logoNoFim(c, d, i, '#FFFFFF', 1080 * i + 790, 942, 206);
       }
     },
@@ -8237,10 +8252,11 @@ var ARTES = {
     cor: '#F4F4F4', fraco: '#A9AEB6', assina: '#F4F4F4',
     fundo: function (c, n, d, tela) {
       c.fillStyle = '#14161A'; c.fillRect(0, 0, 1080 * n, 1080); c.lineCap = c.lineJoin = 'round';
-      // a peça é maior que a tela: sai por baixo e continua na seguinte
+      // a redonda é maior que a tela: sai por baixo e continua na seguinte
       for (var i = 0; i < n; i++) {
         if (tela >= 0 && Math.abs(i - tela) > 1) continue;
-        c.save(); c.translate(1080 * i + 812, 984); c.scale(2.5, 2.5); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#F4F4F4', a: '#14161A', b: '#2B3038', d: '#D22630', f: '#14161A', w: 2.6 }); c.restore();
+        var q = INTEIRA.gigante[qualPeca(d, i)] || [0, 2.5, 812, 984];
+        c.save(); c.translate(1080 * i + q[2], q[3]); c.scale(q[1], q[1]); pecaDe(d, i)(c, { l: '#F4F4F4', a: '#14161A', b: '#2B3038', d: '#D22630', f: '#14161A', w: 2.6 }); c.restore();
       }
     },
     caixa: function (i, n) { return i ? { x: 84, y: 88, w: 912, h: i === n - 1 ? 340 : 384 } : { x: 84, y: 84, w: 912, h: 372 }; },
@@ -8267,7 +8283,7 @@ var ARTES = {
       for (i = 0; i < n; i++) {
         if (tela >= 0 && i !== tela) continue; t = tons[i % 3];
         c.save(); c.beginPath(); c.rect(1080 * i + 640, 0, 440, 1080); c.clip(); c.fillStyle = t[0]; c.fillRect(1080 * i + 640, 0, 440, 1080);
-        c.translate(1080 * i + 940, 540); c.scale(2.1, 2.1); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, t[1]); c.restore(); logoNoFim(c, d, i, P, 1080 * i + 84, 836, 206);
+        var q = INTEIRA.coluna[qualPeca(d, i)] || [0, 2.1, 940, 540]; c.translate(1080 * i + q[2], q[3]); c.rotate(q[0]); c.scale(q[1], q[1]); pecaDe(d, i)(c, t[1]); c.restore(); logoNoFim(c, d, i, P, 1080 * i + 84, 836, 206);
       }
     },
     caixa: function (i, n) { return { x: 84, y: 84, w: 496, h: i ? 790 : 780 }; },
@@ -8286,9 +8302,9 @@ var ARTES = {
       corrente(c, pinos, p, { dentro: K.b, fora: K.a, pino: K.l, linha: K.l, w: 5 });
       for (i = 0; i < n; i++) {
         c.save(); c.translate(1080 * i + 748, altura(1080 * i + 748)); c.scale(1.24, 1.24);
-        var q = (i ? d.telas[i - 1].desenho : d.desenho) || 'roda';
-        // corrente sobre corrente virava um nó: aqui ela é vista de perto, numa lente
-        if (q === 'corrente') { bola(c, 0, 0, 178); pinta(c, '#B81F29'); c.save(); c.clip(); c.rotate(.52); c.scale(1.5, 1.5); PECAS.corrente(c, K); c.restore(); bola(c, 0, 0, 178); risca(c, K.l, 28); bola(c, 0, 0, 178); risca(c, K.a, 16); }
+        var q = qualPeca(d, i);
+        // só as redondas tapam a corrente; as outras vão numa lente, senão os elos passam no meio delas
+        if (!REDONDA[q]) { bola(c, 0, 0, 178); pinta(c, '#B81F29'); c.save(); c.clip(); if (q === 'corrente') { c.rotate(.52); c.scale(1.5, 1.5); } else c.scale(.78, .78); PECAS[q](c, { l: K.l, a: K.a, b: K.b, d: K.d, f: '#B81F29', w: 7 }); c.restore(); bola(c, 0, 0, 178); risca(c, K.l, 28); bola(c, 0, 0, 178); risca(c, K.a, 16); }
         else PECAS[q](c, K);
         c.restore();
         logoNoFim(c, d, i, K.a, 1080 * i + 84, 860, 206);
@@ -8532,7 +8548,7 @@ var ARTES = {
         PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: K.chao, a: '#FFFFFF', b: '#B4BAC1', d: K.ceu, f: K.lua, w: 7 }); c.restore();
       }
       // serra, neblina e mata, cada vez mais escura; na frente da lua a mata é baixa
-      function naLua(x) { return Math.abs(((x % 1080) + 1080) % 1080 - 312) < 196; }
+      function naLua(x) { return Math.abs(((x % 1080) + 1080) % 1080 - 312) < 286; }
       camada(function (x) { return Math.max(serra(772, 84, 12, .7)(x), 720 + 40 * Math.pow(Math.max(0, 1 - Math.abs(((x % 1080) + 1080) % 1080 - 312) / 330), .7)); }, K.c1, [690, 880, '#CB2832']);
       var t2 = serra(846, 40, 12, 2.1), t3 = serra(910, 30, 10, 4.4); r = sorteio(17);
       for (x = -40; x < W + 60; x += 46 + 52 * r()) { c.save(); c.translate(x, t2(x) + 12); araucaria(c, (naLua(x) ? 62 : 126) + (naLua(x) ? 18 : 70) * r(), K.c2, r); c.restore(); } camada(t2, K.c2, [800, 960, '#B21D27']);
@@ -8640,7 +8656,7 @@ var ARTES = {
         // tinta escorrida
         [[590, 30], [690, 16], [984, 40], [900, 18]].forEach(function (p) { traco(c, [[X + p[0], 502], [X + p[0], 502 + p[1]]], K.tinta, 7); });
         // o pintor no balancim, cada tela numa altura
-        y = [872, 700, 800][i % 3]; x = X + (i % 2 ? 962 : 612); traco(c, [[x - 44, 492], [x - 44, y - 30]], K.tinta, 3); traco(c, [[x + 44, 492], [x + 44, y - 30]], K.tinta, 3);
+        y = [872, 902, 886][i % 3]; x = X + (i % 2 ? 962 : 612); traco(c, [[x - 44, 492], [x - 44, y - 30]], K.tinta, 3); traco(c, [[x + 44, 492], [x + 44, y - 30]], K.tinta, 3);
         c.fillStyle = K.tinta; c.fillRect(x - 58, y, 116, 10); traco(c, [[x - 54, y], [x - 54, y - 34], [x + 54, y - 34], [x + 54, y]], K.tinta, 4); var l = i % 2 ? -1 : 1;
         c.save(); c.translate(x - 10 * l, y); c.scale(l, 1); traco(c, [[-6, 0], [-5, -26]], K.tinta, 9); traco(c, [[7, 0], [4, -26]], K.tinta, 9); forma(c, 'M-11 -24 L-9 -56 C-8 -64 8 -64 10 -56 L11 -24Z', K.claro, K.tinta, 3); bola(c, 1, -71, 8.5); pinta(c, '#A9AEB6'); forma(c, 'M-9 -72 C-9 -84 11 -84 11 -74 L18 -72 H-9Z', K.tinta);
         traco(c, [[6, -52], [22, -60], [34, -76]], '#A9AEB6', 6); traco(c, [[26, -60], [58, -108]], K.tinta, 3); traco(c, [[50, -114], [66, -104]], K.claro, 9); c.restore(); c.fillStyle = K.claro; c.fillRect(x + 22 * l - 8, y - 16, 16, 16);
@@ -8673,7 +8689,7 @@ var ARTES = {
         // a chuva só aparece onde a luz bate
         c.fillStyle = K.luz; c.fill(cone); c.beginPath(); c.ellipse(lx, CH + 4, 262, 34, 0, 0, VOLTA); pinta(c, '#4A505A');
         c.save(); c.clip(cone); gotas('#8D939C', 60, 60 + i, lx - 270, lx + 280, 490, CH, 3); c.restore();
-        function peca(cs) { cs.save(); cs.translate(lx, 736); cs.scale(.82, .82); cs.lineCap = cs.lineJoin = 'round'; pecaDe(d, i)(cs, { l: K.noite, a: K.claro, b: '#C3C8CF', d: K.verm, f: '#565C66', w: 6 }); cs.restore(); }
+        function peca(cs) { cs.save(); cs.translate(lx, 736); cs.scale(.82, .82); cs.lineCap = cs.lineJoin = 'round'; pecaDe(d, i)(cs, corDeNoite(d, i, { l: K.noite, a: K.claro, b: '#C3C8CF', d: K.verm, f: '#565C66', w: 6 })); cs.restore(); }
         function quem(cs) { cs.save(); cs.translate(X + 318 + 24 * (i % 2), CH - 58); cs.scale(1.66, 1.66);
           ciclista(cs, { l: '#C3C8CF', a: K.verm, b: '#6B717B', d: K.claro, pele: '#A9AEB6', peleLonge: '#6B717B', camisa: K.verm, camisaLonge: '#8F161F', calca: '#3A3F48', calcaLonge: '#2B3038', casco: K.claro, cascoRisco: K.verm, faixa: K.verm, sapato: K.claro, meia: '#A9AEB6', luva: K.claro, oculos: K.noite, linha: K.noite }, .4 + i * 1.4);
           // capa de chuva, com a barra batendo no vento
@@ -8724,7 +8740,7 @@ var ARTES = {
         // pivô de irrigação: o círculo que se vê do avião. A peça do assunto ocupa o meio
         bola(c, px, py, R + 9); pinta(c, K.claro); bola(c, px, py, R); pinta(c, K.tinta); for (j = 0; j < 4; j++) { bola(c, px, py, R - 8 - j * 9); risca(c, '#3A3F48', 3); }
         var g = -2.5 + i * 1.1; c.beginPath(); c.moveTo(px, py); c.arc(px, py, R, g - .42, g); c.closePath(); pinta(c, '#4A505A');
-        c.save(); c.translate(px, py); c.scale(.76, .76); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: K.claro, b: '#C3C8CF', d: K.terra, f: '#565C66', w: 6 }); c.restore();
+        c.save(); c.translate(px, py); c.scale(.76, .76); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, corDeNoite(d, i, { l: K.tinta, a: K.claro, b: '#C3C8CF', d: K.terra, f: '#565C66', w: 6 })); c.restore();
         c.save(); c.translate(px, py); c.rotate(g); traco(c, [[158, 0], [R + 6, 0]], K.claro, 6); [168, 194].forEach(function (a) { c.fillStyle = K.claro; c.fillRect(a - 5, -9, 10, 18); }); c.restore();
         // o que há em volta
         if (m === 0) { casa(X + 80, 560, 104, 66, .12); casa(X + 196, 596, 48, 44, .12); arvore(X + 66, 660, 25, 3); arvore(X + 122, 676, 32, 4); arvore(X + 456, 548, 26, 9); }
@@ -8918,18 +8934,41 @@ function trocarArte(passo) {
   CURIO.atual.arte = as[(as.indexOf(CURIO.atual.arte) + passo + as.length) % as.length]; pintarCurio(); desenharEditor();
   if (p.animate && !CALMA.matches) p.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
 }
+/** Artes que combinam com o assunto: primeiro pelo que o título diz, depois pela peça. Só sugere, porque toda arte serve em todo assunto. */
+var COMBINA = [
+  [/chuva|molhad|agua/, ['chuva']], [/subi(da|r)|montanha|serra|inclina/, ['subida', 'serra']], [/pista|velodromo|sem freio|pelotao|corrida|\bprova/, ['pista']],
+  [/trilha|mtb|mountain|suspens|aro 29/, ['trilha']], [/gravel|terra|estrada de chao/, ['lavoura']], [/vento|aero|perfil|velocidade|rapid|devagar/, ['orla', 'faixa']],
+  [/cidade|transito|trabalho|urban/, ['muro', 'metro']], [/confort|\bdor\b|macio|casa|guardar|descans/, ['sala']], [/trocar?|troca|gast|estica|limp|lubrific|apert|solta|rosca|regul|manuten/, ['ferramentas', 'oficina']],
+  [/tamanho|medida|peso|leve|largura|geometria/, ['prancheta']]
+], COMBINA_PECA = {
+  roda: ['faixa', 'gigante', 'orla'], disco: ['serra', 'gigante', 'coluna'], cassete: ['oficina', 'ferramentas', 'gigante'], corrente: ['oficina', 'ferramentas', 'coluna'], pneu: ['trilha', 'gigante', 'lavoura'],
+  pedal: ['cordel', 'ferramentas', 'coluna'], pedivela: ['oficina', 'ferramentas', 'prancheta'], capacete: ['muro', 'hq', 'metro'], selim: ['sala', 'prancheta', 'metro'], guidao: ['prancheta', 'muro', 'hq'],
+  quadro: ['prancheta', 'hq', 'muro'], bike: ['metro', 'cordel', 'subida'], pelotao: ['pista', 'faixa', 'subida'], manometro: ['ferramentas', 'oficina', 'cordel']
+};
+function artesSugeridas(d) {
+  var dito = sem([d.assunto, d.titulo].join(' ')), xs = d.boa && d.id !== 'branco' ? [d.boa] : [];
+  COMBINA.forEach(function (p) { if (p[0].test(dito)) xs = xs.concat(p[1]); });
+  xs = xs.concat(COMBINA_PECA[qualPeca(d, 0)] || []);
+  return xs.filter(function (a, i) { return ARTES[a] && xs.indexOf(a) === i; }).slice(0, 4);
+}
 /** Todas as artes, com a capa que está sendo feita. São pintadas uma por vez, para a folha abrir na hora. */
 function listaArtes() {
-  var d = CURIO.atual, as = Object.keys(ARTES), cfg; if (!d) return;
+  var d = CURIO.atual, cfg; if (!d) return;
   abrirFolha(cfg = { titulo: 'Artes', alta: true, larga: true, desenhar: function (corpo) {
-    var g = criar('div', 'artes'), grande = folhaDe(1080, 1080), telas = as.map(function (a) {
-      var b = criar('button'), q = folhaDe(360, 360);
-      b.type = 'button'; b.onclick = function () { d.arte = a; fecharFolha(); if (CURIO.atual === d) { pintarCurio(); desenharEditor(); } };
-      b.setAttribute('aria-pressed', d.arte === a); b.appendChild(q); b.appendChild(criar('span', '', ARTES[a].nome)); g.appendChild(b); return q;
-    }), i = 0;
-    corpo.appendChild(g);
+    var boas = String(d.titulo || '').trim() ? artesSugeridas(d) : [], outras = Object.keys(ARTES).filter(function (a) { return boas.indexOf(a) < 0; }), as = boas.concat(outras), grande = folhaDe(1080, 1080), telas = [], i = 0;
+    function grade(nome, quais) {
+      var g = criar('div', 'artes'); if (!quais.length) return;
+      if (boas.length) corpo.appendChild(criar('h3', 'artesNome', nome));
+      quais.forEach(function (a) {
+        var b = criar('button'), q = folhaDe(360, 360);
+        b.type = 'button'; b.onclick = function () { d.arte = a; fecharFolha(); if (CURIO.atual === d) { pintarCurio(); desenharEditor(); } };
+        b.setAttribute('aria-pressed', d.arte === a); b.appendChild(q); b.appendChild(criar('span', '', ARTES[a].nome)); g.appendChild(b); telas.push(q);
+      });
+      corpo.appendChild(g);
+    }
+    grade('Sugeridas para este assunto', boas); grade('Outras artes', outras);
     function proxima() {
-      if (FOLHA !== cfg || i >= as.length || !g.isConnected) return soltar(grande);
+      if (FOLHA !== cfg || i >= as.length || !corpo.contains(telas[i])) return soltar(grande);
       var x = telas[i].getContext('2d'), y = {}, k; for (k in d) y[k] = d[k]; y.arte = as[i++];
       desenharCurio(grande.getContext('2d'), y, 0); x.imageSmoothingQuality = 'high'; x.drawImage(grande, 0, 0, 360, 360); requestAnimationFrame(proxima);
     }
@@ -8973,7 +9012,7 @@ function lerCurios() {
       if (c) c.postada = s.postada;
       return !c;
     });
-    CURIO.prontas = novas.concat(tem.length ? tem : emBranco()); CURIO.ia = r.ia; CURIO.erro = '';
+    novas.forEach(function (c) { c.boa = c.arte; }); CURIO.prontas = novas.concat(tem.length ? tem : emBranco()); CURIO.ia = r.ia; CURIO.erro = '';
     CURIO.ideias = (r.ideias || []).map(function (i) { return CURIO.ideias.filter(function (x) { return x.pergunta === i.pergunta; })[0] || i; });
     if (CURIO.ia && !CURIO.pediu && sugestoesCurio().length < 3) pedirIdeias();
     if (!CURIO.atual || (novas.length && !escreveuCurio(CURIO.atual))) proximaCurio(); else desenharAssuntos();
