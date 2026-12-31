@@ -617,12 +617,9 @@ window.addEventListener('load', function () {
   .pag button::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 6px; height: 1.5px; background: var(--tinta); transform: scaleX(0); transition: transform .22s ease-out; }
   .pag button[aria-selected="true"] { color: var(--tinta); font-weight: 500; } .pag button[aria-selected="true"]::after { transform: none; }
 
-  /* três materiais em textura baixa e um vermelho: nada de cor por enfeite */
-  :root {
-    --luz: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%, rgba(0,0,0,.14)); --luzPe: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%, rgba(0,0,0,.14));
-    --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%231c1c1e' d='M0 0h6v6H0z'/%3E%3Cpath fill='%233c3c40' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); --alu: repeating-linear-gradient(90deg, #B5B5B9 0 1px, #C0C0C4 1px 3px); --aco: linear-gradient(#85858A, #85858A);
-  }
-  html.escuro { --carb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath fill='%2357575b' d='M0 0h6v6H0z'/%3E%3Cpath fill='%237a7a80' d='M0 0h3v1.5H0zM1.5 1.5h3V3h-3zM3 3h3v1.5H3zM4.5 4.5H6V6H4.5zM0 4.5h1.5V6H0z'/%3E%3C/svg%3E"); }
+  /* as cores dos gráficos: tinta para o principal, dois cinzas para comparar, vermelho para uma coisa só por página */
+  .cor1 { background: var(--tinta); } .cor2 { background: var(--cinza2); } .cor3 { background: var(--cinza3); } .cor4 { background: var(--linha); } .corV { background: var(--vermelho); }
+  :root { --cinza2: #97979C; --cinza3: #CFCFD3; } html.escuro { --cinza2: #85858B; --cinza3: #48484C; }
 
   .p-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 6px 0; }
   .p-topo h1 { flex: 1; min-width: 0; margin: 0; font-size: 24px; font-weight: 500; line-height: 1.1; }
@@ -631,88 +628,93 @@ window.addEventListener('load', function () {
   .p-cartao { min-width: 0; padding: 18px 16px; background: var(--papel); border-radius: var(--r-card); }
   .p-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .p-cab h2, .mes h2, .idades h2 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.2; } .mes h2 { margin-bottom: 14px; } .idades h2 { margin-bottom: 6px; } .mes h2, .idades h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .mes h2 small, .idades h2 small { font-size: 13px; font-weight: 400; color: var(--grafite); }
-  .verTodos { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; min-height: 44px; margin: -12px 0; padding: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  .verTodos { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; min-height: 44px; margin: -12px 0; padding: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--grafite); background: none; border: none; cursor: pointer; } .verTodos svg { margin: 0 -4px 0 -2px; }
   .p-vazio { margin: 0; font-size: 14px; color: var(--grafite); }
   .p-frase { margin: 0; font-size: 14px; line-height: 1.5; color: var(--grafite); } .p-frase b { white-space: nowrap; font-weight: 500; color: var(--tinta); }
 
-  /* a faixa do número principal */
-  .p-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding-top: 2px; } .p-meta > * { min-width: 0; } .comFiltro + .p-meta { padding-top: 8px; }
-  .p-meta .valor { display: block; font-size: 40px; font-weight: 400; line-height: 1.05; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .p-meta .p-frase { margin-top: 4px; font-size: 14px; line-height: 1.4; } .lede:only-of-type { grid-column: 1 / -1; }
-  .p-roda { grid-area: 1 / 2 / 3 / 3; flex: 0 0 auto; width: 124px; height: 124px; margin-right: -1px; }
-  .dados { grid-column: 1; margin-top: 6px; } .dados .pcMeta { margin: 0; font-size: 14px; line-height: 1.35; color: var(--grafite); } .dados .pcMeta b { font-size: 24px; font-weight: 400; color: var(--tinta); } .dados .pcMeta span { white-space: nowrap; }
-  .fatos { grid-column: 1 / -1; display: flex; margin: 12px 0 0; border-top: var(--fio) solid var(--linha); } .fatos > * { flex: 1 1 auto; display: flex; flex-direction: column-reverse; justify-content: flex-end; min-height: 56px; margin: 0; padding: 9px 10px 9px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; } .fatos > * + * { padding-left: 12px; border-left: var(--fio) solid var(--linha); } .fatos > :last-child { padding-right: 0; } .fatos button { cursor: pointer; } .fatos .soLargo { display: none; }
-  .fatos small { font-size: 13px; line-height: 1.3; color: var(--grafite); } .fatos b { font-size: 17px; font-weight: 500; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  /* os quadros: um, dois ou três, do tamanho que sobrar da tela */
-  #corpoPainel { display: flex; flex-direction: column; } .p-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
-  .quadro { display: flex; flex-direction: column; min-height: 0; padding: 14px 16px; } .quadro .p-cab { flex: none; margin-bottom: 10px; } .quadro .p-cab h2 { min-width: 0; }
+  /* a grade de cada página vem do código. Só um pedaço é folha branca; o resto fica direto no fundo */
+  #corpoPainel { display: flex; flex-direction: column; } .p-grade { display: grid; gap: 14px 24px; }
+  .quadro { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .quadro .p-cab { flex: none; min-height: 20px; margin-bottom: 10px; } .quadro .p-cab h2 { min-width: 0; font-size: 16px; }
+  .p-folha { padding: 16px; }
   .miolo { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; } .miolo > * { flex: none; }
-  .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -10px 0 2px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button:first-child { text-align: left; } .abinhas button:last-child { text-align: right; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
-  .verTodos svg { margin: 0 -4px 0 -2px; } .quadro .pe { flex: none; display: flex; justify-content: flex-end; margin: 6px 0 -6px; } .quadro .pe .verTodos { min-height: 44px; margin: -2px 0; }
-  @media (hover: hover) { .fatos button:hover small, .abinhas button:hover { color: var(--tinta); } .fatos button:hover b, .verTodos:hover { text-decoration: underline; text-underline-offset: 3px; } .logo:hover { opacity: .72; } }
-  .p-roda circle, .p-roda line { fill: none; stroke: var(--prata); stroke-width: 1; }
-  .p-roda .pneu { stroke: #2C2C2F; stroke-width: 8; } html.escuro .p-roda .pneu { stroke: #4B4B50; } .p-roda .cheio { stroke: var(--vermelho); stroke-width: 8; }
-  .p-roda .raio { stroke-width: .7; } .p-roda .r-valvula { stroke-width: 2; } .p-roda .disco { stroke-dasharray: 3 2; stroke-width: 2.5; }
-  .p-roda .r-sombra { stroke: var(--papel); stroke-width: 6; } .p-roda .r-marca { stroke: var(--tinta); stroke-width: 2; }
-  .partes { display: flex; gap: 18px; min-height: 132px; } .partes .pilha { flex: none; display: flex; flex-direction: column; gap: 2px; width: 40px; border-radius: var(--r-mini); overflow: hidden; } .partes .pilha i { min-height: 3px; }
-  .partes .nomes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .fatos small { white-space: nowrap; }
-  .parte { flex: 1; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 12px; padding: 4px 0; border-bottom: var(--fio) solid var(--linha); font-size: 15px; line-height: 1.35; } .parte:last-child { border-bottom: none; }
-  .parte i { height: 10px; border-radius: var(--r-dado); } .parte b { font-weight: 500; text-align: right; white-space: nowrap; } .parte small { grid-column: 2 / -1; font-size: 13px; color: var(--grafite); }
+  .p-lede { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; } .lede { flex: 1; min-width: 0; }
+  .p-lede .valor { display: block; font-size: 40px; font-weight: 400; line-height: 1.05; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .p-lede .p-frase { margin-top: 5px; line-height: 1.4; text-wrap: pretty; } .p-lede > .verTodos { margin-top: 0; }
+  .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -12px 0 4px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button:first-child { text-align: left; } .abinhas button:last-child { text-align: right; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(3):last-child), .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
+  .quadro .pe { flex: none; display: flex; justify-content: flex-end; } .quadro .pe .verTodos { margin: -10px 0 0; padding-top: 22px; }
+  @media (hover: hover) { .abinhas button:hover { color: var(--tinta); } .verTodos:hover { text-decoration: underline; text-underline-offset: 3px; } .logo:hover { opacity: .72; } }
+  .linhas.emDuas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); column-gap: 28px; align-content: start; }
 
   .it { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; width: 100%; padding: 10px 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: var(--fio) solid var(--linha); cursor: pointer; }
   .it:last-child { border-bottom: none; padding-bottom: 0; }
   .it .quando { font-size: 13px; line-height: 1.45; color: var(--grafite); white-space: nowrap; }
   .it .nm { font-size: 15px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; } .it .nm small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--grafite); }
   .it .vl { font-size: 15px; font-weight: 500; line-height: 1.3; text-align: right; white-space: nowrap; } .it .vl.velho { color: var(--vermelho-tx); }
-  .it.semDia { grid-template-columns: minmax(0, 1fr) auto; } .it.semDia:has(> .foto) { grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; padding: 7px 0; border: none; } .it > .foto { border-radius: var(--r-mini); }
+  .it.semDia { grid-template-columns: minmax(0, 1fr) auto; } .it.semDia:has(> .foto) { grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; } .it.semDia:has(> .foto), .linhas > .it { padding: 6px 0; border: none; } .it > .foto { border-radius: var(--r-mini); }
+  .linhas > .it .nm { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .linhas > .it .nm small { overflow: hidden; text-overflow: ellipsis; } .linhas > .it .nm, .linhas > .it .vl { font-variant-numeric: tabular-nums; }
+  .virada { margin: 10px 0 4px; font-size: 13px; color: var(--grafite); }
   @media (hover: hover) { .it:hover .nm { text-decoration: underline; text-underline-offset: 3px; } .it:hover .nm small { text-decoration: none; } }
 
-  /* mês a mês */
-  .p-tab { width: 100%; border-collapse: collapse; font-size: 15px; }
+  /* o mês correndo */
+  .corrida { position: relative; min-width: 0; } .corrida svg { display: block; touch-action: pan-y; } .corrida text { font-size: 12px; fill: var(--grafite); font-variant-numeric: tabular-nums; }
+  .nomes { display: flex; gap: 18px; margin: 0 0 6px; font-size: 13px; line-height: 1.4; color: var(--grafite); } .nomes span { display: inline-flex; align-items: center; } .nomes span::before { content: ''; width: 16px; margin-right: 7px; border-top: 2.5px solid var(--vermelho); } .nomes .antes::before { border-top: 1.5px solid var(--cinza2); } .nomes .meta::before { border-top: 1.5px dotted var(--tinta); } .nomes b { margin-left: 5px; font-weight: 500; color: var(--tinta); font-variant-numeric: tabular-nums; }
+  .corrida line { stroke: var(--linha); stroke-width: 1; } .corrida .chao { stroke: var(--risco); } .corrida .meta { stroke: var(--tinta); stroke-dasharray: 2 4; } .corrida .hoje { stroke: var(--risco); }
+  .corrida path { fill: none; stroke-linejoin: round; } .corrida .antes { stroke: var(--cinza2); stroke-width: 1.5; } .corrida .agora { stroke: var(--vermelho); stroke-width: 2.5; } .corrida .cheio { fill: var(--vermelho); opacity: .06; } html.escuro .corrida .cheio { opacity: .13; }
+  .corrida .venda { fill: var(--vermelho); stroke: var(--papel); stroke-width: 2; }
+  .etiqueta { position: absolute; z-index: 3; max-width: min(260px, 100%); padding: 7px 10px; font-size: 13px; line-height: 1.35; color: var(--sobre-carbono); background: var(--carbono); border-radius: var(--r-mini); pointer-events: none; } .etiqueta b { display: block; font-weight: 500; } .etiqueta span { display: block; opacity: .78; }
+
+  /* tabelas: a da folha, a de comparar e a de tamanhos */
+  .p-tab, .p-comp, .mapa { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
   .p-tab th, .p-tab td { padding: 8px 0 8px 8px; text-align: right; border-bottom: var(--fio) solid var(--linha); }
   .p-tab th:first-child, .p-tab td:first-child { padding-left: 0; text-align: left; }
   .p-tab th { font-size: 13px; font-weight: 500; color: var(--grafite); border-bottom-color: var(--risco); }
-  .p-tab tr:last-child td { border-bottom: none; } .p-tab tr.soma td { font-weight: 500; }
+  .p-tab tr:last-child td { border-bottom: none; }
+  .p-comp th, .p-comp td { padding: 5px 0 5px 10px; font-weight: 400; text-align: right; white-space: nowrap; } .p-comp th:first-child { padding-left: 0; text-align: left; color: var(--grafite); } .fixa .p-comp th, .fixa .p-comp td { padding-top: min(5px, .55vh); padding-bottom: min(5px, .55vh); } .p-comp th[scope=col] { padding-top: 0 !important; font-size: 13px; color: var(--grafite); } .p-comp td:nth-child(2) { font-weight: 500; } .p-comp td:nth-child(3) { color: var(--grafite); }
+  .mapa { table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-size: 14px; } .mapa th { padding: 0; font-weight: 400; color: var(--grafite); } .mapa th[scope=row], .mapa tr:first-child td { width: 92px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mapa th[scope=col] { height: 22px; font-size: 13px; } .mapa tr + tr td { height: var(--alto, 30px); padding: 0; text-align: center; background: var(--vago); border-radius: var(--r-dado); } :root { --vago: #EAEAEC; } html.escuro { --vago: #1D1D1F; } .p-folha .mapa tr + tr td { background: var(--campo); }
+  .mapa tr + tr td.leve { background: var(--cinza3); } .mapa tr + tr td.forte { background: var(--tinta); } @supports (color: color-mix(in srgb, red, blue)) { .mapa tr + tr td.forte, .mapa tr + tr td.leve { background: color-mix(in srgb, var(--tinta) var(--tom), var(--fundo)); } } .mapa td.forte { color: var(--fundo); }
 
-  .leitura { min-height: 44px; }
-  .leitura b { display: block; font-size: 24px; font-weight: 400; line-height: 1.15; } .leitura b small { font-size: 15px; font-weight: 500; }
-  .leitura span { display: block; margin-top: 1px; text-wrap: balance; font-size: 14px; line-height: 1.35; color: var(--grafite); }
-  .cols { position: relative; display: flex; align-items: stretch; height: 176px; margin-top: 10px; }
-  .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
-  .col .area { flex: 1; position: relative; display: block; margin: 18px 0 0 0; border-bottom: 1px solid var(--risco); }
-  .col .haste { position: absolute; left: 50%; bottom: 0; width: min(20px, 62%); transform: translateX(-50%); background: var(--luzPe), var(--carb); border-radius: var(--r-dado) var(--r-dado) 0 0; }
-  .col .haste.mista { background: var(--luzPe), linear-gradient(var(--papel), var(--papel)) 0 var(--corte) / 100% 2px no-repeat, var(--alu) 0 0 / 100% var(--corte) no-repeat, var(--carb); }
-  .col .cap { font-variant-numeric: tabular-nums; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 13px; white-space: nowrap; }
-  .col .rot { height: 24px; padding-top: 7px; font-size: 13px; line-height: 1; text-align: center; white-space: nowrap; }
-  .col[aria-pressed="true"] { color: var(--tinta); }
-  .col[aria-pressed="true"] .cap, .col[aria-pressed="true"] .rot { font-weight: 500; } .col[aria-pressed="true"] .rot { text-decoration: underline 1.5px; text-underline-offset: 5px; }
-  .media { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--grafite); pointer-events: none; }
-  .mediaTexto { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 0; font-size: 13px; color: var(--grafite); }
-  .mediaTexto::before { content: ''; width: 20px; border-top: 1px dashed var(--grafite); }
+  .leitura { flex: none; min-height: 42px; }
+  .leitura b { display: block; font-size: 16px; font-weight: 500; line-height: 1.3; } .leitura b small { font-size: 16px; font-weight: 500; } .chave { display: inline-flex; align-items: center; margin-right: 16px; white-space: nowrap; } .chave i { width: 9px; height: 9px; margin-right: 7px; border-radius: var(--r-dado); }
+  .leitura > span { display: block; font-size: 13px; line-height: 1.35; color: var(--grafite); overflow: hidden; text-overflow: ellipsis; }
+  .cols { display: flex; align-items: stretch; height: 150px; margin-top: 4px; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; font: inherit; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  .col .area { flex: 1; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 20px; margin-top: 18px; border-bottom: 1px solid var(--risco); } .pares .col .area { margin-top: 4px; }
+  .col .area i { width: min(12px, 40%); border-radius: var(--r-dado) var(--r-dado) 0 0; transition: opacity .15s; } .pares .col .area i { width: min(8px, 32%); }
+  .col[aria-pressed="false"] .area i { opacity: .62; }
+  .col .cap { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .col .rot { height: 22px; padding-top: 6px; font-size: 13px; line-height: 1; text-align: center; white-space: nowrap; }
+  .col[aria-pressed="true"] { color: var(--tinta); } .col[aria-pressed="true"] .cap, .col[aria-pressed="true"] .rot { font-weight: 500; }
   .col:focus-visible { outline-offset: -2px; border-radius: var(--r-mini); }
-  .p-linhaSvg { display: block; width: 100%; height: 84px; margin-top: 6px; overflow: visible; }
-  .rotuloEixo { margin: 12px 0 0 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
 
-  .rk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: baseline; width: 100%; padding: 11px 0; font: inherit; font-size: 15px; text-align: left; color: var(--tinta); background: none; border: none; border-bottom: var(--fio) solid var(--linha); }
-  .rk:last-child { border-bottom: none; }
-  button.rk { min-height: 44px; cursor: pointer; } button.rk:active, .it:active { opacity: .7; }
-  .rk span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk small { font-size: 13px; color: var(--grafite); } .rk b { font-weight: 500; text-align: right; }
-  .rk.barra1 { grid-template-columns: 98px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; border-bottom: none; } .rk.barra1 > span { white-space: normal; line-height: 1.2; }
-  .rk .t { display: flex; align-items: center; gap: 9px; } .rk .t i { flex: none; height: 10px; min-width: 3px; background: var(--luz), var(--carb); border-radius: 0 var(--r-dado) var(--r-dado) 0; } .rk .t i.aco { background: var(--luz), var(--aco); } .rk .t b { flex-shrink: 0; }
+  .dividida { display: flex; gap: 2px; height: 12px; margin: 4px 0 10px; border-radius: var(--r-dado); overflow: hidden; } .dividida i { min-width: 3px; }
+  .parte { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto auto; align-items: center; column-gap: 10px; min-height: 28px; font-size: 15px; font-variant-numeric: tabular-nums; } .parte > i { height: 9px; border-radius: var(--r-dado); } .parte span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .parte b { min-width: 34px; font-weight: 500; text-align: right; } .parte small { font-size: 13px; color: var(--grafite); }
+  .partes + .p-frase { margin-top: 8px; }
 
-  /* uma rodinha por consignação */
-  .p-frase + .rodinhas { margin-top: 12px; }
-  .rodinhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 6px; align-content: start; }
-  .rodinhas i, .legenda i { aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 1px, transparent 1.6px); }
-  .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0 0; font-size: 14px; } .legenda i { display: inline-block; width: 15px; margin-right: 7px; vertical-align: -2px; } .legenda b { font-weight: 500; }
-  i.vendida { border-color: var(--vermelho); background: radial-gradient(circle, var(--vermelho) 1px, transparent 1.6px); } i.saiu { border-color: var(--risco); background: none; } html.escuro i.saiu { border-color: #68686C; }
-  .legenda .carb, .legenda .alu { aspect-ratio: auto; width: 16px; height: 10px; border: none; border-radius: var(--r-dado); vertical-align: 0; background: var(--luz), var(--carb); } .legenda .alu { background: var(--luz), var(--alu); }
-  .legenda ~ .p-frase { margin-top: 12px; padding-top: 10px; border-top: var(--fio) solid var(--linha); }
-  .adesivos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; } .adesivos span { max-width: 100%; line-height: 1.1; overflow-wrap: anywhere; }
-  .adesivos small { margin-left: 5px; font-size: 13px; font-weight: 500; color: var(--grafite); }
-  .trena { display: block; width: 100%; height: 74px; margin: 10px 0 4px 0; } .trena text { font-size: 13px; fill: var(--grafite); }
-  .trena .fita { fill: var(--campo); } .trena .passou { fill: var(--rosado); } .trena .marca { stroke: var(--prata); stroke-width: 1; } .trena .item { stroke: var(--tinta); stroke-width: 1.2; } .trena .item.velho { stroke: var(--vermelho); } .trena text.limite { font-weight: 500; fill: var(--vermelho-tx); }
+  .rk { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; min-height: 34px; padding: 0; font: inherit; font-size: 15px; line-height: 1.3; text-align: left; color: var(--tinta); background: none; border: none; font-variant-numeric: tabular-nums; }
+  .rk:has(> small) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto 34px; } .rk small { font-size: 13px; text-align: right; color: var(--grafite); }
+  button.rk { cursor: pointer; } @media (pointer: coarse) { button.rk { min-height: 44px; } } button.rk:active, .it:active { opacity: .7; } @media (hover: hover) { button.rk:hover > :first-child { text-decoration: underline; text-underline-offset: 3px; } }
+  .rk > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rk b { font-weight: 500; text-align: right; }
+
+  /* mês a mês: uma linha por mês, com a média atravessando todas */
+  .meses { --barra: calc(100% - 92px); flex: 1; display: flex; flex-direction: column; min-height: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .mesTopo, .mesLinha { display: grid; grid-template-columns: 82px minmax(0, 1fr) 46px 78px; column-gap: 10px; align-items: center; width: 100%; } .mesTopo { flex: none; min-height: 24px; font-size: 13px; color: var(--grafite); } .mesTopo > :nth-child(2) { position: relative; } .mesTopo small { position: absolute; left: calc(var(--barra) * var(--media)); font-size: inherit; white-space: nowrap; transform: translateX(-3px); } .mesTopo small.antes { transform: translateX(calc(-100% + 3px)); }
+  .mesTopo > :nth-child(n+3), .mesLinha > :nth-child(n+3) { text-align: right; white-space: nowrap; }
+  .mesLinha { flex: 1 1 0; min-height: 26px; max-height: 58px; padding: 0; font: inherit; text-align: left; color: var(--tinta); background: none; border: none; cursor: pointer; } @media (hover: hover) { .mesLinha:hover > :first-child { text-decoration: underline; text-underline-offset: 3px; } } .mesLinha:active { opacity: .7; }
+  .mesLinha .trilho b { margin-left: 8px; font-weight: 500; white-space: nowrap; } .comMedia .trilho::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--barra) * var(--media)); border-left: 1px dashed var(--cinza2); } .comMedia .trilho b { padding: 0 3px; margin-left: 5px; background: var(--papel); z-index: 1; }
+
+  .apertado { --barra: calc(100% - 82px); } .apertado .mesTopo, .apertado .mesLinha { grid-template-columns: 32px minmax(0, 1fr) 24px 66px; column-gap: 8px; font-size: 14px; } .apertado .mesTopo { font-size: 12px; } .apertado .mesTopo > :nth-child(2):has(small) { height: 16px; color: transparent; } .apertado .mesTopo small { color: var(--grafite); } .apertado .mesTopo > :nth-child(3) { justify-self: end; }
+
+  /* a prateleira: uma foto por item */
+  .trilho { position: relative; display: flex; align-items: center; align-self: stretch; min-width: 0; } .trilho i { flex: none; height: 10px; border-radius: 0 var(--r-dado) var(--r-dado) 0; }
+  .prateleiras { position: relative; flex: 1 !important; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  .fileiraNome { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 26px; font-size: 14px; } .fileiraNome b { font-weight: 500; } .fileiraNome small { font-size: 13px; color: var(--grafite); font-variant-numeric: tabular-nums; } .velha .fileiraNome b { color: var(--vermelho-tx); }
+  .lado .fileira { display: grid; grid-template-columns: 134px minmax(0, 1fr); column-gap: 16px; align-items: center; } .lado .fileiraNome { display: block; min-height: 0; line-height: 1.35; } .lado .fileiraNome b, .lado .fileiraNome small { display: block; }
+  .fileiraFotos { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .peca { position: relative; width: var(--foto); height: calc(var(--foto) / 1.5); padding: 0; background: none; border: none; border-radius: var(--r-mini); cursor: pointer; } .peca .foto { height: 100%; aspect-ratio: auto; border-radius: inherit; } .maisPecas { font: inherit; font-size: 15px; font-weight: 500; color: var(--tinta); background: var(--campo); } @media (hover: hover) { .peca:hover .foto { opacity: .84; } }
+
+  .marcaTopo, .marca1 { display: grid; align-items: center; column-gap: 8px; } .marcaTopo { grid-template-columns: minmax(0, 1fr) auto auto 74px; column-gap: 10px; min-height: 26px; font-size: 13px; color: var(--grafite); } .marca1 { grid-template-columns: 92px minmax(0, 1fr) 24px 22px 74px; }
+  .marca1.larga { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 76px 66px 90px; } .marcaTopo.larga { grid-template-columns: minmax(0, 1fr) 76px 66px 90px; column-gap: 8px; } .marcaTopo i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: var(--r-dado); }
+  .marcaTopo > :nth-child(n+2), .marca1 > :nth-child(n+3) { text-align: right; white-space: nowrap; } .marca1 { min-height: 34px; font-size: 15px; font-variant-numeric: tabular-nums; } .marca1 b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .marca1 .trilho { gap: 2px; } .marca1 .trilho i { border-radius: var(--r-dado); }
 
   /* filtros da página */
   .p-filtro { flex: 1; min-width: 0; margin: 0; }
@@ -736,7 +738,7 @@ window.addEventListener('load', function () {
   .abertura p { max-width: 34ch; margin: 18px 0 0 0; text-wrap: balance; }
   .falha h1 { margin: 26px 0 0 0; font-size: 24px; font-weight: 500; color: var(--tinta); } .abertura .falha p { margin: 6px auto 22px auto; }
 
-  @media (max-width: 370px) { .fatos > * { padding-right: 8px; } .fatos > * + * { padding-left: 9px; } .fatos b { font-size: 16px; } .fatos small { font-size: 12px; } .pag button { font-size: 14px; } .p-topo h1 { font-size: 20px; } .p-roda { width: 108px; height: 108px; } .p-meta .valor { font-size: 32px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } .rk.barra1 { grid-template-columns: 86px minmax(0, 1fr); } }
+  @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h1 { font-size: 20px; } .p-lede .valor { font-size: 32px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } }
 
   /* --------------------------------------------------- post do Instagram */
   .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-campo); } .comFoto #arte { touch-action: pan-y; cursor: grab; } .comFoto #arte.movendo { touch-action: none; box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
@@ -825,7 +827,7 @@ window.addEventListener('load', function () {
   #hjAgora { margin: 0; font-size: 14px; line-height: 1.4; color: var(--grafite); } #hjAgora b { font-weight: 500; color: var(--tinta); } #hjAgora .linkBt { color: var(--tinta); }
   .recado { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 500; text-align: left; color: var(--vermelho-tx); background: none; border: none; cursor: pointer; }
   .hjDias #hjAgora { margin-top: 6px; } .hjDias:has(#hjAgora:not(.oculto)) .diaBt { min-height: 52px; } .hjDias #hjRecados:not(:empty) { margin: 6px 0 -6px; border-top: var(--fio) solid var(--linha); } .hjDias .recado { justify-content: space-between; width: 100%; font-size: 14px; } .hjDias .recado + .recado { border-top: var(--fio) solid var(--linha); }
-  .p-roda.relogio { display: block; width: 60px; height: 60px; margin: 0; } .relogio circle, .relogio line { fill: none; stroke-width: 1; }
+  .p-roda.relogio { display: block; width: 60px; height: 60px; margin: 0; } .relogio circle, .relogio line { fill: none; stroke: var(--prata); stroke-width: 1; }
   .relogio .r-traco { stroke: #9A9A9F; stroke-width: 1.1; } .relogio .r-marca { stroke: #F2F2F3; stroke-width: 2.8; } .relogio .r-hora, .relogio .r-min { stroke: var(--tinta); stroke-width: 10; stroke-linecap: round; } .relogio .r-min { stroke-width: 6.6; } .relogio .r-atras { stroke: var(--fundo); stroke-width: 15; } .relogio .r-min.r-atras { stroke-width: 11.6; }
   .relogio .r-veu { stroke: none; } html.escuro .p-roda.relogio .r-veu { stroke: rgba(255,255,255,.1); stroke-width: 19.6; } .relogio .r-seg { fill: var(--vermelho); stroke: none; } .relogio .cubo { fill: var(--tinta); stroke: none; } .relogio .eixo { fill: var(--fundo); stroke: none; } .relogio #rSeg { transform-origin: 100px 100px; transition: transform .22s cubic-bezier(.3,1.6,.6,1); }
   .hjFazer { flex: 1 1 0; min-height: 236px; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -920,18 +922,9 @@ window.addEventListener('load', function () {
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; }
     .p-topo h1, .sucesso h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
-    .p-cartao { padding: 20px 22px; } .quadro { padding: 18px 20px; } .p-frase { font-size: 15px; } .leitura span, .quadro .p-frase { font-size: 14px; }
-    .cols { height: 220px; } .col .haste { width: min(30px, 62%); }
-    .rk.barra1 { grid-template-columns: 112px minmax(0, 1fr); padding: 8px 0; }
+    .p-cartao { padding: 20px 22px; } .p-folha { padding: 20px 24px; } .p-frase { font-size: 15px; } .quadro .p-frase { font-size: 14px; } .p-lede .valor { font-size: 44px; }
   }
   @media (min-width: 1000px) and (max-width: 1239px) { .semana { margin: 0 -9px; } .hjDias .semana .diaBt { padding: 4px 7.5px 6px; } .postDia { grid-template-columns: 34px minmax(0, 1fr); gap: 5px 6px; font-size: 13px; } .postDia .capinha { width: 34px; height: 34px; } .postDia > span:not([class]) { display: contents; } .postDia .nome { order: 1; } .postDia i { order: 2; grid-column: 1 / -1; } }
-  /* com largura, a faixa fica numa linha só e os quadros vão lado a lado */
-  .espacoso .p-meta { display: flex; align-items: center; gap: 28px; padding: 8px 0 6px; } .espacoso:not(.amplo):not(.medio) .p-meta { gap: 22px; } .espacoso .p-meta .valor { font-size: 52px; } .espacoso .p-meta .p-frase { font-size: 15px; } .espacoso .p-roda { width: 132px; height: 132px; margin: 0 0 0 -1px; } .espacoso .lede { flex: 0 1 auto; } .espacoso .dados { flex: 0 1 230px; margin: 0; } .espacoso .dados .pcMeta b { font-size: 28px; }
-  .espacoso .fatos { flex: 0 1 auto; margin: 0 0 0 auto; border: none; } .espacoso .fatos > * { flex: none; justify-content: center; padding: 6px 20px; } .espacoso .fatos > * + * { padding-left: 22px; } .espacoso .fatos > :last-child { padding-right: 0; } .espacoso .fatos b { font-size: 20px; font-weight: 400; } .amplo .fatos .soLargo { display: flex; }
-  .espacoso .p-cols { gap: 14px; margin-top: 14px; }
-  .medio .p-meta { gap: 20px; } .medio .p-meta .valor { font-size: 44px; } .medio .p-roda { width: 116px; height: 116px; } .medio .p-meta .p-frase { white-space: nowrap; font-size: 14px; } .medio .p-meta .lede:only-of-type .p-frase { white-space: normal; } .medio .lede { flex: none; } .medio .lede:only-of-type { flex: 0 1 auto; } .medio .dados { flex: 0 1 190px; } .medio .fatos > * { padding: 6px 14px; } .medio .fatos > * + * { padding-left: 14px; } .medio .fatos > :last-child { padding-right: 0; }
-  .medio:not(.curto) .rk small { display: none; }   .curto .p-meta { flex-wrap: wrap; row-gap: 10px; } .curto .fatos { flex: 1 1 100%; margin: 0; padding-top: 8px; border-top: var(--fio) solid var(--linha); } .curto .fatos > * { flex: 1 1 0; } .curto .fatos > :first-child { padding-left: 0; }
-
   /* ================================================================ tela fixa: a página não rola, só o que estiver dentro de um quadro */
   html { scrollbar-width: thin; scrollbar-color: var(--risco) transparent; }
   @media (min-height: 540px) and (min-width: 340px) {
@@ -940,8 +933,8 @@ window.addEventListener('load', function () {
     .fixa .topo { flex: none; } .fixa main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .fixa .abas { flex: none; }
     .fixa main > .dentro { flex: 1; display: flex; flex-direction: column; box-sizing: content-box; width: 100%; min-height: 0; overflow: hidden auto; padding: 0 4px; margin-left: 0; margin-right: 0; align-self: center; } .fixa .dentro > div:not(.oculto) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .fixa .hj { flex: 1; min-height: 0; } 
-    .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo, .fixa .p-meta { flex: none; } .fixa .p-cols { flex: 1 0 0; min-height: 168px; grid-auto-rows: minmax(0, 1fr); }
-    .fixa .linhas { flex: 1 1 0; display: flex; flex-direction: column; min-height: 88px; overflow: hidden; } .fixa .linhas.cheia > * { flex: 1 1 auto; align-content: center; } .fixa .adesivos { display: flex; flex-direction: row; align-content: space-evenly; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 92px; } .fixa .miolo .partes, .fixa .miolo .rodinhas, .fixa .miolo .adesivos { flex: 1 1 0; min-height: 0; overflow: hidden; }
+    .fixa #corpoPainel { flex: 1; min-height: 0; } .fixa .p-topo { flex: none; } .fixa .p-grade { flex: 1 0 0; min-height: 440px; } .fixa .p-grade.medio { min-height: 486px; } .fixa .p-grade.estreito { min-height: 370px; }
+    .fixa .linhas { flex: 1 1 0; min-height: 40px; overflow: hidden; } .fixa .miolo .cols { flex: 1 1 0; height: auto; min-height: 60px; max-height: 260px; }
     .fixa #telaPost > .p-topo { flex: none; } .fixa #postAgenda { flex: 1; display: flex; flex-direction: column; min-height: 0; } .fixa #postAgenda > * { flex: none; } .fixa #postAgenda > .agenda { flex: 1 0 0; min-height: 400px; }
     .fixa .agenda { display: grid; grid-template-rows: minmax(0, 1fr) clamp(142px, 25dvh, 236px); gap: 10px; margin-top: 0; } .fixa .agenda .p-cartao { min-height: 0; margin: 0; } .fixa .dia + .dia { margin-top: 10px; }
     .fixa .aviso2.dia ~ .agenda { grid-template-rows: minmax(0, 1fr) 128px; }
@@ -1449,7 +1442,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.10, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.11, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -4346,20 +4339,6 @@ var RECARGA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 
 var SVGNS = 'http://www.w3.org/2000/svg';
 function svgNo(t, at, pai) { var e = document.createElementNS(SVGNS, t); for (var k in at) e.setAttribute(k, at[k]); if (pai) pai.appendChild(e); return e; }
-/** O pneu avança com a venda do mês; o corte marca o esperado para hoje. */
-function roda(parte, ritmo) {
-  var C = 100, TOPO = -Math.PI / 2, VOLTA = 2 * Math.PI, s = svgNo('svg', { 'class': 'p-roda', viewBox: '0 0 200 200', role: 'img', 'aria-label': pct(parte, 1) + ' da meta' }), i, a;
-  function risco(r1, g1, r2, g2, classe) { svgNo('line', { x1: C + r1 * Math.cos(g1), y1: C + r1 * Math.sin(g1), x2: C + r2 * Math.cos(g2), y2: C + r2 * Math.sin(g2), 'class': classe }, s); }
-  function circulo(r, classe, extra) { var at = { cx: C, cy: C, r: r, 'class': classe }; for (var k in extra) at[k] = extra[k]; svgNo('circle', at, s); }
-  circulo(95, 'pneu');
-  if (parte > 0) circulo(95, 'cheio', { pathLength: 100, 'stroke-dasharray': Math.min(100, parte * 100) + ' 100', transform: 'rotate(-90 100 100)' });
-  for (i = 0; i < 24; i++) { a = (i + .5) / 24 * VOLTA; risco(9, a + (i % 4 < 2 ? 1.25 : -1.25), 80, a, 'raio'); }
-  circulo(87, 'aro'); circulo(80, 'aro'); risco(80, TOPO, 70, TOPO, 'r-valvula');
-  circulo(17, 'disco'); circulo(9, 'cubo'); circulo(3, 'cubo');
-  a = TOPO + ritmo * VOLTA; risco(89, a, 100, a, 'r-sombra'); risco(88, a, 100, a, 'r-marca');
-  return s;
-}
-
 function taxaDe(v) { return v ? comissao(v) / v * 100 : 0; }
 function somar(xs, f) { return xs.reduce(function (t, x) { return t + f(x); }, 0); }
 function valorDe(r) { return r.valor; }
@@ -4421,205 +4400,221 @@ function vendasPainel() { return itensVendidos().filter(function (r) { return r.
 
 // --------------------------------------------------------- peças da tela
 /**
- * Um quadro da página. Com mais de um assunto, vira abas: no celular os três quadros são um só.
- * todos: { id: { aba, titulo, desenhar(miolo) } }. desenhar pode devolver uma função para depois que o espaço estiver acertado.
+ * Uma vaga da página, em v = { ids, area, palco, cabeca }. Com mais de um assunto, vira abas: é assim que o celular guarda o que o computador mostra aberto.
+ * todos: { id: { aba, titulo, desenhar(miolo) } }. cabeca(caixa) escreve o número da página em cima do assunto.
+ * Devolve quem desenha: só depois que todas as vagas estão no lugar é que dá para medir.
  */
-function quadro(cols, todos, ids, vaga) {
-  var c = criar('section', 'p-cartao quadro'), chave = P.pag + vaga, um = ids.length === 1, cab = criar('div', um ? 'p-cab' : 'abinhas'), m, atual = ids.indexOf(P.ficha[chave]) < 0 ? ids[0] : P.ficha[chave];
-  c.appendChild(cab); cols.appendChild(c);
-  if (um) cab.appendChild(criar('h2', '', todos[atual].titulo));
-  else {
+function quadro(grade, todos, v, n) {
+  var ids = v.ids, um = ids.length === 1, c = criar('section', 'quadro' + (v.palco ? ' p-cartao p-folha' : '')), chave = P.pag + n, m, cab, atual = ids.indexOf(P.ficha[chave]) < 0 ? ids[0] : P.ficha[chave];
+  c.style.gridArea = v.area; grade.appendChild(c);
+  if (v.cabeca) { cab = criar('div', 'p-lede'); c.appendChild(cab); v.cabeca(cab); }
+  if (um && !(v.cabeca && todos[atual].mudo)) { cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', todos[atual].titulo)); c.appendChild(cab); }
+  if (um && todos[atual].mudo) c.setAttribute('aria-label', todos[atual].titulo);
+  if (!um) {
+    cab = criar('div', 'abinhas'); c.appendChild(cab);
     cab.setAttribute('role', 'tablist'); cab.setAttribute('aria-label', 'Visualizar'); cab.onkeydown = setas;
     ids.forEach(function (id) {
-      var b = criar('button', '', todos[id].aba); b.type = 'button'; b.id = 'ficha_' + id; b.dataset.ficha = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'miolo' + vaga); b.setAttribute('aria-label', todos[id].titulo.toLowerCase().indexOf(todos[id].aba.toLowerCase()) < 0 ? todos[id].aba + ': ' + todos[id].titulo.toLowerCase() : todos[id].titulo);
+      var b = criar('button', '', todos[id].aba); b.type = 'button'; b.id = 'ficha_' + id; b.dataset.ficha = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'miolo' + n); b.setAttribute('aria-label', todos[id].titulo.toLowerCase().indexOf(todos[id].aba.toLowerCase()) < 0 ? todos[id].aba + ': ' + todos[id].titulo.toLowerCase() : todos[id].titulo);
       b.onclick = function () { P.ficha[chave] = atual = id; encher(); }; cab.appendChild(b);
     });
   }
   function encher() {
-    var depois, pe = c.querySelector('.pe');
+    var pe = c.querySelector('.pe');
     if (m) m.remove(); if (pe) pe.remove();
-    m = criar('div', 'miolo'); m.id = 'miolo' + vaga; m.cab = um ? cab : criar('div', 'pe'); c.appendChild(m); if (!um) c.appendChild(m.cab);
+    m = criar('div', 'miolo'); m.id = 'miolo' + n; m.cab = um ? cab : criar('div', 'pe'); c.appendChild(m); if (!um) c.appendChild(m.cab);
     if (!um) { [].forEach.call(cab.children, function (b) { marcarAba(b, b.dataset.ficha === atual); }); m.setAttribute('role', 'tabpanel'); m.setAttribute('aria-labelledby', 'ficha_' + atual); }
-    depois = todos[atual].desenhar(m); if (!um && !m.cab.children.length) m.cab.remove();
-    ajustar(m); if (depois) depois();
+    todos[atual].desenhar(m); if (!um && !m.cab.children.length) m.cab.remove();
+    ajustar(m);
   }
-  encher();
+  return encher;
 }
 /** O que não coube sai inteiro, em vez de aparecer cortado: primeiro os extras, depois as últimas linhas da lista. */
 function ajustar(m) {
   var l = m.querySelector('.linhas');
   if (FIXA.matches) [].slice.call(m.querySelectorAll('.sobra')).reverse().forEach(function (s) { if (m.scrollHeight > m.clientHeight + 1) s.remove(); });
   if (!l) return;
-  aparar(l, 5);
-  if (m.mais && l.children.length >= l.total) m.mais.remove(); else l.classList.add('cheia');
+  aparar(l, 6);
+  if (m.mais && l.querySelectorAll('.linha').length >= l.total) m.mais.remove();
 }
 function aparar(l, semEspaco) {
   var fim = l.getBoundingClientRect().bottom + 1;
-  if (!FIXA.matches) { while (l.children.length > semEspaco) l.lastElementChild.remove(); return; }
-  while (l.children.length > 1 && l.lastElementChild.getBoundingClientRect().bottom > fim) l.lastElementChild.remove();
+  if (!FIXA.matches) { while (l.children.length > semEspaco) l.lastElementChild.remove(); }
+  else while (l.children.length > 1 && l.lastElementChild.getBoundingClientRect().bottom > fim) l.lastElementChild.remove();
+  if (l.children.length > 1 && !l.lastElementChild.classList.contains('linha')) l.lastElementChild.remove();      // nome de mês sem nenhuma venda embaixo
 }
 /** "Todas as 49": abre a lista inteira por cima. */
 function verTodos(m, rotulo, fazer) {
   var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); v.onclick = fazer;
   m.cab.appendChild(v); return v;
 }
-/** partes: {nome, nota, valor, cor, texto}. A pilha tem a proporção exata; os nomes ficam ao lado, com espaço igual. */
-function repartir(pai, partes) {
-  partes = partes.filter(function (p) { return p.valor > 0; });
-  var total = somar(partes, valorDe), c = criar('div', 'partes'), b = criar('div', 'pilha'), n = criar('div', 'nomes');
-  if (!total) { pai.appendChild(criar('p', 'p-vazio', 'Nenhum resultado para este filtro.')); return; }
-  b.setAttribute('aria-hidden', 'true');
-  partes.forEach(function (p) {
-    var i = criar('i'), m = criar('i'), l = criar('div', 'parte');
-    i.style.flex = p.valor + ' 1 0'; i.style.background = m.style.background = 'var(--luz), ' + p.cor; b.appendChild(i);
-    l.appendChild(m); l.appendChild(criar('span', '', p.nome)); l.appendChild(criar('b', '', p.texto || brl(p.valor))); l.appendChild(criar('small', '', p.nota ? p.nota + ', ' + pct(p.valor, total) : pct(p.valor, total) + ' do total')); n.appendChild(l);
-  });
-  c.appendChild(b); c.appendChild(n); pai.appendChild(c);
+/** O número da página e a frase que diz o que ele significa. Os pedaços ímpares da frase vão em destaque. */
+function numeroGrande(pai, valor, pedacos) {
+  var d = criar('div', 'lede'); d.appendChild(criar('b', 'valor', valor)); frase(d, pedacos); pai.appendChild(d); return d;
 }
-/** Uma rodinha por item, do maior tamanho que couber; se não couber nem pequena, cada uma vale mais. */
-var RODA_MIN = 11;
-function rodinhas(pai, grupos) {
-  var c = criar('div', 'rodinhas'), l = legenda(grupos), total = somar(grupos, valorDe);
-  c.setAttribute('aria-hidden', 'true'); pai.appendChild(c); pai.appendChild(l);
-  return function () {
-    var W = c.clientWidth, H = FIXA.matches ? c.clientHeight : 200, vale = 1, t, v, cabem = function (t) { v = Math.round(t * .32); return Math.floor((W + v) / (t + v)) * Math.floor((H + v) / (t + v)); };
-    while (total / vale > cabem(RODA_MIN) && vale < 1000) vale++;
-    for (t = 34; t > RODA_MIN && cabem(t) < Math.ceil(total / vale) + (vale > 1 ? 3 : 0); t--);
-    cabem(t); c.style.gridTemplateColumns = 'repeat(auto-fill, ' + t + 'px)'; c.style.gap = v + 'px'; c.style.justifyContent = 'space-between';
-    grupos.forEach(function (g) { for (var i = 0; i < Math.round(g.valor / vale); i++) c.appendChild(criar('i', g.classe)); });
-    if (vale > 1) l.appendChild(criar('span', '', 'cada roda vale ' + vale));
-  };
-}
-function legenda(grupos) {
-  var l = criar('p', 'legenda');
-  grupos.forEach(function (g) {
-    var s = criar('span'); s.appendChild(criar('i', g.classe));
-    s.appendChild(criar('b', '', brl(g.valor))); s.appendChild(document.createTextNode(' ' + (g.valor === 1 ? g.nome.replace(/s$/, '') : g.nome))); l.appendChild(s);
-  });
-  return l;
-}
-/** Marcas como adesivos: a área da letra acompanha a quantidade, no maior tamanho em que todas cabem. */
-function adesivos(pai, itens) {
-  var c = criar('div', 'adesivos'), k, coube;
-  itens.forEach(function (x) { var s = criar('span', '', x.nome); s.appendChild(criar('small', '', brl(x.valor))); c.appendChild(s); });
-  pai.appendChild(c);
-  function tamanho() { [].forEach.call(c.children, function (s, i) { s.style.fontSize = Math.round((12 + 24 * Math.sqrt(itens[i].valor / itens[0].valor)) * k) + 'px'; }); }
-  coube = function () { return !FIXA.matches || c.scrollHeight <= c.clientHeight + 1; };
-  for (k = FIXA.matches ? 1.5 : 1; k >= .65; k -= .05) { tamanho(); if (coube()) return; }
-  while (!coube() && c.children.length > 3) c.lastChild.remove();     // as marcas que sobraram estão em "Todas"
-}
-/** Um risco por item; vermelho é o que passou do limite. */
-function trena(pai, dias) {
-  var L = pai.clientWidth, fim = Math.max(120, Math.ceil(Math.max.apply(null, dias) / 30) * 30), x = function (d) { return 2 + d / fim * (L - 4); };
-  var s = svgNo('svg', { 'class': 'trena sobra', viewBox: '0 0 ' + L + ' 74', role: 'img', 'aria-label': 'Um risco por item, de 0 a ' + fim + ' dias na loja' }), d, vao = function (n) { return n / fim * L; }, passo = [30, 90, 180, 360].filter(function (n) { return vao(n) > 46; })[0] || 720;
-  svgNo('rect', { x: 0, y: 0, width: L, height: 48, rx: 4, 'class': 'fita' }, s);
-  svgNo('path', { d: 'M' + x(LIMITE_PARADO) + ' 0H' + (L - 4) + 'a4 4 0 0 1 4 4V44a4 4 0 0 1-4 4H' + x(LIMITE_PARADO) + 'z', 'class': 'passou' }, s);
-  for (d = 0; d <= fim; d += passo / 3) svgNo('line', { x1: x(d), x2: x(d), y1: 48, y2: d % passo ? 44 : 40, 'class': 'marca' }, s);
-  dias.forEach(function (n) { svgNo('line', { x1: x(n), x2: x(n), y1: 8, y2: 32, 'class': 'item' + (n >= LIMITE_PARADO ? ' velho' : '') }, s); });
-  function rotulo(n, texto, classe) {
-    var tx = svgNo('text', { x: x(n), y: 66, 'text-anchor': !n ? 'start' : vao(fim - n) < 20 ? 'end' : 'middle', 'class': classe }, s); tx.textContent = texto;
-  }
-  for (d = 0; d <= fim; d += passo) if (Math.abs(vao(d - LIMITE_PARADO)) > 44) rotulo(d, d, '');
-  rotulo(LIMITE_PARADO, LIMITE_PARADO + ' dias', 'limite');
-  pai.appendChild(s);
-}
-var MATERIAL = { 'Carbono': 'var(--carb)', 'Alumínio': 'var(--alu)', 'Aço': 'var(--aco)' };
-function emTabela(m, titulo, cabecalho, linhas, soma) {
-  verTodos(m, 'Em tabela', function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
-    var tb = criar('table', 'p-tab');
-    function linha(xs, tag, classe) { var l = criar('tr', classe || ''); xs.forEach(function (x) { l.appendChild(criar(tag, '', x)); }); tb.appendChild(l); }
-    linha(cabecalho, 'th'); linhas.forEach(function (l) { linha(l, 'td'); }); if (soma) linha(soma, 'td', 'soma');
-    corpo.appendChild(tb);
-  } }); });
-}
-/** Os pedaços ímpares vão em negrito. */
 function frase(pai, pedacos) {
   var p = criar('p', 'p-frase');
   pedacos.forEach(function (t, i) { p.appendChild(i % 2 ? criar('b', '', t) : document.createTextNode(t)); });
   pai.appendChild(p);
   return p;
 }
-/** Tocar numa coluna troca a leitura em cima. cfg: { chave, itens: [{rotulo, valor, cap}], ler(i) -> [grande, pequeno], media, rotulos(i) } */
+function vazio(m, texto) { m.appendChild(criar('p', 'p-vazio', texto || 'Nenhum resultado para este filtro.')); }
+/** Uma barra só, dividida na proporção exata, e uma linha por parte. partes: { nome, valor, cor, texto, nota }. */
+function dividida(m, partes) {
+  var total = somar(partes, valorDe), b = criar('div', 'dividida'), l = criar('div', 'partes');
+  if (!total) return vazio(m);
+  b.setAttribute('aria-hidden', 'true');
+  partes.filter(function (p) { return p.valor > 0; }).forEach(function (p) {
+    var i = criar('i', p.cor), x = criar('div', 'parte'), nm = criar('span', '', p.nome); i.style.flex = p.valor + ' 1 0'; b.appendChild(i);
+    if (p.nota) nm.appendChild(criar('small', '', ' ' + p.nota));
+    x.appendChild(criar('i', p.cor)); x.appendChild(nm); x.appendChild(criar('small', '', pct(p.valor, total))); x.appendChild(criar('b', '', p.texto || brl(p.valor))); l.appendChild(x);
+  });
+  m.appendChild(b); m.appendChild(l);
+}
+function emTabela(m, titulo, cabecalho, linhas, rotulo) {
+  verTodos(m, rotulo || 'Em tabela', function () { abrirFolha({ titulo: titulo, alta: linhas.length > 10, desenhar: function (corpo) {
+    var tb = criar('table', 'p-tab');
+    function linha(xs, tag) { var l = criar('tr'); xs.forEach(function (x) { l.appendChild(criar(tag, '', x)); }); tb.appendChild(l); }
+    linha(cabecalho, 'th'); linhas.forEach(function (l) { linha(l, 'td'); });
+    corpo.appendChild(tb);
+  } }); });
+}
+/** Etiqueta que segue o dedo ou o mouse. Fica dentro da caixa, sem sair pelos lados. */
+function etiqueta(caixa) {
+  var e = criar('div', 'etiqueta oculto'); e.setAttribute('aria-hidden', 'true'); caixa.appendChild(e);
+  return { mostrar: function (x, y, forte, texto) {
+    e.textContent = ''; e.appendChild(criar('b', '', forte)); if (texto) e.appendChild(criar('span', '', texto)); e.classList.remove('oculto');
+    var l = e.offsetWidth, a = e.offsetHeight; e.style.left = Math.max(0, Math.min(caixa.clientWidth - l, x - l / 2)) + 'px'; e.style.top = (y - a - 10 < 0 ? y + 14 : y - a - 10) + 'px';
+  }, sair: function () { e.classList.add('oculto'); } };
+}
+
+/**
+ * O mês correndo: cada venda é um degrau. o: { dias, hoje, agora: [vendas], antes: [vendas do mês anterior], nome, nomeAntes, meta }.
+ * A linha cinza é o mês anterior e a tracejada é a meta: os dois lados da comparação ficam no mesmo desenho.
+ */
+function corrida(m, o) {
+  var caixa = criar('div', 'corrida'), nomes = criar('p', 'nomes'), cabe = m.clientWidth >= 480;
+  [['agora', maiuscula(o.nome), 0], ['antes', o.antes.length && maiuscula(o.nomeAntes), somar(o.antes, valorDe)], ['meta', o.meta && 'Meta', o.meta]].forEach(function (k) {
+    if (!k[1]) return; var s = criar('span', k[0], k[1]); if (k[2] && cabe) s.appendChild(criar('b', '', reais(k[2]))); nomes.appendChild(s);
+  });
+  m.appendChild(nomes); m.appendChild(caixa);
+  var L = caixa.clientWidth, A = FIXA.matches ? Math.max(90, m.clientHeight - nomes.offsetHeight - 7) : 230, X0 = 46, X1 = L - 7, Y0 = 12, Y1 = A - 26, d;
+  function porDia(xs) { var ds = [], t = 0, i; for (i = 1; i <= 31; i++) { var v = xs.filter(function (r) { return Number(r.saida.slice(8, 10)) === i; }); t += somar(v, valorDe); if (v.length) ds.push({ dia: Math.min(i, o.dias), vendas: v, total: t }); } return ds; }
+  var agora = porDia(o.agora), antes = porDia(o.antes), fim = agora.length ? agora[agora.length - 1].total : 0, fimAntes = antes.length ? antes[antes.length - 1].total : 0;
+  var alto = Math.max(fim, fimAntes, o.meta, 1000) * 1.04, dez = Math.pow(10, Math.floor(Math.log(alto) / Math.LN10) - 1), passo = [1, 2, 2.5, 5, 10, 20, 25, 50, 100].map(function (n) { return n * dez; }).filter(function (p) { return alto / p < (A < 210 ? 3.5 : 4.5); })[0];
+  var x = function (dia) { return X0 + (dia - 1) / (o.dias - 1) * (X1 - X0); }, y = function (v) { return Y1 - v / alto * (Y1 - Y0); };
+  caixa.style.height = A + 'px';
+  var s = svgNo('svg', { viewBox: '0 0 ' + L + ' ' + A, width: L, height: A, role: 'img', 'aria-label': 'Receita acumulada no mês: ' + reais(fim) + (o.meta ? ', meta de ' + reais(o.meta) : '') + (antes.length ? ', ' + o.nomeAntes + ' inteiro ' + reais(fimAntes) : '') }, caixa);
+  function risca(classe, x1, y1, x2, y2) { return svgNo('line', { 'class': classe, x1: x1, y1: y1, x2: x2, y2: y2 }, s); }
+  function escreve(classe, px, py, t, ancora) { var e = svgNo('text', { 'class': classe, x: px, y: py, 'text-anchor': ancora || 'start' }, s); e.textContent = t; return e; }
+  for (d = 0; d <= alto; d += passo) { risca(d ? '' : 'chao', X0, y(d), X1, y(d)); escreve('eixo', X0 - 8, y(d) + 4, d ? curto(d) : '0', 'end'); }
+  [1, 5, 10, 15, 20, 25, o.dias].forEach(function (k) { escreve('eixo', x(k), A - 6, k, k === o.dias ? 'end' : k === 1 ? 'start' : 'middle'); });
+  function degraus(ds, ate) { var c = 'M' + X0 + ' ' + Y1; ds.forEach(function (k) { c += 'H' + x(k.dia).toFixed(1) + 'V' + y(k.total).toFixed(1); }); return c + 'H' + x(ate).toFixed(1); }
+  if (agora.length) svgNo('path', { 'class': 'cheio', d: degraus(agora, o.hoje) + 'V' + Y1 + 'z' }, s);
+  if (antes.length) svgNo('path', { 'class': 'antes', d: degraus(antes, o.dias) }, s);
+  if (o.meta) risca('meta', X0, y(o.meta), X1, y(o.meta));
+  if (o.hoje < o.dias) { risca('hoje', x(o.hoje), Y0, x(o.hoje), Y1); }
+  if (agora.length) svgNo('path', { 'class': 'agora', d: degraus(agora, o.hoje) }, s);
+  agora.forEach(function (k) { k.no = svgNo('circle', { 'class': 'venda', cx: x(k.dia), cy: y(k.total), r: 4 }, s); });
+  if (!agora.length) return;
+  var tip = etiqueta(caixa), sel = null;
+  function marcar(k) {
+    if (sel) sel.no.setAttribute('r', 4); sel = k; if (!k) return tip.sair(); k.no.setAttribute('r', 6);
+    tip.mostrar(x(k.dia), y(k.total), k.vendas.length > 1 ? k.vendas.length + ' vendas, ' + reais(somar(k.vendas, valorDe)) : k.vendas[0].item + ', ' + reais(k.vendas[0].valor), 'Dia ' + k.dia + ', ' + reais(k.total) + ' no mês');
+  }
+  function perto(e) { var px = e.clientX - s.getBoundingClientRect().left; marcar(agora.reduce(function (a, k) { return Math.abs(x(k.dia) - px) < Math.abs(x(a.dia) - px) ? k : a; })); }
+  s.addEventListener('pointermove', perto); s.addEventListener('pointerdown', perto); s.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') marcar(null); });
+  caixa.marcarDia = function (dia) { marcar(agora.filter(function (k) { return k.dia === dia; })[0] || null); };
+}
+/** Número ao lado do mesmo número antes. linhas: [nome, agora, antes]. */
+function comparar(m, cabecalho, linhas) {
+  var t = criar('table', 'p-comp');
+  function linha(xs, tag) { var l = criar('tr'); xs.forEach(function (x, i) { if (x === null) return; var c = criar(i ? tag : 'th', '', x); if (!i || tag === 'th') c.scope = i ? 'col' : 'row'; l.appendChild(c); }); t.appendChild(l); }
+  linha(cabecalho, 'th'); linhas.forEach(function (l) { linha(l, 'td'); }); m.appendChild(t);
+}
+/**
+ * Barras em pé. Tocar numa troca a leitura em cima.
+ * cfg: { chave, itens: [{ rotulo, valor, outro, cap }], ler(i) -> [grande, pequeno], chaves(i) -> [[cor, texto]], rotulos(i), inicial }. Com "outro", são duas barras por coluna.
+ */
 function colunas(pai, cfg) {
   var n = cfg.itens.length, sel = P.sel[cfg.chave];
   if (sel === undefined || sel >= n) sel = cfg.inicial === undefined ? n - 1 : cfg.inicial;
-  var maior = Math.max.apply(null, cfg.itens.map(valorDe).concat(cfg.media || 0, 1));
-  var leitura = criar('div', 'leitura'); leitura.setAttribute('aria-live', 'polite');
-  var grande = criar('b'), pequeno = criar('span'); leitura.appendChild(grande); leitura.appendChild(pequeno); pai.appendChild(leitura);
-  var g = criar('div', 'cols ' + (cfg.classe || '')); g.setAttribute('role', 'group');
-  var topo = cfg.itens.reduce(function (t, x, i) { return x.valor > cfg.itens[t].valor ? i : t; }, 0);
+  var maior = Math.max.apply(null, cfg.itens.map(function (x) { return Math.max(x.valor, x.outro || 0); }).concat(1));
+  var leitura = criar('div', 'leitura'), grande = criar('b'), pequeno = criar('span'); leitura.setAttribute('aria-live', 'polite');
+  leitura.appendChild(grande); leitura.appendChild(pequeno); pai.appendChild(leitura);
+  var g = criar('div', 'cols' + (cfg.chaves ? ' pares' : '')), topo = cfg.itens.reduce(function (t, x, i) { return x.valor > cfg.itens[t].valor ? i : t; }, 0); g.setAttribute('role', 'group');
   function escolher_(i) {
     sel = P.sel[cfg.chave] = i;
-    var t = cfg.ler(i); numero(grande, t[0]); pequeno.textContent = t[1];
-    [].forEach.call(g.querySelectorAll('.col'), function (c, j) {
+    var t = cfg.ler(i); pequeno.textContent = t[1];
+    if (cfg.chaves) { grande.textContent = ''; cfg.chaves(i).forEach(function (k) { var s = criar('span', 'chave'); s.appendChild(criar('i', k[0])); s.appendChild(document.createTextNode(k[1])); grande.appendChild(s); }); } else numero(grande, t[0]);
+    [].forEach.call(g.children, function (c, j) {
       c.setAttribute('aria-pressed', j === i);
-      // com muitas colunas só o maior e o escolhido levam número
+      // com muitas colunas só a maior e a escolhida levam número
       c.querySelector('.rot').textContent = j === i || !cfg.rotulos || cfg.rotulos(j) ? cfg.itens[j].rotulo : '\u00a0';
-      c.querySelector('.cap').style.visibility = n <= 7 || j === i || (j === topo && Math.abs(j - i) > 1) ? '' : 'hidden';
+      var cap = c.querySelector('.cap'); if (cap) cap.style.visibility = n <= 7 || j === i || (j === topo && Math.abs(j - i) > 1) ? '' : 'hidden';
     });
-    if (cfg.aoEscolher) cfg.aoEscolher(i);
   }
   cfg.itens.forEach(function (x, i) {
-    var c = criar('button', 'col'), a = criar('span', 'area'), h = criar('span', 'haste'), cap = criar('span', 'cap', x.cap), alt = x.valor / maior * 100;
-    if (x.corte) { h.className += ' mista'; h.style.setProperty('--corte', x.corte + '%'); }
-    c.type = 'button'; c.setAttribute('aria-label', x.cap + ' ' + x.rotulo + ': ' + cfg.ler(i).join(', '));
-    h.style.height = x.valor ? 'max(2px, ' + alt + '%)' : '0'; cap.style.bottom = alt + '%';
-    a.appendChild(h); a.appendChild(cap); c.appendChild(a); c.appendChild(document.createTextNode(' '));
-    c.appendChild(criar('span', 'rot'));
+    var c = criar('button', 'col'), a = criar('span', 'area'), cap;
+    function barra(v, cor) { var h = criar('i', cor); h.style.height = v ? 'max(2px, ' + v / maior * 100 + '%)' : '0'; a.appendChild(h); }
+    c.type = 'button'; c.setAttribute('aria-label', x.rotulo + ': ' + cfg.ler(i).join(', '));
+    barra(x.valor, 'cor1'); if (cfg.chaves) barra(x.outro, 'cor2'); else { cap = criar('span', 'cap', x.cap); cap.style.bottom = x.valor / maior * 100 + '%'; a.appendChild(cap); }
+    c.appendChild(a); c.appendChild(document.createTextNode(' ')); c.appendChild(criar('span', 'rot'));
     c.onclick = c.onfocus = function () { escolher_(i); };
     c.onpointerenter = function (e) { if (e.pointerType === 'mouse') escolher_(i); };
     g.appendChild(c);
   });
-  if (cfg.media) {
-    // a linha vive dentro da área das colunas: 18px de folga em cima, 24px de rótulo embaixo
-    var m = criar('div', 'media'); m.style.bottom = 'calc(24px + (100% - 42px) * ' + (cfg.media / maior) + ')';
-    g.appendChild(m);
-    pai.appendChild(criar('p', 'mediaTexto sobra', cfg.mediaTexto));
-  }
   pai.appendChild(g);
   escolher_(sel);
 }
-/** itens: {nome, valor}. Aparecem as linhas que couberem; o resto está em "Todos". */
+/** itens: { nome, valor }, cada um com a sua barra. Aparecem as linhas que couberem; o resto está em "Todos". */
 var LINHAS = 24;
 function ranking(m, itens, cfg) {
-  var maior = itens.length ? itens[0].valor : 1, largo = itens.reduce(function (t, x) { return Math.max(t, (cfg.fmt || brl)(x.valor).length); }, 0) * .94, caixa;   // coluna do valor com a mesma largura
-  if (!itens.length) { m.appendChild(criar('p', 'p-vazio', 'Nenhum resultado para este filtro.')); return; }
+  var maior = itens.length ? itens[0].valor : 1, caixa, fmt = cfg.fmt || brl, largo = itens.reduce(function (t, x) { return Math.max(t, fmt(x.valor).length); }, 0) * .96;      // a coluna do valor com a mesma largura, para as barras começarem e poderem ser comparadas
+  if (!itens.length) return vazio(m);
   function linha(x) {
-    var b = criar(cfg.tocar ? 'button' : 'div', 'rk' + (cfg.barra ? ' barra1' : '')), v = criar('b', '', (cfg.fmt || brl)(x.valor));
-    b.appendChild(criar('span', '', x.nome));
-    if (cfg.barra) {
-      var t = criar('span', 't'), i = criar('i', cfg.barra); i.style.width = 'calc((100% - ' + (cfg.fmt ? 88 : 42) + 'px) * ' + Math.max(0, x.valor / maior) + ')'; t.appendChild(i); t.appendChild(v); b.appendChild(t);
-    } else { b.appendChild(criar('small', '', cfg.nota ? cfg.nota(x) : '')); v.style.minWidth = largo + 'ch'; b.appendChild(v); }
+    var b = criar(cfg.tocar ? 'button' : 'div', 'rk linha'), t = criar('span', 'trilho'), i = criar('i', 'cor1'), v = criar('b', '', fmt(x.valor));
+    i.style.width = Math.max(0, x.valor / maior * 100) + '%'; t.setAttribute('aria-hidden', 'true'); t.appendChild(i); v.style.minWidth = largo + 'ch';
+    b.appendChild(criar('span', '', x.nome)); b.appendChild(t); b.appendChild(v); if (cfg.nota) b.appendChild(criar('small', '', cfg.nota(x)));
     if (cfg.tocar) { b.type = 'button'; b.onclick = function () { cfg.tocar(x); }; }
     return b;
   }
-  m.mais = verTodos(m, (cfg.genero === 'f' ? 'Todas as ' : 'Todos os ') + itens.length, function () {
+  function todos() {
     abrirFolha({ titulo: cfg.titulo, alta: itens.length > 10, busca: itens.length > 15 ? 'Buscar' : null, desenhar: function (corpo, termo) {
       var xs = itens.filter(function (x) { return sem(x.nome).indexOf(sem(termo)) >= 0; });
       if (!xs.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
       xs.forEach(function (x) { corpo.appendChild(linha(x)); });
     } });
-  });
-  if (cfg.adesivos) return adesivos(m, itens.slice(0, 14));
+  }
+  if (cfg.soFolha) return todos();
+  m.mais = verTodos(m, (cfg.genero === 'f' ? 'Todas as ' : 'Todos os ') + itens.length, todos);
   caixa = criar('div', 'linhas'); caixa.total = itens.length; itens.slice(0, LINHAS).forEach(function (x) { caixa.appendChild(linha(x)); }); m.appendChild(caixa);
 }
 function linhaVenda(r) {
-  var b = criar('button', 'it'), q = criar('span', 'quando'), n = criar('span', 'nm', r.item); b.type = 'button';
-  q.textContent = Number(r.saida.slice(8, 10)) + ' ' + mesCurto(r.saida);
-  n.appendChild(criar('small', '', [r.dono, { 'Física': 'na loja', 'Online': 'online' }[r.loja]].filter(Boolean).join(', ')));
-  b.appendChild(q); b.appendChild(n); b.appendChild(criar('span', 'vl', reais(r.valor)));
+  var b = criar('button', 'it linha semDia'), n = criar('span', 'nm', r.item); b.type = 'button';
+  n.appendChild(criar('small', '', [Number(r.saida.slice(8, 10)) + ' ' + mesCurto(r.saida), r.dono, r.loja === 'Online' ? 'online' : ''].filter(Boolean).join(', ')));
+  b.appendChild(fotoDe(r, 200)); b.appendChild(n); b.appendChild(criar('span', 'vl', reais(r.valor)));
   b.onclick = function () { abrirDetalhe(r.id); };
   return b;
 }
+function porData(a, b) { return a.saida < b.saida ? 1 : a.saida > b.saida ? -1 : b.id - a.id; }
+/** As vendas da mais nova para a mais antiga, com o nome do mês quando ele muda. */
 function ultimasVendas(m, vendas) {
-  var xs = vendas.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : a.saida > b.saida ? -1 : b.id - a.id; }), caixa = criar('div', 'linhas');
-  if (!xs.length) { m.appendChild(criar('p', 'p-vazio', 'Nenhuma venda ainda.')); return; }
-  m.mais = verTodos(m, 'Todas as ' + xs.length, function () { abrirFolha({ titulo: 'Vendas desde maio', alta: true, busca: 'Buscar item ou proprietário', desenhar: function (corpo, termo) {
+  var xs = vendas.slice().sort(porData), caixa = criar('div', 'linhas'), mes = OPCOES.hoje.slice(0, 7);
+  if (!xs.length) return vazio(m, 'Nenhuma venda ainda.');
+  m.mais = verTodos(m, 'Todas as ' + xs.length, function () { folhaDeVendas('Vendas desde maio', xs); });
+  caixa.total = xs.length;
+  xs.slice(0, LINHAS).forEach(function (r) {
+    var k = r.saida.slice(0, 7), l = linhaVenda(r), dia = Number(r.saida.slice(8, 10));
+    if (k !== mes) caixa.appendChild(criar('p', 'virada', maiuscula(nomeMes(k)))); else l.onpointerenter = l.onpointerleave = function (e) { var c = document.querySelector('.corrida'); if (e.pointerType === 'mouse' && c && c.marcarDia) c.marcarDia(e.type === 'pointerenter' ? dia : 0); };
+    mes = k; caixa.appendChild(l);
+  }); m.appendChild(caixa);
+}
+function folhaDeVendas(titulo, xs) {
+  abrirFolha({ titulo: titulo, alta: xs.length > 6, busca: xs.length > 10 ? 'Buscar item ou proprietário' : null, desenhar: function (corpo, termo) {
     var ys = xs.filter(function (r) { return sem(r.item + ' ' + r.dono).indexOf(sem(termo)) >= 0; });
-    if (!ys.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+    if (!ys.length) corpo.appendChild(criar('div', 'semResultado', termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhuma venda neste mês.'));
     ys.forEach(function (r) { corpo.appendChild(linhaVenda(r)); });
-  } }); });
-  caixa.total = xs.length; xs.slice(0, LINHAS).forEach(function (r) { caixa.appendChild(linhaVenda(r)); }); m.appendChild(caixa);
+  } });
 }
 function botaoRecarga() {
   var b = criar('button', 'p-atualizar'); b.type = 'button'; b.id = 'painelAtualizar'; b.innerHTML = RECARGA;
@@ -4639,40 +4634,22 @@ function desenharPainel(animar) {
   if (animar) entrar(corpo);
 }
 /**
- * Toda página tem a mesma forma: a faixa com o número principal e, embaixo, até três quadros que
- * ocupam o resto da tela. Onde não cabem lado a lado, dividem um quadro só, em abas.
- * Cada página devolve { titulo, filtro, valor, fmt, frase, roda, meta, fatos, quadros, largo, partes, medio }.
+ * Cada página tem o seu arranjo, em volta do que ela responde: o mês, os meses, a prateleira, as marcas.
+ * Ela devolve { titulo, filtro, quadros, largo, medio, estreito }, e cada arranjo é { cols, rows, vagas }.
  */
 function montarPainel(corpo) {
   corpo.innerHTML = '';
-  var pg = { geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos }[P.pag](), W = corpo.clientWidth;
-  var topo = criar('div', 'p-topo' + (pg.filtro ? ' comFiltro' : '')), i = criar('button', 'p-info'), f = criar('section', 'p-meta'), d = criar('div', 'lede'), v = criar('b', 'valor'), fatos, cols = criar('div', 'p-cols'), vagas, t;
-  corpo.classList.toggle('espacoso', W >= 640); corpo.classList.toggle('amplo', W >= 1130); corpo.classList.toggle('medio', W >= 640 && W < 1010); corpo.classList.toggle('curto', W >= 640 && W < 900);
+  var W = corpo.clientWidth, tam = W >= 900 ? 'largo' : W >= 640 ? 'medio' : 'estreito';
+  var pg = { geral: paginaGeral, financeiro: paginaFinanceiro, estoque: paginaEstoque, produtos: paginaProdutos }[P.pag](tam), a = pg[tam];
+  var topo = criar('div', 'p-topo' + (pg.filtro ? ' comFiltro' : '')), i = criar('button', 'p-info'), g = criar('div', 'p-grade ' + tam);
   topo.appendChild(criar('h1', '', pg.titulo)); if (pg.filtro) topo.appendChild(pg.filtro);
   i.type = 'button'; i.id = 'painelRegras'; i.setAttribute('aria-label', 'Como os números são calculados'); i.title = 'Como os números são calculados'; i.innerHTML = INFO; i.onclick = abrirRegras;
-  topo.appendChild(i); topo.appendChild(botaoRecarga()); corpo.appendChild(topo);
-
-  if (pg.roda) f.appendChild(pg.roda);
-  d.appendChild(v); contar(v, pg.valor, pg.fmt, false); frase(d, pg.frase).className += ' mesNome'; f.appendChild(d);
-  if (pg.meta) f.appendChild(pg.meta);
-  fatos = criar('div', 'fatos');
-  pg.fatos.forEach(function (x) {                // [valor, nome, para onde leva, só com largura]
-    var e = criar(x[2] ? 'button' : 'div', x[3] ? 'soLargo' : ''); if (x[2]) { e.type = 'button'; e.onclick = x[2]; }
-    e.appendChild(criar('small', '', x[1])); e.appendChild(criar('b', '', x[0])); fatos.appendChild(e);
-  });
-  f.appendChild(fatos); corpo.appendChild(f);
-  function sobrou(e) { return e.getBoundingClientRect().right > f.getBoundingClientRect().right + 1; }
-  // milhões não cabem no celular: "R$ 2,1 mi" no lugar de "R$ 2.083.200"
-  if ([].some.call(fatos.children, sobrou)) [].forEach.call(fatos.querySelectorAll('b'), function (b) {
-    var n = /^R\$\s([\d.]+)$/.exec(b.textContent), v = n && Number(n[1].replace(/\./g, '')); if (v >= 1e5) { b.parentNode.setAttribute('aria-label', b.textContent + ' ' + b.previousSibling.textContent); b.textContent = 'R$\u00a0' + curto(v); }
-  });
-  function encolher() { v.style.fontSize = ''; for (t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px'; }
-  encolher();
-  if (W >= 640 && !corpo.classList.contains('curto') && [].some.call(fatos.children, sobrou)) { corpo.classList.add('curto'); encolher(); }   // nem assim coube: os três vão para a linha de baixo
-
-  vagas = W >= 860 ? pg.largo : W >= 640 ? pg.medio : [Object.keys(pg.quadros)];
-  cols.style.gridTemplateColumns = (W >= 860 ? pg.partes : vagas.map(function () { return 1; })).map(function (n) { return 'minmax(0, ' + n + 'fr)'; }).join(' ');
-  corpo.appendChild(cols); vagas.forEach(function (ids, n) { quadro(cols, pg.quadros, ids, n); });
+  topo.appendChild(i); topo.appendChild(botaoRecarga()); corpo.appendChild(topo); corpo.appendChild(g);
+  g.style.gridTemplateColumns = a.cols; if (FIXA.matches) g.style.gridTemplateRows = a.rows;
+  var encher = a.vagas.map(function (v, n) { return quadro(g, pg.quadros, v, n); });
+  // milhões não podem sair pela borda
+  [].forEach.call(g.querySelectorAll('.valor'), function (v) { for (var t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px'; });
+  encher.forEach(function (f) { f(); });
 }
 
 /** Média dos meses já fechados desde maio, como no Power BI. */
@@ -4681,49 +4658,51 @@ function metaMensal(vendas) {
   if (!fechados.length) return 0;
   return somar(vendas.filter(function (r) { return fechados.indexOf(r.saida.slice(0, 7)) >= 0; }), valorDe) / fechados.length;
 }
+var com_ = function (r) { return comissao(r.valor); };
 
 function paginaGeral() {
-  var vendas = vendasPainel(), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7), dia = Number(OPCOES.hoje.slice(8, 10));
-  var diasMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+  var vendas = vendasPainel(), todos = mesesDoPainel(), meses = todos.slice(-12), mes = OPCOES.hoje.slice(0, 7), dia = Number(OPCOES.hoje.slice(8, 10));
+  var diasMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate(), antes = todos.length > 1 ? todos[todos.length - 2] : null, ultimo = dia === diasMes;
   // entrou na janela, ou entrou antes e vendeu dentro dela
   var vendidoAgora = {}; vendas.forEach(function (r) { vendidoAgora[r.id] = true; });
   var mov = REGISTROS.filter(function (r) { return r.entrada >= INICIO_PAINEL || vendidoAgora[r.id]; });
-  var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaMensal(vendas);
-  var onde = dia / diasMes, falta = meta - receita, resta = diasMes - dia, dados = null, pc;
-  if (meta) {
-    dados = criar('div', 'dados'); pc = criar('p', 'pcMeta'); pc.appendChild(criar('b', '', pct(receita, meta))); pc.appendChild(document.createTextNode(' da meta de ')); pc.appendChild(criar('span', '', reais(meta))); dados.appendChild(pc);
-    if (falta > 0) frase(dados, ['Faltam ', reais(falta), resta ? ' em ' + plural(resta, 'dia', 'dias') + '.' : '.']);
-  }
-  var giros = vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); }), giro = mediana(giros);
+  var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaMensal(vendas), falta = meta - receita, resta = diasMes - dia;
+  var doAntes = antes ? vendas.filter(noMes(antes, 'saida')) : [], ateHoje = function (campo) { return function (r) { return ultimo || Number(r[campo].slice(8, 10)) <= dia; }; };
+  var giro = mediana(vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); }));
+  var entrou = function (k) { return REGISTROS.filter(noMes(k, 'entrada')); }, ent = meses.map(entrou), sai = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); });
   var situacao = function (s) { return mov.filter(function (r) { return r.status === s; }).length; }, canal = function (s) { return vendas.filter(function (r) { return r.loja === s; }).length; };
-  var est = REGISTROS.filter(function (r) { return r.status === 'Em estoque'; }).length;
-  var ent = meses.map(function (k) { return REGISTROS.filter(noMes(k, 'entrada')); }), bks = ent.map(function (xs) { return xs.filter(function (r) { return r.tipo === 'Bicicleta'; }).length; });
 
+  function cabeca(c) {
+    var n = plural(doMes.length, 'venda', 'vendas'), t = 0, bateu = meta && receita >= meta && doMes.slice().sort(porData).reverse().filter(function (r) { t += r.valor; return t >= meta; })[0];
+    numeroGrande(c, reais(Math.round(receita)), !meta ? ['em ', n] : bateu ? ['em ' + n + '. ', pct(receita, meta), ' da meta de ' + reais(meta) + ', atingida no dia ' + Number(bateu.saida.slice(8, 10))]
+      : ['em ' + n + '. Faltam ', reais(falta), ' para a meta de ' + reais(meta) + (resta ? ', em ' + plural(resta, 'dia', 'dias') : '')]);
+  }
   return {
-    titulo: maiuscula(nomeMes(mes)), valor: Math.round(receita), fmt: reais, roda: meta ? roda(receita / meta, onde) : null, meta: dados,
-    frase: ['em ', plural(doMes.length, 'venda', 'vendas'), meta && falta > 0 && resta ? '' : dia < diasMes ? (diasMes - dia === 1 ? ', falta ' : ', faltam ') + plural(diasMes - dia, 'dia', 'dias') : ', último dia'],
-    fatos: [[reais(somar(doMes, function (r) { return comissao(r.valor); })), 'comissão no mês', function () { abrirPagina('financeiro'); }]]
-      .concat(doMes.length ? [[reais(receita / doMes.length), 'ticket médio', null, true]] : [])
-      .concat(giro === null ? [] : [[plural(giro, 'dia', 'dias'), 'giro mediano']])
-      .concat([[plural(est, 'item', 'itens'), 'na loja', function () { abrirPagina('estoque'); }]]),
-    largo: [['vendas'], ['entradas'], ['rodas', 'clientes']], partes: [5, 4, 4], medio: [['vendas'], ['entradas', 'rodas', 'clientes']],
+    titulo: maiuscula(nomeMes(mes)),
+    largo: { cols: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr)', rows: 'minmax(0, 1.9fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['resumo', 'movimento'], area: '2 / 1 / 3 / 2' }, { ids: ['situacao'], area: '2 / 2 / 3 / 3' }, { ids: ['vendas'], area: '1 / 3 / 3 / 4' }] },
+    medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 1.4fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['vendas'], area: '2 / 1 / 3 / 2' }, { ids: ['resumo', 'movimento', 'situacao'], area: '2 / 2 / 3 / 3' }] },
+    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1.2fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1', palco: true, cabeca: cabeca }, { ids: ['vendas', 'resumo', 'movimento', 'situacao'], area: '2 / 1' }] },
     quadros: {
+      mes: { titulo: 'Receita acumulada no mês', mudo: true, desenhar: function (m) { corrida(m, { dias: diasMes, hoje: dia, agora: doMes, antes: doAntes, nome: nomeMes(mes), nomeAntes: antes ? nomeMes(antes) : '', meta: meta }); } },
       vendas: { aba: 'Vendas', titulo: 'Últimas vendas', desenhar: function (m) { ultimasVendas(m, vendas); } },
-      entradas: { aba: 'Entradas', titulo: 'Entradas por mês', desenhar: function (m) {
-        colunas(m, { chave: 'entradas',
-          itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, cap: brl(ent[i].length), corte: 100 - bks[i] / (ent[i].length || 1) * 100 }; }),
-          ler: function (i) { return [plural(ent[i].length, 'entrada', 'entradas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + colar(plural(bks[i], 'bike', 'bikes')) + ' e ' + colar(plural(ent[i].length - bks[i], 'componente', 'componentes'))]; } });
-        m.appendChild(legenda([{ nome: 'bikes', valor: somar(bks, Number), classe: 'carb' }, { nome: 'componentes', valor: somar(ent, function (xs) { return xs.length; }) - somar(bks, Number), classe: 'alu' }])).classList.add('sobra');
+      resumo: { aba: 'Comparar', titulo: 'Comparar com o mês anterior', desenhar: function (m) {
+        // mês pela metade se compara com o mesmo pedaço do mês anterior
+        var de = doAntes.filter(ateHoje('saida')), eA = antes ? entrou(antes).filter(ateHoje('entrada')) : [], tk = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : 'sem venda'; }, c = function (t) { return antes ? t : null; };
+        comparar(m, ['', mesCurto(mes), c(mesCurto(antes || mes) + (ultimo ? '' : ' até dia ' + dia))], [
+          ['Vendas', brl(doMes.length), c(brl(de.length))], ['Comissão', reais(somar(doMes, com_)), c(reais(somar(de, com_)))], ['Ticket médio', tk(doMes), c(tk(de))], ['Entradas', brl(entrou(mes).length), c(brl(eA.length))]]);
       } },
-      rodas: { aba: 'Consignações', titulo: 'Consignações desde 1º de maio', desenhar: function (m) {
+      movimento: { aba: 'Por mês', titulo: 'Entradas e vendas por mês', desenhar: function (m) {
+        colunas(m, { chave: 'entradas', itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: ent[i].length, outro: sai[i].length }; }),
+          chaves: function (i) { return [['cor1', plural(ent[i].length, 'entrada', 'entradas')], ['cor2', plural(sai[i].length, 'venda', 'vendas')]]; },
+          ler: function (i) { var b = ent[i].filter(function (r) { return r.tipo === 'Bicicleta'; }).length; return [plural(ent[i].length, 'entrada', 'entradas') + ', ' + plural(sai[i].length, 'venda', 'vendas'), maiuscula(nomeMes(meses[i])) + (meses[i] === mes && !ultimo ? ', até hoje' : '') + ': entraram ' + colar(plural(b, 'bike', 'bikes')) + ' e ' + colar(plural(ent[i].length - b, 'componente', 'componentes'))]; } });
+      } },
+      situacao: { aba: 'Situação', titulo: plural(mov.length, 'consignação', 'consignações') + ' desde maio', desenhar: function (m) {
         // venda antiga, sem canal na planilha: aparece, para a soma fechar com o total
-        var fis = canal('Física'), onl = canal('Online'), solta = vendas.length - fis - onl, depois;
-        frase(m, ['', plural(mov.length, 'consignação', 'consignações'), ' desde 1º de maio']);
-        depois = rodinhas(m, [{ nome: 'vendidas', valor: situacao('Vendido'), classe: 'vendida' }, { nome: 'na loja', valor: situacao('Em estoque'), classe: '' }, { nome: 'retiradas', valor: situacao('Retirado'), classe: 'saiu' }]);
-        if (vendas.length && m.clientHeight > 250) frase(m, ['Das vendas, ', brl(fis), ' na loja física, ', brl(onl), ' online' + (solta ? ', ' : '.')].concat(solta ? [brl(solta), ' sem canal anotado.'] : []));
-        return depois;
-      } },
-      clientes: { aba: 'Clientes', titulo: 'Consignações por cliente', desenhar: function (m) { ranking(m, porDono(mov), { titulo: 'Consignações por cliente', tocar: function (x) { abrirFicha(x.id, x.nome); } }); } }
+        var fis = canal('Física'), onl = canal('Online'), solta = vendas.length - fis - onl;
+        verTodos(m, 'Por cliente', function () { ranking(null, porDono(mov), { soFolha: true, titulo: 'Consignações por cliente', tocar: function (x) { abrirFicha(x.id, x.nome); } }); });
+        dividida(m, [{ nome: 'Vendidas', valor: situacao('Vendido'), cor: 'cor1' }, { nome: 'Na loja', valor: situacao('Em estoque'), cor: 'cor2' }, { nome: 'Retiradas', valor: situacao('Retirado'), cor: 'cor3' }]);
+        if (vendas.length) frase(m, ['', brl(fis), ' na loja física e ', brl(onl), ' online' + (solta ? ', ' : giro === null ? '.' : '. ')].concat(solta ? [brl(solta), ' sem canal anotado. '] : []).concat(giro === null ? [] : solta ? ['Giro de ' + plural(giro, 'dia', 'dias'), '.'] : ['Giro de ' + plural(giro, 'dia', 'dias'), '.'])).classList.add('sobra');
+      } }
     }
   };
 }
@@ -4739,29 +4718,44 @@ function filtroTipo() {
 
 function paginaFinanceiro() {
   var vendas = vendasPainel().filter(function (r) { return !P.tipo || r.tipo === P.tipo; }), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7);
-  var com = function (r) { return comissao(r.valor); }, receita = somar(vendas, valorDe), total = somar(vendas, com), media = metaMensal(vendas);
-  var pm = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); }), rec = pm.map(function (xs) { return somar(xs, valorDe); });
+  var receita = somar(vendas, valorDe), total = somar(vendas, com_), media = metaMensal(vendas), pm = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); });
+  function cabeca(c) {
+    var d = numeroGrande(c, reais(Math.round(receita)), vendas.length ? ['em ', plural(vendas.length, 'venda', 'vendas'), ', ticket médio de ' + reais(receita / vendas.length) + '. Comissão da loja: ', reais(total), ' (' + pct(total, receita, 1) + ')'] : ['Nenhuma venda para este filtro.']);
+    return d;
+  }
+  var palco = { ids: ['meses', 'faixas', 'clientes'], area: '1 / 1', palco: true, cabeca: cabeca };
   return {
-    titulo: 'Desde maio', filtro: filtroTipo(), valor: Math.round(receita), fmt: reais, frase: ['em ', plural(vendas.length, 'venda', 'vendas'), ' desde maio'],
-    fatos: [[reais(total), 'comissão'], [pct(total, receita, 1), 'taxa média']].concat(vendas.length ? [[reais(receita / vendas.length), 'ticket médio']] : []),
-    largo: [['meses'], ['faixas'], ['clientes']], partes: [6, 4, 4], medio: [['meses'], ['faixas', 'clientes']],
+    titulo: 'Desde maio', filtro: filtroTipo(),
+    largo: { cols: 'minmax(0, 1fr) minmax(0, 1.75fr)', rows: 'minmax(0, 2.7fr) minmax(0, 1fr)', vagas: [{ ids: ['clientes'], area: '1 / 1 / 3 / 2', cabeca: cabeca }, { ids: ['meses'], area: '1 / 2 / 2 / 3', palco: true }, { ids: ['faixas'], area: '2 / 2 / 3 / 3' }] },
+    medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 1.7fr) minmax(0, 1fr)', vagas: [{ ids: ['meses'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['faixas'], area: '2 / 1 / 3 / 2' }, { ids: ['clientes'], area: '2 / 2 / 3 / 3' }] },
+    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1fr)', vagas: [palco] },
     quadros: {
-      meses: { aba: 'Por mês', titulo: 'Receita por mês', desenhar: function (m) {
-        emTabela(m, 'Mês a mês', ['Mês', 'Vendas', 'Receita', 'Comissão'], meses.map(function (k, i) { return [maiuscula(nomeMes(k)), brl(pm[i].length), reais(rec[i]), reais(somar(pm[i], com))]; }), ['Desde maio', brl(vendas.length), reais(receita), reais(total)]);
-        colunas(m, { chave: 'receita', media: media, mediaTexto: 'média dos meses fechados: ' + reais(media),
-          itens: meses.map(function (k, i) { return { rotulo: mesCurto(k), valor: rec[i], cap: curto(rec[i]) }; }),
-          ler: function (i) { return [reais(rec[i]), maiuscula(nomeMes(meses[i])) + (meses[i] === mes ? ', até hoje' : '') + ': ' + colar(plural(pm[i].length, 'venda', 'vendas') + ', ' + reais(somar(pm[i], com))) + ' de comissão']; } });
-      } },
-      faixas: { aba: 'Comissão', titulo: 'Comissão por faixa', desenhar: function (m) {
-        var faixa = function (de, ate) { return somar(vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), com); }, fs = [faixa(11, 100), faixa(9, 11), faixa(0, 9)];
-        repartir(m, [
-          { nome: '12%', nota: 'até R$\u00a010 mil', valor: fs[0], cor: 'var(--vermelho)', texto: reais(fs[0]) },
-          { nome: '10%', nota: 'R$\u00a010 a 30 mil', valor: fs[1], cor: 'var(--carb)', texto: reais(fs[1]) },
-          { nome: '8%', nota: 'acima de R$\u00a030 mil', valor: fs[2], cor: 'var(--alu)', texto: reais(fs[2]) }]);
+      meses: { aba: 'Por mês', titulo: 'Receita por mês', desenhar: function (m) { mesAMes(m, meses, pm, media, mes); } },
+      faixas: { aba: 'Comissão', titulo: 'Comissão por faixa de preço', desenhar: function (m) {
+        var faixa = function (nome, nota, de, ate, cor) { var xs = vendas.filter(function (r) { var t = taxaDe(r.valor); return t >= de && t < ate; }), v = somar(xs, com_); return { nome: nome, nota: nota, valor: v, cor: cor, texto: reais(v) }; };
+        dividida(m, [faixa('12%', 'até R$\u00a010 mil', 11, 100, 'cor1'), faixa('10%', 'de 10 a 30 mil', 9, 11, 'cor2'), faixa('8%', 'acima de 30 mil', 0, 9, 'cor3')]);
       } },
       clientes: { aba: 'Clientes', titulo: 'Receita por cliente', desenhar: function (m) { ranking(m, porDono(vendas, valorDe), { titulo: 'Receita por cliente', fmt: reais, nota: function (x) { return pct(x.valor, receita); }, tocar: function (x) { abrirFicha(x.id, x.nome); } }); } }
     }
   };
+}
+/** Um mês por linha: a barra é a receita e os números ficam todos à vista. O risco que atravessa as linhas é a média. */
+function mesAMes(m, meses, pm, media, mes) {
+  var rec = pm.map(function (xs) { return somar(xs, valorDe); }), maior = Math.max.apply(null, rec.concat(media, 1)), t = criar('div', 'meses' + (m.clientWidth < 460 ? ' apertado' : '')), topo = criar('div', 'mesTopo');
+  ['Mês', 'Receita', 'Vendas', 'Comissão'].forEach(function (x, i) { var s = criar('span', '', x); if (i === 1 && media) { x = criar('small', media / maior > .5 ? 'antes' : '', 'média ' + reais(media)); s.appendChild(x); } topo.appendChild(s); }); t.appendChild(topo);
+  t.style.setProperty('--media', media / maior);
+  var cabem = FIXA.matches ? Math.max(3, Math.floor((m.clientHeight - 25) / 26)) : 12, fora = meses.length - cabem;
+  if (fora > 0 && m.cab.className === 'pe') { cabem = Math.max(3, Math.floor((m.clientHeight - 60) / 26)); fora = meses.length - cabem; }
+  if (fora > 0) emTabela(m, 'Receita por mês', ['Mês', 'Receita', 'Vendas', 'Comissão'], meses.map(function (k, i) { return [maiuscula(mesCurto(k)) + ' ' + k.slice(0, 4), reais(rec[i]), brl(pm[i].length), reais(somar(pm[i], com_))]; }).reverse(), 'Todos os ' + meses.length);
+  meses.forEach(function (k, i) {
+    if (i < fora) return;
+    var b = criar('button', 'mesLinha' + (media ? ' comMedia' : '')), f = criar('span', 'trilho'), h = criar('i', k === mes ? 'corV' : 'cor1'), nome = maiuscula(nomeMes(k)), estreito = m.clientWidth < 460, c = reais(somar(pm[i], com_)); b.type = 'button';
+    b.setAttribute('aria-label', nome + ': ' + reais(rec[i]) + ' em ' + plural(pm[i].length, 'venda', 'vendas') + ', ' + c + ' de comissão');
+    h.style.width = rec[i] ? 'calc(var(--barra) * ' + rec[i] / maior + ')' : '0'; f.appendChild(h); f.appendChild(criar('b', '', rec[i] ? reais(rec[i]) : 'sem venda'));
+    b.appendChild(criar('span', '', estreito ? maiuscula(mesCurto(k)) : nome)); b.appendChild(f); b.appendChild(criar('span', '', brl(pm[i].length))); b.appendChild(criar('span', '', c));
+    b.onclick = function () { folhaDeVendas('Vendas de ' + nomeMes(k), pm[i].slice().sort(porData)); }; t.appendChild(b);
+  });
+  m.appendChild(t);
 }
 
 function escolherDono() {
@@ -4779,33 +4773,63 @@ function escolherDono() {
 
 function paginaEstoque() {
   var est = (P.dono ? itensDoDono(P.dono.id, P.dono.nome) : REGISTROS).filter(function (r) { return r.status === 'Em estoque'; });
-  var bikes = est.filter(function (r) { return r.tipo === 'Bicicleta'; }), comps = est.filter(function (r) { return r.tipo !== 'Bicicleta'; });
-  var parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; }), marca = {};
+  var bikes = est.filter(function (r) { return r.tipo === 'Bicicleta'; }), parados = est.filter(function (r) { return r.dias !== null && r.dias >= LIMITE_PARADO; }), marca = {};
   var f = criar('div', 'p-filtro filtroDono'), b = criar('button', 'p-dono' + (P.dono ? ' ativo' : '')); b.type = 'button'; b.id = 'painelDono'; b.onclick = escolherDono; f.appendChild(b);
   b.appendChild(criar('span', '', P.dono ? P.dono.nome : 'Todos os proprietários')); b.insertAdjacentHTML('beforeend', SETA_BAIXO);
   if (P.dono) { var x = criar('button', 'p-limpar', 'Limpar'); x.type = 'button'; x.onclick = function () { P.dono = null; desenharPainel(); el('painelDono').focus({ preventScroll: true }); }; f.appendChild(x); }
   (OPCOES.bikes || []).forEach(function (b) { marca[b.id] = b.marca; });
-  function verItens(so) { return function () { semFacetas(); FILTRO = 'estoque'; FAIXA = so || null; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }; }
+  function verItens(so) { semFacetas(); FILTRO = so !== undefined && FAIXAS[so].critica ? 'parados' : 'estoque'; FAIXA = so === undefined || FAIXAS[so].critica ? null : so; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }
+  function cabeca(c) {
+    var n = est.length - bikes.length, tem = [bikes.length && plural(bikes.length, 'bike', 'bikes'), n && plural(n, 'componente', 'componentes')].filter(Boolean).join(' e ');
+    numeroGrande(c, reais(Math.round(somar(est, valorDe))), !est.length ? ['Nenhum item na loja'] : ['em ', tem].concat(parados.length ? ['. Há 90 dias ou mais: ', plural(parados.length, 'item', 'itens'), ', ' + reais(somar(parados, valorDe))] : ['. Nenhum item há 90 dias ou mais']));
+  }
   return {
-    titulo: P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora', filtro: f, valor: Math.round(somar(est, valorDe)), fmt: reais, frase: ['em ', plural(est.length, 'item', 'itens'), ' na loja agora' + (P.dono ? ', de ' + P.dono.nome : '')],
-    fatos: [[reais(somar(bikes, valorDe)), plural(bikes.length, 'bike', 'bikes')], [reais(somar(comps, valorDe)), plural(comps.length, 'componente', 'componentes')], [reais(somar(parados, valorDe)), parados.length + ' há 90 dias']],
-    largo: [['tempo'], ['marcas']], partes: [6, 5], medio: [['tempo'], ['marcas']],
+    titulo: P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora', filtro: f,
+    largo: { cols: 'minmax(0, 1.25fr) minmax(0, 1fr)', rows: 'minmax(0, 1.75fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
+    medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 1.75fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
+    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1fr)', vagas: [{ ids: ['tempo', 'parados', 'marcas'], area: '1 / 1', palco: true, cabeca: cabeca }] },
     quadros: {
-      tempo: { aba: 'Tempo na loja', titulo: 'Há mais tempo na loja', desenhar: function (m) {
-        var ord = est.slice().sort(function (a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); }), comData = est.filter(function (r) { return r.dias !== null; }), caixa = criar('div', 'linhas');
-        if (!ord.length) { m.appendChild(criar('p', 'p-vazio', 'Este proprietário não tem itens na loja.')); return; }
-        if (comData.length && (m.clientHeight > 260 || !FIXA.matches)) trena(m, comData.map(function (r) { return r.dias; }));
-        m.mais = verTodos(m, 'Todos os ' + ord.length, verItens()); caixa.total = ord.length;
+      tempo: { aba: 'Tempo na loja', titulo: 'Itens por tempo na loja', mudo: true, desenhar: function (m) { if (est.length) prateleiras(m, est, verItens); else vazio(m, 'Este proprietário não tem itens na loja.'); } },
+      parados: { aba: 'Mais antigos', titulo: 'Há mais tempo na loja', desenhar: function (m) {
+        var ord = est.slice().sort(maisDias), caixa = criar('div', 'linhas emDuas');
+        if (!ord.length) return vazio(m, 'Nenhum item na loja.');
+        m.mais = verTodos(m, 'Todos os ' + ord.length, function () { verItens(); }); caixa.total = ord.length;
         ord.slice(0, LINHAS).forEach(function (r) {
-          var b = criar('button', 'it semDia'), n = criar('span', 'nm', r.item); b.type = 'button';
-          n.appendChild(criar('small', '', [r.dono, reais(r.valor)].filter(Boolean).join(', '))); b.appendChild(fotoDe(r, 200)); b.appendChild(n);
+          var b = criar('button', 'it linha semDia'), n = criar('span', 'nm', r.item); b.type = 'button';
+          n.appendChild(criar('small', '', [r.dono, reais(r.valor)].filter(Boolean).join(', '))); b.appendChild(n);
           b.appendChild(criar('span', 'vl' + (r.dias >= LIMITE_PARADO ? ' velho' : ''), r.dias === null ? 'sem data' : plural(r.dias, 'dia', 'dias')));
           b.onclick = function () { abrirDetalhe(r.id); }; caixa.appendChild(b);
         }); m.appendChild(caixa);
       } },
-      marcas: { aba: 'Marcas', titulo: 'Valor das bikes por marca', desenhar: function (m) { ranking(m, agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', barra: 'aco', fmt: reais, genero: 'f' }); } }
+      marcas: { aba: 'Marcas', titulo: 'Valor das bikes por marca', desenhar: function (m) { ranking(m, agrupar(bikes, function (r) { return marca[r.idBike] || 'Sem marca'; }, valorDe), { titulo: 'Valor por marca', fmt: reais, genero: 'f' }); } }
     }
   };
+}
+function maisDias(a, b) { return (b.dias === null ? -1 : b.dias) - (a.dias === null ? -1 : a.dias); }
+/** Uma foto por item, na fileira do tempo que ele tem de loja: a fileira comprida é onde está o estoque. As fotos ficam do maior tamanho em que todas cabem. */
+function prateleiras(m, est, verItens) {
+  var gs = FAIXAS.map(function (f, i) { return { faixa: i, nome: f.critica ? '90 dias ou mais' : f.nome, critica: f.critica, itens: est.filter(function (r) { return r.dias !== null && r.dias >= f.de && r.dias <= f.ate; }).sort(maisDias) }; }).reverse(), solto = est.filter(function (r) { return r.dias === null; });
+  if (solto.length) gs.push({ nome: 'Sem data', itens: solto });
+  var c = criar('div', 'prateleiras'), L = m.clientWidth, lado = L >= 600, W = lado ? L - 150 : L, H = FIXA.matches ? m.clientHeight : 420, V = 6, rotulo = lado ? 16 : 34, t, porFila, alto, filas;
+  if (lado) c.className += ' lado'; m.appendChild(c);
+  function mede(w) { t = w; alto = Math.round(w / 1.5); porFila = Math.max(1, Math.floor((W + V) / (w + V))); filas = gs.map(function (g) { return Math.ceil(g.itens.length / porFila); }); return altura() <= H; }
+  function altura() { return somar(filas, function (n) { return rotulo + (lado ? Math.max(n * (alto + V), 22) : n * (alto + V)); }); }
+  for (var w = lado ? 105 : 72; w > (lado ? 45 : 57) && !mede(w); w -= 3);
+  mede(w); while (altura() > H && Math.max.apply(null, filas) > 1) filas[filas.indexOf(Math.max.apply(null, filas))]--;       // não cabe nem pequena: a última vira "+12"
+  c.style.setProperty('--foto', t + 'px');
+  var tip = etiqueta(c);
+  gs.forEach(function (g, i) {
+    var l = criar('div', 'fileira' + (g.critica && g.itens.length ? ' velha' : '')), n = criar('div', 'fileiraNome'), fs = criar('div', 'fileiraFotos'), cabem = filas[i] * porFila, mais = g.itens.length > cabem;
+    n.appendChild(criar('b', '', g.nome)); n.appendChild(criar('small', '', g.itens.length ? plural(g.itens.length, 'item', 'itens') + ', ' + reais(somar(g.itens, valorDe)) : 'nenhum item')); l.appendChild(n);
+    g.itens.slice(0, mais ? cabem - 1 : cabem).forEach(function (r) {
+      var b = criar('button', 'peca'); b.type = 'button'; b.appendChild(fotoDe(r, 200)); b.setAttribute('aria-label', r.item + ', ' + reais(r.valor) + (r.dias === null ? '' : ', ' + plural(r.dias, 'dia', 'dias') + ' na loja'));
+      b.onclick = function () { abrirDetalhe(r.id); };
+      function ver(e) { if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return; tip.mostrar(b.getBoundingClientRect().left - c.getBoundingClientRect().left + t / 2, b.getBoundingClientRect().top - c.getBoundingClientRect().top, r.item, reais(r.valor) + (r.dias === null ? '' : ', ' + plural(r.dias, 'dia', 'dias'))); }
+      b.onpointerenter = b.onfocus = ver; b.onpointerleave = b.onblur = tip.sair; fs.appendChild(b);
+    });
+    if (mais) { var v = criar('button', 'peca maisPecas', '+' + (g.itens.length - cabem + 1)); v.type = 'button'; v.setAttribute('aria-label', 'Ver os ' + g.itens.length + ' itens'); v.onclick = function () { verItens(g.faixa); }; fs.appendChild(v); }
+    l.appendChild(fs); c.appendChild(l);
+  });
 }
 
 /** Número de quadro (54, 17...) para letra. Speed e MTB usam escalas diferentes. */
@@ -4821,74 +4845,87 @@ function letraTamanho(t) {
 }
 
 function paginaProdutos() {
-  var bikes = OPCOES.bikes || [], comps = OPCOES.comps || [], vs = itensVendidos(), temAno = bikes.some(function (b) { return b.ano; });
-  var media = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : 'sem venda'; }, cat = agrupar(bikes, function (b) { return b.categoria; });
-  var pg = {
-    titulo: 'Catálogo', valor: bikes.length, fmt: function (n) { return plural(n, 'bike', 'bikes'); },
-    frase: ['e ', plural(comps.length, 'componente', 'componentes'), ' já passaram pela loja. Média de venda: ', media(vs.filter(function (r) { return r.tipo === 'Bicicleta'; })), ' a bike, ', media(vs.filter(function (r) { return r.tipo !== 'Bicicleta'; })), ' o componente.'],
-    fatos: cat.slice(0, cat.length > 3 ? 2 : 3).concat(cat.length > 3 ? [{ nome: 'outras', valor: somar(cat.slice(2), valorDe) }] : []).map(function (x) { return [brl(x.valor), x.nome]; }),
-    quadros: { marcas: { aba: 'Marcas', titulo: 'Bikes por marca', desenhar: function (m) { ranking(m, agrupar(bikes, function (b) { return b.marca; }), { titulo: 'Bikes por marca', adesivos: true, genero: 'f' }); } } }
-  }, Q = pg.quadros;
+  var bikes = OPCOES.bikes || [], comps = OPCOES.comps || [], vs = itensVendidos(), temAno = bikes.some(function (b) { return b.ano; }), media = function (xs) { return xs.length ? somar(xs, valorDe) / xs.length : null; };
+  var vB = vs.filter(function (r) { return r.tipo === 'Bicicleta'; }), vC = vs.filter(function (r) { return r.tipo !== 'Bicicleta'; }), Q = {}, resto;
+  function cabeca(c) {
+    var a = media(vB), b = media(vC);
+    numeroGrande(c, plural(bikes.length, 'bike', 'bikes'), ['e ', plural(comps.length, 'componente', 'componentes'), ' já passaram pela loja' + (a === null ? '' : '. Preço médio de venda: ')].concat(a === null ? [] : [reais(a), ' a bike' + (b === null ? '' : ' e ')], a === null || b === null ? [] : [reais(b), ' o componente']));
+  }
+  Q.marcas = { aba: 'Marcas', titulo: 'Bikes por marca', mudo: true, desenhar: function (m) { tabelaMarcas(m, bikes, vB, media); } };
 
   if (temAno) Q.anos = { aba: 'Anos', titulo: 'Bikes por ano de fabricação', desenhar: function (m) {
     // no celular junta mais anos na primeira coluna: abaixo de 24 px não dá para acertar o dedo
-    var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano; })), cabem = Math.floor(m.clientWidth / 24), ano = {}, corte = Math.max(2012, ultimo - cabem + 1), anos = [], a, svg, marcar;
+    var ultimo = Math.max.apply(null, bikes.map(function (b) { return b.ano; })), primeiro = Math.min.apply(null, bikes.map(function (b) { return b.ano || ultimo; })), ano = {}, corte = Math.max(2012, primeiro, ultimo - Math.floor(m.clientWidth / 24) + 1), anos = [], a, junta = corte > primeiro;
     bikes.forEach(function (b) { ano[b.id] = b.ano ? Math.max(corte, b.ano) : 0; });
     for (a = corte; a <= ultimo; a++) anos.push(a);
     var qtd = anos.map(function (y) { return bikes.filter(function (b) { return ano[b.id] === y; }).length; });
-    var preco = anos.map(function (y) { var xs = vs.filter(function (r) { return r.idBike && ano[r.idBike] === y; }); return xs.length ? somar(xs, valorDe) / xs.length : null; });
-    var nomeAno = function (i) { return i ? String(anos[i]) : 'até ' + anos[0]; };
-    colunas(m, { chave: 'ano', inicial: qtd.indexOf(Math.max.apply(null, qtd)),
-      itens: anos.map(function (y, i) { return { rotulo: (i ? "'" : '≤') + String(y).slice(2), valor: qtd[i], cap: brl(qtd[i]) }; }),
-      rotulos: function (i) { return (anos[i] - anos[0]) % 2 === 0; },
-      ler: function (i) { return [plural(qtd[i], 'bike', 'bikes'), 'Fabricadas ' + (i ? 'em ' : '') + nomeAno(i) + (preco[i] === null ? ', nenhuma vendida' : ', vendidas por ' + reais(preco[i]) + ' em média')]; },
-      aoEscolher: function (i) { if (svg) marcar(i); } });
-    if (m.clientHeight > 300 || !FIXA.matches) { m.appendChild(criar('p', 'rotuloEixo', 'Preço médio de venda')); svg = linhaPreco(m, preco); marcar = svg.marcar; marcar(P.sel.ano); }
+    var preco = anos.map(function (y) { return media(vs.filter(function (r) { return r.idBike && ano[r.idBike] === y; })); });
+    var nomeAno = function (i) { return i || !junta ? String(anos[i]) : 'até ' + anos[0]; };
     emTabela(m, 'Ano de fabricação', ['Ano', 'Bikes', 'Preço médio'], anos.map(function (y, i) { return [nomeAno(i), brl(qtd[i]), preco[i] === null ? 'sem venda' : reais(preco[i])]; }));
+    colunas(m, { chave: 'ano', inicial: qtd.indexOf(Math.max.apply(null, qtd)),
+      itens: anos.map(function (y, i) { return { rotulo: anos.length <= 7 ? (i || !junta ? '' : '≤') + y : (i || !junta ? "'" : '≤') + String(y).slice(2), valor: qtd[i], cap: brl(qtd[i]) }; }),
+      rotulos: function (i) { return anos.length <= 8 || (anos[i] - anos[0]) % 2 === 0; },
+      ler: function (i) { return [plural(qtd[i], 'bike', 'bikes'), 'De ' + nomeAno(i) + (preco[i] === null ? ', nenhuma vendida' : ', vendidas por ' + reais(preco[i]) + ' em média')]; } });
   } };
-  var tam = agrupar(bikes, function (b) { return letraTamanho(b.tamanho); }), nT = function (t) { var x = tam.filter(function (q) { return q.nome === t; })[0]; return x ? x.valor : 0; };
-  var ordem = TAMANHOS.filter(nT), dica = { S: '48 a 51 na speed, 15 e 16 na MTB', M: '52 a 54 na speed, 17 e 18 na MTB', L: '55 a 58 na speed, 19 e 20 na MTB', XL: '59 ou mais na speed, 21 ou mais na MTB', XS: 'menor que 48 na speed' };
-  if (ordem.length) Q.tamanhos = { aba: 'Tamanhos', titulo: 'Bikes por tamanho', desenhar: function (m) {
-    colunas(m, { chave: 'tam', inicial: ordem.indexOf('M') < 0 ? 0 : ordem.indexOf('M'),
-      itens: ordem.map(function (t) { return { rotulo: t, valor: nT(t), cap: brl(nT(t)) }; }),
-      ler: function (i) { var t = ordem[i]; return [plural(nT(t), 'bike', 'bikes'), 'Tamanho ' + t + (dica[t] ? ': ' + dica[t] : '')]; } });
-  } };
+  var ordem = TAMANHOS.filter(function (t) { return bikes.some(function (b) { return letraTamanho(b.tamanho) === t; }); });
+  if (ordem.length) Q.tamanhos = { aba: 'Tamanhos', titulo: 'Bikes por tamanho', desenhar: function (m) { mapaTamanhos(m, bikes, ordem); } };
   Q.material = { aba: 'Material', titulo: 'Material do quadro', desenhar: function (m) {
-    repartir(m, agrupar(bikes, function (b) { return b.material; }).slice(0, 4).map(function (x) { return { nome: x.nome, valor: x.valor, cor: MATERIAL[x.nome] || 'var(--risco)' }; }));
+    var xs = agrupar(bikes, function (b) { return b.material; }), ou = somar(xs.slice(3), valorDe); xs = xs.slice(0, 3); if (ou) xs.push({ nome: 'Outros', valor: ou });
+    dividida(m, xs.map(function (x, i) { return { nome: x.nome, valor: x.valor, cor: ['cor1', 'cor2', 'cor3', 'cor4'][i] }; }));
   } };
-  Q.pecas = { aba: 'Peças', titulo: 'Tipos de componente', desenhar: function (m) { ranking(m, agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Tipos de componente' }); } };
-  var resto = ['tamanhos', 'material', 'pecas'].filter(function (q) { return Q[q]; });
-  pg.largo = temAno ? [['marcas'], ['anos'], resto] : [['marcas'], resto]; pg.partes = temAno ? [4, 5, 4] : [1, 1]; pg.medio = [['marcas'], (temAno ? ['anos'] : []).concat(resto)];
-  return pg;
+  Q.pecas = { aba: 'Peças', titulo: 'Componentes por tipo', desenhar: function (m) { ranking(m, agrupar(comps, function (c) { return c.categoria; }), { titulo: 'Componentes por tipo' }); } };
+  resto = ['tamanhos', 'anos', 'material', 'pecas'].filter(function (q) { return Q[q]; });
+  var lado = [];
+  if (Q.tamanhos) lado.push(['tamanhos']); if (Q.anos) lado.push(['anos']); lado.push(['material', 'pecas']);
+  return {
+    titulo: 'Catálogo', quadros: Q,
+    largo: { cols: 'minmax(0, 1.7fr) minmax(0, 1fr)', rows: lado.map(function () { return 'minmax(0, 1fr)'; }).join(' '), vagas: [{ ids: ['marcas'], area: '1 / 1 / ' + (lado.length + 1) + ' / 2', palco: true, cabeca: cabeca }].concat(lado.map(function (ids, i) { return { ids: ids, area: (i + 1) + ' / 2 / ' + (i + 2) + ' / 3' }; })) },
+    medio: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1.7fr) minmax(0, 1fr)', vagas: [{ ids: ['marcas'], area: '1 / 1', palco: true, cabeca: cabeca }, { ids: resto, area: '2 / 1' }] },
+    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1fr)', vagas: [{ ids: ['marcas'].concat(resto), area: '1 / 1', palco: true, cabeca: cabeca }] }
+  };
 }
-
-function linhaPreco(pai, ys) {
-  var L = ys.length * 20, A = 84, maior = Math.max.apply(null, ys.map(function (y) { return y || 0; }).concat(1));
-  // largura real em px: esticar o viewBox deformaria os pontos
-  var caixa = criar('div'); caixa.style.position = 'relative'; pai.appendChild(caixa);
-  var s = svgNo('svg', { 'class': 'p-linhaSvg', 'aria-hidden': 'true' }), larg = caixa.clientWidth || L; s.setAttribute('viewBox', '0 0 ' + larg + ' ' + A);
-  var x = function (i) { return (i + .5) / ys.length * larg; }, y = function (v) { return A - 6 - v / maior * (A - 34); };
-  s.appendChild(svgNo('line', { x1: 0, x2: larg, y1: A - 1, y2: A - 1, stroke: 'var(--risco)' }));
-  var d = '', solto = true; ys.forEach(function (v, i) { if (v === null) { solto = true; return; } d += (solto ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); solto = false; });
-  s.appendChild(svgNo('path', { d: d, fill: 'none', stroke: 'var(--prata)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
-  var p = svgNo('circle', { r: 4, fill: 'var(--vermelho)', stroke: 'var(--papel)', 'stroke-width': 2 }), t = svgNo('text', { 'font-size': 13, 'font-weight': 500, fill: 'var(--tinta)', stroke: 'var(--papel)', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
-  s.appendChild(p); s.appendChild(t); caixa.appendChild(s);
-  return { marcar: function (i) {
-    var v = ys[i]; p.style.display = t.style.display = v === null ? 'none' : ''; if (v === null) return;
-    p.setAttribute('cx', x(i)); p.setAttribute('cy', y(v)); t.textContent = curto(v);
-    t.setAttribute('x', x(i) < 24 ? 0 : x(i) > larg - 24 ? larg : x(i)); t.setAttribute('text-anchor', x(i) < 24 ? 'start' : x(i) > larg - 24 ? 'end' : 'middle');
-    // o rótulo fica em cima do ponto; se a linha subir por ali e embaixo estiver livre, ele desce
-    var lados = [ys[i - 1], ys[i + 1]].map(function (w) { return w === null || w === undefined ? 0 : (y(w) - y(v)) * Math.min(1, 22 * ys.length / larg); });
-    t.setAttribute('y', y(v) + (Math.min.apply(null, lados) < -7 && Math.max.apply(null, lados) < 7 && y(v) + 24 < A ? 20 : -11));
-  } };
+/** Uma marca por linha: quantas venderam, quantas estão na loja e por quanto saem. */
+function tabelaMarcas(m, bikes, vB, media) {
+  var onde = {}, marca = {}; bikes.forEach(function (b) { marca[b.id] = b.marca || 'Sem marca'; });
+  REGISTROS.forEach(function (r) { if (r.idBike && (!onde[r.idBike] || r.id > onde[r.idBike].id)) onde[r.idBike] = r; });       // a consignação mais nova de cada bike
+  var xs = agrupar(bikes, function (b) { return marca[b.id]; }).map(function (x) {
+    var n = function (s) { return x.itens.filter(function (b) { return (onde[b.id] || {}).status === s; }).length; };
+    x.vend = n('Vendido'); x.loja = n('Em estoque'); x.soma = x.vend + x.loja; x.preco = media(vB.filter(function (r) { return marca[r.idBike] === x.nome; })); return x;
+  }).sort(function (a, b) { return b.soma - a.soma || b.valor - a.valor || (a.nome < b.nome ? -1 : 1); }), maior = xs.length ? xs[0].soma || 1 : 1, caixa = criar('div', 'linhas'), topo = criar('div', 'marcaTopo'), larga = m.clientWidth >= 480 ? ' larga' : '';
+  if (!xs.length) return vazio(m, 'Nenhuma bike cadastrada.');
+  topo.className += larga;
+  [['', 'Marca'], ['cor1', 'Vendidas'], ['cor2', 'Na loja'], ['', 'Preço médio']].forEach(function (k) { var s = criar('span'); if (k[0]) s.appendChild(criar('i', k[0])); s.appendChild(document.createTextNode(k[1])); topo.appendChild(s); });
+  function linha(x) {
+    var l = criar('div', 'marca1 linha' + larga), b = criar('span', 'trilho'); b.setAttribute('aria-hidden', 'true');
+    [[x.vend, 'cor1'], [x.loja, 'cor2']].forEach(function (k) { if (!k[0]) return; var i = criar('i', k[1]); i.style.width = k[0] / maior * 100 + '%'; b.appendChild(i); });
+    l.appendChild(criar('b', '', x.nome)); l.appendChild(b); l.appendChild(criar('span', '', brl(x.vend))); l.appendChild(criar('span', '', brl(x.loja))); l.appendChild(criar('span', '', x.preco === null ? 'sem venda' : reais(x.preco)));
+    return l;
+  }
+  m.mais = verTodos(m, 'Todas as ' + xs.length, function () { abrirFolha({ titulo: 'Bikes por marca', alta: xs.length > 8, desenhar: function (corpo) { corpo.appendChild(topo.cloneNode(true)); xs.forEach(function (x) { corpo.appendChild(linha(x)); }); } }); });
+  m.appendChild(topo); caixa.total = xs.length; xs.slice(0, LINHAS).forEach(function (x) { caixa.appendChild(linha(x)); }); m.appendChild(caixa);
+}
+/** Categoria contra tamanho: quanto mais escuro, mais bikes. */
+function mapaTamanhos(m, bikes, ordem) {
+  var cats = agrupar(bikes, function (b) { return letraTamanho(b.tamanho) && (b.categoria || 'Sem categoria'); }), resto = cats.slice(3), t = criar('table', 'mapa'), l = criar('tr'), maior = 1, conta;
+  cats = cats.slice(0, 3).map(function (c) { return { nome: c.nome, itens: c.itens }; }); if (resto.length) cats.push({ nome: resto.length === 1 ? resto[0].nome : 'Outras', itens: [].concat.apply([], resto.map(function (c) { return c.itens; })) });
+  conta = cats.map(function (c) { return ordem.map(function (o) { var n = c.itens.filter(function (b) { return letraTamanho(b.tamanho) === o; }).length; maior = Math.max(maior, n); return n; }); });
+  if (FIXA.matches) t.style.setProperty('--alto', Math.max(18, Math.min(32, Math.floor((m.clientHeight - 24) / cats.length) - 2)) + 'px');
+  l.appendChild(criar('td')); ordem.forEach(function (o) { var h = criar('th', '', o); h.scope = 'col'; l.appendChild(h); }); t.appendChild(l);
+  cats.forEach(function (c, i) {
+    var r = criar('tr'), h = criar('th', '', c.nome); h.scope = 'row'; r.appendChild(h);
+    conta[i].forEach(function (n) { var d = criar('td', '', n ? brl(n) : ''), k = n / maior; if (n) { d.style.setProperty('--tom', Math.round(k > .45 ? 62 + (k - .45) * 69 : 10 + k * 60) + '%'); d.className = k > .45 ? 'forte' : 'leve'; } r.appendChild(d); }); t.appendChild(r);
+  });
+  m.appendChild(t);
 }
 
 function abrirRegras() {
   abrirFolha({ titulo: 'Como os números são calculados', desenhar: function (corpo) {
     [['Período', 'Visão geral e Financeiro contam o que entrou ou foi vendido a partir de 1º de maio de 2026. Estoque mostra o que está na loja agora. Produtos usa todo o histórico.'],
-     ['Meta do mês', 'Média da receita dos meses já fechados desde maio. Na roda, a válvula é o zero e o corte no pneu é o esperado para hoje: onde a venda estaria hoje se a meta fosse cumprida em partes iguais por dia.'],
+     ['Meta do mês', 'Média da receita dos meses já fechados desde maio. É a linha pontilhada da Visão geral e a tracejada do Financeiro.'],
      ['Comissão da loja', '12% em itens abaixo de R$ 10 mil, 10% de R$ 10 mil a R$ 30 mil e 8% acima de R$ 30 mil.'],
-     ['Giro mediano', 'Metade dos itens que entraram e venderam desde maio saiu em até esse número de dias.'],
+     ['Comparação com o mês anterior', 'Até o último dia do mês, a comparação usa o mesmo período do mês anterior: no dia 12, os dois contam do dia 1 ao dia 12.'],
+     ['Giro', 'Metade dos itens que entraram e venderam desde maio saiu em até esse número de dias.'],
+     ['Tamanhos', 'Número de quadro vira letra. Na speed, S vai de 48 a 51, M de 52 a 54 e L de 55 a 58. Na MTB, S é 15 e 16, M é 17 e 18 e L é 19 e 20.'],
      ['Clientes ativos', 'Donos com item que entrou ou foi vendido desde maio.']].forEach(function (r) {
       var d = criar('div', 'regra'); d.appendChild(criar('b', '', r[0])); d.appendChild(document.createTextNode(r[1])); corpo.appendChild(d);
     });
