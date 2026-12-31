@@ -326,5 +326,18 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   confere('Dashboard: cada número grande tem título', usos.length >= 4 && !semNome.length, semNome.join(' | '));
   confere('Dashboard: cada quadro escreve o título do assunto aberto', /m\.cab\.appendChild\(criar\('h2', '', todos\[atual\]\.titulo\)\)/.test(html) && !/mudo: true/.test(html));
 })();
+// voltar: a seta some só no Início, e volta por onde a pessoa passou
+(function () {
+  var a = html.indexOf('var CAMINHO = []'), b = html.indexOf('function trocar(qual)', a), espera = [], some = {};
+  var M = new Function('setTimeout', 'el', "var ABA = 'inicio', CFG = 'geral', P = { pag: 'geral' }, POST = { vista: 'novo' };" + html.slice(a, b) +
+    "function ir(d) { anotarSaida(); d = d.split('/'); ABA = d[0]; if (d[0] === 'post') POST.vista = d[1] || 'novo'; if (d[0] === 'painel' && d[1]) P.pag = d[1]; }" +
+    "return { ir: ir, volta: voltarTela, onde: lugarAtual };")(function (f) { espera.push(f); }, function (id) { return { classList: { toggle: function (c, v) { some[id] = v; } } }; });
+  function passo(f) { f(); espera.splice(0).forEach(function (g) { g(); }); }
+  ['estoque', 'painel/estoque', 'post/novo', 'post/curio', 'post/agenda', 'clientes'].forEach(function (d) { passo(function () { M.ir(d); }); });
+  var fez = []; for (var i = 0; i < 5; i++) { passo(function () { M.volta(); M.volta(); }); fez.push(M.onde()); }
+  confere('voltar: um passo por toque, na ordem em que a pessoa passou', fez.join() === 'post/agenda,post/curio,painel/estoque,estoque,inicio', fez.join());
+  confere('voltar: a seta some no Início', some.voltaTopo === true && some.voltaMenu === true);
+  passo(function () { M.ir('clientes'); }); confere('voltar: a seta aparece fora do Início', some.voltaTopo === false && some.voltaMenu === false);
+})();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

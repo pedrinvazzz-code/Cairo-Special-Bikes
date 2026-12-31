@@ -585,6 +585,7 @@ window.addEventListener('load', function () {
   .topo .logo { position: absolute; left: 50%; margin-left: -60px; }
   .riscos { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; }
   .riscos svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+  .topo .voltaTela { width: 44px; margin: 0 auto 0 -4px; } .menuTopo .voltaTela { display: none; } .voltaFolha { width: 44px; height: 44px; margin: -10px -8px -10px -14px; }
   .nova { min-width: 44px; height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .nova.some { visibility: hidden; }
   .menu { position: fixed; top: 0; bottom: 0; left: 0; z-index: 45; display: flex; flex-direction: column; width: min(300px, 86vw); padding: 0 12px calc(12px + env(safe-area-inset-bottom)) 12px; color: var(--tinta); background: var(--topo); overflow-y: auto; overscroll-behavior: contain; transform: translateX(-100%); visibility: hidden; transition: transform .25s cubic-bezier(.5,0,.7,.4), visibility 0s .25s; }
   .menuAberto .menu { transform: none; visibility: visible; transition: transform .33s cubic-bezier(.2,.7,.2,1); }
@@ -924,6 +925,7 @@ window.addEventListener('load', function () {
     .deslizando .topo { display: flex !important; z-index: 40; height: calc((1 - var(--aberto)) * 56px); padding: 0 16px; overflow: hidden; background: none; } .deslizando .topo .nova { margin-left: auto; opacity: calc(1 - 2 * var(--aberto)); }
     .deslizando #botaoMenu { position: fixed; top: 4px; left: 4px; } .deslizando #logoTopo { position: fixed; top: 4px; left: calc(50% - 60px + (118px - 50%) * var(--aberto)); margin: 0; background: var(--topo); } .deslizando #botaoRecolher, .deslizando #logoMenu { opacity: 0; }
     .deslizando .menu { display: flex !important; width: 248px !important; transform: translateX(calc((var(--aberto) - 1) * 248px)) !important; will-change: transform; } .deslizando .abas { top: calc((1 - var(--aberto)) * 56px) !important; }
+    .menuTopo .voltaTela:not(.oculto) { display: flex; width: 44px; margin-left: auto; } .deslizando .voltaTela { opacity: 0; }
     .menu button:not(.riscos) { min-height: 42px; font-size: 15px; }
     .menu { z-index: 30; width: var(--menu); transform: none; visibility: visible; transition: none; }
     .p-topo h1, .sucesso h1 { font-size: 28px; } .comFiltro h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-atualizar { width: auto; margin: 0; } .comFiltro .p-atualizar span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .comFiltro .p-info { margin-left: 0; } .p-filtro { flex: none; } .p-filtro.segmento { width: 340px; } .p-dono { width: 300px; }
@@ -994,13 +996,14 @@ window.addEventListener('load', function () {
 
 <header class="topo">
   <button type="button" class="riscos" id="botaoMenu" onclick="alternarMenu()" aria-label="Abrir o menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+  <button type="button" class="riscos voltaTela oculto" id="voltaTopo" onclick="voltarTela()" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg></button>
   <button type="button" class="logo" id="logoTopo" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button>
   <button type="button" class="nova" id="botaoNova" aria-label="Registrar entrada" onclick="ir('entrada')">+ Entrada</button>
   <button type="button" class="riscos buscaTopo" id="buscaTopo" onclick="abrirBuscaGeral()" aria-label="Buscar bike, cliente ou post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
 </header>
 
 <nav class="menu" id="menu" aria-label="Menu" onclick="var b = event.target.closest('[data-ir]'); if (b) ir(b.dataset.ir)">
-  <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><button type="button" class="logo" id="logoMenu" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button></div>
+  <div class="menuTopo"><button type="button" class="riscos" id="botaoRecolher" onclick="alternarMenu()" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><button type="button" class="logo" id="logoMenu" onclick="ir('inicio')"><img src="https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=600" width="600" height="432" alt="Cairo Special Bikes, voltar ao início"></button><button type="button" class="riscos voltaTela oculto" id="voltaMenu" onclick="voltarTela()" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg></button></div>
   <button type="button" data-ir="inicio" id="abaInicio">Início</button>
   <button type="button" class="grupo" data-ir="post" id="abaPost">Oficina de posts</button>
   <button type="button" data-ir="post/agenda" id="abaAgenda">Agenda de posts</button>
@@ -1449,7 +1452,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.6.1, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.6.2, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -1494,12 +1497,13 @@ window.addEventListener('load', function () {
 </div>
 </main>
 
-<div class="veu" id="veu" onclick="dispensar()"></div>
+<div class="veu" id="veu" onclick="fecharDeVez()"></div>
 <div class="folha" id="folha" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloFolha">
   <div class="alca"></div>
   <div class="cab">
+    <button type="button" class="riscos voltaFolha oculto" id="voltaFolha" onclick="dispensar()" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg></button>
     <h2 id="tituloFolha"></h2>
-    <button type="button" class="fecharFolha" onclick="dispensar()" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    <button type="button" class="fecharFolha" onclick="fecharDeVez()" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
   </div>
   <div class="buscaFolha oculto" id="buscaFolha">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
@@ -1783,7 +1787,33 @@ function setas(ev) {
   bs[para].focus(); bs[para].click();
 }
 
+// ============================================================= caminho
+/** Por onde a pessoa passou, para a seta voltar um passo. O Início é a raiz: quem chega nele recomeça. */
+var CAMINHO = [], SAIU = '', RECUANDO = false;
+/** Onde a pessoa está, do jeito que ir() entende. */
+function lugarAtual() { return ABA === 'post' ? 'post/' + (POST.vista || 'novo') : ABA === 'config' ? 'config/' + CFG : ABA === 'painel' ? 'painel/' + P.pag : ABA; }
+/** Aba dentro da mesma tela não é passo. A agenda é outra tela, mesmo morando na oficina. */
+function telaDe(lugar) { return lugar === 'post/agenda' ? lugar : lugar.split('/')[0]; }
+/** Quem troca de tela chama antes de trocar. Uma ida pode passar por mais de uma troca: só o começo e o fim contam. */
+function anotarSaida() {
+  if (SAIU) return;
+  SAIU = lugarAtual();
+  setTimeout(function () {
+    var de = SAIU, foi = RECUANDO; SAIU = ''; RECUANDO = false;
+    if (ABA === 'inicio') CAMINHO = [];
+    else if (!foi && telaDe(de) !== telaDe(lugarAtual())) { CAMINHO.push(de); if (CAMINHO.length > 30) CAMINHO.shift(); }
+    mostrarVoltar();
+  }, 0);
+}
+function mostrarVoltar() { ['voltaTopo', 'voltaMenu'].forEach(function (b) { el(b).classList.toggle('oculto', ABA === 'inicio'); }); }
+function voltarTela() {
+  if (SAIU) return;                              // dois toques seguidos: um passo só
+  anotarSaida(); RECUANDO = true;
+  ir(CAMINHO.pop() || 'inicio');
+}
+
 function trocar(qual) {
+  anotarSaida();
   if (ABA === 'saida' && qual !== 'saida' && el('item').value) sobrouDe(el('item').value);
   ABA = qual;
   marcarMenu();
@@ -1828,6 +1858,7 @@ var MENU = false;
 /** destino: a tela, "painel/página", "config/aba" ou "post/agenda". Dashboard de novo, já estando nele, volta à primeira página. */
 function ir(destino) {
   var d = destino.split('/');
+  anotarSaida();
   if (MENU) fecharMenu();
   if (d[0] === 'post') {
     POST.vendoAgenda = false;                    // quem desenha a agenda é verVista, uma vez só
@@ -1888,7 +1919,7 @@ function menuNaTela(sim) {
 })();
 
 // ===================================================== voltar do celular
-/** O voltar do Android fecha a folha ou o menu, ou vai ao Dashboard, em vez de sair do app. Uma entrada só no histórico, reposta enquanto houver para onde voltar. */
+/** O voltar do Android fecha a folha ou o menu, ou volta uma tela, em vez de sair do app. Uma entrada só no histórico, reposta enquanto houver para onde voltar. */
 var ARMADO = false;
 function armarVoltar() {
   if (ARMADO || (!FOLHA && !MENU && ABA === 'inicio')) return;
@@ -1900,7 +1931,7 @@ try {
     if (ARMADO) return;
     if (FOLHA) dispensar();
     else if (MENU) fecharMenu();
-    else if (ABA !== 'inicio' && !el('abaInicio').disabled) trocar('inicio');
+    else if (ABA !== 'inicio' && !el('abaInicio').disabled) voltarTela();
     armarVoltar();
   });
 } catch (e) { /* idem */ }
@@ -2131,7 +2162,7 @@ function semCabecalho(u) { return u.split(',')[1]; }
 var FOLHA = null, PILHA = [], ORIGEM = null;
 
 function abrirFolha(cfg) {
-  if (FOLHA) { FOLHA.volta = document.activeElement && document.activeElement.id; PILHA.push(FOLHA); }
+  if (FOLHA) { FOLHA.volta = document.activeElement && document.activeElement.id; FOLHA.rolou = el('corpoFolha').scrollTop; PILHA.push(FOLHA); }
   else ORIGEM = document.activeElement;
   mostrarFolha(cfg);
 }
@@ -2151,6 +2182,8 @@ function mostrarFolha(cfg) {
     el('campoFolha').setAttribute('aria-label', cfg.busca);
   }
   cfg.desenhar(el('corpoFolha'), cfg.termo || '');
+  if (cfg.rolou) { el('corpoFolha').scrollTop = cfg.rolou; cfg.rolou = 0; }
+  el('voltaFolha').classList.toggle('oculto', !PILHA.length);
   el('veu').classList.add('aberto');
   el('folha').classList.add('aberta'); el('folha').inert = false; moverAviso();
   document.body.style.overflow = 'hidden';
@@ -2188,6 +2221,13 @@ function dispensar() {
   sai.onclick = fecharFolha;
   d.appendChild(fica); d.appendChild(sai); r.appendChild(d);
   fica.focus({ preventScroll: true });
+}
+/** O X fecha tudo o que está aberto; quem volta um passo é a seta. Com alteração por salvar em alguma, fecha só a da frente. */
+function fecharDeVez() {
+  if (!FOLHA) return;
+  if ((FOLHA.sujo && FOLHA.sujo()) || PILHA.some(function (x) { return x.sujo && x.sujo(); })) { dispensar(); return; }
+  PILHA.splice(0).forEach(function (x) { if (x.aoFechar) x.aoFechar(); });
+  fecharFolha();
 }
 function filtrarFolha() {
   if (!FOLHA) return;
@@ -7255,6 +7295,7 @@ function limparPost() {
 /** lida: a agenda acabou de ser pedida por quem chamou. */
 function verVista(v, lida) {
   var curioso;
+  anotarSaida();
   POST.vista = v; POST.vendoAgenda = v === 'agenda'; if (!POST.vendoAgenda) CAL.mover = CAL.feito = '';
   larguras(); marcarMenu();
   if (v !== 'agenda') POST.aba = v === 'curio' ? 'curiosidade' : 'anuncio';
