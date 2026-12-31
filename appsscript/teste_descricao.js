@@ -34,8 +34,8 @@ function abrir(dia) {
     'var POST = { mexido: {}, escrita: false, precos: [], pecas: [], link: "", lido: false, vale: {}, leu: "" };' +
     'function registro(id) { return ITENS.filter(function (r) { return r.id === id; })[0]; } function campoPost(k) { return el("post_" + k); }' +
     'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost'].map(funcao).join('\n') + codigo +
-    '\nfunction faltam() { return []; } function comHora() { return []; } function guardarMeio() {} function prontoPost() {}' +
-    '\nreturn { POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem, semLink: fraseSemLink };';
+    '\nfunction faltam() { return []; } function comHora() { return []; } function guardarMeio() {} function prontoPost() {} var DESFAZ; function aviso(t, f) { DESFAZ = f; }' +
+    '\nreturn { desfaz: function () { DESFAZ(); }, POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem, organizar: organizar, separar: separarDescricao, semLink: fraseSemLink };';
   return new Function('ITENS', 'el', corpo)(ITENS, el);
 }
 var RODAPE = html.slice(html.indexOf("var RODAPE_POST = '") + 19, html.indexOf("';", html.indexOf("var RODAPE_POST = '"))).replace(/\\n/g, '\n');
@@ -195,6 +195,29 @@ var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott',
   ['Link para parcelamento', 'Link para parcelamento direto no site da loja:', 'link pagamento no cartão', 'Peça agora pelo link do site:'].slice(0, 3).forEach(function (t) { igual('promete e não tem: ' + t, acha(t), t); });
   ['Link para parcelamento na bio', 'Link de pagamento no direct', 'Chama no whats que mandamos o link de parcelamento', 'Peça o link de parcelamento', 'Comente que mandamos o link para parcelar', 'Grupo Shimano Link Glide', 'Parcelamos em 12x no cartão', ''].forEach(function (t) { igual('não promete: ' + t, acha(t), ''); });
   ['https://cairospecialbikes.com.br/x', 'www.loja.com/x', 'cairospecialbikes.com.br'].forEach(function (u) { igual('tem o endereço: ' + u, acha('Link para parcelamento:\n' + u), ''); });
+})();
+
+// ---------------------------------------------------------------- texto colado tudo junto volta ao formato da loja
+(function () {
+  var f = abrir(), org = f.organizar, so = function (t) { return t.replace(/[\s\-\u2013\u2014|\u2022\u00b7*,;\/]/g, ''); };
+  [['Diverge', DIVERGE], ['SystemSix', SYSTEMSIX]].forEach(function (x) {
+    [['já separado', x[1]], ['numa linha só', x[1].replace(/\n+/g, ' ')], ['grudado, sem espaço nenhum', x[1].replace(/\n+/g, '')], ['sem as linhas em branco', x[1].replace(/\n+/g, '\n')], ['com traço entre as partes', x[1].replace(/\n+/g, ' - ')], ['com barra entre as partes', x[1].replace(/\n+/g, ' | ')], ['com espaço a mais', x[1].replace(/\n+/g, '  \u00a0 ')]]
+      .forEach(function (v) { var o = org(v[1]); igual(x[0] + ' ' + v[0], o === x[1] ? 'igual' : o, 'igual'); igual(x[0] + ' ' + v[0] + ', de novo', org(o) === o, true); });
+  });
+  [['minúsculas', 'bicicleta trek madone sl6 tamanho 56 ano 2020 quadro de carbono grupo shimano ultegra freios a disco rodas bontrager de carbono pneus novos selim bontrager r$ 25000', 'bicicleta trek madone sl6\n\ntamanho 56\nano 2020\nquadro de carbono\ngrupo shimano ultegra\nfreios a disco\nrodas bontrager de carbono\npneus novos\nselim bontrager\n\nr$ 25000'],
+    ['emoji em cada linha', '🚲 Bicicleta Scott Addict ✅ Tamanho 54 ✅ Ano 2021 ✅ Grupo Shimano 105 ✅ Freios a disco 💰 R$ 17.900', '🚲 Bicicleta Scott Addict\n\n✅ Tamanho 54\n✅ Ano 2021\n✅ Grupo Shimano 105\n✅ Freios a disco\n\n💰 R$ 17.900'],
+    ['vírgulas e parcela', 'Bicicleta Audax Tamanho 19, Ano 2020, Grupo Shimano SLX, Freios Shimano, Rodas Audax, R$ 9.900 ou 12x de R$ 990 sem juros.', 'Bicicleta Audax\n\nTamanho 19\nAno 2020\nGrupo Shimano SLX\nFreios Shimano\nRodas Audax\n\nR$ 9.900 ou 12x de R$ 990 sem juros.'],
+    ['dois-pontos e hashtags', 'Bicicleta Oggi 7.4 Tamanho: 17 Grupo: Shimano Deore CASSETE: 11-51D Canote: retrátil R$ 8.900 #oggi #mtb', 'Bicicleta Oggi 7.4\n\nTamanho: 17\nGrupo: Shimano Deore\nCASSETE: 11-51D\nCanote: retrátil\n\nR$ 8.900\n\n#oggi #mtb'],
+    ['peça que é marca', 'Bicicleta Cervélo P5 Tamanho 54 Pedivela Rotor 170 mm Guidão, mesa e canote Cervélo Selim ISM R$ 50000', 'Bicicleta Cervélo P5\n\nTamanho 54\nPedivela Rotor 170 mm\nGuidão, mesa e canote Cervélo\nSelim ISM\n\nR$ 50000']
+  ].forEach(function (x) { igual('separa: ' + x[0], org(x[1]), x[2]); igual('sem perder nada: ' + x[0], so(org(x[1])), so(x[1])); });
+  // texto corrido, curiosidade, texto curto e coisa estranha não mudam
+  ['Dica: na chuva, encoste de leve no freio um pouco antes. Isso enxuga o aro. Rodas de carbono pedem pastilha própria, e o grupo não muda nada disso.', 'O melhor custo-benefício em carbono. Unidade ano 2022, totalmente revisada (Pastilhas de freio novas, discos novos). Equipada com grupo Shimano SLX de 12 velocidades e aros prontos para Tubeless.',
+    'Bicicleta Trek Madone\nR$ 20000', 'Bicicleta Trek Madone Tamanho 54', '', '\n\n', '🔥🔥🔥', 'R$', '((((((', 'Tamanho Tamanho Tamanho Tamanho', 'a '.repeat(1000), 'Rodas'].forEach(function (t, i) { igual('fica como está ' + i, org(t), t); });
+  var a = abrir(), junto = DIVERGE.replace(/\n+/g, ' '); a.el('postBike').value = '1'; a.el('postLegenda').value = junto; a.mudou(); a.POST.leu = junto;
+  igual('o botão aparece quando há o que separar', a.el('postSeparar').classes.oculto, false);
+  igual('separou', [a.separar(), a.el('postLegenda').value === DIVERGE, a.el('postPreco').value, a.POST.leu === DIVERGE, a.el('postSeparar').classes.oculto], [true, true, '17.900', true, true]);
+  a.desfaz(); igual('desfazer põe de volta o que foi colado', [a.el('postLegenda').value === junto, a.POST.leu === junto], [true, true]);
+  a.separar(); a.el('postLegenda').value += ' x'; a.desfaz(); igual('desfazer não apaga o que foi escrito depois', a.el('postLegenda').value, DIVERGE + ' x');
 })();
 
 if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }

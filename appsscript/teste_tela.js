@@ -210,10 +210,16 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
   confere('a busca não inventa', amb.achadoPor(bia, 'scott') === null && amb.achadoPor(bia, '11 98888') === null);
 })();
 
+// O embaçado e o escuro são só da capa: nenhuma outra função que monta foto passa por parede()
+(function () {
+  var a = html.indexOf('function montarFotos('), corpo = html.slice(a, html.indexOf('\n}\n', a));
+  confere('as fotos que não são a capa saem limpas', a > 0 && !/parede\(|tampa\(|createLinearGradient|globalAlpha/.test(corpo) && html.split('parede(').length === 3, html.split('parede(').length);
+})();
+
 // Colar a descrição no instante em que a leitura das fotos volta: o que a pessoa colou fica
 (function () {
   var a = html.indexOf('function colarDescricao('), fila = [], caixa = { value: 'TEXTO DO APP', selectionStart: 0, selectionEnd: 0 }, leu = [], t = 'Bicicleta Cannondale SystemSix Hi-Mod, tamanho 58, toda revisada, único dono.';
-  var amb = { POST: { escrita: false, pedido: 3 }, el: function () { return caixa; }, setTimeout: function (f) { fila.push(f); }, mudouDescricao: function () {}, lerFoto: function () { leu.push(caixa.value); }, aviso: function () {} };
+  var amb = { POST: { escrita: false, pedido: 3 }, el: function () { return caixa; }, setTimeout: function (f) { fila.push(f); }, separarDescricao: function () { return false; }, mudouDescricao: function () {}, lerFoto: function () { leu.push(caixa.value); }, aviso: function () {} };
   vm.createContext(amb); vm.runInContext(html.slice(a, html.indexOf('\n}\n', a) + 3), amb);
   amb.colarDescricao({ clipboardData: { getData: function () { return t; } }, preventDefault: function () {} });
   confere('colar vale na hora e descarta a leitura que ainda vinha', amb.POST.escrita === true && amb.POST.pedido === 4 && caixa.value === t && !leu.length);
@@ -257,8 +263,8 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
 // Curiosidades: a peça escolhida para a capa tem de entrar no desenho, em todas as artes. Oficina e Pista já ignoraram a escolha
 (function () {
   var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
-  for (var i = 1; i < ps.length; i += 2) { n++; if (!/\bd\.desenho\b/.test(ps[i + 1])) sem.push(ps[i]); }
-  confere('trocar o desenho da capa muda a arte, em todas as nove', n === 9 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
+  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b/.test(ps[i + 1])) sem.push(ps[i]); }
+  confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 13 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
 })();
 
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade

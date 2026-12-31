@@ -745,7 +745,7 @@ window.addEventListener('load', function () {
   .ajustesArte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .ajustesArte label { flex: none; margin: 0; } .ajustesArte .segmento { flex: 1 1 200px; } .ajustesArte input { flex: 1 1 120px; } #postModo { margin-top: 12px; } .ajustesArte:not(.comFoto *) { display: none; }
   .sobTexto { display: flex; gap: 20px; } .sobTexto .linkBt { margin: 0; } #tirarFrase { display: block; margin: 0; }
   #postMover[aria-pressed="true"] { color: var(--sobre-carbono); background: var(--carbono); } @media not all and (any-pointer: coarse) { #postMover { display: none; } }
-  .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ferramentas:not(.comFoto *) { display: none; } .ferramentas button, .ordemBt button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; }
+  .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ferramentas:not(.comFoto *):not(#curioFotoBts) { display: none; } .ferramentas button, .ordemBt button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; }
   .ordem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ordem button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .ordem img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } .ordem span { position: absolute; top: 6px; left: 6px; min-width: 24px; height: 24px; padding: 0 7px; font: 500 13px/24px Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; color: #FFF; background: rgba(0,0,0,.65); border-radius: var(--r-mini); } .ordem button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--tinta); } .ordem .indo { opacity: .35; } .ordemIndo { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
   .ordemBt { display: flex; gap: 8px; margin: 8px 0 10px; } .ordemBt button { background: var(--campo2); } .ordemBt button:disabled { opacity: .4; cursor: default; } .ordemBt button:has(svg) { flex: 0 0 48px; padding: 0; } .ordemBt svg { display: block; width: 20px; height: 20px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .minis:not(:empty) { margin-top: 12px; } .mini { position: relative; aspect-ratio: 1; } .minis button { font: inherit; color: var(--tinta); cursor: pointer; } .mini .ver, .maisFotos { display: block; width: 100%; height: 100%; padding: 0; background: var(--papel); border: none; border-radius: var(--r-mini); overflow: hidden; }
@@ -1304,7 +1304,7 @@ window.addEventListener('load', function () {
         <div class="cartao">
           <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post e o texto de cada anúncio, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
           <p class="dica" id="dicaLegenda" role="status"></p>
-          <div class="sobTexto oculto" id="postSobre"><button type="button" class="linkBt" id="postCopiar" onclick="copiar(el('postLegenda').value, this)">Copiar</button><button type="button" class="linkBt" id="postApagar" onclick="limparDescricao()">Limpar</button></div>
+          <div class="sobTexto oculto" id="postSobre"><button type="button" class="linkBt" id="postCopiar" onclick="copiar(el('postLegenda').value, this)">Copiar</button><button type="button" class="linkBt oculto" id="postSeparar" onclick="separarDescricao()">Separar em linhas</button><button type="button" class="linkBt" id="postApagar" onclick="limparDescricao()">Limpar</button></div>
           <button type="button" class="linkBt oculto" id="tirarFrase" onclick="tirarFrase()">Remover a frase do link</button>
           <div id="soVoce" class="oculto"><p class="dica" id="soVoceTx">Selecione as opções desta bike.</p><div class="assuntos soVoce" id="soVoceBt" role="group" aria-labelledby="soVoceTx"></div></div>
           <button type="button" class="bt oculto" id="lerDescricao" onclick="lerFoto()">Preencher a arte com este texto</button>
@@ -1352,6 +1352,8 @@ window.addEventListener('load', function () {
         <div role="group" aria-label="Arte"><button type="button" id="arteAntes" aria-label="Arte anterior" onclick="trocarArte(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span role="status"><small>Arte</small><b id="arteQual"></b></span><button type="button" id="arteDepois" aria-label="Próxima arte" onclick="trocarArte(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
         <div role="group" aria-label="Telas do carrossel"><button type="button" id="telaAntes" disabled aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span role="status"><small>Tela</small><b id="telaQual"></b></span><button type="button" id="telaDepois" disabled aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
       </div>
+      <div class="ferramentas oculto" id="curioFotoBts"><button type="button" id="curioFotoBt" onclick="el('arquivoCurio').click()">Escolher foto</button><button type="button" id="curioFotoFora" onclick="tirarFotoCurio()">Remover foto</button></div>
+      <input type="file" id="arquivoCurio" class="oculto" aria-label="Foto da arte" onchange="fotoCurio(this)">
       <p class="estadoPost" id="estadoCurio" role="status"></p>
       </div><div class="ladoTexto">
       <div class="secao">
@@ -1431,7 +1433,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.7, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.8, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -5011,8 +5013,8 @@ function parede(c, h, f, p, y0, y1, b) {
   if (x > 0) desfaz(x - 1, y, 25, a, 0, 0, 1, U, false, false);
   if (x + w < 1080) desfaz(x + w - 24, y, 25, a, T - 1, 0, 1, U, false, true);
   // a luz: cheia atrás da bike, some para cima, para baixo e um pouco para os lados
-  var alto = y0 === null ? Math.max(0, y) : Math.max(y + a * .12, y0 + 108), pe = y0 === null ? Math.min(h, y + a) : Math.min(y1 + 6, y + a - 10);
-  function forca(v) { var s = v < alto ? .72 * Math.exp(-Math.pow((alto - v) / 135, 1.15)) : .72 + .28 * suave((v - alto) / 130); return s * (1 - suave((v - pe) / (y0 === null ? 120 : h < 1200 ? 46 : 76))); }
+  var alto = Math.max(y + a * .12, y0 + 108), pe = Math.min(y1 + 6, y + a - 10);
+  function forca(v) { var s = v < alto ? .72 * Math.exp(-Math.pow((alto - v) / 135, 1.15)) : .72 + .28 * suave((v - alto) / 130); return s * (1 - suave((v - pe) / (h < 1200 ? 46 : 76))); }
   luz = c.createLinearGradient(0, 0, 0, h);
   for (i = 0; i <= 90; i++) luz.addColorStop(i / 90, 'rgba(' + PRETO_ARTE + ',' + (1 - forca(i / 90 * h)).toFixed(4) + ')');
   c.fillStyle = luz; c.fillRect(0, 0, 1080, h);
@@ -5149,7 +5151,7 @@ function abrirPost() {
 
 // O tipo entra por aqui, e partido: há relato de que o Google toma a barra com asterisco por
 // começo de comentário e entrega a página cortada dali em diante.
-el('arquivoFoto').accept = el('arquivoEntrada').accept = 'image/' + '*';
+el('arquivoFoto').accept = el('arquivoEntrada').accept = el('arquivoCurio').accept = 'image/' + '*';
 function pintarPost() {
   if (POST.quadro) return;
   POST.quadro = requestAnimationFrame(function () { POST.quadro = 0; desenharPost(); });
@@ -5703,7 +5705,99 @@ function mudouDescricao() {
   if (POST.escrita) precosDoTexto();
   mostrarSoVoce(); conferirPreco(); conferirLegenda();
 }
-/** Colar a descrição inteira troca a que o app montou e já preenche a arte. */
+/**
+ * Texto colado sem as quebras de linha volta ao formato da loja: nome, dados e peças um por linha, preço, link do parcelamento e a
+ * apresentação da loja, com uma linha em branco entre as partes. Só muda espaço, quebra e o traço que separava uma peça da outra:
+ * nenhuma palavra entra, sai ou troca de lugar. Texto que já tem as partes separadas, ou que é corrido mesmo, fica como está.
+ */
+var COMECA = [
+  ['promo', /^promo[çc][ãa]o(?=\s)/i], ['preco', /^(?:(?:de|por|pre[çc]o|valor)\s*:?\s*)?R\$\s*\d/i], ['link', /^link (?:para|p\/|de|do)\s/i], ['nome', /^(?:bicicleta|e-bike)(?=\s)/i], ['peso', /^peso(?=[\s:])/i],
+  ['estado', /^(?:tod[ao] revisad[ao]|impec[áa]vel|[úu]nic[ao] don[ao]|poucos? km|acompanha|(?:muito|super|bem) (?:conservad|nov)[ao]|bike (?:(?:bem|muito|tod[ao]|super) )?(?:revisad|conservad|impec)\S*)(?=[\s,.!;:]|$)/i],
+  ['peca', /^(?:tam(?:anho)?\.?(?: do quadro)?|material(?: do quadro)?|quadro|cor(?=:| [a-z])|garfo|suspens[ãa]o(?: dianteira| traseira)?|shock|amortecedor|grupo|transmiss[ãa]o|stis?|passador(?:es)?|trocador(?:es)?|alavancas?|manetes?|c[âa]mbios?(?: dianteiro| traseiro)?|pedivela|medidor(?: de pot[êe]ncia)?|coroas?|cassett?e|k7|corrente|movimento central|(?:pin[çc]as? de )?freios?(?: dianteiro| traseiro)?|pin[çc]as?|rotor(?:es)?|discos?|(?:par de )?rodas?(?: dianteira| traseira)?|aros?|cubos?|raios|pneus?|cockpit|guid[ãa]o|mesa|avan[çc]o|fita(?: de guid[ãa]o)?|tudo em|aerobar|clip|pads|arm ?rest|porta ferramentas?|canote|selim|ped(?:al|ais)|n[ãa]o acompanha|sem peda(?:l|is))(?=[\s:,]|$)/i],
+  ['peca', /^(?!(?:De|Por|Pre[çc]o|Valor|Link|WhatsApp|Instagram|Site):)[A-ZÀ-Ý][A-Za-zÀ-ÿ]{1,14}:/], ['peca', /^(?:ano|modelo)\s*:?\s*(?:19|20)\d\d(?!\d)/i], ['peca', /^(?:com )?nota\s+(?:fiscal|(?:do )?bras)/i]
+];
+/** Palavra que pede a próxima: depois dela a peça faz parte da frase. */
+var LIGA = /^(?:de|da|do|das|dos|e|a|à|às|o|os|as|em|no|na|com|c\/|sem|s\/|para|p\/|por|ou|um|uma|sua?s?|seus?|[+&]|\d+\s?x|vezes|parcelas|juros|entrada|frete|sinal|apenas|s[óo])$/i;
+var TRACO = /^[-\u2013\u2014|\u2022\u00b7*,;\/]+$/, COLADO = new RegExp('([A-Za-z\u00c0-\u00ff\\d!?.,;:)"\u2019\u201d]|[^\\x00-\\u024f])(?=(?:Promo\u00e7\u00e3o|Tamanho|Material|Quadro|Garfo|Suspens\u00e3o|Shock|Grupo|STIs?|C[\u00e2a]mbio|Passador|Trocador|Alavanca|Manetes?|Pedivela|Medidor|Coroas?|Cassete|Corrente|Movimento|Freios?|Pin\u00e7as?|Discos|Rotores|Par de|Rodas?|Cubos?|Pneus?|Cockpit|Guid\u00e3o|Mesa|Canote|Selim|Pedal|Pedais|Peso|Pre\u00e7o|Valor|Link|Toda|Muito|Impec\u00e1vel|Acompanha|N\u00e3o acompanha|Bicicleta|Bike)[\\s:]|Nota (?:Brasil|[Ff]iscal)|Ano:? ?\\d|(?:De|Por): ?R[$]|R[$] ?\\d|#[A-Za-z]|https?:|' +
+  RODAPE_POST.split('\n').map(function (l) { return l.slice(0, 14); }).join('|') + ')', 'g');
+function comecoDe(x) {
+  if (RODAPE_POST.split('\n').some(function (l) { return x.slice(0, 12).toLowerCase() === l.slice(0, 12).toLowerCase(); })) return 'rodape';
+  for (var i = 0; i < COMECA.length; i++) if (COMECA[i][1].test(x)) return COMECA[i][0];
+  return '';
+}
+/** Uma linha com várias partes dentro vira várias. minusculas: o texto inteiro foi escrito sem maiúscula. */
+function partirLinha(x, minusculas) {
+  var ps = x.split(' '), saem = [], marca = {}, i, t, u, resto, antes, dentro = 0, virgulas = 0;
+  function soTitulo() { var c = COMECA[6]; return u.tipo === 'peca' && c[1].test(u.ps.join(' ')) && !/[^\s:.-]/.test(u.ps.join(' ').replace(c[1], '')); }
+  ps.forEach(function (p, i) { if (/^[^\x00-\u024f]+$/.test(p)) marca[p] = (marca[p] || 0) + 1; if (/,$/.test(p) && comecoDe(ps.slice(i + 1, i + 9).join(' ')) === 'peca') virgulas++; });
+  u = { tipo: comecoDe(x), ps: [] };
+  for (i = 0; i < ps.length; i++) {
+    resto = ps.slice(i, i + 8).join(' '); antes = u.ps[u.ps.length - 1] || ''; t = dentro > 0 ? '' : comecoDe(resto);
+    if (TRACO.test(ps[i]) && /^(?:https?:|www[.])/i.test(antes)) continue;
+    if (/^#[a-z]/i.test(ps[i])) t = u.tipo === 'tag' ? '' : 'tag';
+    else if (/^(?:https?:|www[.])/i.test(ps[i]) && u.tipo === 'link') t = 'link';
+    else if (t === 'link' && u.tipo === 'link' || !u.ps.length) t = '';
+    else if (/^(?:https?:|www[.])/i.test(antes) && u.tipo === 'link') t = t || 'outro';
+    else if (t && t !== 'rodape') {
+      if (LIGA.test(antes) || minusculas && /^nov[oa]s?$/i.test(antes) && LIGA.test(u.ps[u.ps.length - 2] || 'e') || /[:(\/]$/.test(antes) || soTitulo() || !/[a-z\d]/i.test(u.ps.join(''))) t = '';
+      else if (!minusculas && !/^[A-ZÀ-Ý]/.test(resto)) t = '';
+      else if (t === 'nome' && (saem.length && !/promo|preco/.test(u.tipo))) t = '';
+      else if (/,$/.test(antes) && (t === 'estado' || virgulas < 4)) t = '';
+      else if (u.tipo === 'rodape' && /peca|estado|peso|promo/.test(t)) t = '';
+    }
+    if (t) {
+      // o traço entre uma peça e outra some; o emoji que abre cada linha vai com ela
+      antes = u.ps.length > 1 && (marca[antes] > 2 || marca[antes] && u.tipo === 'peca' && /preco|link/.test(t)) ? u.ps.pop() : '';
+      while (u.ps.length > 1 && TRACO.test(u.ps[u.ps.length - 1])) u.ps.pop();
+      saem.push(u); u = { tipo: t, ps: antes ? [antes] : [] };
+    }
+    u.ps.push(ps[i]); dentro += (ps[i].match(/\(/g) || []).length - (ps[i].match(/\)/g) || []).length; if (dentro < 0) dentro = 0;
+  }
+  saem.push(u);
+  return saem.map(function (s) { var v = s.ps.join(' '); if (/peca|nome|peso/.test(s.tipo)) v = v.replace(/^[-\u2013\u2014|\u2022\u00b7*]\s+/, '').replace(/[\s,;|\u2022\u00b7\u2013\u2014-]+$/, ''); return { tipo: s.tipo, t: v }; });
+}
+/** Vale abrir a linha? Só se der uma lista de verdade: três partes ou mais, e peças curtas. Frase que cita peças não é lista. */
+function abrirLinha(x) {
+  var saem = null;
+  [[COLADO.test(x) ? x.replace(COLADO, '$1 ') : x, false], [x, true]].some(function (m) {
+    var l = partirLinha(m[0], m[1]), pecas = l.filter(function (s) { return s.tipo === 'peca'; }), n = pecas.map(function (s) { return s.t.split(' ').length; }), rod = l.filter(function (s) { return s.tipo === 'rodape'; }).length;
+    n.sort(function (a, b) { return a - b; });
+    if (l.length < 3 || pecas.length && (n[n.length >> 1] > (m[1] ? 6 : 8) || n[n.length - 1] > 18 && (m[1] || n.length < 6)) || m[1] && pecas.length < 4 || pecas.length < 3 && rod < 3 && l.filter(function (s) { return s.tipo === 'preco' || s.tipo === 'link'; }).length < 2) return false;
+    saem = l; return true;
+  });
+  COLADO.lastIndex = 0;
+  return saem || [{ tipo: comecoDe(x) || (/^(?:https?:|www[.])/i.test(x) ? 'link' : /^#[a-z]/i.test(x) ? 'tag' : ''), t: x }];
+}
+function organizar(t) {
+  var cru = String(t || '').replace(/\r\n?/g, '\n').replace(/[ \t\u00a0\u200b]+/g, ' ').split('\n').map(function (x) { return x.trim(); }), l = [], abriu = false, vao = 0, vazias = 0, tipos = {}, saem = [], grupo = '';
+  cru.forEach(function (x) {
+    if (!x) { vao = 1; return; }
+    var ps = abrirLinha(x); if (ps.length > 1) abriu = true; if (l.length && vao) vazias++;
+    ps.forEach(function (p, i) { l.push({ tipo: p.tipo, t: p.t, vao: !i && vao }); }); vao = 0;
+  });
+  l.forEach(function (p, i) {
+    var tipo = p.tipo;
+    if (tipo === 'peso' && (l[i + 1] || {}).tipo === 'peca') tipo = 'peca';
+    if (!i && !tipo) tipo = 'nome'; if (tipo === 'estado' || tipo === 'outro' || !tipo) tipo = grupo || 'nome';
+    p.grupo = grupo = tipo; tipos[tipo] = (tipos[tipo] || 0) + 1;
+  });
+  if (!abriu && (vazias > 1 || (tipos.peca || 0) < 3 || Object.keys(tipos).length < 2)) return t;
+  l.forEach(function (p, i) { if (i && (p.vao || p.grupo !== l[i - 1].grupo)) saem.push(''); saem.push(p.t); });
+  saem = saem.join('\n');
+  return saem.length > 2200 ? t : saem;
+}
+/** Arruma o texto do campo. Devolve se mudou; o Desfazer põe de volta o que foi colado. */
+function separarDescricao() {
+  var c = el('postLegenda'), era = c.value, novo = organizar(era), xs = POST.fotos;
+  if (novo === era) return false;
+  c.value = novo; if (era.trim() === POST.leu) POST.leu = novo.trim();
+  aviso('Texto separado em linhas', function () {
+    if (c.value !== novo || POST.fotos !== xs) return aviso('A descrição já foi alterada.');
+    c.value = era; if (POST.leu === novo.trim()) POST.leu = era.trim(); mudouDescricao();
+  });
+  mudouDescricao(); return true;
+}
+/** Colar a descrição inteira troca a que o app montou, separa o texto em linhas e já preenche a arte. */
 function colarDescricao(ev) {
   var t = ((ev.clipboardData && ev.clipboardData.getData('text')) || '').trim();
   var c = el('postLegenda'), liso = function (x) { return x.replace(/\s+/g, ' ').trim(); }, resto = c.value.slice(0, c.selectionStart) + c.value.slice(c.selectionEnd);
@@ -5711,7 +5805,7 @@ function colarDescricao(ev) {
   if (POST.escrita && liso(resto).indexOf(liso(t)) >= 0) { ev.preventDefault(); aviso('Este texto já está na descrição.'); return; }
   // já vale agora: uma leitura das fotos que volte neste instante não pode pôr o texto do app por cima
   if (!POST.escrita) { ev.preventDefault(); c.value = t.slice(0, 2200); POST.escrita = true; POST.pedido++; }
-  setTimeout(function () { mudouDescricao(); lerFoto(); });
+  setTimeout(function () { if (!separarDescricao()) mudouDescricao(); lerFoto(); });
 }
 var PRECOS = /R\$\s*\d(?:[\d.,]*\d)?/gi;
 /** A loja já escreveu "R$ 5,900,00". */
@@ -5824,7 +5918,7 @@ function conferirLegenda() {
   var t = el('postLegenda').value, x = precoErrado(), outra = POST.escrita ? falaDeOutra(t) : '';
   if (t && !precosNoTexto(t).length) x = 'A descrição não informa o preço.';
   x = outra || x; if (!x && fraseSemLink(t)) x = 'A descrição menciona o link de parcelamento, mas não contém um link.';
-  el('tirarFrase').classList.toggle('oculto', !fraseSemLink(t)); el('postSobre').classList.toggle('oculto', !t.trim());
+  el('tirarFrase').classList.toggle('oculto', !fraseSemLink(t)); el('postSobre').classList.toggle('oculto', !t.trim()); el('postSeparar').classList.toggle('oculto', !POST.escrita || organizar(t) === t);
   el('trocarDescricao').classList.toggle('oculto', !outra);
   if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Bike não encontrada no site. O link de parcelamento não foi incluído.';
   el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita || el('postLegenda').value.trim() === POST.leu);
@@ -5952,7 +6046,7 @@ function prontoPost(sozinho) {
   if (sozinho && !semHora().length && !POST.tocou && !POST.refaz && !POST.calma && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) return agendar();
   estadoPost('Campos preenchidos. Confira e toque em ' + botao + '.');
 }
-/** As outras fotos vão no formato da capa: cortadas quando é pouco; quando a deitada perderia mais de um quinto da largura, ela vai inteira na mesma parede preta. */
+/** As outras fotos vão no formato da capa, que é o que o Instagram pede: cortadas quando é pouco; quando a deitada perderia mais de um quinto da largura, ela vai inteira, com preto liso em cima e embaixo. Nada é desfocado nem escurecido: isso é só da capa. */
 function montarFotos(conta) {
   var total = POST.fotos.length, saem = [], fila = (POST.crua ? POST.pronta : comLogo()).then(function () { desenharPost(); saem.push(el('arte').toDataURL('image/jpeg', .92)); });
   POST.fotos.forEach(function (f, n) {
@@ -5960,8 +6054,8 @@ function montarFotos(conta) {
     fila = fila.then(function () { if (conta) conta(numerada('imagem', saem.length, total)); return abrirArquivo(f.arq); }).then(function (i) {
       var c = criar('canvas'), w = i.naturalWidth, a = i.naturalHeight, x = c.getContext('2d'), k;
       c.width = 1080; c.height = POST.alt; k = Math.max(1080 / w, POST.alt / a);
-      if (!POST.crua && w * k > 1350) { i = reduzir(i, 2400, w, a); k = 1080 / i.width; parede(x, POST.alt, i, { x: 0, y: (POST.alt - i.height * k) / 2, k: k }, null); saem.push(c.toDataURL('image/jpeg', .88)); soltar(i, c); return; }
-      x.fillStyle = '#FFF'; x.fillRect(0, 0, 1080, POST.alt); x.imageSmoothingQuality = 'high'; x.drawImage(i, (1080 - w * k) / 2, (POST.alt - a * k) / 2, w * k, a * k);
+      if (w * k > 1350) k = 1080 / w;
+      x.fillStyle = 'rgb(' + PRETO_ARTE + ')'; x.fillRect(0, 0, 1080, POST.alt); x.imageSmoothingQuality = 'high'; x.drawImage(i, (1080 - w * k) / 2, (POST.alt - a * k) / 2, w * k, a * k);
       saem.push(c.toDataURL('image/jpeg', .88)); soltar(c);
     });
   });
@@ -7457,12 +7551,17 @@ var PECAS = {
     corrente(c, ps, 92, { dentro: k.b, fora: k.a, pino: k.d, linha: k.l, w: k.w });
   },
   pneu: function (c, k) {
-    // corte do pneu no aro: banda, carcaça, ar e aro
-    forma(c, 'M-62 88 C-150 30 -168 -60 -118 -128 C-84 -174 -40 -190 0 -190 C40 -190 84 -174 118 -128 C168 -60 150 30 62 88 L40 62 C98 14 110 -48 78 -98 C58 -130 28 -142 0 -142 C-28 -142 -58 -130 -78 -98 C-110 -48 -98 14 -40 62Z', k.l);
-    forma(c, 'M-104 -132 C-74 -164 -36 -176 0 -176 C36 -176 74 -164 104 -132 L92 -120 C66 -148 34 -158 0 -158 C-34 -158 -66 -148 -92 -120Z', k.d);
-    forma(c, 'M-40 62 C-98 14 -110 -48 -78 -98 C-58 -130 -28 -142 0 -142 C28 -142 58 -130 78 -98 C110 -48 98 14 40 62Z', k.b);
-    forma(c, 'M-84 58 Q-84 46 -70 46 H-50 Q-40 46 -40 58 V84 Q-40 92 -30 92 H30 Q40 92 40 84 V58 Q40 46 50 46 H70 Q84 46 84 58 V96 Q84 108 78 120 L34 188 Q26 198 14 198 H-14 Q-26 198 -34 188 L-78 120 Q-84 108 -84 96Z', k.a, k.l, k.w);
-    forma(c, 'M-50 114H50L22 164Q18 172 8 172H-8Q-18 172 -22 164Z', k.f, k.l, k.w * .7);
+    // o pneu fora da roda, meio de lado: a banda com os sulcos à esquerda, a lateral à direita
+    var i, t, A = 126, B = 190, D = -62, E = 30;
+    function oval(x, a, b) { c.beginPath(); c.ellipse(x, 0, a, b, 0, 0, VOLTA); }
+    oval(D, A, B); pinta(c, k.l); c.beginPath(); c.rect(D, -B, E - D, 2 * B); pinta(c, k.l); oval(E, A, B); pinta(c, k.l);
+    for (i = 0; i < 17; i++) {
+      t = 1.94 + i * 2.4 / 16; var x = Math.cos(t), y = Math.sin(t), m = i % 2 ? .3 : .12;
+      traco(c, [[D + (E - D) * m + A * x, B * y], [D + (E - D) * (m + .46) + A * x, B * Math.sin(t + .05)]], k.a, 8);
+    }
+    c.beginPath(); c.ellipse(E, 0, A - 7, B - 9, 0, 0, VOLTA); risca(c, k.a, 5); c.beginPath(); c.ellipse(E, 0, A - 27, B - 37, 0, 0, VOLTA); risca(c, k.d, 13);
+    oval(E, A - 50, B - 66); pinta(c, k.f); c.save(); c.clip(); c.beginPath(); c.ellipse(E - 34, 0, A - 50, B - 66, 0, 0, VOLTA); c.rect(E - 200, -B, 400, 2 * B); pinta(c, ''); c.restore();
+    c.beginPath(); c.ellipse(E, 0, A - 50, B - 66, 0, 0, VOLTA); risca(c, k.b, k.w);
   },
   pedal: function (c, k) {
     c.save(); c.rotate(-.3);
@@ -7485,7 +7584,7 @@ var PECAS = {
     bola(c, 0, 0, 20); pinta(c, k.b); risca(c, k.l, k.w); bola(c, 0, 0, 8); pinta(c, k.l); bola(c, 196, 0, 10); pinta(c, k.f); risca(c, k.l, k.w * .7); c.restore();
   },
   capacete: function (c, k) {
-    forma(c, 'M-34 92 C-30 128 -10 156 26 168 L36 160 C10 142 -4 118 -8 90Z M70 86 C62 122 50 148 26 168 L18 158 C38 140 48 114 52 84Z', k.l);
+    forma(c, 'M-24 88 C-18 126 -2 152 28 164 C48 148 58 122 62 80', '', k.l, 15);
     forma(c, 'M-188 58 C-198 -30 -132 -128 6 -132 C112 -134 178 -72 194 6 C198 26 190 38 172 42 L96 52 C40 60 -20 98 -92 104 C-150 108 -184 92 -188 58Z', k.a, k.l, k.w);
     forma(c, 'M-188 58 C-184 92 -150 108 -92 104 C-20 98 40 60 96 52 L172 42 C190 38 198 26 194 6 C150 18 96 22 44 34 C-30 52 -96 74 -188 58Z', k.b, k.l, k.w * .8);
     forma(c, 'M-150 6 C-136 -52 -92 -92 -40 -104 C-74 -62 -92 -22 -98 24 C-116 28 -136 22 -150 6Z M-70 18 C-60 -34 -36 -78 4 -110 C20 -112 36 -112 50 -108 C14 -74 -10 -34 -18 4Z M12 -4 C24 -40 50 -74 84 -96 C104 -86 122 -72 134 -56 C100 -44 72 -28 50 -10Z', k.f, k.l, k.w * .8);
@@ -7511,19 +7610,25 @@ var PECAS = {
     forma(c, 'M146 -104 C160 -60 166 0 146 66 C142 80 126 78 128 62 C134 10 128 -40 116 -70Z', k.a, k.l, k.w);
   },
   quadro: function (c, k) {
-    // medidas de um quadro de estrada, em centímetros: movimento central na origem
-    c.save(); c.translate(-6, 74); c.scale(3.5, 3.5); c.lineJoin = c.lineCap = 'round';
-    var mc = [0, 0], eixo = [-41, -7], st = [-15.5, -50], ht = [37, -55], hb = [41, -41], roda = [58, -7], w = k.w / 3.5;
-    function tubo(a, b, g, cor) { traco(c, [a, b], k.l, g + w * 2); traco(c, [a, b], cor, g); }
-    tubo(mc, eixo, 2.6, k.b); tubo([-13.5, -44], eixo, 2.2, k.b); forma(c, 'M41 -41 C44 -30 48 -22 58 -7', '', k.l, 4.4 + w * 2); forma(c, 'M41 -41 C44 -30 48 -22 58 -7', '', k.b, 4.4);
-    tubo([-15, -48], [38, -51], 4, k.a); tubo(mc, [40, -43], 7, k.a); tubo(mc, [-18, -58], 4.6, k.a); tubo(ht, hb, 6.4, k.d);
-    [[0, 0, 5.4], [-41, -7, 3], [58, -7, 3]].forEach(function (p) { bola(c, p[0], p[1], p[2]); pinta(c, k.f); risca(c, k.l, w); });
+    // quadro e garfo de estrada, com os eixos na mesma altura e o canote no lugar
+    var w = k.w;
+    function tubo(a, b, ga, gb, cor) {
+      var t = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, x = Math.cos(t), y = Math.sin(t);
+      c.beginPath(); c.moveTo(a[0] + x * ga, a[1] + y * ga); c.lineTo(b[0] + x * gb, b[1] + y * gb); c.lineTo(b[0] - x * gb, b[1] - y * gb); c.lineTo(a[0] - x * ga, a[1] - y * ga); c.closePath(); c.lineJoin = 'round'; pinta(c, cor); risca(c, k.l, w);
+    }
+    c.save(); c.translate(0, 18);
+    tubo([-190, 78], [-40, 104], 6, 10, k.b); tubo([-190, 78], [-96, -72], 6, 8, k.b);
+    forma(c, 'M106 -92 L132 -98 C140 -52 158 6 196 72 L184 82 C146 40 116 -14 106 -92Z', k.b, k.l, w);
+    tubo([-104, -96], [-120, -160], 9, 9, k.b); tubo([-94, -84], [116, -122], 13, 15, k.a); tubo([-42, 100], [-108, -108], 17, 13, k.a); tubo([-34, 98], [116, -96], 25, 21, k.a);
+    tubo([103, -140], [121, -84], 17, 20, k.d); caixinha(c, -124, -126, 38, 18, 5); pinta(c, k.d); risca(c, k.l, w);
+    [[-36, 102, 28], [-190, 78, 14], [190, 78, 14]].forEach(function (p, i) { bola(c, p[0], p[1], p[2]); pinta(c, i ? k.f : k.a); risca(c, k.l, w); }); bola(c, -36, 102, 13); pinta(c, k.f); risca(c, k.l, w);
     c.restore();
   },
   bike: function (c, k) { c.save(); c.translate(-119, 62); c.scale(2.38, 2.38); bicicleta(c, k, .5, k.w / 2.38); c.restore(); },
   pelotao: function (c, k) {
-    c.save(); c.scale(.82, .82);
-    [[70, 0, 1], [-62, -74, 0], [-62, 74, 0], [-190, 0, 0]].forEach(function (p, i) { c.save(); c.translate(p[0], p[1]); deCima(c, { l: k.l, w: k.w * .7, camisa: p[2] ? k.d : k.a, casco: k.b, pele: k.f, bike: k.l, sombra: '' }, i * 1.9); c.restore(); });
+    // quatro bem juntos, um na sombra do outro
+    c.save(); c.scale(1.36, 1.36);
+    [[56, -90, 1], [-36, -30, 0], [44, 30, 0], [-48, 90, 0]].forEach(function (p, i) { c.save(); c.translate(p[0], p[1]); deCima(c, { l: k.l, w: k.w * .7, camisa: p[2] ? k.d : k.a, casco: k.b, pele: k.f, bike: k.l, sombra: '' }, i * 1.9); c.restore(); });
     c.restore();
   },
   manometro: function (c, k) {
@@ -7633,9 +7738,9 @@ function imprimir(c, b, x, y, passo, cor) {
   b.linhas.forEach(function (l, i) { c.fillText(l, x, y + b.corpo * .8 + i * b.corpo * passo); });
 }
 
-/** O logo da loja numa cor só: na capa ele assina, no resto fica escondido na cena. */
-/** Nas telas do meio o logo fica de fundo. No convite para seguir, aparece de verdade. */
-function corDoLogo(d, i, fraca, forte) { var t = d.telas[i - 1]; return t && t.fim ? forte : fraca; }
+/** Depois da capa, o logo só volta no convite para seguir. Repetido e apagado em cada tela, parecia sujeira. */
+function logoNoFim(c, d, i, cor, x, y, larg) { var t = d.telas[i - 1]; if (t && t.fim) logoEm(c, cor, x, y, larg); }
+/** O logo da loja numa cor só. */
 function logoEm(c, cor, x, y, larg) {
   if (!POST.logo) return;
   var m = criar('canvas'), k = m.getContext('2d'); m.width = larg; m.height = Math.round(larg * POST.logo.height / POST.logo.width);
@@ -7855,7 +7960,7 @@ var ARTES = {
         // marco de quilômetro: a contagem das telas
         c.save(); c.translate(1080 * i + 726, relevo(1080 * i + 726) + 6); c.scale(1.5, 1.5); forma(c, 'M-27 0 V-62 C-27 -88 27 -88 27 -62 V0Z', K.clara); forma(c, 'M-27 -44 V-62 C-27 -88 27 -88 27 -62 V-44Z', K.sol);
         c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = K.clara; c.font = '800 15px "Bricolage Grotesque", sans-serif'; c.fillText('CAIRO', 0, -53); c.fillStyle = K.chao; c.font = '800 34px "Bricolage Grotesque", sans-serif'; c.fillText(String(i + 1), 0, -10); c.restore();
-        if (i) logoEm(c, corDoLogo(d, i, '#30353D', '#F4F4F4'), 1080 * i + 790, 926, 206);
+        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 790, 926, 206);
         c.save(); c.translate(x - 50 * z, relevo(x - 50 * z) - 33 * z + 2); c.rotate(a); c.scale(z, z);
         ciclista(c, { l: K.chao, a: K.sol, b: K.chao, d: K.clara, pele: '#C3C8CF', peleLonge: '#7D838D', camisa: '#FFFFFF', camisaLonge: '#A9AEB6', calca: '#22262C', calcaLonge: '#14161A', casco: '#FFFFFF', cascoRisco: K.sol, faixa: K.sol, sapato: '#FFFFFF', meia: '#FFFFFF', luva: K.chao, oculos: '#14161A', linha: K.chao }, .5 + i * 1.35);
         c.restore();
@@ -7865,45 +7970,93 @@ var ARTES = {
     pe: 1034, corPe: '#F4F4F4', marca: [790, 936]
   },
 
+  foto: {
+    nome: 'Foto', letra: '500 $px "Figtree", sans-serif', corpo: '500 $px "Figtree", sans-serif', passo: 1.08, tam: 104, tela: 70, daFoto: true,
+    cor: '#FFFFFF', fraco: '#A9AEB6', assina: '#FFFFFF',
+    fundo: function (c, n, d, tela) {
+      var f = CURIO.foto, i, g, k, w, h, x, y, perto;
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && i !== tela) continue;
+        c.save(); c.translate(1080 * i, 0); c.beginPath(); c.rect(0, 0, 1080, 1080); c.clip(); c.fillStyle = 'rgb(' + PRETO_ARTE + ')'; c.fillRect(0, 0, 1080, 1080);
+        if (f) {
+          // a capa e o convite mostram a foto toda; as do meio chegam perto, cada uma num pedaço
+          perto = i && !d.telas[i - 1].fim; k = Math.max(1080 / f.width, 780 / f.height) * (perto ? 1.7 : 1); w = f.width * k; h = f.height * k;
+          x = Math.min(0, Math.max(1080 - w, 540 - w * (perto ? [.27, .73, .5][(i - 1) % 3] : .5))); y = Math.max(1080 - h, Math.min(300, 730 - h * (perto ? .58 : .54)));
+          c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(f, x, y, w, h);
+          if (y > 0) { g = c.createLinearGradient(0, y, 0, y + 190); [1, .85, .5, .15, 0].forEach(function (a, z) { g.addColorStop(z / 4, 'rgba(' + PRETO_ARTE + ',' + a + ')'); }); c.fillStyle = g; c.fillRect(0, Math.floor(y) - 1, 1080, 192); }
+          g = c.createLinearGradient(0, 0, 0, 1080); [[0, .97], [.38, .95], [.48, .78], [.6, .28], [.7, 0], [.8, 0], [.93, .7], [1, .82]].forEach(function (p) { g.addColorStop(p[0], 'rgba(' + PRETO_ARTE + ',' + p[1] + ')'); }); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
+        } else { c.translate(772, 694); c.scale(1.12, 1.12); c.lineCap = c.lineJoin = 'round'; PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#C3C8CF', a: '#2B3038', b: '#565C66', d: '#D22630', f: '#131417', w: 4 }); }
+        c.restore(); logoNoFim(c, d, i, '#FFFFFF', 1080 * i + 790, 942, 206);
+      }
+    },
+    caixa: function () { return { x: 84, y: 84, w: 912, h: 360 }; },
+    pe: 1024, corPe: '#FFFFFF', marca: [790, 942]
+  },
+
+  gigante: {
+    nome: 'Gigante', letra: '800 $px "Archivo", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1, tam: 108, tela: 64, estica: true,
+    cor: '#F4F4F4', fraco: '#A9AEB6', assina: '#F4F4F4',
+    fundo: function (c, n, d, tela) {
+      c.fillStyle = '#14161A'; c.fillRect(0, 0, 1080 * n, 1080); c.lineCap = c.lineJoin = 'round';
+      // a peça é maior que a tela: sai por baixo e continua na seguinte
+      for (var i = 0; i < n; i++) {
+        if (tela >= 0 && Math.abs(i - tela) > 1) continue;
+        c.save(); c.translate(1080 * i + 812, 984); c.scale(2.5, 2.5); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#F4F4F4', a: '#14161A', b: '#2B3038', d: '#D22630', f: '#14161A', w: 2.6 }); c.restore();
+      }
+    },
+    caixa: function (i, n) { return i ? { x: 84, y: 88, w: 912, h: i === n - 1 ? 340 : 384 } : { x: 84, y: 84, w: 912, h: 372 }; },
+    pe: 0, corPe: '#F4F4F4', marca: [84, 946, 190]
+  },
+
+  letra: {
+    nome: 'Letra', letra: '400 $px "Bebas Neue", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .96, tam: 290, tela: 220, cheio: true, semPeca: true, embaixo: true,
+    cor: '#FFFFFF', fraco: '#FFFFFF', assina: '#FFFFFF',
+    fundo: function (c, n, d, tela) {
+      c.fillStyle = '#D22630'; c.fillRect(0, 0, 1080 * n, 1080);
+      for (var i = 1; i < n; i++) logoNoFim(c, d, i, '#FFFFFF', 1080 * i + 84, 84, 206);
+    },
+    caixa: function (i, n) { return i ? { x: 84, y: 84, w: 912, h: i === n - 1 ? 780 : 900 } : { x: 84, y: 84, w: 912, h: 780 }; },
+    pe: 1000, corPe: '#FFFFFF', marca: [84, 916]
+  },
+
+  coluna: {
+    nome: 'Coluna', letra: '600 $px "Figtree", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.08, tam: 84, tela: 64,
+    cor: '#14161A', fraco: '#565C66', assina: '#14161A',
+    fundo: function (c, n, d, tela) {
+      var V = '#D22630', P = '#14161A', B = '#FFFFFF', tons = [[V, { l: P, a: B, b: '#C3C8CF', d: '#5C636E', f: V, w: 4 }], [P, { l: B, a: '#2B3038', b: '#4A505A', d: V, f: P, w: 3.4 }], ['#C3C8CF', { l: P, a: B, b: '#8A909A', d: V, f: '#C3C8CF', w: 4 }]], i, t;
+      c.fillStyle = '#F4F4F4'; c.fillRect(0, 0, 1080 * n, 1080); c.lineCap = c.lineJoin = 'round';
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && i !== tela) continue; t = tons[i % 3];
+        c.save(); c.beginPath(); c.rect(1080 * i + 640, 0, 440, 1080); c.clip(); c.fillStyle = t[0]; c.fillRect(1080 * i + 640, 0, 440, 1080);
+        c.translate(1080 * i + 940, 540); c.scale(2.1, 2.1); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, t[1]); c.restore(); logoNoFim(c, d, i, P, 1080 * i + 84, 836, 206);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 496, h: i ? 790 : 780 }; },
+    pe: 1000, peLarg: 496, corPe: '#14161A', marca: [84, 912]
+  },
+
   oficina: {
     nome: 'Oficina', letra: '800 $px "Archivo", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .98, tam: 118, estica: true,
     cor: '#FFFFFF', fraco: '#FFFFFF', assina: '#FFFFFF',
     fundo: function (c, n, d) {
-      var W = 1080 * n, K = { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: '#5C636E', f: '#D22630', w: 7 }, p = 62, peca = d.desenho || 'roda', fim = (d.telas[n - 2] || {}).desenho || 'roda', braco = peca === 'pedivela', N1 = braco ? 44 : 32, N2 = 15, R1 = raioDente(N1, p), R2 = raioDente(N2, p), i, j;
+      var W = 1080 * n, K = { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: '#5C636E', f: '#D22630', w: 6 }, p = 62, pinos = [], x = -124, y, a, i;
       c.fillStyle = K.f; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
-      // coroa na capa, cassete na última, e a corrente ligando as duas: o passo tem de fechar certinho.
-      // Com o pedivela, a coroa é a grande, com o braço. Com outra peça, é uma menor, inteira na tela, e a peça fica dentro dela
-      var a = braco ? [812, 1030] : [790, 826], b = [W - 330, 1010], dy = b[1] - a[1], L, D;
-      L = Math.round(Math.sqrt(Math.pow(b[0] - a[0], 2) + dy * dy - Math.pow(R1 - R2, 2)) / p) * p; D = Math.sqrt(L * L + Math.pow(R1 - R2, 2)); b[0] = a[0] + Math.sqrt(D * D - dy * dy);
-      var g = Math.atan2(dy, b[0] - a[0]) - Math.acos((R1 - R2) / D), u = [-Math.sin(g), Math.cos(g)], pinos = [];
-      for (j = braco ? 26 : 16; j > 0; j--) pinos.push([a[0] + R1 * Math.cos(g - j * VOLTA / N1), a[1] + R1 * Math.sin(g - j * VOLTA / N1)]);
-      for (j = 0; j <= L / p + .01; j++) pinos.push([a[0] + R1 * Math.cos(g) + u[0] * j * p, a[1] + R1 * Math.sin(g) + u[1] * j * p]);
-      for (j = 1; j < 9; j++) pinos.push([b[0] + R2 * Math.cos(g + j * VOLTA / N2), b[1] + R2 * Math.sin(g + j * VOLTA / N2)]);
-      // cassete e roda de trás
-      bola(c, b[0], b[1], 560); pinta(c, K.l); bola(c, b[0], b[1], 512); pinta(c, K.a); bola(c, b[0], b[1], 436); pinta(c, K.f); risca(c, K.l, K.w); c.save(); c.translate(b[0], b[1]); raios(c, 24, 60, 436, K.l, 5, .1); c.restore();
-      c.save(); c.fillStyle = K.a; c.font = '800 32px "Archivo", sans-serif'; if ('fontStretch' in c) c.fontStretch = 'expanded'; emArco(c, 'CAIRO SPECIAL BIKES', b[0], b[1], 536, -1.62); c.restore();
-      [[36, K.a], [29, K.b], [22, K.a]].forEach(function (q, z) { if (z) { bola(c, b[0], b[1], raioDente(q[0], p) + 30); pinta(c, K.l); } dentes(c, b[0], b[1], q[0], p, z * .4); pinta(c, q[1]); risca(c, K.l, z ? 4 : K.w); });
-      bola(c, b[0], b[1], R2 + 34); pinta(c, K.l); dentes(c, b[0], b[1], N2, p, g); pinta(c, K.d); risca(c, K.l, 4); bola(c, b[0], b[1], 74); pinta(c, K.b); risca(c, K.l, K.w); bola(c, b[0], b[1], 40); pinta(c, K.f); risca(c, K.l, K.w);
-      // coroa
-      dentes(c, a[0], a[1], N1, p, g); pinta(c, K.a); risca(c, K.l, K.w); bola(c, a[0], a[1], R1 - 97); pinta(c, K.f); risca(c, K.l, K.w);
-      for (j = 0; j < N1 / 2; j++) { var t = j * VOLTA / (N1 / 2) + .1; bola(c, a[0] + (R1 - 61) * Math.cos(t), a[1] + (R1 - 61) * Math.sin(t), 13); pinta(c, K.f); risca(c, K.l, 5); }
+      // uma corrente só, de ponta a ponta do carrossel, e as peças enfiadas nela
+      function altura(x) { return 768 - 60 * Math.cos((x - 780) / 1080 * VOLTA / 2 + .5); }
+      while (x < W + 124) { y = altura(x); pinos.push([x, y]); a = Math.atan2(altura(x + 1) - altura(x - 1), 2); a = Math.atan2(altura(x + p * Math.cos(a)) - y, p * Math.cos(a)); x += p * Math.cos(a); }
       corrente(c, pinos, p, { dentro: K.b, fora: K.a, pino: K.l, linha: K.l, w: 5 });
-      function pecaEm(q, x, y, k) { c.save(); c.translate(x, y); c.scale(k, k); PECAS[q](c, { l: K.l, a: K.a, b: K.b, d: K.d, f: K.f, w: 6 }); c.restore(); }
-      if (!braco) pecaEm(peca, a[0], a[1], .94);
-      if (fim !== 'roda') { bola(c, b[0], b[1], 432); pinta(c, K.f); pecaEm(fim, b[0], 812, 1.08); }      // a roda desenhada já é a peça
-      c.save(); c.translate(a[0], a[1]);
-      if (braco) for (j = 0; j < 4; j++) { c.save(); c.rotate(j * VOLTA / 4 + .62); forma(c, 'M0 -84 L250 -54 Q330 -44 350 0 Q330 44 250 54 L0 84Z', K.b, K.l, K.w); bola(c, 318, 0, 19); pinta(c, K.a); risca(c, K.l, 5); c.restore(); }
-      if (braco) { c.rotate(-2.62); c.save(); c.translate(500, 0); c.rotate(2.62); caixinha(c, -118, -34, 236, 68, 20); pinta(c, K.l); caixinha(c, -96, -14, 60, 28, 8); pinta(c, K.f); caixinha(c, 36, -14, 60, 28, 8); pinta(c, K.f); c.restore(); forma(c, 'M0 -96 A96 96 0 1 0 0 96 L560 56 A56 56 0 0 0 560 -56Z', '#2B3038', K.l, K.w); forma(c, 'M136 -36 L472 -24 V24 L136 36Z', K.f, K.l, 5); c.save(); c.rotate(Math.PI); c.fillStyle = K.a; c.font = '800 25px "Archivo", sans-serif'; if ('fontStretch' in c) c.fontStretch = 'expanded'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CAIRO SPECIAL BIKES', -304, 1, 306); c.restore(); bola(c, 0, 0, 54); pinta(c, K.b); risca(c, K.l, K.w); bola(c, 0, 0, 22); pinta(c, K.l); }
-      c.restore();
-      // peça do assunto, na frente da corrente
-      for (i = 1; i < n - 1; i++) {
-        logoEm(c, '#B81F29', 1080 * i + (i > 1 ? 84 : 204), i > 1 ? 868 : 900, i > 1 ? 300 : 240);
-        c.save(); c.translate(1080 * i + 738, 808); c.scale(1.36, 1.36); bola(c, 0, 0, 212); pinta(c, K.f); PECAS[d.telas[i - 1].desenho || 'roda'](c, { l: K.l, a: K.a, b: K.b, d: K.d, f: K.f, w: 6 }); c.restore();
+      for (i = 0; i < n; i++) {
+        c.save(); c.translate(1080 * i + 748, altura(1080 * i + 748)); c.scale(1.24, 1.24);
+        var q = (i ? d.telas[i - 1].desenho : d.desenho) || 'roda';
+        // corrente sobre corrente virava um nó: aqui ela é vista de perto, numa lente
+        if (q === 'corrente') { bola(c, 0, 0, 178); pinta(c, '#B81F29'); c.save(); c.clip(); c.rotate(.52); c.scale(1.5, 1.5); PECAS.corrente(c, K); c.restore(); bola(c, 0, 0, 178); risca(c, K.l, 28); bola(c, 0, 0, 178); risca(c, K.a, 16); }
+        else PECAS[q](c, K);
+        c.restore();
+        logoNoFim(c, d, i, K.a, 1080 * i + 84, 860, 206);
       }
     },
-    peLarg: 440,   // dali para a direita começa o pneu
-    caixa: function (i, n) { return !i ? { x: 84, y: 84, w: 912, h: 410 } : { x: 84, y: 88, w: 912, h: i === n - 1 ? 340 : 400 }; },
-    pe: 0, corPe: '#FFFFFF', marca: [84, 928]
+    caixa: function (i) { return !i ? { x: 84, y: 84, w: 912, h: 380 } : { x: 84, y: 88, w: 912, h: 384 }; },
+    pe: 1040, peLarg: 400, corPe: '#FFFFFF', marca: [84, 928]
   },
 
   pista: {
@@ -7922,15 +8075,16 @@ var ARTES = {
       faixa(560, K.fora, 460); faixa(224, K.tabua, 340); for (j = 0; j < 17; j++) faixa(64 + j * 20, K.veio, 2.500, [150 + (j * 53) % 90, 5]);
       faixa(27, K.costa, 54); faixa(76, K.preto, 6); faixa(136, K.verm, 7); faixa(252, '#6B717B', 7); faixa(396, '#FFFFFF', 10); faixa(410, K.verm, 18);
       // nome pintado na faixa azul, só na reta, e o logo na madeira, como patrocinador de velódromo
-      for (i = 1; i < n; i++) logoEm(c, corDoLogo(d, i, '#A2A8B0', '#D22630'), 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
+      for (i = 1; i < n; i++) logoNoFim(c, d, i, '#D22630', 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
       c.fillStyle = '#FFFFFF'; c.font = '700 26px "Unbounded", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; for (i = 0; i < n - 1; i++) c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 1180, y0 + 28);
       for (i = 1; i < n; i++) { c.save(); c.translate(1080 * i + 838, 506); c.scale(.8, .8); c.lineCap = c.lineJoin = 'round'; if (i < n - 1) PECAS[d.telas[i - 1].desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 7 }); c.restore(); }
       c.save(); c.translate(876, 548); c.scale(.6, .6); c.lineCap = c.lineJoin = 'round'; PECAS[d.desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 8 }); c.restore();
       // perseguição: um sozinho na frente, o grupo encosta a cada tela
       var cores = [[K.verm, '#FFFFFF', '7'], ['#FFFFFF', '#14161A', '12'], ['#2B3038', K.verm, '3'], ['#FFFFFF', K.verm, '21'], ['#6B717B', '#FFFFFF', '9']];
       for (i = 0; i < n; i++) {
-        var perto = i / Math.max(1, n - 1), so = i === n - 1 ? reta + 300 : 1080 * i + 850 - esq, vao = 480 - 290 * perto;
-        [[so, 92 + 20 * perto], [so - vao, 100], [so - vao - 100 + 30 * perto, 178 + 24 * perto], [so - vao - 205, 106 + 8 * perto], [so - vao - 300 - 20 * perto, 190 - 10 * perto]].forEach(function (q, z) {
+        // o da frente sozinho, depois alcançado, depois todos em fila
+        var so = i === n - 1 ? reta + 300 : 1080 * i + 850 - esq, jeito = [[[0, 92], [-520, 104], [-640, 190], [-760, 108], [-880, 196]], [[0, 96], [-330, 186], [-462, 104], [-598, 190]], [[0, 180], [-150, 104], [-300, 176], [-450, 98], [-600, 170]], [[0, 100], [-158, 100], [-316, 100], [-474, 100]]][i === n - 1 ? 3 : i % 3];
+        jeito.map(function (q) { return [so + q[0], q[1]]; }).forEach(function (q, z) {
           var P = ponto(q[0], q[1]); if (P[0] < 1080 * i - 130 || P[0] > 1080 * i + 1210) return;
           c.save(); c.translate(P[0], P[1]); c.rotate(P[2]); c.scale(1.18, 1.18);
           deCima(c, { l: '#14161A', w: 1.6, camisa: cores[z][0], casco: cores[z][1], pele: '#A9AEB6', bike: '#14161A', calca: '#14161A', numero: cores[z][2], papel: '#FFFFFF', sombra: 'rgba(20,22,26,.26)' }, i * 1.7 + z * 1.3); c.restore();
@@ -7939,7 +8093,7 @@ var ARTES = {
     },
     semPecaNoFim: true,   // a curva da pista sobe onde ela iria
     caixa: function (i, n) { return !i ? { x: 380, y: 88, w: 640, h: 310 } : i === n - 1 ? { x: 84, y: 88, w: 640, h: 500 } : { x: 84, y: 88, w: 912, h: 480, lado: 560 }; },
-    pe: 612, corPe: '#14161A', marca: [516, 520, 190]
+    pe: 612, peLarg: 500, corPe: '#14161A', marca: [516, 520, 190]
   },
 
   faixa: {
@@ -7963,10 +8117,7 @@ var ARTES = {
         c.save(); c.translate(v[0], Y - v[1]); var k = (v[1] - 62) / 200; c.scale(k, k); c.lineCap = c.lineJoin = 'round';
         PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: '#F4F4F4', a: '#3A3F48', b: '#6B717B', d: K.verm, f: K.f, w: 6.5 }); c.restore();
         c.save(); c.fillStyle = K.branco; c.font = '400 29px "Bebas Neue", sans-serif'; emArco(c, 'CAIRO SPECIAL BIKES', v[0], Y - v[1], v[1] + 30.5, -1.57); c.restore();
-        if (i) logoEm(c, corDoLogo(d, i, '#2A2E36', '#F4F4F4'), 1080 * i + 790, 958, 190);
-        // quem pedala em cima da faixa
-        var z = 1.5; c.save(); c.translate(1080 * i + (i ? 110 + 34 * i : 96), Y - 47 - 34 * z); c.scale(z, z);
-        ciclista(c, { l: '#8A909A', a: K.verm, b: '#3A3F48', d: K.branco, pele: '#C3C8CF', peleLonge: '#7D838D', camisa: K.branco, camisaLonge: '#A9AEB6', calca: '#565C66', calcaLonge: '#3A3F48', casco: K.verm, cascoRisco: K.branco, faixa: K.verm, sapato: K.branco, meia: K.branco, luva: '#565C66', oculos: '#14161A', linha: '#565C66' }, .5 + i * 1.35); c.restore();
+        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 790, 958, 190);
       });
     },
     caixa: function (i) { return i ? { x: 84, y: 88, w: 912, h: 352 } : { x: 84, y: 84, w: 912, h: 330 }; },
@@ -7984,16 +8135,10 @@ var ARTES = {
       // o sol é a peça do assunto, com os raios abertos na goiva
       for (i = 0; i < n; i++) {
         if (longe(i)) continue; r = sorteio(19 + i);
-        var sx = 1080 * i + 784, sy = 696, R = 152, q = 44;
+        var sx = 1080 * i + 764, sy = 690, R = 186, q = 44;
         for (j = 0; j < q; j++) { var t = j * VOLTA / q + .02 * r(), de = R + 20 + 5 * r(), f = j % 2 ? 34 + 12 * r() : 66 + 16 * r(); goiva(c, sx + de * Math.cos(t), sy + de * Math.sin(t), t, f, j % 2 ? 6 : 9.5, j % 2 ? K.v : K.l); }
         facetado(c, sx, sy, R + 9, 40, r); pinta(c, K.l); facetado(c, sx, sy, R - 2, 40, r); pinta(c, K.v);
         c.save(); c.translate(sx, sy); c.scale(R * .8 / 200, R * .8 / 200); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: K.l, a: K.p, b: K.l, d: K.p, f: K.v, w: 10 }); c.restore();
-      }
-      // bandeirinhas
-      r = sorteio(4);
-      for (i = 0; i <= n * 2; i++) {
-        var x0 = 540 * i - 20, x1 = x0 + 540; c.beginPath(); c.moveTo(x0, 6); c.quadraticCurveTo(x0 + 270, 62, x1, 6); risca(c, K.l, 4);
-        for (j = 0; j < 9; j++) { var u = (j + .5) / 9; x = x0 + 540 * u; y = 6 * (1 - u) * (1 - u) + 2 * 62 * u * (1 - u) + 6 * u * u; c.save(); c.translate(x, y); c.rotate((.5 - u) * .34 + .06 * (r() - .5)); forma(c, 'M-19 0 H19 V46 L0 32 L-19 46Z', [K.v, K.l, K.p][(i * 9 + j) % 3], K.l, 4); if ((i * 9 + j) % 3 < 2) { goiva(c, -9, 7, 1.57, 22, 2.6, K.p); goiva(c, 1, 6, 1.57, 17, 2.4, K.p); goiva(c, 10, 7, 1.57, 22, 2.6, K.p); } c.restore(); }
       }
       // mandacaru, sempre na emenda de duas telas
       function mandacaru(x, k) {
@@ -8012,15 +8157,18 @@ var ARTES = {
       for (y = 20; y < 74; y += 15) for (x = -30 * r(); x < W; x += 70 + 60 * r()) goiva(c, x, chao(x) + y + 5 * r(), Math.atan2(chao(x + 40) - chao(x), 40), 44 + 46 * r(), 3.4 + 1.4 * r(), K.p);
       // ciclista e vira-lata
       for (i = 0; i < n; i++) {
-        if (longe(i)) continue; x = 1080 * i + 384; var z = 1.62;
+        if (longe(i)) continue; x = 1080 * i + 300; var z = 1.62;
+        if (i % 2 < 1) {
         contornado(c, x - 154, chao(x) - 34 * z - 262, 340, 330, 4, K.l, function (k) {
           k.translate(74, 258); k.scale(z, z); ciclista(k, { l: K.l, a: K.v, b: K.p, d: K.l, pele: K.p, peleLonge: K.p, camisa: K.v, camisaLonge: K.v, calca: K.l, calcaLonge: K.l, casco: K.l, cascoRisco: K.p, faixa: K.p, sapato: K.l, meia: K.p, luva: K.l, oculos: K.l, linha: K.l }, .5 + i * 1.35);
         });
-        contornado(c, x - 370, chao(x - 258) - 124, 220, 140, 6, K.p, function (k) { k.translate(112, 128); k.scale(1.3, 1.3); viraLata(k, { corpo: K.l, corte: K.p, coleira: K.v }, i); });
-        if (i) logoEm(c, corDoLogo(d, i, '#3A3F48', '#F4F4F4'), 1080 * i + 790, 952, 190);
+} else {
+          contornado(c, x - 280, chao(x - 168) - 196, 330, 206, 6, K.p, function (k) { k.translate(168, 194); k.scale(2, 2); viraLata(k, { corpo: K.l, corte: K.p, coleira: K.v }, i); });
+        }
+        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 790, 952, 190);
       }
     },
-    caixa: function (i) { return i ? { x: 84, y: 124, w: 912, h: 330 } : { x: 84, y: 122, w: 912, h: 330 }; },
+    caixa: function (i) { return i ? { x: 84, y: 88, w: 912, h: 330 } : { x: 84, y: 84, w: 912, h: 330 }; },
     pe: 1044, corPe: '#F4F4F4', marca: [784, 950]
   },
 
@@ -8036,45 +8184,22 @@ var ARTES = {
       faixa(onda(520, 17, .4), K.raso); faixa(onda(664, 15, 1.7), K.beira);
       var espuma = onda(738, 12, 2.6), seca = onda(786, 9, 3.4); faixa(espuma, K.espuma); faixa(function (x) { return espuma(x) + 13 + 6 * Math.sin(x / 47) + 4 * Math.sin(x / 19); }, K.molhada); faixa(seca, K.areia);
       // brilho da água: risquinhos em onda, longe do texto
-      r = sorteio(12); for (i = 0; i < n * 15; i++) { x = W * r(); y = 520 + 200 * r(); var L = 16 + 16 * r(); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + L * .5, y - 9, x + L, y); c.quadraticCurveTo(x + L * 1.5, y + 9, x + L * 2, y); risca(c, y > 660 ? K.espuma : K.beira, 4); }
+      r = sorteio(12); for (i = 0; i < n * 9; i++) { x = W * r(); y = 540 + 180 * r(); var L = 16 + 16 * r(); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + L * .5, y - 9, x + L, y); c.quadraticCurveTo(x + L * 1.5, y + 9, x + L * 2, y); risca(c, y > 660 ? K.espuma : K.beira, 4); }
       r = sorteio(33); for (i = 0; i < n * 60; i++) { bola(c, W * r(), 800 + 78 * r(), 1.6 + 1.4 * r()); pinta(c, '#CDD1D6'); }
       // a boia do assunto
       for (i = 0; i < n; i++) if (!longe(i)) {
-        var bx = 1080 * i + 786, by = 592, R = 154, cor = K.verm;
+        var bx = 1080 * i + 770, by = 632, R = 166, cor = K.verm;
         bola(c, bx + 16, by + 26, R + 4); pinta(c, 'rgba(0,0,0,.28)');
         (i ? [[R + 24, .2, 1.5], [R + 24, 2.3, 3.1], [R + 24, 3.9, 5.4], [R + 46, 1.1, 2.0], [R + 46, 4.6, 5.9]] : [[R + 24, .2, 1.5], [R + 24, 2.2, 2.9], [R + 24, 3.4, 4.1], [R + 46, 1.1, 2.0], [R + 46, 5.3, 6.4]]).forEach(function (a) { c.beginPath(); c.arc(bx, by, a[0], a[1] + i, a[2] + i); risca(c, K.espuma, 5); });
         bola(c, bx, by, R); pinta(c, cor); bola(c, bx, by, R - 34); pinta(c, K.claro); for (j = 0; j < 8; j++) { t = j * VOLTA / 8 + .2; c.beginPath(); c.arc(bx, by, R - 17, t, t + .32); c.lineCap = 'butt'; risca(c, K.claro, 34); }
         c.lineCap = 'round'; c.beginPath(); c.arc(bx, by, R - 10, -2.5, -1.7); risca(c, 'rgba(255,255,255,.65)', 7);
         c.save(); c.translate(bx, by); c.scale((R - 48) / 200, (R - 48) / 200); PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'](c, { l: K.tinta, a: '#C3C8CF', b: '#FFFFFF', d: K.verm, f: K.claro, w: 8 }); c.restore();
       }
-      // surfistas e jangada
-      function surfista(x, y, a, cor, pele, s) {
-        c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.save(); c.translate(9, 14); forma(c, 'M-64 0 C-42 -16 30 -17 66 0 C30 17 -42 16 -64 0Z', 'rgba(0,0,0,.28)'); c.restore();
-        forma(c, 'M-66 -10 C-84 -16 -92 -12 -104 -18 M-66 10 C-84 16 -92 12 -104 18', '', K.espuma, 4); forma(c, 'M-64 0 C-42 -16 30 -17 66 0 C30 17 -42 16 -64 0Z', cor); forma(c, 'M-58 0 H60', '', K.claro, 3);
-        traco(c, [[-14, -4], [-46, -6]], pele, 6); traco(c, [[-14, 4], [-46, 6]], pele, 6); traco(c, [[14, -7], [28, -17], [44, -16]], pele, 5); traco(c, [[12, 7], [0, 18], [-14, 19]], pele, 5); caixinha(c, -18, -8.5, 36, 17, 8); pinta(c, pele); caixinha(c, -22, -8, 16, 16, 5); pinta(c, K.tinta); bola(c, 25, 0, 7.5); pinta(c, K.tinta); c.restore();
-      }
-      function jangada(x, y) {
-        c.save(); c.translate(x, y); c.save(); c.translate(20, 30); forma(c, 'M-70 -20 H58 Q74 0 58 20 H-70 Q-78 0 -70 -20Z M-24 0 L52 -86 Q74 -24 20 6Z', 'rgba(0,0,0,.28)'); c.restore();
-        forma(c, 'M-70 -20 H58 Q74 0 58 20 H-70 Q-78 0 -70 -20Z', '#8A909A'); forma(c, 'M-72 -7 H66 M-72 7 H66', '', '#565C66', 3); caixinha(c, -56, -9, 18, 18, 3); pinta(c, '#565C66'); traco(c, [[-26, 2], [54, -88]], K.tinta, 4); forma(c, 'M-24 0 L52 -86 Q80 -26 26 8 Q0 10 -24 0Z', K.claro); forma(c, 'M4 -30 Q30 -14 60 -46', '', K.verm, 7); bola(c, -24, -11, 7); pinta(c, K.tinta); c.restore();
-      }
-      if (!longe(0)) { surfista(230, 560, -.12, K.claro, peles[0], 1); surfista(418, 632, .1, K.verm, peles[3], .94); } if (n > 2 && !longe(2)) jangada(2160 + 270, 590); for (i = 3; i < n; i++) if (!longe(i)) { surfista(1080 * i + 300, 608, .14, K.verm, peles[3], 1); }
-      // guarda-sóis, cangas e gente
-      function guardaSol(x, y, R, a, b, g) {
-        bola(c, x + 12, y + 17, R); pinta(c, 'rgba(20,22,26,.2)');
-        for (var k = 0; k < 10; k++) { var u = g + k * VOLTA / 10, v = u + VOLTA / 10, m = (u + v) / 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + R * Math.cos(u), y + R * Math.sin(u)); c.quadraticCurveTo(x + R * 1.07 * Math.cos(m), y + R * 1.07 * Math.sin(m), x + R * Math.cos(v), y + R * Math.sin(v)); c.closePath(); pinta(c, k % 2 ? a : b); }
-        bola(c, x, y, 4.5); pinta(c, K.tinta);
-      }
-      function banhista(x, y, a, canga, pele, roupa) {
-        c.save(); c.translate(x, y); c.rotate(a); caixinha(c, -17, -40, 34, 80, 3); pinta(c, canga); caixinha(c, -17, -40, 34, 8, 3); pinta(c, K.claro); caixinha(c, -17, 32, 34, 8, 3); pinta(c, K.claro);
-        traco(c, [[-5, 8], [-6, 33]], pele, 6); traco(c, [[5, 8], [6, 33]], pele, 6); traco(c, [[-9, -14], [-13, 4]], pele, 4.5); traco(c, [[9, -14], [13, 4]], pele, 4.5); caixinha(c, -8.5, -19, 17, 30, 7); pinta(c, pele); caixinha(c, -8, 3, 16, 9, 4); pinta(c, roupa); bola(c, 0, -27, 7.5); pinta(c, K.tinta); c.restore();
-      }
-      var paresCor = [[K.verm, '#FFFFFF'], [K.tinta, '#FFFFFF'], ['#FFFFFF', K.verm], [K.verm, K.tinta], ['#FFFFFF', K.cinza]];
-      for (i = 0; i < n * 3; i++) if (!longe(Math.floor(i / 3))) { r = sorteio(50 + i); x = 360 * i + 90 + 120 * r(); y = 822 + 8 * r(); banhista(x + 78, y + 4, .5 - r(), [K.tinta, K.verm, K.cinza, '#FFFFFF'][(i * 3 + 1) % 4], peles[i % 4], [K.verm, K.tinta, K.verm, K.tinta][i % 4]); guardaSol(x, y, 42 + 8 * r(), paresCor[i % 5][0], paresCor[i % 5][1], r()); }
       // calçadão de ondas e ciclovia
       c.save(); c.beginPath(); c.rect(0, 882, W, 80); c.clip(); c.fillStyle = K.pedra; c.fillRect(0, 882, W, 80);
       for (j = -1; j < 4; j++) { c.beginPath(); for (x = -10; x <= W + 10; x += 8) c.lineTo(x, 890 + j * 27 + 10 * Math.sin(x / 21)); for (x = W + 10; x >= -10; x -= 8) c.lineTo(x, 890 + j * 27 + 13 + 10 * Math.sin(x / 21 + .35)); c.closePath(); pinta(c, K.preta); } c.restore();
       c.fillStyle = K.ciclovia; c.fillRect(0, 960, W, 124); c.fillStyle = K.claro; c.fillRect(0, 960, W, 5); for (x = 30; x < W; x += 96) if (x % 1080 < 740 || x % 1080 > 1016) { caixinha(c, x, 1015, 50, 5, 2.5); c.fill(); }     // para antes do logo
-      for (i = 1; i < n; i++) logoEm(c, corDoLogo(d, i, '#B41D27', '#FFFFFF'), 1080 * i + 800, 945, 206);
+      for (i = 1; i < n; i++) logoNoFim(c, d, i, '#FFFFFF', 1080 * i + 800, 945, 206);
       // coqueiros vistos de cima, na emenda das telas
       function coqueiro(x, y, R, s) {
         r = sorteio(s); var fs = [], k; for (k = 0; k < 11; k++) fs.push([k * VOLTA / 11 + .3 * r(), R * (.82 + .3 * r())]);
@@ -8083,19 +8208,9 @@ var ARTES = {
       }
       for (i = 1; i < n; i++) if (!longe(i) || !longe(i - 1)) coqueiro(1080 * i + (i % 2 ? -10 : 24), 872, 92, 7 + i);
       // quem passa pedalando
-      [[190, 1045, 0, '#FFFFFF', K.tinta], [420, 1045, 0, '#2B3038', '#FFFFFF'], [610, 990, 1, '#FFFFFF', K.verm]].forEach(function (p, z) {
+      [[250, 1022, 0, '#FFFFFF', K.tinta]].forEach(function (p, z) {
         for (i = 0; i < n; i++) { if (longe(i)) continue; c.save(); c.translate(1080 * i + p[0] + (z % 2 ? 34 : -26) * (i % 3) , p[1]); if (p[2]) c.rotate(Math.PI); c.scale(.92, .92); deCima(c, { l: K.tinta, w: 1.6, camisa: p[3], casco: p[4], pele: peles[(i + z) % 4], bike: K.tinta, calca: K.tinta, sombra: 'rgba(60,4,8,.34)' }, i * 1.7 + z * 1.3); c.restore(); }
       });
-      // o avião puxa a faixa de uma tela para a outra
-      if (n > 1 && (!longe(0) || !longe(1))) {
-        c.save(); c.translate(1080, 560);
-        [[24, 34, 'rgba(0,0,0,.28)'], [0, 0, '']].forEach(function (s) {
-          c.save(); c.translate(s[0], s[1]); var b = s[2]; c.beginPath(); c.moveTo(-104, -22); c.bezierCurveTo(-10, -36, 80, -4, 236, -20); c.lineTo(236, 22); c.bezierCurveTo(80, 38, -10, 6, -104, 20); c.closePath(); pinta(c, b || K.claro); traco(c, [[236, 0], [306, 0]], b || K.tinta, 2.5);
-          forma(c, 'M306 0 C330 -9 380 -11 404 -6 Q412 0 404 6 C380 11 330 9 306 0Z', b || K.verm); forma(c, 'M352 -52 Q362 -56 370 -52 L380 0 L370 52 Q362 56 352 52Z', b || K.verm); forma(c, 'M314 -20 H324 L328 0 L324 20 H314Z', b || '#FFFFFF'); if (!b) { bola(c, 366, 0, 7); pinta(c, K.tinta); forma(c, 'M412 -17 V17', '', K.tinta, 3); }
-          c.restore();
-        });
-        c.fillStyle = K.tinta; c.font = '400 27px "Shrikhand", serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.save(); c.transform(1, .02, 0, 1, 0, 0); c.fillText('CAIRO SPECIAL BIKES', -90, 1, 312); c.restore(); c.restore();
-      }
     },
     caixa: function (i) { return i ? { x: 84, y: 88, w: 912, h: 330 } : { x: 84, y: 84, w: 912, h: 330 }; },
     pe: 0, corPe: '#F4F4F4', marca: [800, 945]
@@ -8105,7 +8220,7 @@ var ARTES = {
     nome: 'HQ', vaga: true, letra: '400 $px "Bangers", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: .96, tam: 158, tela: 84, cheio: true,
     cor: '#14161A', fraco: '#565C66', assina: '#FFFFFF',
     fundo: function (c, n, d, tela) {
-      var W = 1080 * n, K = { p: '#FFFFFF', l: '#14161A', v: '#D22630', v2: '#B01B25', g: '#C3C8CF', g2: '#8A909A' }, T = 430, B = 976, i, j;
+      var W = 1080 * n, K = { p: '#FFFFFF', l: '#14161A', v: '#D22630', v2: '#B01B25', g: '#C3C8CF', g2: '#8A909A' }, T = 430, B = 948, i, j;
       function longe(i) { return tela >= 0 && Math.abs(i - tela) > 1; }
       c.fillStyle = K.p; c.fillRect(0, 0, W, 1080); c.lineJoin = c.lineCap = 'round';
       /** Um quadro da página, com os lados inclinados. A cena é pintada com a origem no meio dele. */
@@ -8125,7 +8240,7 @@ var ARTES = {
         c.fillStyle = '#3A3F48'; c.fillRect(-112, 60, 8, 60); c.fillRect(54, 60, 8, 60); caixinha(c, -148, -h + 18, 246, 176, 6); pinta(c, K.l); risca(c, K.g2, 5); if (i) logoEm(c, K.v, -128, -h + 32, 206);
         c.fillStyle = K.g2; c.fillRect(-w, 176, 2 * w, h); c.fillStyle = K.l; c.fillRect(-w, 170, 2 * w, 9); for (x = -w; x < w; x += 150) { c.fillStyle = K.p; c.beginPath(); c.moveTo(x + 20, 250); c.lineTo(x + 104, 250); c.lineTo(x + 92, 262); c.lineTo(x + 4, 262); c.closePath(); c.fill(); }
         for (q = 0; q < 16; q++) { y = -20 + 200 * r(); x = -w + (2 * w) * r(); risca2(x, y, 60 + 150 * r(), K.p, 2 + 3 * r()); }
-        c.save(); c.translate(-36, 226); c.rotate(-.03); c.scale(1.84, 1.84); c.translate(0, -34);
+        c.save(); c.translate(i ? -36 : -58, 226); c.rotate(-.03); c.scale(i ? 1.84 : 1.6, i ? 1.84 : 1.6); c.translate(0, -34);
         ciclista(c, { l: K.l, a: K.v, b: K.p, d: K.p, pele: '#E2E4E7', peleLonge: K.g2, camisa: K.p, camisaLonge: K.g2, calca: K.v, calcaLonge: K.v2, casco: K.v, cascoRisco: K.p, faixa: K.v, sapato: K.p, meia: K.p, luva: K.v, oculos: K.l, linha: K.l }, .5 + i); c.restore();
       }
       function risca2(x, y, l, cor, w) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y - w * .5); c.lineTo(x + l, y + w * .5); c.closePath(); pinta(c, cor); }
@@ -8142,10 +8257,10 @@ var ARTES = {
         for (q = 0; q < 34; q++) { var u = r(); x = -20 - 300 * u; y = 200 - 210 * u * r(); c.save(); c.translate(x, y); c.rotate(6 * r()); var z = 3 + 11 * r() * (1 - .4 * u); c.beginPath(); c.moveTo(-z, -z * .5); c.lineTo(z * .4, -z); c.lineTo(z, z * .3); c.lineTo(-z * .2, z); c.closePath(); pinta(c, q % 4 ? K.l : K.v); c.restore(); }
       }
       var cenas = [noite, rosto, pneu];
-      for (i = 0; i <= n; i++) if (!longe(i) || !longe(i - 1)) (function (i) { quadro(1080 * i - 92, 1080 * i + 444, i ? 20 : 0, -20, function (w, h) { cenas[i % 3](w, h, i); }); })(i);
+      for (i = 0; i < n; i++) if (!longe(i) || !longe(i - 1)) (function (i) { quadro(1080 * i + (i ? -92 : 84), 1080 * i + 444, i ? 20 : 0, -20, function (w, h) { cenas[i % 3](w, h, i); }); })(i);
       // ------------------------------ a peça, no estouro
       for (i = 0; i < n; i++) if (!longe(i)) (function (i) {
-        quadro(1080 * i + 468, 1080 * i + 964, -20, 20, function (w, h) {
+        quadro(1080 * i + 468, 1080 * i + (i < n - 1 ? 964 : 996), -20, i < n - 1 ? 20 : 0, function (w, h) {
           var r = sorteio(23 + i), q, t; c.fillStyle = K.v; c.fillRect(-w, -h, 2 * w, 2 * h); for (q = 0; q < 24; q += 2) { t = q * VOLTA / 24 + .1 * i; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 640, t, t + VOLTA / 24); c.closePath(); pinta(c, K.v2); }
           reticula(c, -w, -h, 2 * w, 2 * h, 18, K.l, function (x, y) { return 8.5 * Math.max(0, Math.sqrt(x * x + y * y) / 330 - .82); });
           c.save(); c.translate(0, -18); c.beginPath(); for (q = 0; q < 32; q++) { t = q * VOLTA / 32 + .08; var a = q % 2 ? 188 : 226 + 26 * r(); c.lineTo(a * Math.cos(t), a * Math.sin(t)); } c.closePath(); c.save(); c.translate(10, 12); pinta(c, K.l); c.restore(); pinta(c, K.p); risca(c, K.l, 8);
@@ -8155,11 +8270,11 @@ var ARTES = {
         var som = BARULHO[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda'] || 'VUUUSH!'; c.save(); c.translate(1080 * i + 708, B - 10); c.rotate(-.08); c.font = '400 112px "Bangers", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
         var z = Math.min(1, 470 / c.measureText(som).width); c.scale(z, z); c.lineJoin = 'round'; c.fillStyle = K.l; c.strokeStyle = K.l; c.lineWidth = 26; c.strokeText(som, 7, 9); c.strokeText(som, 0, 0); c.fillStyle = K.p; c.fillText(som, 0, 0); c.restore();
         // número da página
-        if (i < n - 1) { c.fillStyle = K.l; c.font = '400 27px "Bangers", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 84, 1038); c.textAlign = 'right'; c.fillText('PÁG. ' + (i + 1), 1080 * i + 996, 1038); }
+        if (i < n - 1) { c.fillStyle = K.l; c.font = '400 27px "Bangers", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 84, 1026); c.textAlign = 'right'; c.fillText('PÁG. ' + (i + 1), 1080 * i + 996, 1026); }
       })(i);
     },
     caixa: function (i) { return i ? { x: 84, y: 84, w: 912, h: 316 } : { x: 84, y: 76, w: 912, h: 330 }; },
-    pe: 1054, corPe: '#14161A', marca: [48, 462]
+    pe: 1050, corPe: '#14161A', marca: [152, 462]
   },
 
   trilha: {
@@ -8195,9 +8310,10 @@ var ARTES = {
       // mato
       r = sorteio(9); c.lineCap = 'round'; for (x = -10; x < W + 10; x += 13 + 16 * r()) { var a = 9 + 13 * r(), v = -.5 + r(); y = chao(x) + 5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + a * v * .3, y - a * .7, x + a * v, y - a); risca(c, K.chao, 3.6); }
       for (i = 0; i < n; i++) if (!longe(i)) {
-        if (i) logoEm(c, corDoLogo(d, i, '#30353D', '#F4F4F4'), 1080 * i + 800, 962, 190);
-        if (i % 2) { c.save(); c.translate(1080 * i + 224, chao(1080 * i + 224) + 3); c.scale(1.3, 1.3); capivara(c, K.chao, K.lua); c.restore(); c.save(); c.translate(1080 * i + 118, chao(1080 * i + 118) + 3); c.scale(.62, .62); capivara(c, K.chao, K.lua); c.restore(); }
+        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 800, 962, 190);
+        if (i % 2) { c.save(); c.translate(1080 * i + 760, chao(1080 * i + 760) + 3); c.scale(1.9, 1.9); capivara(c, K.chao, K.lua); c.restore(); c.save(); c.translate(1080 * i + 590, chao(1080 * i + 590) + 3); c.scale(.9, .9); capivara(c, K.chao, K.lua); c.restore(); }
         // no ar, entre um monte e outro
+        if (i % 2) continue;
         var z = 1.72, px = 1080 * i + 662, py = 742 + 16 * (i % 2); c.save(); c.translate(px, py); c.rotate(i % 2 ? .1 : -.16); c.scale(z, z);
         trilheiro(c, { pneu: '#14161A', aro: '#F4F4F4', raio: '#A9AEB6', quadro: '#F4F4F4', claro: '#C3C8CF', pele: '#C3C8CF', peleLonge: '#8A909A', camisa: '#FFFFFF', camisaLonge: '#C3C8CF', calca: '#23272E', calcaLonge: '#14161A', meia: '#FFFFFF', sapato: '#14161A', casco: '#14161A', faixa: K.ceu, oculos: '#D22630', luva: '#14161A' }, .3 + i, .12 + .1 * (i % 2)); c.restore();
         r = sorteio(131 + i); for (j = 0; j < 26; j++) { var u = r(), tx = 1080 * i + 560 + 96 * u + 34 * (r() - .5), ty = 884 - 66 * u + 46 * (r() - .5); bola(c, tx, ty, 1.800 + 5 * r() * (1 - u * .6)); pinta(c, K.chao); }
@@ -8267,10 +8383,12 @@ function desenharCurio(c, d, i) {
   if (!i) {
     t = encaixar(c, d.titulo, A.letra, q.w, q.h, A.tam, 54, A.passo, A.cheio); imprimir(c, t, q.x, q.y, A.passo, A.cor); cabe = t.coube;
   } else {
-    var e = d.telas[i - 1], tem = String(e.titulo || '').trim();
-    t = tem ? encaixar(c, tem, A.letra, q.w, q.h * .5, A.tela || Math.round(A.tam * .66), 40, A.passo) : { alt: 0, coube: true }; if (tem) imprimir(c, t, q.x, q.y, A.passo, A.cor);
+    var e = d.telas[i - 1], tem = String(e.titulo || '').trim(), topo = q.y;
+    t = tem ? encaixar(c, tem, A.letra, q.w, q.h * .5, A.tela || Math.round(A.tam * .66), 40, A.passo) : { alt: 0, coube: true };
     alt = tem ? t.alt + 26 : 0; if (A.estica && 'fontStretch' in c) c.fontStretch = 'normal';
-    x = encaixar(c, e.texto, A.corpo, q.lado || Math.min(q.w, 860), q.h - alt - (e.fim ? 70 : 0), 48, 30, 1.34); imprimir(c, x, q.x, q.y + alt, 1.34, A.cor); cabe = t.coube && x.coube;
+    x = encaixar(c, e.texto, A.corpo, q.lado || Math.min(q.w, 860), q.h - alt - (e.fim ? 70 : 0), 48, 30, 1.34); cabe = t.coube && x.coube;
+    if (A.embaixo) q.y = topo + q.h - alt - x.alt - (e.fim ? 70 : 0);
+    imprimir(c, x, q.x, q.y + alt, 1.34, A.cor); if (A.estica && 'fontStretch' in c) c.fontStretch = 'expanded'; if (tem) imprimir(c, t, q.x, q.y, A.passo, A.cor);
   }
   if ('fontStretch' in c) c.fontStretch = 'normal';
   // logo na capa; de onde veio a informação na última
@@ -8300,6 +8418,18 @@ function trocarArte(passo) {
   CURIO.atual.arte = as[(as.indexOf(CURIO.atual.arte) + passo + as.length) % as.length]; pintarCurio(); desenharEditor();
   if (p.animate && !CALMA.matches) p.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
 }
+/** A foto da arte Foto. Vale para o carrossel que está aberto e some quando ele é agendado. */
+function fotoCurio(campo) {
+  var arq = campo.files[0], vez = CURIO.vezFoto = (CURIO.vezFoto || 0) + 1; campo.value = '';
+  if (!arq) return;
+  el('curioFotoBt').disabled = true;
+  abrirArquivo(arq).then(function (i) {
+    if (vez !== CURIO.vezFoto) return;
+    if (CURIO.foto) soltar(CURIO.foto);
+    CURIO.foto = reduzir(i, 2400, i.naturalWidth, i.naturalHeight); pintarCurio(); desenharEditor();
+  }).catch(function (e) { aviso(traduzir(e)); }).then(function () { el('curioFotoBt').disabled = false; });
+}
+function tirarFotoCurio() { CURIO.vezFoto = (CURIO.vezFoto || 0) + 1; if (!CURIO.foto) return; soltar(CURIO.foto); CURIO.foto = null; if (CURIO.atual) { pintarCurio(); desenharEditor(); } }
 function emBranco() { return { id: 'branco', assunto: 'Escrever manualmente', arte: 'oficina', titulo: '', desenho: 'roda', fonte: '', link: '', telas: [1, 2, 3].map(function () { return { desenho: 'roda', titulo: '', texto: '' }; }) }; }
 
 /** Letras e textos só são baixados por quem abre esta aba. Reabrir confere de novo o que já saiu. */
@@ -8356,7 +8486,7 @@ function proximaCurio() { usarCurio(CURIO.prontas.filter(function (c) { return !
 /** A que acabou de ser agendada sai da frente: a escrita à mão volta a ficar em branco, a da IA deixa a lista. */
 function curioFoi(d, quando) {
   var i = CURIO.prontas.indexOf(d);
-  if (d.id === 'branco') CURIO.prontas[i] = emBranco(); else if (d.id === 'ia') CURIO.prontas.splice(i, 1); else d.postada = quando;
+  tirarFotoCurio(); if (d.id === 'branco') CURIO.prontas[i] = emBranco(); else if (d.id === 'ia') CURIO.prontas.splice(i, 1); else d.postada = quando;
   proximaCurio();
 }
 /** Sem texto na tela, ou com ele a caminho da agenda, não há o que tocar. */
@@ -8480,11 +8610,12 @@ function irTela(i) {
 /** Os campos são sempre os da tela que está à vista. */
 function desenharEditor() {
   [].forEach.call(el('palco').children, function (q, n) { q.classList.toggle('vista', n === CURIO.tela); });
-  var d = CURIO.atual, i = CURIO.tela, t = i ? d.telas[i - 1] : d, n = d.telas.length + 1, link = /^https?:[/]{2}/.test(d.link || '');
-  el('arteQual').textContent = ARTES[d.arte].nome; el('telaQual').textContent = (i + 1) + ' de ' + n; el('telaAntes').disabled = !i; el('telaDepois').disabled = i === n - 1;
+  var d = CURIO.atual, A = ARTES[d.arte], i = CURIO.tela, t = i ? d.telas[i - 1] : d, n = d.telas.length + 1, link = /^https?:[/]{2}/.test(d.link || '');
+  el('arteQual').textContent = A.nome; el('telaQual').textContent = (i + 1) + ' de ' + n; el('telaAntes').disabled = !i; el('telaDepois').disabled = i === n - 1;
   el('curioTelaTitulo').textContent = t.fim ? 'Convite para seguir' : i ? 'Tela ' + (i + 1) + ' de ' + n : 'Capa'; resumir(); el('curioTituloRotulo').textContent = i ? 'Título' : 'Pergunta da capa';
   el('curioTitulo').value = t.titulo; el('curioTitulo').maxLength = i ? 60 : 90; el('curioTexto').value = i ? t.texto : ''; el('curioDesenho').value = t.desenho;
-  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioCampoDesenho').classList.toggle('oculto', !!ARTES[d.arte].semPecaNoFim && i === n - 1); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
+  el('curioCampoTexto').classList.toggle('oculto', !i); el('curioCampoDesenho').classList.toggle('oculto', !!A.semPeca || !!A.daFoto && !!CURIO.foto || !!A.semPecaNoFim && i === n - 1);
+  el('curioFotoBts').classList.toggle('oculto', !A.daFoto); el('curioFotoBt').textContent = CURIO.foto ? 'Trocar foto' : 'Escolher foto'; el('curioFotoFora').classList.toggle('oculto', !CURIO.foto); el('curioMais').classList.toggle('oculto', doAssunto(d).length > 3); el('curioTirar').classList.toggle('oculto', !i || !t.fim && doAssunto(d).length < 2);
   el('curioConvite').classList.toggle('oculto', temFim(d));
   el('curioFonte').value = d.fonte || ''; el('curioLink').classList.toggle('oculto', !link); if (link) el('curioLink').href = soLink(d.link);
 }
