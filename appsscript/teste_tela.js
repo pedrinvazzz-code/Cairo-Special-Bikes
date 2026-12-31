@@ -339,5 +339,11 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   confere('voltar: a seta some no Início', some.voltaTopo === true && some.voltaMenu === true);
   passo(function () { M.ir('clientes'); }); confere('voltar: a seta aparece fora do Início', some.voltaTopo === false && some.voltaMenu === false);
 })();
+// o gráfico do mês liga um dia de venda ao outro
+(function () {
+  var a = html.indexOf('  function linha(ds, ate) {'), f = new Function('X0', 'Y1', 'x', 'y', html.slice(a, html.indexOf('\n  }', a) + 4) + ' return linha;')(0, 100, function (d) { return d; }, function (v) { return 100 - v; });
+  var v = f([{ dia: 3, total: 10 }, { dia: 9, total: 40 }], 31), um = f([{ dia: 1, total: 10 }], 31);
+  confere('gráfico do mês: linha de ponto a ponto, sem degrau', v === 'M0 100L3.0 90.0L9.0 60.0H31.0' && um === 'M1.0 90.0H31.0', v + ' ' + um);
+})();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

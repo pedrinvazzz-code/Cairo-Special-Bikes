@@ -1452,7 +1452,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.6.2, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.6.3, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -4745,7 +4745,7 @@ function etiqueta(caixa) {
 }
 
 /**
- * O mês correndo: cada venda é um degrau. o: { dias, hoje, agora: [vendas], antes: [vendas do mês anterior], nome, nomeAntes, meta }.
+ * O mês correndo: cada dia com venda é um ponto, e a linha vai de um ao outro. o: { dias, hoje, agora: [vendas], antes: [vendas do mês anterior], nome, nomeAntes, meta }.
  * A linha cinza é o mês anterior e a tracejada é a meta: os dois lados da comparação ficam no mesmo desenho.
  */
 function corrida(m, o) {
@@ -4766,12 +4766,17 @@ function corrida(m, o) {
   function escreve(classe, px, py, t, ancora) { var e = svgNo('text', { 'class': classe, x: px, y: py, 'text-anchor': ancora || 'start' }, s); e.textContent = t; return e; }
   for (d = 0; d <= alto; d += passo) { risca(d ? '' : 'chao', X0, y(d), X1, y(d)); escreve('eixo', X0 - 8, y(d) + 4, d ? curto(d) : '0', 'end'); }
   [1, 5, 10, 15, 20, 25, o.dias].forEach(function (k) { escreve('eixo', x(k), A - 6, k, k === o.dias ? 'end' : k === 1 ? 'start' : 'middle'); });
-  function degraus(ds, ate) { var c = 'M' + X0 + ' ' + Y1; ds.forEach(function (k) { c += 'H' + x(k.dia).toFixed(1) + 'V' + y(k.total).toFixed(1); }); return c + 'H' + x(ate).toFixed(1); }
-  if (agora.length) svgNo('path', { 'class': 'cheio', d: degraus(agora, o.hoje) + 'V' + Y1 + 'z' }, s);
-  if (antes.length) svgNo('path', { 'class': 'antes', d: degraus(antes, o.dias) }, s);
+  /** Começa em zero no dia 1, passa pelos dias com venda e segue reta do último até o fim do período. */
+  function linha(ds, ate) {
+    var c = ds[0].dia > 1 ? 'M' + X0 + ' ' + Y1 : '';
+    ds.forEach(function (k) { c += (c ? 'L' : 'M') + x(k.dia).toFixed(1) + ' ' + y(k.total).toFixed(1); });
+    return c + 'H' + x(ate).toFixed(1);
+  }
+  if (agora.length) svgNo('path', { 'class': 'cheio', d: linha(agora, o.hoje) + 'V' + Y1 + 'H' + X0 + 'z' }, s);
+  if (antes.length) svgNo('path', { 'class': 'antes', d: linha(antes, o.dias) }, s);
   if (o.meta) risca('meta', X0, y(o.meta), X1, y(o.meta));
   if (o.hoje < o.dias) { risca('hoje', x(o.hoje), Y0, x(o.hoje), Y1); }
-  if (agora.length) svgNo('path', { 'class': 'agora', d: degraus(agora, o.hoje) }, s);
+  if (agora.length) svgNo('path', { 'class': 'agora', d: linha(agora, o.hoje) }, s);
   agora.forEach(function (k) { k.no = svgNo('circle', { 'class': 'venda', cx: x(k.dia), cy: y(k.total), r: 4 }, s); });
   if (!agora.length) return;
   var tip = etiqueta(caixa), sel = null;
