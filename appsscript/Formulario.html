@@ -645,9 +645,8 @@ window.addEventListener('load', function () {
   .miolo { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; } .miolo > * { flex: none; }
   .p-lede { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; } .lede { flex: 1; min-width: 0; }
   .p-lede .valor { display: block; font-size: 40px; font-weight: 400; line-height: 1.05; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .p-lede .p-frase { margin-top: 5px; line-height: 1.4; text-wrap: pretty; } .p-lede > .verTodos { margin-top: 0; }
+  .p-lede .p-frase { margin-top: 5px; line-height: 1.4; text-wrap: pretty; } .lede h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; line-height: 1.3; }
   .abinhas { flex: none; display: flex; justify-content: space-between; gap: 10px; margin: -12px 0 4px; } .abinhas button { min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--grafite); background: none; border: none; cursor: pointer; } .abinhas button:first-child { text-align: left; } .abinhas button:last-child { text-align: right; } .abinhas button[aria-selected="true"] { color: var(--tinta); text-decoration: underline 1.5px; text-underline-offset: 7px; } .abinhas:has(button:nth-child(3):last-child), .abinhas:has(button:nth-child(2):last-child) { justify-content: flex-start; gap: 22px; }
-  .quadro .pe { flex: none; display: flex; justify-content: flex-end; } .quadro .pe .verTodos { margin: -10px 0 0; padding-top: 22px; }
   @media (hover: hover) { .abinhas button:hover { color: var(--tinta); } .verTodos:hover { text-decoration: underline; text-underline-offset: 3px; } .logo:hover { opacity: .72; } }
   .linhas.emDuas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); column-gap: 28px; align-content: start; }
 
@@ -744,7 +743,7 @@ window.addEventListener('load', function () {
   .abertura p { max-width: 34ch; margin: 18px 0 0 0; text-wrap: balance; }
   .falha h1 { margin: 26px 0 0 0; font-size: 24px; font-weight: 500; color: var(--tinta); } .abertura .falha p { margin: 6px auto 22px auto; }
 
-  @media (max-width: 370px) { .pag button { font-size: 14px; } .p-topo h1 { font-size: 20px; } .p-lede .valor { font-size: 32px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } }
+  @media (max-width: 370px) { .marcaTopo { column-gap: 7px; font-size: 12px; } .marcaTopo i { margin-right: 4px; } .pag button { font-size: 14px; } .p-topo h1 { font-size: 20px; } .p-lede .valor { font-size: 32px; } .p-tab { font-size: 14px; } .p-tab th { font-size: 13px; } .abinhas { gap: 3px; } .abinhas button { flex: none; font-size: 13px; } }
 
   /* --------------------------------------------------- post do Instagram */
   .quadroArte { position: relative; margin-top: 16px; } #arte { display: block; width: 100%; height: auto; border-radius: var(--r-campo); } .comFoto #arte { touch-action: pan-y; cursor: grab; } .comFoto #arte.movendo { touch-action: none; box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta); }
@@ -1450,7 +1449,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.6.0, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.6.1, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -4629,8 +4628,6 @@ function quadro(grade, todos, v, n) {
   var ids = v.ids, um = ids.length === 1, c = criar('section', 'quadro' + (v.palco ? ' p-cartao p-folha' : '')), chave = P.pag + n, m, cab, atual = ids.indexOf(P.ficha[chave]) < 0 ? ids[0] : P.ficha[chave];
   c.style.gridArea = v.area; grade.appendChild(c);
   if (v.cabeca) { cab = criar('div', 'p-lede'); c.appendChild(cab); v.cabeca(cab); }
-  if (um && !(v.cabeca && todos[atual].mudo)) { cab = criar('div', 'p-cab'); cab.appendChild(criar('h2', '', todos[atual].titulo)); c.appendChild(cab); }
-  if (um && todos[atual].mudo) c.setAttribute('aria-label', todos[atual].titulo);
   if (!um) {
     cab = criar('div', 'abinhas'); c.appendChild(cab);
     cab.setAttribute('role', 'tablist'); cab.setAttribute('aria-label', 'Visualizar'); cab.onkeydown = setas;
@@ -4640,11 +4637,10 @@ function quadro(grade, todos, v, n) {
     });
   }
   function encher() {
-    var pe = c.querySelector('.pe');
-    if (m) m.remove(); if (pe) pe.remove();
-    m = criar('div', 'miolo'); m.id = 'miolo' + n; m.cab = um ? cab : criar('div', 'pe'); c.appendChild(m); if (!um) c.appendChild(m.cab);
+    if (m) { m.cab.remove(); m.remove(); }
+    m = criar('div', 'miolo'); m.id = 'miolo' + n; m.cab = criar('div', 'p-cab'); m.cab.appendChild(criar('h2', '', todos[atual].titulo)); c.appendChild(m.cab); c.appendChild(m);
     if (!um) { [].forEach.call(cab.children, function (b) { marcarAba(b, b.dataset.ficha === atual); }); m.setAttribute('role', 'tabpanel'); m.setAttribute('aria-labelledby', 'ficha_' + atual); }
-    todos[atual].desenhar(m); if (!um && !m.cab.children.length) m.cab.remove();
+    todos[atual].desenhar(m);
     ajustar(m);
   }
   return encher;
@@ -4668,9 +4664,9 @@ function verTodos(m, rotulo, fazer) {
   var v = criar('button', 'verTodos', rotulo); v.type = 'button'; v.insertAdjacentHTML('beforeend', SETA); v.onclick = fazer;
   m.cab.appendChild(v); return v;
 }
-/** O número da página e a frase que diz o que ele significa. Os pedaços ímpares da frase vão em destaque. */
-function numeroGrande(pai, valor, pedacos) {
-  var d = criar('div', 'lede'); d.appendChild(criar('b', 'valor', valor)); frase(d, pedacos); pai.appendChild(d); return d;
+/** O número da página, com o nome dele em cima e a frase que diz o que ele significa. Os pedaços ímpares da frase vão em destaque. */
+function numeroGrande(pai, titulo, valor, pedacos) {
+  var d = criar('div', 'lede'); d.appendChild(criar('h2', '', titulo)); d.appendChild(criar('b', 'valor', valor)); frase(d, pedacos); pai.appendChild(d); return d;
 }
 function frase(pai, pedacos) {
   var p = criar('p', 'p-frase');
@@ -4867,7 +4863,7 @@ function montarPainel(corpo) {
   topo.appendChild(criar('h1', '', pg.titulo)); if (pg.filtro) topo.appendChild(pg.filtro);
   i.type = 'button'; i.id = 'painelRegras'; i.setAttribute('aria-label', 'Como os números são calculados'); i.title = 'Como os números são calculados'; i.innerHTML = INFO; i.onclick = abrirRegras;
   topo.appendChild(i); topo.appendChild(botaoRecarga()); corpo.appendChild(topo); corpo.appendChild(g);
-  g.style.gridTemplateColumns = a.cols; if (FIXA.matches) g.style.gridTemplateRows = a.rows;
+  g.style.gridTemplateColumns = a.cols; if (FIXA.matches) { g.style.gridTemplateRows = a.rows; g.style.minHeight = a.alto || ''; }
   var encher = a.vagas.map(function (v, n) { return quadro(g, pg.quadros, v, n); });
   // milhões não podem sair pela borda
   [].forEach.call(g.querySelectorAll('.valor'), function (v) { for (var t = 0; v.scrollWidth > v.clientWidth + 1 && t < 12; t++) v.style.fontSize = parseFloat(getComputedStyle(v).fontSize) - 2 + 'px'; });
@@ -4884,7 +4880,7 @@ function metaMensal(vendas) {
 }
 var com_ = function (r) { return comissao(r.valor); };
 
-function paginaGeral() {
+function paginaGeral(tam) {
   var vendas = vendasPainel(), todos = mesesDoPainel(), meses = todos.slice(-12), mes = OPCOES.hoje.slice(0, 7), dia = Number(OPCOES.hoje.slice(8, 10));
   var diasMes = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate(), antes = todos.length > 1 ? todos[todos.length - 2] : null, ultimo = dia === diasMes;
   // entrou na janela, ou entrou antes e vendeu dentro dela
@@ -4898,18 +4894,18 @@ function paginaGeral() {
 
   function cabeca(c) {
     var n = plural(doMes.length, 'venda', 'vendas'), t = 0, bateu = meta && receita >= meta && doMes.slice().sort(porData).reverse().filter(function (r) { t += r.valor; return t >= meta; })[0];
-    numeroGrande(c, reais(Math.round(receita)), !meta ? ['em ', n] : bateu ? ['em ' + n + '. ', pct(receita, meta), ' da meta de ' + reais(meta) + ', atingida no dia ' + Number(bateu.saida.slice(8, 10))]
+    numeroGrande(c, 'Receita do mês', reais(Math.round(receita)), !meta ? ['em ', n] : bateu ? ['em ' + n + '. ', pct(receita, meta), ' da meta de ' + reais(meta) + (tam === 'estreito' ? '' : ', atingida no dia ' + Number(bateu.saida.slice(8, 10)))]
       : ['em ' + n + '. Faltam ', reais(falta), ' para a meta de ' + reais(meta) + (resta ? ', em ' + plural(resta, 'dia', 'dias') : '')]);
   }
   return {
     titulo: maiuscula(nomeMes(mes)),
     largo: { cols: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr)', rows: 'minmax(0, 1.9fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['resumo', 'movimento'], area: '2 / 1 / 3 / 2' }, { ids: ['situacao'], area: '2 / 2 / 3 / 3' }, { ids: ['vendas'], area: '1 / 3 / 3 / 4' }] },
     medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 1.4fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['vendas'], area: '2 / 1 / 3 / 2' }, { ids: ['resumo', 'movimento', 'situacao'], area: '2 / 2 / 3 / 3' }] },
-    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1.2fr) minmax(0, 1fr)', vagas: [{ ids: ['mes'], area: '1 / 1', palco: true, cabeca: cabeca }, { ids: ['vendas', 'resumo', 'movimento', 'situacao'], area: '2 / 1' }] },
+    estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1fr) minmax(216px, .58fr)', alto: '560px', vagas: [{ ids: ['mes'], area: '1 / 1', palco: true, cabeca: cabeca }, { ids: ['vendas', 'resumo', 'movimento', 'situacao'], area: '2 / 1' }] },
     quadros: {
-      mes: { titulo: 'Receita acumulada no mês', mudo: true, desenhar: function (m) { corrida(m, { dias: diasMes, hoje: dia, agora: doMes, antes: doAntes, nome: nomeMes(mes), nomeAntes: antes ? nomeMes(antes) : '', meta: meta }); } },
+      mes: { titulo: 'Receita acumulada por dia', desenhar: function (m) { corrida(m, { dias: diasMes, hoje: dia, agora: doMes, antes: doAntes, nome: nomeMes(mes), nomeAntes: antes ? nomeMes(antes) : '', meta: meta }); } },
       vendas: { aba: 'Vendas', titulo: 'Últimas vendas', desenhar: function (m) { ultimasVendas(m, vendas); } },
-      resumo: { aba: 'Comparar', titulo: 'Comparar com o mês anterior', desenhar: function (m) {
+      resumo: { aba: 'Comparar', titulo: antes ? maiuscula(nomeMes(mes)) + ' comparado a ' + nomeMes(antes) : maiuscula(nomeMes(mes)), desenhar: function (m) {
         // mês pela metade se compara com o mesmo pedaço do mês anterior
         var de = doAntes.filter(ateHoje('saida')), eA = antes ? entrou(antes).filter(ateHoje('entrada')) : [], tk = function (xs) { return xs.length ? reais(somar(xs, valorDe) / xs.length) : 'sem venda'; }, c = function (t) { return antes ? t : null; };
         comparar(m, ['', mesCurto(mes), c(mesCurto(antes || mes) + (ultimo ? '' : ' até dia ' + dia))], [
@@ -4940,11 +4936,11 @@ function filtroTipo() {
   return s;
 }
 
-function paginaFinanceiro() {
+function paginaFinanceiro(tam) {
   var vendas = vendasPainel().filter(function (r) { return !P.tipo || r.tipo === P.tipo; }), meses = mesesDoPainel().slice(-12), mes = OPCOES.hoje.slice(0, 7);
   var receita = somar(vendas, valorDe), total = somar(vendas, com_), media = metaMensal(vendas), pm = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); });
   function cabeca(c) {
-    var d = numeroGrande(c, reais(Math.round(receita)), vendas.length ? ['em ', plural(vendas.length, 'venda', 'vendas'), ', ticket médio de ' + reais(receita / vendas.length) + '. Comissão da loja: ', reais(total), ' (' + pct(total, receita, 1) + ')'] : ['Nenhuma venda para este filtro.']);
+    var d = numeroGrande(c, tam === 'largo' ? 'Receita total' : 'Receita desde maio', reais(Math.round(receita)), vendas.length ? ['em ', plural(vendas.length, 'venda', 'vendas'), ', ticket médio de ' + reais(receita / vendas.length) + '. Comissão da loja: ', reais(total), ' (' + pct(total, receita, 1) + ')'] : ['Nenhuma venda para este filtro.']);
     return d;
   }
   var palco = { ids: ['meses', 'faixas', 'clientes'], area: '1 / 1', palco: true, cabeca: cabeca };
@@ -4966,10 +4962,9 @@ function paginaFinanceiro() {
 /** Um mês por linha: a barra é a receita e os números ficam todos à vista. O risco que atravessa as linhas é a média. */
 function mesAMes(m, meses, pm, media, mes) {
   var rec = pm.map(function (xs) { return somar(xs, valorDe); }), maior = Math.max.apply(null, rec.concat(media, 1)), t = criar('div', 'meses' + (m.clientWidth < 460 ? ' apertado' : '')), topo = criar('div', 'mesTopo');
-  ['Mês', 'Receita', 'Vendas', 'Comissão'].forEach(function (x, i) { var s = criar('span', '', x); if (i === 1 && media) { x = criar('small', media / maior > .5 ? 'antes' : '', 'média ' + reais(media)); s.appendChild(x); } topo.appendChild(s); }); t.appendChild(topo);
+  ['Mês', 'Receita', 'Vendas', 'Comissão'].forEach(function (x, i) { var s = criar('span', '', x); if (i === 1 && media) { x = criar('small', media / maior > .5 ? 'antes' : '', 'média ' + (m.clientWidth < 300 ? curto(media) : reais(media))); s.appendChild(x); } topo.appendChild(s); }); t.appendChild(topo);
   t.style.setProperty('--media', media / maior);
   var cabem = FIXA.matches ? Math.max(3, Math.floor((m.clientHeight - 25) / 26)) : 12, fora = meses.length - cabem;
-  if (fora > 0 && m.cab.className === 'pe') { cabem = Math.max(3, Math.floor((m.clientHeight - 60) / 26)); fora = meses.length - cabem; }
   if (fora > 0) emTabela(m, 'Receita por mês', ['Mês', 'Receita', 'Vendas', 'Comissão'], meses.map(function (k, i) { return [maiuscula(mesCurto(k)) + ' ' + k.slice(0, 4), reais(rec[i]), brl(pm[i].length), reais(somar(pm[i], com_))]; }).reverse(), 'Todos os ' + meses.length);
   meses.forEach(function (k, i) {
     if (i < fora) return;
@@ -5005,15 +5000,15 @@ function paginaEstoque() {
   function verItens(so) { semFacetas(); FILTRO = so !== undefined && FAIXAS[so].critica ? 'parados' : 'estoque'; FAIXA = so === undefined || FAIXAS[so].critica ? null : so; el('buscaEstoque').value = P.dono ? P.dono.nome : ''; trocar('estoque'); }
   function cabeca(c) {
     var n = est.length - bikes.length, tem = [bikes.length && plural(bikes.length, 'bike', 'bikes'), n && plural(n, 'componente', 'componentes')].filter(Boolean).join(' e ');
-    numeroGrande(c, reais(Math.round(somar(est, valorDe))), !est.length ? ['Nenhum item na loja'] : ['em ', tem].concat(parados.length ? ['. Há 90 dias ou mais: ', plural(parados.length, 'item', 'itens'), ', ' + reais(somar(parados, valorDe))] : ['. Nenhum item há 90 dias ou mais']));
+    numeroGrande(c, 'Valor em estoque', reais(Math.round(somar(est, valorDe))), !est.length ? ['Nenhum item na loja'] : ['em ', tem].concat(parados.length ? ['. Há 90 dias ou mais: ', plural(parados.length, 'item', 'itens'), ', ' + reais(somar(parados, valorDe))] : ['. Nenhum item há 90 dias ou mais']));
   }
   return {
     titulo: P.dono ? 'De ' + P.dono.nome.split(' ')[0] : 'Na loja agora', filtro: f,
-    largo: { cols: 'minmax(0, 1.25fr) minmax(0, 1fr)', rows: 'minmax(0, 1.75fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
-    medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 1.75fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
+    largo: { cols: 'minmax(0, 1.25fr) minmax(0, 1fr)', rows: 'minmax(0, 2.2fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
+    medio: { cols: 'minmax(0, 1fr) minmax(0, 1fr)', rows: 'minmax(0, 2.2fr) minmax(0, 1fr)', vagas: [{ ids: ['tempo'], area: '1 / 1 / 2 / 3', palco: true, cabeca: cabeca }, { ids: ['parados'], area: '2 / 1 / 3 / 2' }, { ids: ['marcas'], area: '2 / 2 / 3 / 3' }] },
     estreito: { cols: 'minmax(0, 1fr)', rows: 'minmax(0, 1fr)', vagas: [{ ids: ['tempo', 'parados', 'marcas'], area: '1 / 1', palco: true, cabeca: cabeca }] },
     quadros: {
-      tempo: { aba: 'Tempo na loja', titulo: 'Itens por tempo na loja', mudo: true, desenhar: function (m) { if (est.length) prateleiras(m, est, verItens); else vazio(m, 'Este proprietário não tem itens na loja.'); } },
+      tempo: { aba: 'Tempo na loja', titulo: 'Itens por tempo na loja', desenhar: function (m) { if (est.length) prateleiras(m, est, verItens); else vazio(m, 'Este proprietário não tem itens na loja.'); } },
       parados: { aba: 'Mais antigos', titulo: 'Há mais tempo na loja', desenhar: function (m) {
         var ord = est.slice().sort(maisDias), caixa = criar('div', 'linhas emDuas');
         if (!ord.length) return vazio(m, 'Nenhum item na loja.');
@@ -5073,9 +5068,9 @@ function paginaProdutos() {
   var vB = vs.filter(function (r) { return r.tipo === 'Bicicleta'; }), vC = vs.filter(function (r) { return r.tipo !== 'Bicicleta'; }), Q = {}, resto;
   function cabeca(c) {
     var a = media(vB), b = media(vC);
-    numeroGrande(c, plural(bikes.length, 'bike', 'bikes'), ['e ', plural(comps.length, 'componente', 'componentes'), ' já passaram pela loja' + (a === null ? '' : '. Preço médio de venda: ')].concat(a === null ? [] : [reais(a), ' a bike' + (b === null ? '' : ' e ')], a === null || b === null ? [] : [reais(b), ' o componente']));
+    numeroGrande(c, 'Itens que já passaram pela loja', plural(bikes.length, 'bike', 'bikes'), ['e ', plural(comps.length, 'componente', 'componentes'), (a === null ? '' : '. Preço médio de venda: ')].concat(a === null ? [] : [reais(a), ' a bike' + (b === null ? '' : ' e ')], a === null || b === null ? [] : [reais(b), ' o componente']));
   }
-  Q.marcas = { aba: 'Marcas', titulo: 'Bikes por marca', mudo: true, desenhar: function (m) { tabelaMarcas(m, bikes, vB, media); } };
+  Q.marcas = { aba: 'Marcas', titulo: 'Bikes por marca', desenhar: function (m) { tabelaMarcas(m, bikes, vB, media); } };
 
   if (temAno) Q.anos = { aba: 'Anos', titulo: 'Bikes por ano de fabricação', desenhar: function (m) {
     // no celular junta mais anos na primeira coluna: abaixo de 24 px não dá para acertar o dedo

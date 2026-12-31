@@ -320,5 +320,11 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   dito.length = tempos.length = 0; p = amb.noPrazo(function (x) { dito.push('ok ' + x); }, function (e) { dito.push(e.prazo ? 'prazo' : e.message); }); toca(0); p.ok(2); confere('não respondeu: avisa uma vez e ignora a resposta atrasada', dito.join() === 'prazo', dito.join());
   dito.length = tempos.length = 0; p = amb.noPrazo(null, function () { dito.push('prazo'); }); amb.volta(); toca(0); var antes = dito.join(); amb.agora += 20000; toca(1); confere('acabou de voltar para o app: espera mais um pouco', antes === '' && dito.join() === 'prazo', antes + '|' + dito.join());
 })();
+// no Dashboard, todo número e todo gráfico diz o que é: título em cima, em qualquer tamanho de tela
+(function () {
+  var usos = html.match(/numeroGrande\((?!pai)[^\n]{0,90}/g) || [], semNome = usos.filter(function (x) { return !/^numeroGrande\(c, (?:tam === 'largo' \? )?'[A-Z][^']{6,}'/.test(x); });
+  confere('Dashboard: cada número grande tem título', usos.length >= 4 && !semNome.length, semNome.join(' | '));
+  confere('Dashboard: cada quadro escreve o título do assunto aberto', /m\.cab\.appendChild\(criar\('h2', '', todos\[atual\]\.titulo\)\)/.test(html) && !/mudo: true/.test(html));
+})();
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
