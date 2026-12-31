@@ -264,12 +264,12 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
 (function () {
   var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
   for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\b(pecaDe|qualPeca)\(d, i\)|\bpecaVista\(\w+, d, i\b/.test(ps[i + 1])) sem.push(ps[i]); }
-  confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 20 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
+  confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 26 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
   // sugestão que aponta para arte apagada sumiria calada da lista
   var nomes = ps.filter(function (_, i) { return i % 2; }), pecas = Object.keys(new Function(html.slice(html.indexOf('var BARULHO = {'), html.indexOf('\n', html.indexOf('var BARULHO = {'))) + ' return BARULHO;')());
   var b = html.slice(html.indexOf('var COMBINA = ['), html.indexOf('function artesSugeridas(d)')), C = new Function(b + ' return [COMBINA, COMBINA_PECA];')();
   var usadas = C[0].reduce(function (l, p) { return l.concat(p[1]); }, []).concat.apply([], Object.keys(C[1]).map(function (k) { return C[1][k]; })).concat(C[0].reduce(function (l, p) { return l.concat(p[1]); }, []));
-  confere('toda arte sugerida existe, e toda peça tem sugestão', pecas.length === 14 && usadas.every(function (u) { return nomes.indexOf(u) >= 0; }) && pecas.every(function (p) { return (C[1][p] || []).length === 3; }), usadas.filter(function (u) { return nomes.indexOf(u) < 0; }).join(', '));
+  confere('toda arte sugerida existe, e toda peça tem sugestão', pecas.length === 14 && usadas.every(function (u) { return nomes.indexOf(u) >= 0; }) && pecas.every(function (p) { return (C[1][p] || []).length === 4; }), usadas.filter(function (u) { return nomes.indexOf(u) < 0; }).join(', '));
 })();
 
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade
@@ -350,7 +350,7 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   function linha(ini) { var i = html.indexOf(ini); return html.slice(i, html.indexOf('\n', i)); }
   var cs = (html.slice(html.indexOf('var ARTES = {')).match(/\n    caixa: function .*/g) || []).map(function (l) { return new Function('return ' + l.trim().slice(7).replace(/,$/, ''))(); });
   function repetidas(i) { var v = {}, m = 0; cs.forEach(function (f) { var q = f(i, 5, false), k = [q.x, q.y > 400 ? 'baixo' : 'cima', Math.round(q.w / 60)].join(' '); v[k] = (v[k] || 0) + 1; m = Math.max(m, v[k]); }); return m; }
-  confere('o texto não fica no mesmo lugar em todas as artes', cs.length === 20 && [0, 1, 2, 3].every(function (i) { return repetidas(i) <= 8; }), cs.length + ' artes; no mesmo lugar: ' + [0, 1, 2, 3].map(repetidas));
+  confere('o texto não fica no mesmo lugar em todas as artes', cs.length === 26 && [0, 1, 2, 3].every(function (i) { return repetidas(i) <= 8; }), cs.length + ' artes; no mesmo lugar: ' + [0, 1, 2, 3].map(repetidas));
   confere('o texto nunca sai da tela', cs.every(function (f) { return [0, 1, 2, 3, 4].every(function (i) { var q = f(i, 5, i === 4); return q.x >= 60 && q.y >= 50 && q.x + q.w <= 1030 && q.y + q.h <= 1010; }); }));
   var i = html.indexOf('var PERTO = {'), P = new Function(html.slice(i, html.indexOf('};', i) + 2) + ' return PERTO;')(), pecas = Object.keys(new Function(linha('var NOME_PECA = {') + ' return NOME_PECA;')());
   var sai = new Function('qualPeca', linha('function jaSaiu(') + ' return jaSaiu;')(function (d, k) { return d[k]; });
@@ -364,6 +364,25 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   var artes = html.slice(html.indexOf('var ARTES = {'), html.indexOf('function desenharCurio('));
   ['muro', 'chuva', 'cordel', 'trilha', 'metro', 'sala', 'prancheta'].forEach(function (a) { var de = artes.indexOf('\n  ' + a + ': {'), t = artes.slice(de, artes.indexOf('\n  },\n', de)); if (de < 0 || (t.match(/(?:\bm|\bv|i % 6) === [0-6]/g) || []).filter(function (v, i, xs) { return xs.indexOf(v) === i; }).length < 4) ruins.push(a); });
   confere('nenhuma cena se repete dentro do carrossel', !ruins.length, ruins.join(', '));
+})();
+
+// Curiosidades: cores, grupos e sorteio das artes
+(function () {
+  var a = html.indexOf('var CORES_ARTE = {'), b = html.indexOf('function escolherArte('), amb = { Math: Math, CURIO: { sorte: [], atual: { arte: 'serra', cor: '' } } }, x, i, vistas = {}, cores = true, volta;
+  amb.ARTES = {}; html.slice(html.indexOf('var ARTES = {')).split('\n};\n')[0].replace(/\n  (\w+): \{\n    nome: /g, function (m, n) { amb.ARTES[n] = {}; return m; });
+  vm.createContext(amb); vm.runInContext(html.slice(a, b) + html.slice(html.indexOf('function sortearArte('), html.indexOf('/** A fila de artes')), amb);
+  amb.escolherArte = function (n, c) { amb.CURIO.atual = { arte: n, cor: c || '' }; };
+  var nomes = Object.keys(amb.ARTES), nosGrupos = amb.GRUPOS_ARTE.reduce(function (l, g) { return l.concat(Array.from(g[1])); }, []);
+  confere('toda arte está em um grupo, e só em um', nosGrupos.slice().sort().join() === nomes.slice().sort().join(), nosGrupos.length + ' de ' + nomes.length);
+  confere('cores: a primeira é a de fábrica, as outras trocam as três tintas sem repetir', nomes.every(function (n) { var c = Array.from(amb.coresDa(n)); return n === 'foto' ? !c.length : c[0] === '' && c.length > 1 && c.every(function (v, i) { return c.indexOf(v) === i && (!v || v.split('').sort().join('') === 'bpv'); }); }) && Object.keys(amb.CORES_ARTE).every(function (n) { return amb.ARTES[n]; }));
+  for (i = 0; i < nomes.length - 2; i++) { amb.sortearArte(); x = amb.CURIO.atual; if (vistas[x.arte] || x.arte === 'foto') cores = false; vistas[x.arte] = 1; if (amb.coresDa(x.arte).indexOf(x.cor) < 0) cores = false; }
+  confere('sortear passa por todas as artes antes de repetir, e pula a de foto quando não há foto', cores && Object.keys(vistas).length === nomes.length - 2, Object.keys(vistas).length);
+  for (i = 0; i < nomes.length; i++) amb.voltarSorte(); volta = amb.CURIO.atual; confere('voltar desfaz os sorteios até a arte do começo', volta.arte === 'serra' && !volta.cor && !amb.CURIO.sorte.length, volta.arte);
+})();
+// Curiosidades: dentro do carrossel, cada pessoa tem o seu cabelo, o seu rosto e a sua roupa
+(function () {
+  var a = html.indexOf('var TURMA = ['), l = new Function(html.slice(a, html.indexOf('];', a) + 2) + ' return TURMA;')();
+  confere('nenhum rosto se repete na turma', l.length === 7 && ['cabelo', 'cara', 'corpo'].every(function (k) { return l.every(function (p, i) { return p[k] && l.map(function (q) { return q[k]; }).indexOf(p[k]) === i; }); }), JSON.stringify(l).slice(0, 300));
 })();
 
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }

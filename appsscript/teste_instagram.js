@@ -374,7 +374,7 @@ caso('conferência diz se o Facebook está ligado, sem publicar', () => {
   const g = carregar({ props: DUAS }); g.testarInstagram(); igual([g.registro.some(l => /OK.*Página Cairo Special Bikes/.test(l)), g.face.length, g.soltas], [true, 0, 0]); const h = carregar(); h.testarInstagram(); igual(h.registro.some(l => /PULEI Facebook/.test(l)), true);
 });
 caso('textos prontos: com fonte, curtos, e só com desenho que o app sabe fazer', () => {
-  const g = carregar(), html = fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8'), ids = new Set(), sabe = html.match(/var NOME_PECA = \{(.*?)\}/)[1].match(/\w+(?=:)/g); igual([...g.DESENHOS].sort(), [...sabe].sort()); igual(g.CURIOSIDADES.length, 10);
+  const g = carregar(), html = fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8'), ids = new Set(), sabe = html.match(/var NOME_PECA = \{(.*?)\}/)[1].match(/\w+(?=:)/g); igual([...g.DESENHOS].sort(), [...sabe].sort()); igual(g.CURIOSIDADES.length, 23);
   g.CURIOSIDADES.forEach(c => { const ruim = []; if (ids.has(c.id)) ruim.push('id'); ids.add(c.id); if (!/^https:\/\/\S+$/.test(c.link) || !c.fonte || c.fonte.length > 40) ruim.push('fonte'); if (!/\?$/.test(c.titulo) || c.titulo.length > 60) ruim.push('titulo'); if (!html.includes('\n  ' + c.arte + ': {')) ruim.push('arte');
     if (!g.DESENHOS.includes(c.desenho) || c.telas.length < 1 || c.telas.length > 4) ruim.push('telas'); c.telas.forEach(t => { if (!g.DESENHOS.includes(t.desenho) || t.titulo.length > 24 || t.texto.length > 125 || /[!—]/.test(t.titulo + t.texto)) ruim.push(t.titulo); }); if (ruim.length) throw new Error(c.id + ': ' + ruim); });
 });

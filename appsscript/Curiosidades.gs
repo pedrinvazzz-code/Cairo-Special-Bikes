@@ -17,7 +17,7 @@
  * à parte pela Anthropic (US$ 10 a cada mil buscas).
  */
 
-var VERSAO_CURIOSIDADES = '5.6.0';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CURIOSIDADES = '5.7.0';      // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** As peças que o app sabe desenhar. */
 var DESENHOS = ['roda', 'disco', 'cassete', 'corrente', 'pneu', 'pedal', 'pedivela', 'capacete', 'selim', 'guidao', 'quadro', 'bike', 'pelotao', 'manometro'];
@@ -82,7 +82,85 @@ var CURIOSIDADES = [
       { desenho: 'cassete', titulo: 'No teste, sim', texto: 'Na Universidade Johns Hopkins, quanto maior a engrenagem, menos energia se perdia na corrente.' },
       { desenho: 'corrente', titulo: 'O que muda', texto: 'Numa engrenagem maior, cada elo dobra menos ao entrar e sair dos dentes.' },
       { desenho: 'corrente', titulo: 'Era corrente limpa', texto: 'O teste usou corrente nova, sem sujeira. Na rua, limpar e lubrificar também contam.' }],
-    fonte: 'Johns Hopkins, 1999', link: 'https://www.sciencedaily.com/releases/1999/08/990819180058.htm', tags: '#transmissao #mecanicadebike' }
+    fonte: 'Johns Hopkins, 1999', link: 'https://www.sciencedaily.com/releases/1999/08/990819180058.htm', tags: '#transmissao #mecanicadebike' },
+
+  { id: 'bico', assunto: 'Bico da câmara', arte: 'coluna', desenho: 'pneu', titulo: 'Qual a diferença entre bico fino e bico grosso?', telas: [
+      { desenho: 'pneu', titulo: 'A medida do furo', texto: 'O bico fino, chamado Presta, pede um furo de uns 6 mm no aro. O grosso, chamado Schrader, pede uns 8 mm.' },
+      { desenho: 'roda', titulo: 'Por que o fino na speed', texto: 'Em aro estreito, o furo menor enfraquece menos o aro. E o bico fino vai bem com pressão alta.' },
+      { desenho: 'manometro', titulo: 'Dá para trocar?', texto: 'O fino entra no furo do grosso, com folga. O grosso não entra no furo do fino, e alargar o aro não é solução.' }],
+    fonte: 'BikeRadar e Sheldon Brown', link: 'https://www.bikeradar.com/advice/workshop/presta-vs-schrader-valves', tags: '#pneu #mecanicadebike' },
+
+  { id: 'cubo', assunto: 'Barulho do cubo', arte: 'blocos', desenho: 'cassete', titulo: 'Por que a roda faz barulho quando você para de pedalar?', telas: [
+      { desenho: 'cassete', titulo: 'São as linguetas', texto: 'Dentro do cubo, linguetas com mola passam estalando pelos dentes quando a roda gira e o pedal não.' },
+      { desenho: 'roda', titulo: 'Uns são mais altos', texto: 'Mais dentes e menos graxa deixam o barulho mais alto.' },
+      { desenho: 'manometro', titulo: 'Quando se preocupar', texto: 'Se o barulho mudou de repente ou apareceu um novo, leve para revisão.' }],
+    fonte: 'Gear Patrol', link: 'https://www.gearpatrol.com/outdoors/bicycle-free-hub-sound-explained/', tags: '#cubo #mecanicadebike' },
+
+  { id: 'mordida', assunto: 'Dois furos na câmara', arte: 'adesivos', desenho: 'pneu', titulo: 'Por que a câmara fura em dois lugares de uma vez?', telas: [
+      { desenho: 'roda', titulo: 'Foi uma pancada', texto: 'Num buraco, o pneu com pouca pressão afunda, e os dois lados do aro prensam a câmara.' },
+      { desenho: 'pneu', titulo: 'Mordida de cobra', texto: 'Ficam dois furos lado a lado. Por isso o apelido.' },
+      { desenho: 'manometro', titulo: 'Como evitar', texto: 'Confira a pressão antes de sair. Pneu cheio na medida certa não deixa o aro chegar na câmara.' }],
+    fonte: 'Sheldon Brown', link: 'https://www.sheldonbrown.com/flats.html', tags: '#pneu #pedal' },
+
+  { id: 'cruzada', assunto: 'Corrente cruzada', arte: 'prancheta', desenho: 'corrente', titulo: 'O que é corrente cruzada?', telas: [
+      { desenho: 'cassete', titulo: 'As duas pontas', texto: 'É usar a coroa grande com a maior engrenagem de trás, ou a pequena com a menor. A corrente trabalha torta.' },
+      { desenho: 'corrente', titulo: 'O que acontece', texto: 'O ângulo forçado tende a gastar mais a corrente e a piorar a troca de marcha. De vez em quando, não é problema.' },
+      { desenho: 'pedivela', titulo: 'O que fazer', texto: 'Troque de coroa antes de chegar na ponta. A corrente volta a trabalhar mais reta.' }],
+    fonte: 'BikeRadar', link: 'https://www.bikeradar.com/advice/workshop/cross-chaining', tags: '#transmissao #mecanicadebike' },
+
+  { id: 'selante', assunto: 'Selante do tubeless', arte: 'lavoura', desenho: 'pneu', titulo: 'De quanto em quanto tempo se troca o selante do tubeless?', telas: [
+      { desenho: 'pneu', titulo: 'O líquido seca', texto: 'Vale conferir a cada três meses, mais ou menos.' },
+      { desenho: 'manometro', titulo: 'A troca', texto: 'Em geral, a cada seis meses. Calor e muito uso encurtam esse prazo.' },
+      { desenho: 'roda', titulo: 'O que ele faz', texto: 'No furo, o líquido forma um tampão e segura o ar. Corte grande ele não fecha.' }],
+    fonte: 'road.cc', link: 'https://road.cc/content/feature/how-does-tyre-sealant-work-304723', tags: '#tubeless #mtb' },
+
+  { id: 'primeira', assunto: 'Primeira bicicleta', arte: 'mapa', desenho: 'bike', titulo: 'Como era a primeira bicicleta?', telas: [
+      { desenho: 'bike', titulo: 'Não tinha pedal', texto: 'O alemão Karl Drais andou nela em 12 de junho de 1817, empurrando o chão com os pés.' },
+      { desenho: 'roda', titulo: 'E já ia longe', texto: 'Ele fez quase 15 km, ida e volta, em cerca de uma hora.' },
+      { desenho: 'pedal', titulo: 'O pedal veio depois', texto: 'Só em 1861, mais de 40 anos mais tarde.' }],
+    fonte: 'Escritório alemão de patentes', link: 'https://www.dpma.de/english/our_office/publications/background/worlddayofthebicycle/index.html', tags: '#historiadabicicleta' },
+
+  { id: 'selim', assunto: 'Altura do selim', arte: 'turma', desenho: 'selim', titulo: 'Qual a altura certa do selim?', telas: [
+      { desenho: 'selim', titulo: 'Comece pelo calcanhar', texto: 'Sente na bike e ponha o calcanhar no pedal, com ele lá embaixo. A perna deve ficar quase toda esticada.' },
+      { desenho: 'pedal', titulo: 'Com o calçado de pedalar', texto: 'A sola muda a medida. Use a sapatilha ou o tênis com que você pedala.' },
+      { desenho: 'quadro', titulo: 'É um ponto de partida', texto: 'A medida não é igual para todo mundo. A partir dela, ajuste aos poucos.' }],
+    fonte: 'Tour Magazin', link: 'https://www.tour-magazin.de/en/fitness/adjusting-the-saddle-height-on-a-road-bike-three-steps-to-finding-the-right-position/', tags: '#bikefit #selim' },
+
+  { id: 'amarela', assunto: 'Camisa amarela', arte: 'dorsal', desenho: 'pelotao', titulo: 'Por que o líder do Tour usa camisa amarela?', telas: [
+      { desenho: 'pelotao', titulo: 'Começou em 1919', texto: 'O francês Eugène Christophe foi o primeiro a usar.' },
+      { desenho: 'guidao', titulo: 'De onde vem a cor', texto: 'Costuma-se ligar ao papel amarelo do L’Auto, o jornal que criou a prova. Mas a razão ainda é discutida.' },
+      { desenho: 'capacete', titulo: 'No começo, virou piada', texto: 'Quem usava era comparado a um canário.' }],
+    fonte: 'Smithsonian', link: 'https://www.smithsonianmag.com/history/original-tour-de-france-yellow-jersey-was-made-wool-180972664/', tags: '#tourdefrance #speed' },
+
+  { id: 'perna', assunto: 'Perna raspada', arte: 'conversa', desenho: 'capacete', titulo: 'Por que ciclista raspa a perna?', telas: [
+      { desenho: 'pelotao', titulo: 'Tradição e cuidado', texto: 'É costume antigo. Sem pelo, fica mais fácil cuidar do ralado e fazer massagem.' },
+      { desenho: 'capacete', titulo: 'E anda mais rápido?', texto: 'A fabricante Specialized mediu em túnel de vento uma economia média de 70 segundos em 40 km.' },
+      { desenho: 'manometro', titulo: 'Outro teste', texto: 'O BikeRadar fez a própria medição e achou 48 segundos.' }],
+    fonte: 'Cyclingnews', link: 'https://www.cyclingnews.com/cycling-culture/why-do-cyclists-shave-their-legs/', tags: '#ciclistas #aerodinamica' },
+
+  { id: 'oleo', assunto: 'Óleo da corrente', arte: 'ferramentas', desenho: 'corrente', titulo: 'Óleo seco ou óleo úmido na corrente?', telas: [
+      { desenho: 'corrente', titulo: 'Úmido: para a chuva', texto: 'Dura mais na água. No tempo seco, junta mais sujeira.' },
+      { desenho: 'cassete', titulo: 'Seco: para a poeira', texto: 'Junta menos sujeira, mas sai antes. Precisa passar mais vezes.' },
+      { desenho: 'bike', titulo: 'Qual escolher', texto: 'Pense no seu pedal: tempo de chuva pede o úmido, estrada seca pede o seco.' }],
+    fonte: 'Muc-Off', link: 'https://muc-off.com/blogs/how-to-hub/muc-off-s-guide-to-chain-lube', tags: '#corrente #mecanicadebike' },
+
+  { id: 'capacete', assunto: 'Capacete depois do tombo', arte: 'muro', desenho: 'capacete', titulo: 'Caiu e bateu o capacete: precisa trocar?', telas: [
+      { desenho: 'capacete', titulo: 'Precisa', texto: 'Mesmo que ele pareça inteiro. A espuma só protege direito uma vez.' },
+      { desenho: 'selim', titulo: 'O dano se esconde', texto: 'A espuma amassada ou com uma rachadura pequena nem sempre dá para ver.' },
+      { desenho: 'bike', titulo: 'Antes de sair', texto: 'Olhe o casco, a espuma e as fitas. Marca de batida é sinal de troca.' }],
+    fonte: 'Consumer Reports', link: 'https://www.consumerreports.org/bike-helmets/when-you-really-need-to-replace-your-bike-helmet/', tags: '#capacete #seguranca' },
+
+  { id: 'trocapneu', assunto: 'Hora de trocar o pneu', arte: 'gigante', desenho: 'pneu', titulo: 'Quando trocar o pneu da bike?', telas: [
+      { desenho: 'pneu', titulo: 'Olhe o indicador', texto: 'Muitos pneus têm uma marca de desgaste na borracha. Quando ela some, é hora de trocar.' },
+      { desenho: 'roda', titulo: 'Procure a lona', texto: 'Se a camada antifuro ou a lona aparece, o pneu já passou do ponto.' },
+      { desenho: 'manometro', titulo: 'Veja os cortes', texto: 'Corte fundo também pede pneu novo, mesmo com borracha sobrando.' }],
+    fonte: 'Schwalbe', link: 'https://www.schwalbe.com/en/technology-faq/tire-wear/', tags: '#pneu #seguranca' },
+
+  { id: 'treme', assunto: 'Bike treme na descida', arte: 'subida', desenho: 'quadro', titulo: 'Por que a bike treme na descida?', telas: [
+      { desenho: 'guidao', titulo: 'Começa do nada', texto: 'A bike balança rápido de um lado para o outro. Costuma acontecer acima de 40 km/h.' },
+      { desenho: 'quadro', titulo: 'O que ajuda', texto: 'Encoste o joelho ou a perna no tubo de cima do quadro. Isso muda a vibração e pode parar o balanço.' },
+      { desenho: 'disco', titulo: 'Tire velocidade', texto: 'Freie de leve, sem susto, até a bike ficar firme.' }],
+    fonte: 'Sheldon Brown', link: 'https://www.sheldonbrown.com/shimmy.html', tags: '#speed #seguranca' }
 ];
 
 /** As curiosidades que saíram ou vão sair. */
