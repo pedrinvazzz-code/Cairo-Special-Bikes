@@ -764,8 +764,21 @@ window.addEventListener('load', function () {
   /* na curiosidade, embaixo à esquerda: à direita fica o logo da loja, em cima o título. Na última, a fonte está embaixo; na bike, o tamanho */
   .baixar { position: absolute; left: 4px; bottom: 4px; width: 44px; height: 44px; padding: 5px; color: #FFF; background: none; border: none; border-radius: 50%; cursor: pointer; } .emCima .baixar, #arteBaixar { left: auto; right: 4px; } .palco .tela:not(:last-child) .baixar { left: auto; right: calc(4px - 100% * 12 / 88); } .palco .vista { z-index: 1; } .emCima .baixar, #arteBaixar { top: 4px; bottom: auto; } .palco .baixar { transition: opacity .15s, visibility .15s; } .palco .tela:not(.vista) .baixar { opacity: 0; visibility: hidden; } .baixar svg { display: block; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; background: rgba(0,0,0,.7); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #arteBaixar:not(.comFoto *) { display: none; } .imagem { position: relative; margin: 14px 0; } .imagem .pronta { margin: 0; } .palco p { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; aspect-ratio: 1 / .88; margin: 0; font-size: 14px; color: var(--grafite); }
   .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .passos > div { display: flex; align-items: center; min-height: 52px; background: var(--campo2); border-radius: var(--r-campo); } .passos button { flex: none; width: 44px; height: 52px; padding: 12px; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .passos button:disabled { opacity: .25; cursor: default; } .passos svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .passos span { flex: 1; min-width: 0; text-align: center; line-height: 1.25; } .passos small { display: block; font-size: 12px; color: var(--grafite); } .passos b { display: block; min-height: 1.25em; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .passos #arteTodas { flex: 1; width: auto; min-width: 0; padding: 0; font: inherit; line-height: 1.25; } #arteTodas span { display: flex; align-items: center; justify-content: center; gap: 2px; } #arteTodas b { min-width: 0; } #arteTodas svg { flex: none; width: 16px; height: 16px; margin-right: -6px; }
+  .artes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 4px 0 8px; } @media (min-width: 900px) { .artes { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .artes button { padding: 0; font: inherit; font-size: 14px; font-weight: 500; text-align: left; color: var(--tinta); background: none; border: none; border-radius: var(--r-campo); cursor: pointer; } .artes canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 6px; background: var(--campo2); border-radius: var(--r-campo); } .artes [aria-pressed=true] canvas { outline: 2px solid var(--tinta); outline-offset: 2px; }
   .ideias { display: grid; gap: 8px; } .ideias button:not(.linkBt) { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; font: inherit; font-size: 15px; line-height: 1.35; text-align: left; text-wrap: pretty; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .ideias button[aria-pressed="true"] { color: var(--sobre-carbono); background: var(--carbono); } .ideias > i { height: 48px; background: var(--papel); border-radius: var(--r-campo); } .ideias .dica { margin: 0; } .ideias .indo { justify-content: space-between; gap: 12px; }
   .ideias.pensa > i { animation: respira 1.4s ease-in-out infinite; } .ideias.pensa > i + i { animation-delay: .15s; } .ideias.pensa > i + i + i { animation-delay: .3s; } @keyframes respira { 50% { opacity: .45; } }
+  .insta { margin: 0 -20px; } .instaTopo { display: flex; align-items: center; min-height: 40px; padding: 0 20px 8px; } .instaTopo b { font-size: 14px; font-weight: 500; }
+  .instaQuadro { position: relative; background: var(--campo); } .instaQuadro.lendo { display: grid; place-items: center; aspect-ratio: 4 / 5; }
+  .instaTrilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; } .instaTrilho::-webkit-scrollbar { display: none; } .instaTrilho img { flex: 0 0 100%; width: 100%; min-width: 0; display: block; scroll-snap-align: start; scroll-snap-stop: always; }
+  .instaConta { position: absolute; top: 12px; right: 12px; padding: 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: #FFF; background: rgba(0,0,0,.7); border-radius: var(--r-mini); }
+  .instaSeta { position: absolute; top: calc(50% - 22px); left: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: rgba(255,255,255,.88); border: none; border-radius: var(--r-campo); cursor: pointer; } .instaSeta.vai { left: auto; right: 8px; } .instaSeta svg { width: 20px; height: 20px; fill: none; stroke: #171A20; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: none) { .instaSeta { display: none; } }
+  .instaPontos { display: flex; justify-content: center; gap: 5px; padding: 12px 0 0; } .instaPontos i { width: 6px; height: 6px; background: var(--linha); border-radius: 50%; } .instaPontos .sim { background: var(--tinta); }
+  .instaTexto { margin: 12px 20px 4px; font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; } .instaTexto b { font-weight: 500; } .instaTexto .vazia { color: var(--grafite); } .instaTexto button { min-height: 44px; margin: -12px 0; padding: 0; font: inherit; line-height: 20px; color: var(--grafite); background: none; border: none; cursor: pointer; }
+  @media (min-width: 900px) { .instaQuadro { width: min(100%, calc((90vh - 270px) * .8)); margin: 0 auto; } }      /* no computador a descrição cabe junto da foto */
+  #curioPrevia { display: block; margin: 0 auto; }
+  #faltaTexto { margin-bottom: 8px; } #faltaTextoBt { display: flex; flex-wrap: wrap; margin-top: 8px; } #faltaTextoBt.oculto { display: none; } #faltaTextoBt button { flex: none; }
   .titulo.comLink { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; } .titulo.comLink .linkBt { margin: -12px 0; } .peCurio { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .peCurio .linkBt { flex: none; margin: -8px 0; }
   .soVoce.assuntos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } #soVoce .assuntos button { padding: 6px 4px; text-align: center; } #soVoceTx { margin: 12px 0 8px; } @media (max-width: 359px) { .soVoce.assuntos { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 1440px) { .soVoce.assuntos { grid-template-columns: repeat(6, minmax(0, 1fr)); } #soVoce .assuntos button { font-size: 13px; } }
   .assuntos { display: flex; flex-wrap: wrap; gap: 8px; } .assuntos button { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left; color: var(--tinta); background: var(--papel); border: none; border-radius: var(--r-campo); cursor: pointer; } .assuntos .dica { width: 100%; margin: 0; } .assuntos i { height: 44px; background: var(--papel); border-radius: var(--r-campo); } .assuntos small { display: block; font-size: 12px; font-weight: 400; color: var(--grafite); } .assuntos button[aria-pressed="true"], .assuntos button[aria-pressed="true"] small { color: var(--sobre-carbono); background: var(--carbono); }
@@ -1300,10 +1313,11 @@ window.addEventListener('load', function () {
       <p class="estadoPost" id="estadoPost" role="status"></p>
       </div><div class="ladoTexto">
       <div class="secao">
-        <div class="titulo"><h2>Descrição</h2></div>
+        <div class="titulo comLink"><h2>Descrição</h2><button type="button" class="linkBt oculto" id="postPrevia" onclick="previaPost()">Prévia do post</button></div>
         <div class="cartao">
           <textarea id="postLegenda" aria-label="Descrição do post" maxlength="2200" placeholder="Cole aqui a descrição da bike. Ela vira a legenda do post e o texto de cada anúncio, e a IA tira dela o que vai na arte. Sem ela, o app monta uma no padrão da loja." oninput="mudouDescricao()" onpaste="colarDescricao(event)"></textarea>
           <p class="dica" id="dicaLegenda" role="status"></p>
+          <div id="faltaTexto" class="oculto"><p class="dica" id="faltaTextoTx" role="status"></p><div class="assuntos soVoce" id="faltaTextoBt" role="group" aria-labelledby="faltaTextoTx"></div></div>
           <div class="sobTexto oculto" id="postSobre"><button type="button" class="linkBt" id="postCopiar" onclick="copiar(el('postLegenda').value, this)">Copiar</button><button type="button" class="linkBt oculto" id="postSeparar" onclick="separarDescricao()">Separar em linhas</button><button type="button" class="linkBt" id="postApagar" onclick="limparDescricao()">Limpar</button></div>
           <button type="button" class="linkBt oculto" id="tirarFrase" onclick="tirarFrase()">Remover a frase do link</button>
           <div id="soVoce" class="oculto"><p class="dica" id="soVoceTx">Selecione as opções desta bike.</p><div class="assuntos soVoce" id="soVoceBt" role="group" aria-labelledby="soVoceTx"></div></div>
@@ -1349,10 +1363,11 @@ window.addEventListener('load', function () {
       <div class="duas"><div class="ladoArte">
       <div class="palco" id="palco" tabindex="0" role="group" aria-label="Prévia do carrossel. Arraste para o lado para ver as telas." onscroll="rolouPalco()" onpointerdown="CURIO.pulando = 0" onwheel="CURIO.pulando = 0" onkeydown="CURIO.pulando = 0"><p role="status"><span class="pensando" aria-hidden="true"><i></i><i></i><i></i></span>Carregando as curiosidades</p></div>
       <div class="passos">
-        <div role="group" aria-label="Arte"><button type="button" id="arteAntes" aria-label="Arte anterior" onclick="trocarArte(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span role="status"><small>Arte</small><b id="arteQual"></b></span><button type="button" id="arteDepois" aria-label="Próxima arte" onclick="trocarArte(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
+        <div role="group" aria-label="Arte"><button type="button" id="arteAntes" aria-label="Arte anterior" onclick="trocarArte(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><button type="button" id="arteTodas" aria-haspopup="dialog" onclick="listaArtes()"><small>Arte</small><span><b id="arteQual" role="status"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></span></button><button type="button" id="arteDepois" aria-label="Próxima arte" onclick="trocarArte(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
         <div role="group" aria-label="Telas do carrossel"><button type="button" id="telaAntes" disabled aria-label="Tela anterior" onclick="irTela(CURIO.tela - 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span role="status"><small>Tela</small><b id="telaQual"></b></span><button type="button" id="telaDepois" disabled aria-label="Próxima tela" onclick="irTela(CURIO.tela + 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></div>
       </div>
       <div class="ferramentas oculto" id="curioFotoBts"><button type="button" id="curioFotoBt" onclick="el('arquivoCurio').click()">Escolher foto</button><button type="button" id="curioFotoFora" onclick="tirarFotoCurio()">Remover foto</button></div>
+      <button type="button" class="linkBt" id="curioPrevia" onclick="previaCurio()">Prévia do post</button>
       <input type="file" id="arquivoCurio" class="oculto" aria-label="Foto da arte" onchange="fotoCurio(this)">
       <p class="estadoPost" id="estadoCurio" role="status"></p>
       </div><div class="ladoTexto">
@@ -1433,7 +1448,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.8, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.5.9, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -4052,7 +4067,7 @@ function retomarRascunho() {
  * vez só, com a sua chave. pronto: o que havia guardado já foi lido, e daqui para a frente pode gravar por cima.
  */
 var MEIO = { pronto: false, tempo: 0, ultimo: '', frase: '', fila: Promise.resolve() }, MEIO_DIAS = 3;
-var CAMPOS_MEIO = ['escrita', 'trouxe', 'leu', 'lido', 'mexido', 'crua', 'formato', 'alt', 'capa', 'p', 'ajustou', 'bike', 'vale', 'valeDe', 'link', 'pecas', 'tocou', 'quandoMexido', 'refaz', 'repete', 'certeza', 'outra', 'chave', 'mandou', 'antes', 'entrou', 'kit', 'agoraEm'];
+var CAMPOS_MEIO = ['escrita', 'trouxe', 'leu', 'lido', 'mexido', 'crua', 'formato', 'alt', 'capa', 'p', 'ajustou', 'bike', 'vale', 'valeDe', 'link', 'pecas', 'tocou', 'quandoMexido', 'refaz', 'repete', 'certeza', 'outra', 'chave', 'mandou', 'antes', 'entrou', 'kit', 'agoraEm', 'aceitou', 'comLink'];
 function bancoMeio() {
   return MEIO.banco || (MEIO.banco = new Promise(function (ok, falha) {
     var p = indexedDB.open('oficina', 1);
@@ -5894,10 +5909,78 @@ function precoErrado() {
   var vs = precosNoTexto(el('postLegenda').value), a = POST.precos, tem = vs.some(function (v) { return v.valor === a[0]; }), x = vs.filter(function (v) { return v.valor !== a[0] && v.valor !== a[1] && !(v.opcao && tem); }).pop();
   return x ? 'A descrição informa ' + x.dito + ', diferente do preço do post.' : '';
 }
+/** O texto tem o endereço de alguma página? O do site sozinho, que fecha toda descrição da loja, não leva à bike. */
+function temLink(t) { return /https?:|www[.]|[a-z0-9-][.]com\b/i.test(t.replace(/(\S[ \t]+)(?:https?:[/][/])?(?:www[.])?cairospecialbikes[.]com[.]br(?![/]\w)/gi, '$1').replace(/\S+@\S+/g, '')); }
 /** A linha que promete um link de pagamento num texto sem nenhum endereço. Quem manda olhar na bio ou chamar no direct não está errado. */
 function fraseSemLink(t) {
-  if (/https?:|www[.]|[a-z0-9-][.]com\b/i.test(t)) return '';
-  return t.split('\n').filter(function (l) { return /\blinks?\b/i.test(l) && /parcel|cart[aã]o|pagamento|comprar|site/i.test(l) && !/\bbio\b|perfil|direct|whats|chama|pe[çc]a|coment|stor(?:y|ies)/i.test(l); })[0] || '';
+  if (temLink(t)) return '';
+  return t.split('\n').filter(function (l) { return /\blinks?\b/i.test(l) && /parcel|cart[aã]o|pagamento|comprar|site/i.test(l) && !/www[.]|[.]com\b|\bbio\b|perfil|direct|whats|chama|pe[çc]a|coment|stor(?:y|ies)/i.test(l); })[0] || '';
+}
+/** O site e uma rede com hora marcada no mesmo post: o site vai primeiro, e o endereço da bike entra na descrição. */
+function siteAntes() { return comHora('Anuncio').length > 0 && semHora().indexOf('site') >= 0; }
+var DA_LOJA = /(?:https?:[/][/])?(?:www[.])?cairospecialbikes[.]com[.]br[/](?:[\w%-]+[/])*products[/][\w%-]+(?:[?][\w%&=.-]*[\w%=-])?/i, INICIO_DA_LOJA = /^[ \t]*(?:https?:[/][/])?(?:www[.])?cairospecialbikes[.]com[.]br[/]?[ \t]*$/im, FRASE_LINK = 'Link para parcelamento direto no site da loja:';
+/** O fim do texto que é sempre igual: a apresentação da loja, ou só as hashtags. Bloco novo entra antes dele. */
+function antesDoFim(t, bloco) {
+  var l = t.replace(/\s+$/, '').split('\n'), n = l.length, i;
+  for (i = 0; i < l.length; i++) if (/^\W*a cairo special bikes\b/i.test(l[i])) { n = i; break; }
+  if (n === l.length) while (n && /^\s*(?:#\S+\s*)*$/.test(l[n - 1])) n--;
+  return [l.slice(0, n).join('\n').trim(), bloco, l.slice(n).join('\n').trim()].filter(Boolean).join('\n\n');
+}
+/** A descrição com link no lugar certo: troca o da loja que já estava, completa a frase que prometia um, ou entra num bloco próprio. Texto com link de outro lugar fica como está. */
+function comLink(t, link) {
+  var f;
+  if (DA_LOJA.test(t)) return t.replace(DA_LOJA, function () { return link; });
+  if (INICIO_DA_LOJA.test(t)) return t.replace(INICIO_DA_LOJA, function () { return link; });
+  if (temLink(t)) return t;
+  f = fraseSemLink(t);
+  return f ? t.split('\n').map(function (l) { return l === f ? l + '\n' + link : l; }).join('\n') : antesDoFim(t, FRASE_LINK + '\n' + link);
+}
+/** O endereço da bike no site, quando já se sabe. */
+function linkDaBike() { var c = lugarDe(kitDe(el('postBike').value), 'site'); return POST.link || (c && c.situacao === 'No ar' && c.link) || ''; }
+/** O que a descrição deveria dizer e não diz: [chave, nome, linha que resolve]. Sem linha, só a pessoa sabe. Peça avulsa não tem tamanho nem ano, e campo com N/A não é cobrado. */
+function faltaNoTexto() {
+  var t = el('postLegenda').value, r = registro(el('postBike').value), corpo = t.split('\n').filter(function (l) { return !/^\W*maiores informa/i.test(l); }).join('\n'), li, saem = [], p, bike;
+  if (!t.trim() || !r) return saem;
+  p = lerValor(el('postPreco').value); bike = r.tipo === 'Bicicleta'; li = lerTexto(t, r.valor);
+  function v(k) { var x = campoPost(k).value.trim(); return x === 'N/A' ? '' : x; }
+  function cobra(k) { return bike && campoPost(k).value.trim() !== 'N/A'; }
+  if (!precosNoTexto(t).length) saem.push(['preco', 'preço', p >= VALOR_MIN ? 'R$ ' + precoCru(p) : '']);
+  if (cobra('tamanho') && !li.tamanho && !/\btam(?:anho)?\b/i.test(corpo) && !(v('tamanho') && sem(corpo).indexOf(sem(v('tamanho'))) >= 0)) saem.push(['tamanho', 'tamanho', v('tamanho') ? 'Tamanho ' + v('tamanho') : '']);
+  if (cobra('ano') && !li.ano && !/(?:^|\D)(?:19[89]\d|20[0-4]\d)(?!\d)/.test(corpo.replace(/R\$\s*[\d.,]+/g, ''))) saem.push(['ano', 'ano', v('ano') ? 'Ano ' + v('ano') : '']);
+  if (!/\bnotas?\b(?!\s*(?:10|dez)\b)|\bnf-?e?\b/i.test(corpo)) saem.push(['nota', 'nota fiscal', 'Nota Brasil']);
+  if (!temLink(t) && !siteAntes()) saem.push(['link', 'link do site', linkDaBike()]);
+  return saem;
+}
+/** O que segura o post. Sem página da bike no site não há link para pôr: isso fica escrito embaixo da descrição, mas não para ninguém. */
+function faltaResolver() { return faltaNoTexto().filter(function (x) { return x[0] !== 'link' || x[2]; }); }
+/** "tamanho, ano e nota fiscal" */
+function nomesDaFalta(xs) { return listaDe(xs.map(function (x) { return x[1]; })); }
+/** Põe no texto da pessoa a linha que faltava, onde a loja costuma escrever. */
+function incluirNoTexto(x) {
+  var c = el('postLegenda'), t = c.value, lido = t.trim() === POST.leu, l, i;
+  if (x[0] === 'link') t = comLink(t, x[2]);
+  else if (x[0] === 'preco') { i = t.search(DA_LOJA); l = fraseSemLink(t) || t.split('\n').filter(function (y) { return /^\W*link\b/i.test(y); })[0]; t = l ? t.replace(l, function () { return x[2] + '\n\n' + l; }) : antesDoFim(t, x[2]); }
+  else {
+    l = t.split('\n');
+    for (i = 1; i < l.length; i++) if (/^\W*(?:ano|tam|quadro|material|peso)/i.test(l[i]) || ORDEM_LOJA.some(function (o) { return o.test(l[i].replace(/^\W+/, '')); })) break;
+    if (i >= l.length) i = 1;
+    if (x[0] === 'tamanho' && /^\W*ano\b/i.test(l[i] || '')) i++;
+    if (x[0] === 'nota') while (/^\W*(?:ano|tam|quadro|material)/i.test(l[i] || '')) i++;
+    l.splice(i, 0, x[2]); t = l.join('\n');
+  }
+  if (t.length > 2200) return aviso('A descrição passa de 2.200 letras. Reduza o texto antes de adicionar.');
+  c.value = t; if (lido) POST.leu = t.trim();
+  mudouDescricao();
+}
+function mostrarFalta() {
+  var xs = faltaNoTexto(), c = el('faltaTextoBt'), ditas = xs.filter(function (x) { return x[0] !== 'preco'; }), dao = POST.escrita ? xs.filter(function (x) { return x[2]; }) : [], frase = [];
+  if (ditas.length) frase.push('Falta na descrição: ' + nomesDaFalta(ditas) + '.');
+  if (dao.length) frase.push('Toque para adicionar.');
+  if (el('postLegenda').value.trim() && siteAntes() && comLink(el('postLegenda').value, '?') !== el('postLegenda').value) frase.push('O link do site é incluído ao agendar.');
+  frase = frase.join(' '); if (el('faltaTextoTx').textContent !== frase) el('faltaTextoTx').textContent = frase;
+  c.innerHTML = '';
+  dao.forEach(function (x) { var b = criar('button', '', x[0] === 'link' ? 'Link do site' : x[2]); b.type = 'button'; b.id = 'falta_' + x[0]; b.setAttribute('aria-label', 'Adicionar à descrição: ' + b.textContent); b.onclick = function () { incluirNoTexto(x); el('postLegenda').focus({ preventScroll: true }); }; c.appendChild(b); });
+  c.classList.toggle('oculto', !dao.length); el('faltaTexto').classList.toggle('oculto', !frase && !dao.length);
 }
 function tirarFrase() {
   var c = el('postLegenda'), era = c.value, l = fraseSemLink(era), lido = era.trim() === POST.leu;
@@ -5920,7 +6003,8 @@ function conferirLegenda() {
   x = outra || x; if (!x && fraseSemLink(t)) x = 'A descrição menciona o link de parcelamento, mas não contém um link.';
   el('tirarFrase').classList.toggle('oculto', !fraseSemLink(t)); el('postSobre').classList.toggle('oculto', !t.trim()); el('postSeparar').classList.toggle('oculto', !POST.escrita || organizar(t) === t);
   el('trocarDescricao').classList.toggle('oculto', !outra);
-  if (!POST.escrita && POST.lido && !POST.link && !x) x = 'Bike não encontrada no site. O link de parcelamento não foi incluído.';
+  if (siteAntes() && fraseSemLink(t)) { if (!outra && /menciona o link/.test(x)) x = ''; el('tirarFrase').classList.add('oculto'); }      // o link vem do site
+  mostrarFalta();
   el('dicaLegenda').textContent = x; el('lerDescricao').classList.toggle('oculto', !POST.escrita || el('postLegenda').value.trim() === POST.leu);
   guardarMeio();
   return x;
@@ -6023,6 +6107,7 @@ function faltaPost(agora) {
   if (p !== r.valor) return ['O preço do post é R$ ' + brl(p) + ' e o da planilha é R$ ' + brl(r.valor) + '. Corrija antes de anunciar.', el('postPreco')];
   if (!el('postLegenda').value.trim()) return ['Informe a descrição.', el('postLegenda')];
   if (precoErrado()) return [precoErrado() + ' Corrija um dos valores.', el('postLegenda')];
+  if (siteAntes()) { var passa = comLink(el('postLegenda').value, new Array(60 + Math.min(80, campoPost('nome').value.length)).join('x')).length - 2200; if (passa > 0) return ['Com o link do site, a descrição passa do limite do Instagram. Reduza ' + passa + ' letras.', el('postLegenda')]; }
   if (faltam().length) return ['Falta ' + nomesPost(faltam()) + '. Preencha ou digite N/A se não houver.', campoPost(faltam()[0])];
   if (agora || !comHora('Anuncio').length) return;
   if (quando.length !== 16) return ['Selecione a data e o horário.', el('postDia')];
@@ -6043,7 +6128,10 @@ function prontoPost(sozinho) {
   ja = onde.length && POST.agenda.posts.filter(function (p) { return p.bike === r.id && /^(Agendado|Publicando|Publicado)$/.test(p.situacao) && !(POST.refaz && (!comHora('Anuncio').length || POST.refaz.troca.some(function (x) { return x.id === p.id; }))); })[0];
   if (ja) return estadoPost('Esta bike já tem um post ' + (ja.situacao === 'Publicado' ? 'publicado' : 'agendado') + '. Confira antes de agendar outro.');
   if (duvidas) return estadoPost((duvidas === 1 ? 'Um texto da arte precisa' : duvidas + ' textos da arte precisam') + ' de revisão. Confira e toque em ' + botao + '.');
-  if (sozinho && !semHora().length && !POST.tocou && !POST.refaz && !POST.calma && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) return agendar();
+  if (sozinho && !semHora().length && !POST.tocou && !POST.refaz && !POST.calma && conferirPreco() && !conferirLegenda() && desenharPost() && !faltaPost() && el('postSozinho').checked) {
+    if (!faltaResolver().length) return agendar();
+    return estadoPost('Não agendado automaticamente: falta ' + nomesDaFalta(faltaResolver()) + ' na descrição. Confira e toque em ' + botao + '.');
+  }
   estadoPost('Campos preenchidos. Confira e toque em ' + botao + '.');
 }
 /** As outras fotos vão no formato da capa, que é o que o Instagram pede: cortadas quando é pouco; quando a deitada perderia mais de um quinto da largura, ela vai inteira, com preto liso em cima e embaixo. Nada é desfocado nem escurecido: isso é só da capa. */
@@ -6094,7 +6182,7 @@ function desenharOnde() {
       if (!r.ligado) return 'Não conectado.';
       if (r.direto && jaLa(r.id)) return podeMarcar(r, qual) ? 'Atualiza as fotos e o texto do anúncio publicado.' : 'Publicado com as fotos antigas. Atualize manualmente após salvar.';
       if (refaz && refaz.troca.some(function (x) { return x.rede === r.id; })) return on ? 'Substitui o post agendado.' : 'O post agendado mantém as fotos antigas.';
-      return r.id === 'site' ? 'Publicado ao confirmar, pelo preço da planilha.' : r.id === 'mercadolivre' ? 'Publicado ao confirmar, com a tarifa somada ao preço.' : 'Publicado na data e hora agendadas.';
+      return r.id === 'site' ? (on && siteAntes() ? 'Publicado primeiro. O link da bike entra na descrição do post.' : 'Publicado ao confirmar, pelo preço da planilha.') : r.id === 'mercadolivre' ? 'Publicado ao confirmar, com a tarifa somada ao preço.' : 'Publicado na data e hora agendadas.';
     }
     function linha(id, nome, baixo, marcada, pode, muda) {
       var d = criar('div', 'rede'), l = criar('label', 'marcar'), i = criar('input'), s = criar('span', '', nome);
@@ -6117,6 +6205,7 @@ function desenharOnde() {
       if (qual === 'Anuncio' && temCanais()) c.appendChild(criar('p', 'dica', 'Semexe, OLX, Marketplace e WhatsApp não permitem publicação automática. Copie o texto, o preço e as fotos em Anúncios.'));
     });
   });
+  conferirLegenda();
   el('postQuando').classList.toggle('oculto', !comHora('Anuncio').length); el('curioQuando').classList.toggle('oculto', !comHora('Curio').length);
   rotuloAgendar(); rotuloCurio();
 }
@@ -6131,6 +6220,7 @@ function resumir() {
   por('resOnde', lugares('Anuncio'), POST.agenda && !POST.refaz && !marcadas('Anuncio').length); por('resOndeCurio', lugares('Curio'), POST.agenda && !marcadas('Curio').length);
   por('resQuando', quando('post')); por('resQuandoCurio', quando('curio'));
   por('resArte', POST.crua && !f.length ? 'Não incluídos na arte' : f.length ? (f.length > 2 ? 'Faltam ' + f.length + ' textos' : 'Falta ' + nomesPost(f)) : n ? n + ' para conferir' : !faltam().length ? 'Preenchidos' : 'A IA preenche', f.length);
+  el('postPrevia').classList.toggle('oculto', !POST.fotos.length);
   el('postLimpar').classList.toggle('oculto', !POST.fotos.length && !POST.escrita && !POST.refaz && !el('postBike').value);
   por('resFonte', (CURIO.atual || {}).fonte || (CURIO.atual ? 'Sem fonte' : ''));
   guardarMeio();
@@ -6185,7 +6275,7 @@ function porNosLugares(id, canais, andando, fim) {
   function proximo() {
     var canal = canais.shift(), c = canal && lugarDe(kitDe(id), canal);
     if (!canal) return fim(ditos, faltas);
-    function falta(texto, cotacao) { faltas.push({ canal: canal, nome: c ? c.nome : canal, texto: texto, cotacao: cotacao }); proximo(); }
+    function falta(texto, cotacao, jaTem) { faltas.push({ canal: canal, nome: c ? c.nome : canal, texto: texto, cotacao: cotacao, jaTem: jaTem }); proximo(); }
     function falhou(e) { falta(traduzir(e)); }
     function entrou(r, preco) { ANUN.dados = r; ditos.push(c.nome + ': publicado por ' + dinheiro(preco) + '.'); proximo(); }
     function noAr(r) { ANUN.dados = r; c = lugarDe(kitDe(id), canal); pedir('porNoAr', [{ id: id, canal: canal, preco: c.preco }], function (n) { entrou(n, c.preco); }, falhou); }
@@ -6194,7 +6284,7 @@ function porNosLugares(id, canais, andando, fim) {
     if (/^(No ar|Criando)$/.test(c.situacao)) return proximo();
     andando(c.nome);
     if (c.cuidado && /^(Rascunho|Fora do ar)$/.test(c.situacao)) return noAr(ANUN.dados);
-    if (canal === 'site') return pedir('criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: false }], function (r) { if (r.jaTem) falta('Existe uma bike igual no site. Toque em Criar rascunho no site para confirmar.'); else noAr(r); }, falhou);
+    if (canal === 'site') return pedir('criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: false }], function (r) { if (r.jaTem) falta('Existe uma bike igual no site. Toque em Criar rascunho no site para confirmar.', null, r.jaTem); else noAr(r); }, falhou);
     pedir('cotarMercadoLivre', [id], function (q) {
       var t = q.tipos.filter(function (x) { return x.tipo === tipoMl(); })[0] || q.tipos[0];
       if (q.pedidos.length) return falta('O Mercado Livre pede mais informações desta bike.', q);
@@ -6216,6 +6306,29 @@ function perguntarBike(agora) {
   } });
   return true;
 }
+/** Falta informação na descrição: a pessoa completa ou segue assim. Aceito uma vez, não pergunta de novo pelas mesmas coisas desta bike. */
+function perguntarFalta(agora) {
+  var xs = faltaResolver(), id = el('postBike').value, sao = id + ':' + xs.map(function (x) { return x[0]; }).join(), ja = String(POST.aceitou || '').split(/[:,]/), verbo = verboPost();
+  if (verbo === 'Salvar' || !xs.length || ja[0] === id && xs.every(function (x) { return ja.indexOf(x[0], 1) > 0; })) return false;
+  abrirFolha({ titulo: 'Faltam informações', desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', 'A descrição não informa ' + nomesDaFalta(xs) + '.'));
+  }, rodape: function (q) {
+    acoesDe(q, [['Revisar descrição', function () { fecharTudo(); irAoCampo(el('postLegenda')); }],
+                [verbo + ' assim mesmo', function () { POST.aceitou = sao; fecharTudo(); agendar(agora); }]]);
+  } });
+  return true;
+}
+/** O site já tem esta bike, feita fora do app. Usar a página que existe ou criar outra, e o post continua de onde parou. */
+function perguntarSite(id, link, agora) {
+  var c = lugarDe(kitDe(id), 'site');
+  function segue(b, dito, nome, dados) {
+    var cfg = FOLHA, era = b.textContent; b.disabled = true; b.textContent = dito;
+    pedir(nome, dados, function (r) { ANUN.dados = r; if (!naFrente(cfg) || el('postBike').value !== id) return desenharAnuncios(); fecharTudo(); agendar(agora); }, function (e) { b.disabled = false; b.textContent = era; aviso(traduzir(e)); });
+  }
+  abrirFolha({ titulo: 'Esta bike já está no site', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Existe uma página com o mesmo nome e preço. Use o link dela no post ou crie outra.')); }, rodape: function (q) {
+    acoesDe(q, [['Usar esta página', function (b) { segue(b, 'Salvando…', 'adotarDoSite', [id, link]); }], ['Ver no site', link], ['Criar outra', function (b) { segue(b, 'Criando…', 'criarNoSite', [{ id: id, preco: c.preco, mesmoAssim: true }]); }]]);
+  } });
+}
 /** Dois toques: o primeiro só arma, e diz se falta alguma coisa. b: o botão, que volta ao que era sozinho. */
 function publicarJa(b, falta, faz) {
   var era = b.dataset.era = b.dataset.era || b.textContent;
@@ -6226,19 +6339,23 @@ function publicarJa(b, falta, faz) {
 /** A hora de agora no formato da agenda. Tentando de novo por queda de sinal, vale a da primeira vez: assim o servidor sabe que é o mesmo post. */
 function agoraPara(x) { if (!x.agoraEm || Date.now() - new Date(x.agoraEm) > 18e5) x.agoraEm = hojeIso() + 'T' + horaIso(new Date()); return x.agoraEm; }
 var SAI_JA = 'Agendado para daqui a 5 minutos.';
-/** Agenda nas redes marcadas, guarda fotos e texto para os outros lugares, e anuncia nos que o app alcança. agora: sai na próxima rodada, sem esperar o dia marcado. */
+/**
+ * Agenda nas redes marcadas, guarda fotos e texto para os outros lugares, e anuncia nos que o app alcança. agora: sai na próxima
+ * rodada, sem esperar o dia marcado. Com o site marcado junto, a ordem muda: guarda, publica no site, confere se a página abriu,
+ * põe o endereço na descrição e só então agenda. Se o site falhar, nada é agendado.
+ */
 function agendar(agora) {
-  var f = faltaPost(agora), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), refaz = POST.refaz, d, dito = '', faltas = [];
+  var f = faltaPost(agora), b = el('botaoAgendar'), onde = comHora('Anuncio'), direto = semHora(), refaz = POST.refaz, antes = siteAntes(), d, dito = '', noSite = '', faltas = [];
   if (POST.indo) return;
   calarAviso();
   if (!refaz && semConta('Anuncio')) return aviso('Nenhuma conta conectada. Baixe a imagem e publique manualmente.');
   if (f) { aviso(f[0]); if (f[1]) irAoCampo(f[1]); return; }
-  if (perguntarBike(agora)) return;
+  if (perguntarBike(agora) || perguntarFalta(agora)) return;
   function fim() { POST.indo = false; b.disabled = false; rotuloAgendar(); el('postNovo').inert = false; }
   function falha(e) {
     var t = traduzir(e);
     if (/post a ser substituído|já foi publicado no/.test(t)) { POST.antes = []; if (refaz) refaz.troca = []; lerAgenda(); }      // o antigo já foi: da próxima vez, este entra como um post a mais
-    t = (dito ? dito + ' Não salvo para os outros canais: ' : '') + t; fim(); estadoPost(t); aviso(t);
+    t = (dito ? dito + ' Não salvo para os outros canais: ' : noSite ? noSite + ' Post não agendado: ' : '') + t; fim(); estadoPost(t); aviso(t);
   }
   POST.indo = true; b.disabled = true; b.textContent = onde.length ? 'Agendando…' : 'Salvando…'; el('postNovo').inert = true; estadoPost('Preparando imagens', true);
   d = { id: el('postBike').value, nome: campoPost('nome').value, legenda: el('postLegenda').value, preco: lerValor(el('postPreco').value), quando: agora ? agoraPara(POST) : el('postDia').value + 'T' + el('postHora').value, onde: onde };
@@ -6252,27 +6369,67 @@ function agendar(agora) {
       if (faltas[0] && kitDe(id)) { if (faltas[0].cotacao) abrirMl(kitDe(id), faltas[0].cotacao); else abrirLugar(id, faltas[0].canal, faltas[0].texto); }
     });
   }
-  function guardarTudo(arte) {
+  function guardarKit(arte, depois) {
     if (!temCanais()) return pronto();
     b.textContent = 'Salvando…';
     fotosLimpas(function (x) { dizerConta('estadoPost', 'Preparando ' + x + ' para os anúncios'); }).then(function (limpas) {
       dizerConta('estadoPost', 'Salvando ' + plural(limpas.fotos.length, 'foto', 'fotos'));
-      var k = { id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: d.legenda, preco: lerValor(el('postPreco').value), fotos: limpas.fotos, vindas: limpas.vindas, giradas: limpas.giradas, arte: arte };
+      // tentando de novo depois que o link entrou, o anúncio é o mesmo: sem isso o app guardaria tudo outra vez e marcaria o site como desatualizado
+      var texto = POST.comLink && POST.comLink.depois === d.legenda ? POST.comLink.antes : d.legenda;
+      var k = { id: d.id, nome: d.nome, tamanho: campoPost('tamanho').value, ano: campoPost('ano').value, descricao: texto, preco: lerValor(el('postPreco').value), fotos: limpas.fotos, vindas: limpas.vindas, giradas: limpas.giradas, arte: arte };
       k.chave = chaveDe(POST.kit, 'post-', [k.id, k.nome, k.tamanho, k.ano, k.descricao, k.preco, arte].concat(k.fotos)); guardarMeio(true);
-      pedir('salvarKit', [k],
-            function (r) {
-              ANUN.dados = r;
-              porNosLugares(d.id, direto.slice(), function (nome) { b.textContent = 'Anunciando…'; estadoPost('Anunciando: ' + nome, true); }, function (ditos, fs) {
-                faltas = fs; dito = [dito].concat(ditos, fs.length ? 'Pendências: ' + fs.map(function (x) { return x.nome; }).join(' e ') + '.' : '').filter(Boolean).join(' '); pronto();
-              });
-            }, falha);
+      pedir('salvarKit', [k], function (r) { ANUN.dados = r; depois(); }, falha);
     }).catch(falha);
   }
-  montarFotos(function (x) { dizerConta('estadoPost', 'Preparando ' + x); }).then(function (fotos) {
-    d.fotos = fotos; dizerConta('estadoPost', onde.length ? 'Enviando ' + plural(fotos.length, 'imagem', 'imagens') : 'Preparando fotos');
-    if (!onde.length) return guardarTudo(POST.crua ? '' : fotos[0]);
+  function anunciar(canais, depois) { porNosLugares(d.id, canais, function (nome) { b.textContent = 'Anunciando…'; estadoPost('Anunciando: ' + nome, true); }, depois); }
+  function terminar(ditos, fs) { faltas = fs; dito = [dito].concat(ditos, fs.length ? 'Pendências: ' + fs.map(function (x) { return x.nome; }).join(' e ') + '.' : '').filter(Boolean).join(' '); pronto(); }
+  /** Confere a página da bike no site e devolve a descrição com o endereço dela. */
+  function buscarLink(ok, ruim) {
+    var era = d.legenda;
+    pedir('conferirNoSite', [d.id, comLink(era, '[[LINK]]')], function (r) {
+      d.legenda = r.legenda; POST.link = r.link; POST.comLink = { antes: POST.comLink && POST.comLink.depois === era ? POST.comLink.antes : era, depois: r.legenda };
+      ok();
+    }, ruim);
+  }
+  function agendarRedes(depois) {
     d.troca = refaz ? refaz.troca.filter(function (x) { return onde.indexOf(x.rede) >= 0; }).map(function (x) { return x.id; }) : [];
-    mandarPost(POST, 'post-', d, function () { dito = agora ? SAI_JA : 'Agendado para ' + quandoTexto(d.quando) + '.'; guardarTudo(POST.crua ? '' : fotos[0]); }, falha);
+    mandarPost(POST, 'post-', d, function () { dito = agora ? SAI_JA : 'Agendado para ' + quandoTexto(d.quando) + '.'; depois(); }, falha);
+  }
+  function comOSite(ditos, fs) {
+    var x = fs[0], tem;
+    function segue() {
+      b.textContent = 'Agendando…'; estadoPost('Conferindo a página no site', true);
+      buscarLink(function () {
+        el('postLegenda').value = d.legenda; if (POST.leu) POST.leu = d.legenda.trim(); conferirLegenda();
+        estadoPost('Enviando ' + plural(d.fotos.length, 'imagem', 'imagens'), true);
+        agendarRedes(function () { anunciar(direto.filter(function (c) { return c !== 'site'; }), function (outros, fs2) { terminar(ditos.concat(outros), fs2); }); });
+      }, falha);
+    }
+    noSite = ditos.join(' ');
+    if (!x) return segue();
+    tem = DA_LOJA.exec(d.legenda);
+    // o link da descrição já é o desta página: quem escreveu respondeu à pergunta
+    if (x.jaTem && tem && /products[/]([\w%-]+)/i.exec(tem[0])[1].toLowerCase() === x.jaTem.split('/products/')[1].toLowerCase()) return pedir('adotarDoSite', [d.id, x.jaTem], function (r) { ANUN.dados = r; segue(); }, falha);
+    fim(); desenharAnuncios(); avisarNoMenu();
+    if (x.jaTem) { estadoPost('Post não agendado. A bike já está no site.'); return perguntarSite(d.id, x.jaTem, agora); }
+    estadoPost('Post não agendado. ' + x.nome + ': ' + x.texto); aviso('Post não agendado. ' + x.nome + ': ' + x.texto + ' Tente novamente ou desmarque o site em Onde publicar.');
+  }
+  montarFotos(function (x) { dizerConta('estadoPost', 'Preparando ' + x); }).then(function (fotos) {
+    var arte = POST.crua ? '' : fotos[0];
+    d.fotos = fotos;
+    if (antes) return guardarKit(arte, function () { anunciar(['site'], comOSite); });
+    dizerConta('estadoPost', onde.length ? 'Enviando ' + plural(fotos.length, 'imagem', 'imagens') : 'Preparando fotos');
+    function resto() {
+      guardarKit(arte, function () {
+        anunciar(direto.slice(), function (ditos, fs) {
+          function acaba() { terminar(ditos, fs); }
+          // sem rede marcada o link não segura nada: fica na descrição guardada, para os outros lugares
+          if (direto.indexOf('site') < 0 || fs.some(function (x) { return x.canal === 'site'; })) return acaba();
+          buscarLink(acaba, acaba);
+        });
+      });
+    }
+    if (onde.length) agendarRedes(resto); else resto();
   }).catch(falha);
 }
 /** As fotos como saíram da câmera, inteiras e sem a arte: é o que os outros lugares pedem. vindas: de onde o app trouxe cada uma, ou ''. */
@@ -6817,7 +6974,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function limparPost() {
   var refazia = POST.refaz;
-  POST.vez++; POST.repete = POST.calma = POST.voltou = false; POST.formato = 0; POST.certeza = ''; MEIO.frase = ''; el('postVoltou').classList.add('oculto');
+  POST.vez++; POST.repete = POST.calma = POST.voltou = false; POST.formato = 0; POST.certeza = POST.aceitou = ''; POST.comLink = null; MEIO.frase = ''; el('postVoltou').classList.add('oculto');
   POST.refaz = null; POST.trouxe = ''; esquecerEnvio(); POST.pedido++;
   mudarModo(false); POST.fotos = []; POST.abrindo = 0; POST.abriu = false; POST.foto = null; modoMover(false); POST.bike = null; POST.capa = 0; POST.mexido = {}; POST.vale = {}; POST.tocou = POST.ajustou = POST.escrita = POST.quandoMexido = false;
   el('postBike').value = ''; atualizarRotulo('postBike'); el('postLegenda').value = ''; el('telaPost').classList.remove('comFoto'); el('dobraArte').open = false; barrasPost();
@@ -7395,6 +7552,70 @@ function abrirPerfil() {
   abrirFolha(cfg);
   ler();
 }
+/**
+ * O post como aparece no Instagram: as imagens de verdade, na ordem, e a descrição cortada onde ele corta. montar: devolve as
+ * imagens como endereço. O corte do Instagram muda com o aparelho; aqui são 125 letras ou duas linhas, o que vier antes.
+ */
+function previaDoPost(texto, nota, montar) {
+  var imagens = null, erro = '', cfg = { titulo: 'Prévia do post', alta: true, desenhar: function (corpo) {
+    var c = criar('div', 'insta'), topo = criar('div', 'instaTopo'), quadro, trilho, conta, volta, vai, pontos, leg, conta2 = PERFIL.dados && PERFIL.dados.nome || 'cairospecialbikes', n = 0;
+    topo.appendChild(criar('b', '', conta2)); c.appendChild(topo);
+    if (erro) { corpo.appendChild(naoVeio(erro, comecar)); return; }
+    quadro = criar('div', 'instaQuadro'); c.appendChild(quadro); corpo.appendChild(c);
+    if (!imagens) { var l = criar('p', 'dica', 'Preparando imagens…'); l.setAttribute('role', 'status'); quadro.appendChild(l); quadro.classList.add('lendo'); }
+    else {
+      trilho = criar('div', 'instaTrilho'); trilho.tabIndex = 0; trilho.setAttribute('role', 'group'); trilho.setAttribute('aria-label', 'Imagens do post');
+      imagens.forEach(function (u, k) { var i = criar('img'); i.src = u; i.alt = 'Imagem ' + (k + 1) + ' de ' + imagens.length; trilho.appendChild(i); });
+      quadro.appendChild(trilho);
+      if (imagens.length > 1) {
+        conta = criar('span', 'instaConta'); quadro.appendChild(conta);
+        volta = seta('Imagem anterior', 'M15 5l-7 7 7 7', -1); vai = seta('Próxima imagem', 'M9 5l7 7-7 7', 1);
+        pontos = criar('div', 'instaPontos'); pontos.setAttribute('aria-hidden', 'true'); imagens.forEach(function () { pontos.appendChild(criar('i')); }); c.appendChild(pontos);
+        trilho.onscroll = marcar; marcar();
+      }
+    }
+    function seta(nome, d, para) {
+      var b = criar('button', 'instaSeta' + (para > 0 ? ' vai' : '')); b.type = 'button'; b.setAttribute('aria-label', nome); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"></path></svg>';
+      b.onclick = function () { var x = Math.max(0, Math.min(imagens.length - 1, n + para)); trilho.scrollTo({ left: x * trilho.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      quadro.appendChild(b); return b;
+    }
+    function marcar() {
+      n = Math.round(trilho.scrollLeft / (trilho.clientWidth || 1)); conta.textContent = (n + 1) + '/' + imagens.length;
+      volta.classList.toggle('oculto', !n); vai.classList.toggle('oculto', n === imagens.length - 1);
+      [].forEach.call(pontos.children, function (p, k) { p.className = k === n ? 'sim' : ''; });
+    }
+    leg = criar('p', 'instaTexto'); c.appendChild(leg); cortar(leg, conta2, texto);
+    corpo.appendChild(criar('p', 'dica', (nota ? nota + ' ' : '') + 'O ponto do corte pode variar conforme o aparelho.'));
+  } };
+  function comecar() {
+    erro = ''; if (FOLHA === cfg) redesenharFolha();
+    Promise.resolve().then(montar).then(function (us) { imagens = us; }, function (e) { erro = e && /logo/.test(e.message) ? e.message : SEM_IMAGEM; }).then(function () { if (FOLHA === cfg) redesenharFolha(); });
+  }
+  abrirFolha(cfg); comecar();
+  if (!PERFIL.dados && POST.agenda && POST.agenda.ligado && typeof google.script.run.perfilDoInstagram === 'function') pedir('perfilDoInstagram', [], function (d) { PERFIL.dados = d; var b = FOLHA === cfg && el('corpoFolha').querySelector('.instaTopo b'); if (b && d.nome) { b.textContent = d.nome; el('corpoFolha').querySelector('.instaTexto b').textContent = d.nome; } }, function () {});
+}
+/** Mostra só o começo, com "mais" para abrir o resto, como no Instagram. */
+function cortar(p, nome, texto) {
+  var t = texto.trim(), curto = t.slice(0, 125), corpo = criar('span'), b = criar('button', '', 'mais'), alto;
+  p.innerHTML = ''; p.appendChild(criar('b', '', nome)); p.appendChild(document.createTextNode(' ')); p.appendChild(corpo);
+  if (!t) { corpo.textContent = 'Sem descrição.'; corpo.className = 'vazia'; return; }
+  b.type = 'button'; b.setAttribute('aria-label', 'Mostrar a descrição inteira'); b.onclick = function () { corpo.textContent = t; b.remove(); };
+  corpo.textContent = t; alto = parseFloat(getComputedStyle(p).lineHeight) * 2 + 2;
+  if (t.length <= 125 && p.scrollHeight <= alto) return;
+  p.appendChild(b);
+  while (curto) { corpo.textContent = curto.replace(/\s+$/, '') + '… '; if (p.scrollHeight <= alto) break; curto = curto.replace(/\s+$/, ''); curto = /\s/.test(curto) ? curto.replace(/\s+\S*$/, '') : curto.slice(0, -1); }
+}
+function previaPost() {
+  var t = el('postLegenda').value, f = POST.abrindo || POST.virando ? 'Aguarde o carregamento das fotos.' : !POST.foto ? 'Adicione as fotos da bike.' : '', vem = siteAntes() && t.trim();
+  if (f) return aviso(f);
+  previaDoPost(vem ? comLink(t, 'cairospecialbikes.com.br/products/…') : t, vem ? 'O link da bike no site é incluído ao agendar.' : '', function () { return montarFotos().then(function (fs) { return fs.map(function (x) { return 'data:image/jpeg;base64,' + x; }); }); });
+}
+function previaCurio() {
+  var f = faltaCurio();
+  if (CURIO.indo) return;
+  if (f) return acusarCurio(f);
+  previaDoPost(el('curioLegenda').value, '', function () { return montarCurio().then(function (cs) { return cs.map(function (c) { return c.toDataURL('image/jpeg', .88); }); }); });
+}
 el('postNovo').addEventListener('input', function (e) { if (!/file|checkbox|textarea/.test(e.target.type)) POST.tocou = true; });
 el('postSozinho').checked = guardado('postSozinho') !== 'nao';
 
@@ -7898,6 +8119,24 @@ function bikeDeCima(c, k, w) {
   var barra = 'M101 -21.5 H93 C89 -21.5 88 -20 88 -17 V17 C88 20 89 21.5 93 21.5 H101'; forma(c, barra, '', k.l, 3 + w); forma(c, barra, '', k.p, 3 - w * .6); [-1, 1].forEach(function (l) { forma(c, 'M94 ' + l * 19.6 + ' H102 C105 ' + l * 19.6 + ' 105 ' + l * 23.4 + ' 102 ' + l * 23.4 + ' H94Z', k.p, k.l, w); });
   forma(c, 'M7 0 C7 -8 14 -7.6 19 -5 C25 -2.4 31 -2.2 34.5 0 C31 2.2 25 2.4 19 5 C14 7.6 7 8 7 0Z', k.p, k.l, w); forma(c, 'M11 0 H31', '', k.l, w * .6);
 }
+/** A peça da tela i, com o nome certo mesmo quando nada foi escolhido. */
+function pecaDe(d, i) { return PECAS[(i ? d.telas[i - 1].desenho : d.desenho) || 'roda']; }
+/** Linhas paralelas dentro de uma forma já recortada: sulco de lavoura, tábua, ladrilho. */
+function sulcos(c, x, y, r, ang, vao, cor, w) { c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = 'butt'; for (var j = -r; j <= r; j += vao) traco(c, [[-r, j], [r, j]], cor, w); c.restore(); }
+/** Ferramentas penduradas pela ponta de cima, na origem. k: a clara, b cinza, l preto, d cabo. */
+var FERRAMENTAS = {
+  combinada: function (c, k) { forma(c, 'M-9 40 L-7 190 C-24 198 -30 216 -24 236 L-9 226 V210 L0 204 L9 210 V226 L24 236 C30 216 24 198 7 190 L9 40 C22 34 28 22 26 8 C22 -10 -22 -10 -26 8 C-28 22 -22 34 -9 40Z', k.a, k.l, k.w); bola(c, 0, 14, 12); pinta(c, k.f); risca(c, k.l, k.w * .7); },
+  fenda: function (c, k) { forma(c, 'M-17 0 C-22 30 -14 60 -16 92 C-14 104 14 104 16 92 C14 60 22 30 17 0 C12 -8 -12 -8 -17 0Z', k.d, k.l, k.w); forma(c, 'M-8 6 V88 M8 6 V88', '', k.l, k.w * .6); forma(c, 'M-6 102 H6 V214 L9 226 V238 H-9 V226 L-6 214Z', k.a, k.l, k.w); },
+  alicate: function (c, k) { forma(c, 'M-6 84 C-30 104 -42 150 -40 214 C-40 226 -24 226 -24 214 C-24 166 -16 128 4 104Z', k.d, k.l, k.w); forma(c, 'M6 84 C30 104 42 150 40 214 C40 226 24 226 24 214 C24 166 16 128 -4 104Z', k.d, k.l, k.w); forma(c, 'M-3 0 L-4 60 L6 96 C-14 104 -28 92 -28 76 C-26 48 -20 20 -12 0Z', k.a, k.l, k.w); forma(c, 'M3 0 L4 60 L-6 96 C14 104 28 92 28 76 C26 48 20 20 12 0Z', k.a, k.l, k.w); bola(c, 0, 84, 8); pinta(c, k.b); risca(c, k.l, k.w * .7); },
+  martelo: function (c, k) { forma(c, 'M-10 34 H10 L14 222 C14 236 -14 236 -14 222Z', k.d, k.l, k.w); forma(c, 'M-54 -4 H-20 L-14 2 H28 C50 2 62 12 70 32 C48 26 34 34 20 36 H-14 L-20 42 H-54Z', k.a, k.l, k.w); },
+  allen: function (c, k) { [[0, 210], [22, 178], [42, 148], [60, 120]].forEach(function (p, i) { var g = 13 - i * 2; forma(c, 'M' + (p[0] - 30) + ' ' + p[1] + ' V10 Q' + (p[0] - 30) + ' 0 ' + (p[0] - 20) + ' 0 H' + (p[0] - 2), '', k.l, g + k.w); forma(c, 'M' + (p[0] - 30) + ' ' + p[1] + ' V10 Q' + (p[0] - 30) + ' 0 ' + (p[0] - 20) + ' 0 H' + (p[0] - 2), '', i % 2 ? k.b : k.a, g - k.w * .6); }); },
+  bomba: function (c, k) { traco(c, [[0, 10], [0, 70]], k.l, 10); caixinha(c, -52, -8, 104, 22, 10); pinta(c, k.d); risca(c, k.l, k.w); caixinha(c, -14, 56, 28, 176, 5); pinta(c, k.a); risca(c, k.l, k.w); forma(c, 'M14 206 C70 206 70 120 40 104 C24 94 26 74 30 60', '', k.l, 7); forma(c, 'M-44 246 V236 Q-44 230 -36 230 H36 Q44 230 44 236 V246Z', k.b, k.l, k.w); }
+};
+/** Cachorro deitado, dormindo. Chão na origem. */
+function cachorroDeitado(c, cor, luz) {
+  forma(c, 'M-74 0 C-86 -34 -50 -58 -8 -54 C16 -52 30 -44 40 -36 C46 -48 66 -52 80 -42 C94 -36 104 -26 108 -16 C110 -6 102 0 92 0Z', cor); forma(c, 'M52 -44 C40 -42 34 -26 40 -12 C50 -10 60 -22 62 -40Z', cor, luz, 3); forma(c, 'M-72 -4 C-100 -2 -104 -22 -90 -30', '', cor, 9);
+  forma(c, 'M74 -24 C78 -20 82 -20 86 -23 M-30 0 C-34 -16 -24 -30 -6 -28', '', luz, 3); bola(c, 107, -17, 4); pinta(c, luz);
+}
 
 // --------------------------------------------------------------- as cenas
 //
@@ -8371,6 +8610,267 @@ var ARTES = {
     },
     caixa: function (i) { return i ? { x: 84, y: 84, w: 912, h: 316 } : { x: 84, y: 78, w: 912, h: 326 }; },
     pe: 1054, corPe: '#14161A', marca: [680, 919, 154]
+  },
+
+  muro: {
+    nome: 'Muro', letra: '800 $px "Rubik", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.02, tam: 110, tela: 66,
+    cor: '#14161A', fraco: '#565C66', assina: '#FFFFFF',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, K = { ceu: '#F4F4F4', longe: '#DCDFE3', meio: '#B4BAC1', perto: '#6B717B', tinta: '#14161A', verm: '#D22630', claro: '#FFFFFF' }, r = sorteio(19), i, x, y, w, h, j, q;
+      c.fillStyle = K.ceu; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
+      function predio(x, y, w, cor, vidro, acesa, s) {
+        c.fillStyle = cor; c.fillRect(x, y, w, 960 - y); var cols = Math.max(2, Math.round((w - 20) / 40)), p = (w - 20) / cols;
+        for (var a = 0; a < cols; a++) for (var b = 0; y + 34 + b * 46 < 900; b++) { c.fillStyle = s() < .14 ? acesa : vidro; c.fillRect(x + 10 + a * p + p * .2, y + 24 + b * 46, p * .6, 25); }
+      }
+      for (x = -40; x < W; x += w + 6) { w = 90 + 90 * r(); y = 560 + 130 * r(); predio(x, y, w, K.longe, '#CDD1D6', '#CDD1D6', r); }
+      for (i = 0; i < n; i++) {
+        var X = 1080 * i, alto = [0, 46, 18][i % 3];
+        q = sorteio(40 + i); predio(X + 26, 640 + alto, 150, K.meio, '#8D939C', K.claro, q); predio(X + 196, 706 - alto * .8, 176, '#C3C8CF', '#9AA0A9', K.claro, q); predio(X + 384, 612 + alto * .6, 118, K.meio, '#8D939C', K.claro, q);
+        // caixa d'água e antenas
+        c.fillStyle = K.meio; c.fillRect(X + 70, 612 + alto, 62, 30); forma(c, 'M' + (X + 430) + ' ' + (612 + alto * .6) + ' v-54 M' + (X + 414) + ' ' + (572 + alto * .6) + ' h32 M' + (X + 420) + ' ' + (584 + alto * .6) + ' h20', '', K.perto, 4);
+      }
+      // fiação, atrás do muro pintado
+      for (j = 0; j < 4; j++) { c.beginPath(); for (i = 0; i <= n; i++) { x = 1080 * i - 4; y = 640 + j * 15; if (!i) c.moveTo(x - 500, y); c.quadraticCurveTo(x - 540, y + 46 + 6 * j, x, y); } risca(c, K.tinta, 2.6); }
+      for (i = 0; i < n; i++) {
+        X = 1080 * i; if (tela >= 0 && Math.abs(i - tela) > 1) continue;
+        // prédio de frente estreita e parede lateral cega: é nela que a peça foi pintada
+        c.fillStyle = K.tinta; c.fillRect(X + 508, 500, 62, 460); for (j = 0; j < 8; j++) { c.fillStyle = j === (i * 3 + 2) % 8 ? K.claro : '#3A3F48'; c.fillRect(X + 522, 524 + j * 52, 34, 28); if (j % 3 === 1) { c.fillStyle = '#8D939C'; c.fillRect(X + 516, 556 + j * 52, 26, 13); } }
+        c.fillStyle = K.verm; c.fillRect(X + 570, 500, 430, 460); c.fillStyle = K.tinta; c.fillRect(X + 500, 488, 508, 14); c.fillRect(X + 612, 462, 84, 28);
+        c.save(); c.beginPath(); c.rect(X + 570, 502, 430, 458); c.clip(); c.translate(X + 800, 724); c.scale(.92, .92); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: K.claro, b: '#C3C8CF', d: '#6B717B', f: K.verm, w: 7 }); c.restore();
+        // tinta escorrida
+        [[590, 30], [690, 16], [984, 40], [900, 18]].forEach(function (p) { traco(c, [[X + p[0], 502], [X + p[0], 502 + p[1]]], K.tinta, 7); });
+        // o pintor no balancim, cada tela numa altura
+        y = [872, 700, 800][i % 3]; x = X + (i % 2 ? 962 : 612); traco(c, [[x - 44, 492], [x - 44, y - 30]], K.tinta, 3); traco(c, [[x + 44, 492], [x + 44, y - 30]], K.tinta, 3);
+        c.fillStyle = K.tinta; c.fillRect(x - 58, y, 116, 10); traco(c, [[x - 54, y], [x - 54, y - 34], [x + 54, y - 34], [x + 54, y]], K.tinta, 4); var l = i % 2 ? -1 : 1;
+        c.save(); c.translate(x - 10 * l, y); c.scale(l, 1); traco(c, [[-6, 0], [-5, -26]], K.tinta, 9); traco(c, [[7, 0], [4, -26]], K.tinta, 9); forma(c, 'M-11 -24 L-9 -56 C-8 -64 8 -64 10 -56 L11 -24Z', K.claro, K.tinta, 3); bola(c, 1, -71, 8.5); pinta(c, '#A9AEB6'); forma(c, 'M-9 -72 C-9 -84 11 -84 11 -74 L18 -72 H-9Z', K.tinta);
+        traco(c, [[6, -52], [22, -60], [34, -76]], '#A9AEB6', 6); traco(c, [[26, -60], [58, -108]], K.tinta, 3); traco(c, [[50, -114], [66, -104]], K.claro, 9); c.restore(); c.fillStyle = K.claro; c.fillRect(x + 22 * l - 8, y - 16, 16, 16);
+      }
+      // calçada, rua e ciclofaixa
+      c.fillStyle = '#A9AEB6'; c.fillRect(0, 930, W, 22); c.fillStyle = K.tinta; c.fillRect(0, 952, W, 130);
+      for (i = 0; i <= n; i++) { x = 1080 * i - 4; traco(c, [[x, 604], [x, 940]], K.tinta, 11); traco(c, [[x - 34, 640], [x + 34, 640]], K.tinta, 7); traco(c, [[x - 28, 668], [x + 28, 668]], K.tinta, 6); caixinha(c, x + 8, 690, 30, 46, 8); pinta(c, '#565C66'); }
+      for (i = 0; i < n; i++) {
+        X = 1080 * i; c.save(); c.translate(X + 170 + 40 * (i % 2), 893); c.scale(1.7, 1.7);
+        ciclista(c, { l: K.tinta, a: K.verm, b: K.tinta, d: K.claro, pele: '#A9AEB6', peleLonge: '#7D838D', camisa: K.verm, camisaLonge: '#8F161F', calca: '#22262C', calcaLonge: '#14161A', casco: K.claro, cascoRisco: K.verm, faixa: K.claro, sapato: K.claro, meia: K.claro, luva: K.tinta, oculos: K.tinta, linha: K.tinta }, .7 + i * 1.4); c.restore();
+        c.fillStyle = K.verm; c.fillRect(X, 1052, 1080, 30); if (i) logoNoFim(c, d, i, K.claro, X + 800, 957, 180);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 300 : 340 }; },
+    pe: 0, corPe: '#14161A', marca: [800, 957, 180]
+  },
+
+  chuva: {
+    nome: 'Chuva', letra: '700 $px "Syne", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.04, tam: 104, tela: 62,
+    cor: '#F4F4F4', fraco: '#A9AEB6', assina: '#F4F4F4',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, CH = 908, K = { noite: '#14161A', longe: '#1C1F25', luz: '#2F343C', chao: '#1C1F25', claro: '#F4F4F4', verm: '#D22630' }, r = sorteio(27), i, j, x, y, w;
+      c.fillStyle = K.noite; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
+      for (x = -30; x < W; x += w) { w = 70 + 110 * r(); y = 620 + 170 * r(); c.fillStyle = K.longe; c.fillRect(x, y, w + 1, CH - y); for (j = 0; j < 4; j++) if (r() < .5) { c.fillStyle = '#4A505A'; c.fillRect(x + 12 + (w - 34) * r(), y + 16 + (CH - y - 50) * r(), 10, 13); } }
+      c.fillStyle = K.chao; c.fillRect(0, CH, W, 1080 - CH); c.fillStyle = '#3A3F48'; c.fillRect(0, CH - 3, W, 5);
+      function gotas(cor, vezes, s, x0, x1, y0, y1, w) { var q = sorteio(s), g, a, b; for (g = 0; g < vezes; g++) { a = x0 + (x1 - x0) * q(); b = y0 + (y1 - y0) * q(); var L = 26 + 30 * q(); traco(c, [[a, b], [a - L * .26, b + L]], cor, w); } }
+      gotas('#2F343C', n * 90, 5, 0, W, 470, CH - 60, 3);
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && Math.abs(i - tela) > 1) continue; var X = 1080 * i, lx = X + 760, cone = new Path2D('M' + (lx - 34) + ' 496 L' + (lx - 262) + ' ' + CH + ' H' + (lx + 262) + ' L' + (lx + 34) + ' 496Z');
+        // a chuva só aparece onde a luz bate
+        c.fillStyle = K.luz; c.fill(cone); c.beginPath(); c.ellipse(lx, CH + 4, 262, 34, 0, 0, VOLTA); pinta(c, '#4A505A');
+        c.save(); c.clip(cone); gotas('#8D939C', 60, 60 + i, lx - 270, lx + 280, 490, CH, 3); c.restore();
+        function peca(cs) { cs.save(); cs.translate(lx, 736); cs.scale(.82, .82); cs.lineCap = cs.lineJoin = 'round'; pecaDe(d, i)(cs, { l: K.noite, a: K.claro, b: '#C3C8CF', d: K.verm, f: '#565C66', w: 6 }); cs.restore(); }
+        function quem(cs) { cs.save(); cs.translate(X + 318 + 24 * (i % 2), CH - 58); cs.scale(1.66, 1.66);
+          ciclista(cs, { l: '#C3C8CF', a: K.verm, b: '#6B717B', d: K.claro, pele: '#A9AEB6', peleLonge: '#6B717B', camisa: K.verm, camisaLonge: '#8F161F', calca: '#3A3F48', calcaLonge: '#2B3038', casco: K.claro, cascoRisco: K.verm, faixa: K.verm, sapato: K.claro, meia: '#A9AEB6', luva: K.claro, oculos: K.noite, linha: K.noite }, .4 + i * 1.4);
+          // capa de chuva, com a barra batendo no vento
+          forma(cs, 'M66 -121 C76 -118 78 -108 74 -98 C72 -84 66 -70 60 -56 C50 -48 42 -54 32 -47 C22 -42 12 -48 -4 -42 C-6 -54 0 -70 10 -82 C24 -100 46 -120 66 -121Z', K.verm); forma(cs, 'M56 -112 C38 -96 22 -76 14 -52 M66 -98 C58 -82 50 -70 44 -56', '', '#8F161F', 2.4); cs.restore(); }
+        // o reflexo no asfalto molhado, partido em faixas
+        c.save(); c.beginPath(); for (y = CH + 8; y < 1080; y += 13) c.rect(X, y, 1080, 8 - (y - CH) * .026); c.clip(); c.translate(0, 2 * CH + 2); c.scale(1, -1); c.globalAlpha = .5; peca(c); quem(c); c.restore();
+        peca(c); quem(c);
+        c.save(); c.clip(cone); gotas('rgba(255,255,255,.85)', 26, 90 + i, lx - 270, lx + 280, 490, CH - 30, 3); c.restore();
+        // respingo do pneu de trás e anéis nas poças
+        [[-6, -4, -44, -40], [-14, 6, -58, -20], [-4, 14, -40, -4]].forEach(function (p) { var ox = X + 272 + 24 * (i % 2), oy = CH - 26; c.beginPath(); c.moveTo(ox + p[0], oy + p[1]); c.quadraticCurveTo(ox + p[2] * .6, oy + p[3] - 14, ox + p[2], oy + p[3]); risca(c, '#C3C8CF', 4); });
+        [[560, 1010, 40], [610, 966, 24], [980, 1030, 34], [420, 1046, 26]].forEach(function (p, z) { c.beginPath(); c.ellipse(X + p[0], p[1], p[2], p[2] * .24, 0, 0, VOLTA); risca(c, '#6B717B', 3); if (z % 2 === 0) { c.beginPath(); c.ellipse(X + p[0], p[1], p[2] * .45, p[2] * .11, 0, 0, VOLTA); risca(c, '#6B717B', 3); } });
+        // poste
+        forma(c, 'M' + (X + 1040) + ' ' + (CH + 6) + ' V500 C' + (X + 1040) + ' 468 ' + (X + 1016) + ' 462 ' + (X + 980) + ' 462 H' + (lx + 30), '', '#6B717B', 9); forma(c, 'M' + (lx - 44) + ' 496 C' + (lx - 40) + ' 462 ' + (lx + 40) + ' 462 ' + (lx + 44) + ' 496Z', '#A9AEB6'); c.fillStyle = K.claro; c.fillRect(lx - 36, 494, 72, 7); c.fillStyle = '#6B717B'; c.fillRect(X + 1028, CH - 30, 24, 36);
+        if (i) logoNoFim(c, d, i, K.claro, X + 84, 960, 190);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 290 : 340 }; },
+    pe: 0, corPe: '#F4F4F4', marca: [84, 960, 190]
+  },
+
+  lavoura: {
+    nome: 'Lavoura', letra: '700 $px "Zilla Slab", serif', corpo: '600 $px "Figtree", sans-serif', passo: 1, tam: 126, tela: 68,
+    cor: '#14161A', fraco: '#565C66', assina: '#F4F4F4',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, K = { terra: '#D22630', claro: '#F4F4F4', tinta: '#14161A' }, i, j, x, q;
+      function topo(x) { return 492 + 14 * Math.sin(x / 260) + 6 * Math.sin(x / 97); }
+      function estrada(x) { return 934 + 20 * Math.sin(x / 1080 * VOLTA + .6); }
+      function trilho(x0, x1, w, cor, dy) { c.beginPath(); for (var a = x0; a <= x1; a += 14) if (a === x0) c.moveTo(a, estrada(a) + dy); else c.lineTo(a, estrada(a) + dy); c.lineCap = 'butt'; risca(c, cor, w); }
+      function talhao(x0, x1, i0, i1, cor, ang, vao, linha, w) {   // um pedaço de terra entre a cerca de cima e a estrada
+        c.save(); c.beginPath(); c.moveTo(x0 + i0, topo(x0 + i0)); for (var a = x0 + i0; a < x1 + i1; a += 14) c.lineTo(a, topo(a)); c.lineTo(x1 + i1, topo(x1 + i1)); c.lineTo(x1, 960); c.lineTo(x0, 960); c.closePath(); pinta(c, cor); c.clip(); if (vao) sulcos(c, (x0 + x1) / 2, 730, 520, ang, vao, linha, w); c.restore();
+        traco(c, [[x0 + i0, topo(x0 + i0)], [x0, 960]], K.claro, 9);
+      }
+      function arvore(x, y, R, s) { bola(c, x + R * .4, y + R * .5, R); pinta(c, 'rgba(20,22,26,.28)'); q = sorteio(s); bola(c, x, y, R); pinta(c, '#23272E'); for (var a = 0; a < 5; a++) { bola(c, x + R * .5 * Math.cos(a * 1.3), y + R * .5 * Math.sin(a * 1.3), R * (.3 + .2 * q())); pinta(c, a % 2 ? '#3A3F48' : '#4A505A'); } }
+      function casa(x, y, w, h, a) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(20,22,26,.3)'; c.fillRect(8, 10, w, h); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#C3C8CF'; c.fillRect(0, h / 2, w, h / 2); for (var b = 8; b < w; b += 9) traco(c, [[b, 0], [b, h]], 'rgba(20,22,26,.12)', 1.6); traco(c, [[0, h / 2], [w, h / 2]], '#8D939C', 3); c.restore(); }
+      c.fillStyle = K.claro; c.fillRect(0, 0, W, 1080); c.lineJoin = 'round';
+      for (i = 0; i < n; i++) {
+        var X = 1080 * i, m = i % 3;
+        talhao(X, X + 260, i ? 40 : 0, -30, ['#8D939C', '#C3C8CF', '#6B717B'][m], [.5, 1.2, -.4][m], 17, ['#7A818B', '#B4BAC1', '#5C636E'][m], 6);
+        talhao(X + 260, X + 500, -30, 24, ['#DCDFE3', '#8D939C', '#DCDFE3'][m], [-.9, .1, 1.35][m], 13, ['#C3C8CF', '#7D838D', '#C3C8CF'][m], 4);
+        talhao(X + 500, X + 1080, 24, 40, '#B4BAC1', [.12, -.3, .7][m], 22, '#A9AEB6', 8);
+      }
+      // parte de baixo da estrada: café, em fileiras
+      c.save(); c.beginPath(); c.moveTo(0, 1090); for (x = 0; x <= W + 14; x += 14) c.lineTo(x, estrada(x)); c.lineTo(W + 14, 1090); c.closePath(); pinta(c, '#23272E'); c.clip();
+      for (j = 0; j < 6; j++) { c.beginPath(); for (x = 0; x <= W; x += 14) c.lineTo(x, estrada(x) + 66 + j * 27); c.setLineDash([2, 17]); c.lineCap = 'round'; risca(c, '#3A3F48', 17); c.setLineDash([]); } c.restore();
+      trilho(-14, W + 28, 74, K.claro, 0); trilho(-14, W + 28, 62, K.terra, 0); trilho(-14, W + 28, 5, '#B51E28', -13); trilho(-14, W + 28, 5, '#B51E28', 13);
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && Math.abs(i - tela) > 1) continue; X = 1080 * i; m = i % 3; var px = X + 782, py = 706, R = 196;
+        // pivô de irrigação: o círculo que se vê do avião. A peça do assunto ocupa o meio
+        bola(c, px, py, R + 9); pinta(c, K.claro); bola(c, px, py, R); pinta(c, K.tinta); for (j = 0; j < 4; j++) { bola(c, px, py, R - 8 - j * 9); risca(c, '#3A3F48', 3); }
+        var g = -2.5 + i * 1.1; c.beginPath(); c.moveTo(px, py); c.arc(px, py, R, g - .42, g); c.closePath(); pinta(c, '#4A505A');
+        c.save(); c.translate(px, py); c.scale(.76, .76); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: K.claro, b: '#C3C8CF', d: K.terra, f: '#565C66', w: 6 }); c.restore();
+        c.save(); c.translate(px, py); c.rotate(g); traco(c, [[158, 0], [R + 6, 0]], K.claro, 6); [168, 194].forEach(function (a) { c.fillStyle = K.claro; c.fillRect(a - 5, -9, 10, 18); }); c.restore();
+        // o que há em volta
+        if (m === 0) { casa(X + 80, 560, 104, 66, .12); casa(X + 196, 596, 48, 44, .12); arvore(X + 66, 660, 25, 3); arvore(X + 122, 676, 32, 4); arvore(X + 456, 548, 26, 9); }
+        if (m === 1) { forma(c, 'M' + (X + 70) + ' 640 c20 -70 120 -80 150 -30 c30 40 -10 110 -70 120 c-60 6 -96 -40 -80 -90Z', '#FFFFFF', '#8D939C', 5); forma(c, 'M' + (X + 104) + ' 650 q14 -10 28 0 t28 0 M' + (X + 120) + ' 684 q14 -10 28 0 t28 0', '', '#A9AEB6', 4); arvore(X + 58, 740, 28, 5); arvore(X + 246, 560, 24, 6); arvore(X + 440, 800, 30, 8); }
+        if (m === 2) { casa(X + 300, 800, 120, 58, -.2); arvore(X + 80, 580, 30, 11); arvore(X + 138, 562, 24, 12); arvore(X + 440, 566, 28, 14); }
+        // trator, com o rastro que acabou de abrir
+        var tx = X + [392, 372, 380][m], ty = [716, 640, 660][m]; c.save(); c.translate(tx, ty); c.rotate([-.9, .1, 1.35][m]); c.fillStyle = m === 1 ? '#5C636E' : '#A9AEB6'; c.fillRect(-120, -17, 110, 34); c.fillStyle = 'rgba(20,22,26,.3)'; c.fillRect(-14, -14, 60, 42); c.fillStyle = K.tinta; [[-16, -24, 26, 11], [-16, 13, 26, 11], [22, -17, 17, 8], [22, 9, 17, 8]].forEach(function (p) { c.fillRect(p[0], p[1], p[2], p[3]); }); c.fillStyle = K.terra; c.fillRect(-16, -12, 26, 24); c.fillRect(8, -8, 36, 16); c.fillStyle = K.claro; c.fillRect(-12, -9, 17, 18); c.restore();
+        // poeira e quem pedala na estrada de terra
+        x = X + 300 + 60 * (i % 2); var a = Math.atan2(estrada(x + 30) - estrada(x - 30), 60); q = sorteio(50 + i); for (j = 0; j < 9; j++) { bola(c, x - 78 - j * 17, estrada(x - 78 - j * 17) + 26 * (q() - .5), 7 + j * 1.5 * q() + 4); pinta(c, 'rgba(255,255,255,' + (.5 - j * .045) + ')'); }
+        c.save(); c.translate(x, estrada(x)); c.rotate(a); c.scale(.86, .86); deCima(c, { l: K.tinta, w: 1.6, camisa: '#FFFFFF', casco: K.tinta, pele: ['#A9AEB6', '#7D838D', '#C3C8CF'][m], bike: K.tinta, calca: K.tinta, sombra: 'rgba(60,4,8,.4)' }, .6 + i * 1.7); c.restore();
+        if (i) logoNoFim(c, d, i, K.claro, X + 806, 976, 176);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 290 : 344 }; },
+    pe: 0, corPe: '#14161A', marca: [806, 976, 176]
+  },
+
+  metro: {
+    nome: 'Metrô', letra: '700 $px "Sora", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.06, tam: 92, tela: 60,
+    cor: '#14161A', fraco: '#565C66', assina: '#14161A',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, L = 630, K = { ladrilho: '#F7F8F8', rejunte: '#E7E9EB', tinta: '#14161A', verm: '#D22630', claro: '#FFFFFF', metal: '#C3C8CF' }, i, j, x;
+      c.fillStyle = K.ladrilho; c.fillRect(0, 0, W, 1080); c.lineCap = 'butt';
+      for (j = 0; j * 45 < 860; j++) { traco(c, [[0, j * 45], [W, j * 45]], K.rejunte, 3); for (x = (j % 2) * 45; x <= W; x += 90) traco(c, [[x, j * 45], [x, j * 45 + 45]], K.rejunte, 3); }
+      c.fillStyle = K.verm; c.fillRect(0, L - 17, W, 34);
+      // o trem ocupa o carrossel inteiro; a frente dele chega na última tela
+      var fim = W - 90; c.fillStyle = K.tinta; c.fillRect(0, 846, W, 240); c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-20, 858); c.lineTo(fim - 120, 858); c.quadraticCurveTo(fim - 20, 862, fim, 960); c.lineTo(fim, 1010); c.lineTo(-20, 1010); c.closePath(); pinta(c, K.metal); c.save(); c.clip(); c.fillStyle = K.claro; c.fillRect(0, 858, W, 10); c.fillStyle = K.verm; c.fillRect(0, 976, W, 14); c.fillStyle = '#8D939C'; c.fillRect(0, 1000, W, 12); c.restore();
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && i !== tela) continue; var X = 1080 * i, ult = i === n - 1;
+        for (j = 0; j < 4; j++) {
+          x = X + 34 + j * 262; if (ult && j === 3) { forma(c, 'M' + (fim - 146) + ' 882 H' + (fim - 116) + ' Q' + (fim - 44) + ' 886 ' + (fim - 26) + ' 946 H' + (fim - 146) + 'Z', K.tinta); bola(c, fim - 22, 994, 8); pinta(c, K.claro); continue; }
+          // janela larga, porta estreita
+          c.save(); caixinha(c, x, 882, 158, 78, 10); pinta(c, K.tinta); c.clip(); c.lineJoin = c.lineCap = 'round';
+          if ((i + j) % 2) { c.save(); c.translate(x + 38, 938); c.scale(.8, .8); bicicleta(c, { l: K.claro, a: K.verm, b: '#A9AEB6', d: K.claro }, .4 + j, 0); c.restore(); }
+          else [[40, '#A9AEB6', K.claro], [84, '#7D838D', K.verm], [126, '#C3C8CF', '#8D939C']].forEach(function (p, z) { if ((z + i + j) % 3 === 2) return; var y = 922 + 5 * z; forma(c, 'M' + (x + p[0] - 24) + ' 970 V' + (y + 26) + ' Q' + (x + p[0] - 22) + ' ' + (y + 14) + ' ' + (x + p[0]) + ' ' + (y + 14) + ' Q' + (x + p[0] + 22) + ' ' + (y + 14) + ' ' + (x + p[0] + 24) + ' ' + (y + 26) + ' V970Z', p[2]); bola(c, x + p[0], y, 13); pinta(c, p[1]); });
+          c.restore(); c.fillStyle = '#A9AEB6'; c.fillRect(x + 178, 874, 64, 126); c.fillStyle = K.tinta; c.fillRect(x + 186, 884, 21, 60); c.fillRect(x + 213, 884, 21, 60); traco(c, [[x + 210, 874], [x + 210, 1000]], '#6B717B', 3);
+        }
+        // a linha e a estação desta tela
+        [120, 330].forEach(function (a) { bola(c, X + a, L, 19); pinta(c, K.claro); risca(c, K.tinta, 9); });
+        bola(c, X + 786, L, 188); pinta(c, K.claro); risca(c, K.tinta, 17); c.save(); c.translate(X + 786, L); c.scale(.74, .74); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: K.claro, b: K.metal, d: K.verm, f: K.claro, w: 7 }); c.restore();
+        if (i) logoNoFim(c, d, i, K.tinta, X + 84, 706, 200);
+      }
+      // borda da plataforma, com o piso tátil
+      c.fillStyle = K.verm; c.fillRect(0, 1034, W, 50); for (x = 13; x < W; x += 26) for (j = 0; j < 2; j++) { bola(c, x, 1047 + j * 22, 5.5); pinta(c, '#E4545C'); }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 262 : 330 }; },
+    pe: 0, corPe: '#14161A', marca: [84, 706, 200]
+  },
+
+  subida: {
+    nome: 'Subida', letra: '800 $px "Overpass", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.04, tam: 112, tela: 66,
+    cor: '#14161A', fraco: '#565C66', assina: '#F4F4F4',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, K = { ceu: '#E9EBED', longe: '#C9CDD3', tinta: '#14161A', lado: '#2B3038', neve: '#FFFFFF', verm: '#D22630' }, r = sorteio(8), i, x, j;
+      c.fillStyle = K.ceu; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
+      for (x = -100; x < W + 100; x += 210) { var p = 560 + 70 * r(), w = 210 + 70 * r(); forma(c, 'M' + (x - w) + ' 1000 L' + x + ' ' + p + ' L' + (x + w) + ' 1000Z', K.longe); forma(c, 'M' + x + ' ' + p + ' l-34 50 l18 -8 l14 20 l14 -18 l22 12Z', K.neve); }
+      /** Monte de frente: um lado na luz, outro na sombra, neve escorrendo do cume. */
+      function monte(x, y, larg) { var h = 1080 - y; forma(c, 'M' + (x - larg) + ' 1080 L' + (x - larg * .42) + ' ' + (y + h * .46) + ' L' + (x - larg * .2) + ' ' + (y + h * .16) + ' L' + x + ' ' + y + ' L' + (x + larg * .22) + ' ' + (y + h * .2) + ' L' + (x + larg * .5) + ' ' + (y + h * .44) + ' L' + (x + larg) + ' 1080Z', K.tinta);
+        forma(c, 'M' + x + ' ' + y + ' L' + (x + larg * .22) + ' ' + (y + h * .2) + ' L' + (x + larg * .5) + ' ' + (y + h * .44) + ' L' + (x + larg) + ' 1080 H' + (x + larg * .3) + ' L' + (x + larg * .12) + ' ' + (y + h * .5) + ' L' + (x + larg * .16) + ' ' + (y + h * .3) + 'Z', K.lado);
+        forma(c, 'M' + x + ' ' + y + ' L' + (x - larg * .2) + ' ' + (y + h * .16) + ' l' + larg * .06 + ' -4 l' + larg * .03 + ' ' + h * .06 + ' l' + larg * .06 + ' ' + -h * .05 + ' l' + larg * .05 + ' ' + h * .1 + ' l' + larg * .06 + ' ' + -h * .09 + ' l' + larg * .06 + ' ' + h * .06 + ' l' + larg * .1 + ' ' + -h * .04 + 'Z', K.neve); }
+      for (i = 0; i < n; i++) { if (tela >= 0 && Math.abs(i - tela) > 1) continue; monte(1080 * i + 860, 566, 420); monte(1080 * i + 330 + 20 * (i % 2), 484, 560); }
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && Math.abs(i - tela) > 1) continue; var X = 1080 * i, cx = X + 330 + 20 * (i % 2), v = [], y = 1010, a = 262, s = i % 2 ? -1 : 1;
+        // a estrada em ziguezague: larga embaixo, um fio lá em cima
+        for (j = 0; j < 8; j++) { v.push([cx + s * a * (j % 2 ? -1 : 1) + (j > 5 ? -10 : 0), y, 21 * Math.pow(.79, j)]); y -= 74 * Math.pow(.84, j); a *= .74; }
+        v.unshift([cx - s * 300, 1130, 27]); v.push([cx - 4, y + 4, 2.4]);
+        [[7, '#F4F4F4'], [0, K.verm]].forEach(function (z) { for (j = 0; j < v.length - 1; j++) { var A = v[j], B = v[j + 1], g = Math.atan2(B[1] - A[1], B[0] - A[0]) + Math.PI / 2, e = z[0] * A[2] / 24, f = z[0] * B[2] / 24; c.beginPath(); c.moveTo(A[0] + (A[2] / 2 + e) * Math.cos(g), A[1] + (A[2] / 2 + e) * Math.sin(g)); c.lineTo(B[0] + (B[2] / 2 + f) * Math.cos(g), B[1] + (B[2] / 2 + f) * Math.sin(g)); c.lineTo(B[0] - (B[2] / 2 + f) * Math.cos(g), B[1] - (B[2] / 2 + f) * Math.sin(g)); c.lineTo(A[0] - (A[2] / 2 + e) * Math.cos(g), A[1] - (A[2] / 2 + e) * Math.sin(g)); c.closePath(); pinta(c, z[1]); bola(c, B[0], B[1], B[2] / 2 + f); pinta(c, z[1]); } });
+        // quem sobe fica pequeno: o tamanho é o da montanha
+        [[1, .3, .34], [1, .52, .33], [1, .74, .32], [2, .62, .26], [3, .45, .2], [4, .5, .15]].forEach(function (p, z) { var A = v[p[0]], B = v[p[0] + 1], px = A[0] + (B[0] - A[0]) * p[1], py = A[1] + (B[1] - A[1]) * p[1], dir = B[0] > A[0] ? 1 : -1; c.save(); c.translate(px, py); c.scale(dir * p[2] * 1.15, p[2] * 1.15); c.rotate(dir * Math.atan2(B[1] - A[1], B[0] - A[0]) * dir + (dir < 0 ? Math.PI : 0)); c.rotate(dir < 0 ? -2 * Math.atan2(B[1] - A[1], B[0] - A[0]) : 0); c.translate(-50, -34); ciclista(c, { l: '#F4F4F4', a: '#F4F4F4', b: '#F4F4F4', d: K.verm, pele: '#C3C8CF', peleLonge: '#8D939C', camisa: z ? '#FFFFFF' : K.verm, camisaLonge: '#A9AEB6', calca: '#6B717B', calcaLonge: '#4A505A', casco: '#FFFFFF', cascoRisco: K.verm, faixa: z ? K.verm : '#FFFFFF', sapato: '#FFFFFF', meia: '#FFFFFF', luva: '#FFFFFF', oculos: K.tinta, linha: K.tinta }, z * 1.3 + i); c.restore(); });
+        // a placa da curva: a peça do assunto dentro do aro vermelho
+        var px = X + 806, py = 686; c.fillStyle = '#8D939C'; c.fillRect(px - 10, py + 150, 20, 260); c.fillStyle = '#C3C8CF'; c.fillRect(px - 10, py + 150, 8, 260);
+        bola(c, px, py, 200); pinta(c, '#FFFFFF'); bola(c, px, py, 176); risca(c, K.verm, 34); c.save(); c.translate(px, py); c.scale(.64, .64); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: '#FFFFFF', w: 8 }); c.restore();
+        caixinha(c, px - 104, py + 218, 208, 64, 10); pinta(c, '#FFFFFF'); caixinha(c, px - 97, py + 225, 194, 50, 6); risca(c, K.tinta, 4); c.fillStyle = K.tinta; c.font = '800 34px "Overpass", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CURVA ' + (i + 1), px, py + 253);
+        if (i) logoNoFim(c, d, i, '#F4F4F4', X + 842, 978, 164);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 288 : 326 }; },
+    pe: 0, corPe: '#14161A', marca: [842, 978, 164]
+  },
+
+  ferramentas: {
+    nome: 'Ferramentas', letra: '400 $px "Saira Stencil One", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.02, tam: 116, tela: 60,
+    cor: '#14161A', fraco: '#565C66', assina: '#F4F4F4',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, Y0 = 474, Y1 = 904, K = { parede: '#EDEEF0', painel: '#D22630', furo: '#9C1A23', risco: '#B51E28', tinta: '#14161A', claro: '#FFFFFF' }, k = { a: '#FFFFFF', b: '#C3C8CF', l: '#14161A', d: '#2B3038', f: '#D22630', w: 5 }, i, x, y;
+      var TRIO = [[['combinada', 96, 1], ['combinada', 168, .84], ['combinada', 230, .7], ['fenda', 318, 1], ['fenda', 382, .84], ['alicate', 476, 1]], [['martelo', 130, 1], ['allen', 266, 1], ['alicate', 372, .92], ['combinada', 470, .92]], [['bomba', 130, 1.06], ['fenda', 236, .9], ['fenda', 298, .74], ['alicate', 384, .96], ['combinada', 480, 1]]];
+      c.fillStyle = K.parede; c.fillRect(0, 0, W, 1080); c.lineCap = c.lineJoin = 'round';
+      c.fillStyle = K.painel; c.fillRect(0, Y0, W, Y1 - Y0); c.fillStyle = K.tinta; c.fillRect(0, Y0 - 10, W, 12);
+      for (y = Y0 + 27; y < Y1; y += 36) for (x = 18; x < W; x += 36) { if (tela >= 0 && (x < 1080 * tela - 20 || x > 1080 * tela + 1100)) continue; bola(c, x, y, 4); pinta(c, K.furo); }
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && i !== tela) continue; var X = 1080 * i;
+        TRIO[i % 3].forEach(function (t) {
+          c.save(); c.translate(X + t[1], Y0 + 70); c.scale(t[2], t[2]); c.save(); c.translate(9, 11); FERRAMENTAS[t[0]](c, { a: K.risco, b: K.risco, l: K.risco, d: K.risco, f: K.risco, w: 5 }); c.restore(); FERRAMENTAS[t[0]](c, k); c.restore();
+          traco(c, [[X + t[1], Y0 + 50], [X + t[1], Y0 + 70]], K.tinta, 6); bola(c, X + t[1], Y0 + 50, 6); pinta(c, K.tinta);
+        });
+        // a peça do assunto, na vaga dela: silhueta pintada no painel e etiqueta
+        bola(c, X + 806, 688, 206); pinta(c, K.risco); bola(c, X + 806, 688, 198); c.setLineDash([14, 12]); risca(c, K.claro, 4); c.setLineDash([]);
+        c.save(); c.translate(X + 806, 688); c.scale(.86, .86); c.lineCap = c.lineJoin = 'round'; pecaDe(d, i)(c, { l: K.tinta, a: K.claro, b: '#C3C8CF', d: '#5C636E', f: K.risco, w: 6 }); c.restore();
+        // bancada
+        c.fillStyle = '#3A3F48'; c.fillRect(X, Y1, 1080, 26); c.fillStyle = K.tinta; c.fillRect(X, Y1 + 26, 1080, 160); c.fillStyle = '#23272E'; for (x = 0; x < 3; x++) c.fillRect(X + 40 + x * 250, Y1 + 56, 220, 84); [150, 400, 650].forEach(function (a) { caixinha(c, X + a - 28, Y1 + 92, 56, 9, 4); pinta(c, '#8D939C'); });
+        if (i % 3 === 0) { c.save(); c.translate(X + 96, 904); traco(c, [[104, -42], [178, -42]], K.tinta, 9); traco(c, [[176, -64], [176, -20]], K.tinta, 7); forma(c, 'M0 0 V-12 H18 V-30 H-8 V-66 H-2 V-80 H34 V-66 H66 V-30 H48 V-12 H66 V0Z', '#8D939C', K.tinta, 5); forma(c, 'M76 -30 V-66 H72 V-80 H100 V-66 H118 V-30Z', '#C3C8CF', K.tinta, 5); c.restore(); }
+        c.save(); c.translate(0, 4); if (i % 3 === 1) { forma(c, 'M' + (X + 106) + ' 900 V842 L' + (X + 122) + ' 822 V804 H' + (X + 142) + ' V822 L' + (X + 158) + ' 842 V900Z', K.claro, K.tinta, 5); c.fillStyle = K.painel; c.fillRect(X + 109, 856, 46, 24); traco(c, [[X + 132, 804], [X + 132, 780], [X + 160, 770]], K.tinta, 5); forma(c, 'M' + (X + 330) + ' 900 v-46 h54 v46Z M' + (X + 384) + ' 864 h10 q12 0 12 12 q0 12 -12 12 h-10', K.claro, K.tinta, 5); }
+        if (i % 3 === 2) { bola(c, X + 262, 872, 29); pinta(c, K.tinta); bola(c, X + 262, 872, 14); pinta(c, '#C3C8CF'); forma(c, 'M' + (X + 340) + ' 900 v-50 h120 v50Z', '#C3C8CF', K.tinta, 5); bola(c, X + 430, 875, 15); pinta(c, K.tinta); forma(c, 'M' + (X + 354) + ' 866 h44 M' + (X + 354) + ' 880 h44 M' + (X + 352) + ' 850 l34 -36', '', K.tinta, 4); } c.restore();
+        if (i) logoNoFim(c, d, i, '#F4F4F4', X + 806, 948, 180);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 272 : 320 }; },
+    pe: 0, corPe: '#14161A', marca: [806, 948, 180]
+  },
+
+  sala: {
+    nome: 'Sala', letra: '700 $px "Gabarito", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.02, tam: 116, tela: 68,
+    cor: '#F4F4F4', fraco: '#C3C8CF', assina: '#14161A',
+    fundo: function (c, n, d, tela) {
+      var W = 1080 * n, CH = 956, K = { parede: '#3A3F48', piso: '#8D939C', tinta: '#14161A', claro: '#F4F4F4', verm: '#D22630', cinza: '#C3C8CF' }, i, j, x;
+      c.fillStyle = K.parede; c.fillRect(0, 0, W, 1080); c.fillStyle = K.piso; c.fillRect(0, CH, W, 130); for (x = -60; x < W + 100; x += 120) traco(c, [[x + 40, CH], [x, 1080]], '#7D838D', 3); c.fillStyle = K.claro; c.fillRect(0, CH - 24, W, 24); c.fillStyle = K.cinza; c.fillRect(0, CH - 6, W, 6);
+      for (i = 0; i < n; i++) {
+        if (tela >= 0 && Math.abs(i - tela) > 1) continue; var X = 1080 * i, m = i % 3; c.lineCap = c.lineJoin = 'round';
+        // o quadro na parede, com a peça do assunto
+        c.fillStyle = 'rgba(20,22,26,.35)'; c.fillRect(X + 602, 494, 380, 380); c.fillStyle = K.tinta; c.fillRect(X + 590, 480, 380, 380); c.fillStyle = K.claro; c.fillRect(X + 606, 496, 348, 348);
+        c.save(); c.translate(X + 780, 670); c.scale(.7, .7); pecaDe(d, i)(c, { l: K.tinta, a: '#FFFFFF', b: K.cinza, d: K.verm, f: K.claro, w: 7 }); c.restore();
+        // tapete
+        c.beginPath(); c.ellipse(X + 300, 1010, 250, 34, 0, 0, VOLTA); pinta(c, K.verm); c.beginPath(); c.ellipse(X + 300, 1010, 226, 27, 0, 0, VOLTA); risca(c, '#F4F4F4', 3);
+        if (m === 0) {
+          // sofá com o cachorro, e a bike pendurada em cima
+          traco(c, [[X + 196, 590], [X + 196, 566], [X + 212, 566]], K.tinta, 8); c.save(); c.translate(X + 158, 650); c.scale(1.72, 1.72); bicicleta(c, { l: K.tinta, a: K.verm, b: K.cinza, d: K.claro }, .4, 0); c.restore();
+          c.save(); c.translate(X, 0); forma(c, 'M96 806 Q96 778 124 778 H436 Q464 778 464 806 V930 H96Z', '#C3C8CF'); traco(c, [[280, 786], [280, 880]], '#A9AEB6', 5); caixinha(c, 104, 868, 352, 56, 14); pinta(c, '#E2E4E7'); caixinha(c, 58, 838, 58, 122, 20); pinta(c, '#E2E4E7'); caixinha(c, 444, 838, 58, 122, 20); pinta(c, '#E2E4E7'); c.fillStyle = K.tinta; c.fillRect(76, 958, 12, 28); c.fillRect(472, 958, 12, 28); c.save(); c.translate(160, 838); c.rotate(-.2); caixinha(c, -34, -34, 68, 64, 12); pinta(c, K.verm); c.restore(); c.translate(318, 868); c.scale(.98, .98); cachorroDeitado(c, K.tinta, '#8D939C'); c.restore();
+        } else if (m === 1) {
+          // bike encostada na parede, planta e capacete
+          c.save(); c.translate(X + 130, 886); c.scale(2.1, 2.1); bicicleta(c, { l: K.tinta, a: K.claro, b: K.cinza, d: K.verm }, .9, 0); c.restore();
+          c.save(); c.translate(X + 512, 246); c.scale(.75, .75); for (j = 0; j < 7; j++) { c.save(); c.translate(0, 860); c.rotate(-1.2 + j * .4); forma(c, 'M0 0 C-22 -60 -18 -120 0 -160 C18 -120 22 -60 0 0Z', j % 2 ? '#14161A' : '#23272E'); forma(c, 'M0 -8 V-140', '', '#4A505A', 2.5); c.restore(); } forma(c, 'M-38 856 H38 L28 986 H-28Z', K.claro); forma(c, 'M-34 892 H34 L33 908 H-33Z', K.verm); c.restore();
+        } else {
+          // poltrona, luminária e estante
+          c.save(); c.translate(X, 0); traco(c, [[110, 980], [110, 610], [170, 566]], K.tinta, 8); forma(c, 'M136 540 L214 590 L160 640Z', K.claro); c.fillStyle = K.tinta; c.fillRect(72, 976, 76, 12);
+          forma(c, 'M210 720 Q210 690 240 690 H420 Q450 690 450 720 V900 H210Z', K.verm); caixinha(c, 214, 856, 232, 62, 14); pinta(c, '#E4545C'); caixinha(c, 172, 812, 58, 140, 20); pinta(c, '#B51E28'); caixinha(c, 430, 812, 58, 140, 20); pinta(c, '#B51E28'); c.fillStyle = K.tinta; c.fillRect(190, 950, 12, 34); c.fillRect(458, 950, 12, 34);
+          c.translate(330, 806); c.scale(.36, .36); PECAS.capacete(c, { l: K.tinta, a: '#FFFFFF', b: K.cinza, d: K.verm, f: K.tinta, w: 10 }); c.restore();
+        }
+        // aparador embaixo do quadro
+        c.save(); c.translate(X, 0); c.fillStyle = K.tinta; c.fillRect(600, 900, 372, 66); c.fillRect(616, 966, 12, 26); c.fillRect(944, 966, 12, 26); traco(c, [[786, 906], [786, 960]], '#3A3F48', 4); [770, 802].forEach(function (a) { bola(c, a, 932, 5); pinta(c, K.cinza); });
+        [[620, 14, K.verm, 30], [636, 12, K.claro, 34], [650, 16, '#8D939C', 27]].forEach(function (b) { c.fillStyle = b[2]; c.fillRect(b[0], 900 - b[3], b[1], b[3]); }); c.restore();
+        if (i) logoNoFim(c, d, i, '#14161A', X + 800, 994, 150);
+      }
+    },
+    caixa: function (i, n) { return { x: 84, y: 84, w: 912, h: i && i === n - 1 ? 280 : 340 }; },
+    pe: 0, corPe: '#F4F4F4', marca: [800, 994, 150]
   }
 };
 
@@ -8409,14 +8909,32 @@ function desenharCurio(c, d, i) {
 
 var CURIO = { prontas: null, ideias: [], mostra: [], ia: false, atual: null, tela: 0, cabe: [], sujas: {}, erro: '' };
 var NOME_PECA = { roda: 'Roda', disco: 'Freio a disco', cassete: 'Cassete', corrente: 'Corrente', pneu: 'Pneu', pedal: 'Pedal', pedivela: 'Pedivela', capacete: 'Capacete', selim: 'Selim', guidao: 'Guidão', quadro: 'Quadro', bike: 'Bike', pelotao: 'Pelotão', manometro: 'Manômetro' };
-var LETRAS_ARTE = { url: 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@125,800&family=Bangers&family=Barlow+Condensed:wght@600&family=Bebas+Neue&family=Bricolage+Grotesque:wght@800&family=Figtree:wght@600&family=National+Park:wght@800&family=Shrikhand&family=Unbounded:wght@700&display=swap',
-                    usa: ['600 40px "Figtree"', '800 40px "Bricolage Grotesque"', '800 expanded 40px "Archivo"', '700 40px "Unbounded"', '400 40px "Bebas Neue"', '400 40px "Alfa Slab One"', '400 40px "Shrikhand"', '400 40px "Bangers"', '800 40px "National Park"', '600 40px "Barlow Condensed"'] };
+var LETRAS_ARTE = { url: 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wdth,wght@125,800&family=Bangers&family=Barlow+Condensed:wght@600&family=Bebas+Neue&family=Bricolage+Grotesque:wght@800&family=Figtree:wght@600&family=National+Park:wght@800&family=Shrikhand&family=Unbounded:wght@700&family=Rubik:wght@800&family=Syne:wght@700&family=Zilla+Slab:wght@700&family=Sora:wght@700&family=Overpass:wght@800&family=Saira+Stencil+One&family=Gabarito:wght@700&display=swap',
+                    usa: ['600 40px "Figtree"', '800 40px "Bricolage Grotesque"', '800 expanded 40px "Archivo"', '700 40px "Unbounded"', '400 40px "Bebas Neue"', '400 40px "Alfa Slab One"', '400 40px "Shrikhand"', '400 40px "Bangers"', '800 40px "National Park"', '600 40px "Barlow Condensed"', '800 40px "Rubik"', '700 40px "Syne"', '700 40px "Zilla Slab"', '700 40px "Sora"', '800 40px "Overpass"', '400 40px "Saira Stencil One"', '700 40px "Gabarito"'] };
 for (var peca in NOME_PECA) el('curioDesenho').appendChild(criar('option', '', NOME_PECA[peca])).value = peca;
 /** Uma arte por vez: a prévia inteira troca, com o texto de verdade. Depois da última vem a primeira. */
 function trocarArte(passo) {
   var as = Object.keys(ARTES), p = el('palco'); if (!CURIO.atual) return;
   CURIO.atual.arte = as[(as.indexOf(CURIO.atual.arte) + passo + as.length) % as.length]; pintarCurio(); desenharEditor();
   if (p.animate && !CALMA.matches) p.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+}
+/** Todas as artes, com a capa que está sendo feita. São pintadas uma por vez, para a folha abrir na hora. */
+function listaArtes() {
+  var d = CURIO.atual, as = Object.keys(ARTES), cfg; if (!d) return;
+  abrirFolha(cfg = { titulo: 'Artes', alta: true, larga: true, desenhar: function (corpo) {
+    var g = criar('div', 'artes'), grande = folhaDe(1080, 1080), telas = as.map(function (a) {
+      var b = criar('button'), q = folhaDe(360, 360);
+      b.type = 'button'; b.onclick = function () { d.arte = a; fecharFolha(); if (CURIO.atual === d) { pintarCurio(); desenharEditor(); } };
+      b.setAttribute('aria-pressed', d.arte === a); b.appendChild(q); b.appendChild(criar('span', '', ARTES[a].nome)); g.appendChild(b); return q;
+    }), i = 0;
+    corpo.appendChild(g);
+    function proxima() {
+      if (FOLHA !== cfg || i >= as.length || !g.isConnected) return soltar(grande);
+      var x = telas[i].getContext('2d'), y = {}, k; for (k in d) y[k] = d[k]; y.arte = as[i++];
+      desenharCurio(grande.getContext('2d'), y, 0); x.imageSmoothingQuality = 'high'; x.drawImage(grande, 0, 0, 360, 360); requestAnimationFrame(proxima);
+    }
+    requestAnimationFrame(proxima);
+  } });
 }
 /** A foto da arte Foto. Vale para o carrossel que está aberto e some quando ele é agendado. */
 function fotoCurio(campo) {

@@ -33,9 +33,9 @@ function abrir(dia) {
   var corpo = 'var VALOR_MIN = 1, OPCOES = { bikes: ITENS.map(function (r) { return { id: r.idBike, marca: r.marca || "", categoria: r.categoria || "", tamanho: r.tamanho || "", material: "", ano: "" }; }) };' +
     'var POST = { mexido: {}, escrita: false, precos: [], pecas: [], link: "", lido: false, vale: {}, leu: "" };' +
     'function registro(id) { return ITENS.filter(function (r) { return r.id === id; })[0]; } function campoPost(k) { return el("post_" + k); }' +
-    'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost'].map(funcao).join('\n') + codigo +
-    '\nfunction faltam() { return []; } function comHora() { return []; } function guardarMeio() {} function prontoPost() {} var DESFAZ; function aviso(t, f) { DESFAZ = f; }' +
-    '\nreturn { desfaz: function () { DESFAZ(); }, POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem, organizar: organizar, separar: separarDescricao, semLink: fraseSemLink };';
+    'function criar() { return { setAttribute: function (a, v) { this[a] = v; } }; }' + ['lerValor', 'brl', 'brl2', 'sem', 'daPlanilha', 'faltaPost', 'listaDe'].map(funcao).join('\n') + codigo +
+    '\nfunction faltam() { return []; } function comHora() { return POST.redes || []; } function semHora() { return POST.direto || []; } function kitDe() {} function lugarDe() { return POST.lugar; } function guardarMeio() {} function prontoPost() {} var DESFAZ; function aviso(t, f) { DESFAZ = f; }' +
+    '\nreturn { desfaz: function () { DESFAZ(); }, comLink: comLink, falta1: faltaNoTexto, segura: faltaResolver, incluir: incluirNoTexto, POST: POST, el: el, campo: campoPost, falta: faltaPost, leuOutra: leuOutra, lerTexto: lerTexto, precosNoTexto: precosNoTexto, montar: montarDescricao, mudou: mudouDescricao, trocarPreco: trocarPreco, conferirPreco: conferirPreco, daPlanilha: daPlanilha, vale: valeDaObs, encurtar: encurtar, naOrdem: naOrdem, organizar: organizar, separar: separarDescricao, semLink: fraseSemLink };';
   return new Function('ITENS', 'el', corpo)(ITENS, el);
 }
 var RODAPE = html.slice(html.indexOf("var RODAPE_POST = '") + 19, html.indexOf("';", html.indexOf("var RODAPE_POST = '"))).replace(/\\n/g, '\n');
@@ -218,6 +218,42 @@ var MARCAS = ['Audax', 'Canyon', 'Cannondale', 'Enve', 'Felt', 'Giant', 'Scott',
   igual('separou', [a.separar(), a.el('postLegenda').value === DIVERGE, a.el('postPreco').value, a.POST.leu === DIVERGE, a.el('postSeparar').classes.oculto], [true, true, '17.900', true, true]);
   a.desfaz(); igual('desfazer põe de volta o que foi colado', [a.el('postLegenda').value === junto, a.POST.leu === junto], [true, true]);
   a.separar(); a.el('postLegenda').value += ' x'; a.desfaz(); igual('desfazer não apaga o que foi escrito depois', a.el('postLegenda').value, DIVERGE + ' x');
+})();
+
+// ---------------------------------------------------------------- o que a descrição não diz, e o link do site
+(function () {
+  function com(id, t, o) { var a = abrir(), k; a.el('postBike').value = id; for (k in o || {}) a.POST[k] = o[k]; a.el('postPreco').value = String(ITENS.filter(function (r) { return r.id === id; })[0].valor); a.el('postLegenda').value = t; a.mudou(); return a; }
+  function falta(id, t, campos, o) { var a = com(id, t, o), k; for (k in campos || {}) a.campo(k).value = campos[k]; return a.falta1().map(function (x) { return x[0]; }).join(); }
+  var L = '\nhttps://cairospecialbikes.com.br/products/x';
+  igual('texto vazio não cobra nada', falta('2', ''), '');
+  igual('só o nome: falta tudo', falta('2', 'Bicicleta Cannondale Systemsix'), 'preco,tamanho,ano,nota,link');
+  igual('completo não cobra nada', falta('2', 'Systemsix\nAno 2021\nTamanho 58\nNota Brasil\nR$ 53900' + L), '');
+  igual('bike sem página no site não segura o post', com('2', 'Systemsix\nAno 2021\nTamanho 58\nNota Brasil\nR$ 53900').segura().length, 0);
+  igual('sem preço segura o post', com('2', 'Systemsix\nAno 2021\nTamanho 58\nNota Brasil').segura().map(function (x) { return x[0]; }).join(), 'preco');
+  igual('o rodapé da loja não conta como link', falta('2', 'Systemsix\nAno 2021\nTamanho 58\nNota Brasil\nR$ 53900\n\n' + RODAPE), 'link');
+  igual('peça avulsa não tem tamanho nem ano', falta('6', 'Rodas Roval\nR$ 8500'), 'nota,link');
+  igual('N/A no campo não é cobrado', falta('2', 'Systemsix\nR$ 53900\nnota' + L, { tamanho: 'N/A', ano: 'N/A' }), '');
+  igual('tamanho dito sem a palavra', falta('2', 'Systemsix 58 cm\n2021\nR$ 53900\nNF' + L, { tamanho: '58 cm' }), '');
+  igual('preço não vira ano', falta('2', 'Systemsix\nTam 58\nR$ 2021\nNF' + L).indexOf('ano') >= 0, true);
+  ['nota Brasil', 'Nota fiscal', 'com NF', 'NF-e', 'Sem nota'].forEach(function (n) { igual('fala da nota: ' + n, falta('6', 'Rodas\nR$ 8500\n' + n + L), ''); });
+  ['estado nota 10', 'conforto', 'notavel'].forEach(function (n) { igual('não fala da nota: ' + n, falta('6', 'Rodas\nR$ 8500\n' + n + L), 'nota'); });
+  igual('o site vai antes: o link não falta', falta('6', 'Rodas\nR$ 8500\nNF', {}, { redes: ['instagram'], direto: ['site'] }), '');
+  igual('só o site, sem rede: falta', falta('6', 'Rodas\nR$ 8500\nNF', {}, { redes: [], direto: ['site'] }), 'link');
+  var a = com('2', 'Bicicleta Systemsix\n\nGrupo Dura-Ace\nRodas de carbono\n\n' + RODAPE), i;
+  a.POST.link = 'https://cairospecialbikes.com.br/products/s'; a.campo('tamanho').value = '58 cm'; a.campo('ano').value = '2021';
+  for (i = 0; i < 9 && a.falta1().length; i++) a.incluir(a.falta1()[0]);
+  igual('tocando em tudo, o texto fica como a loja escreve', a.el('postLegenda').value, 'Bicicleta Systemsix\n\nAno 2021\nTamanho 58 cm\nNota Brasil\nGrupo Dura-Ace\nRodas de carbono\n\nR$ 53900\n\nLink para parcelamento direto no site da loja:\nhttps://cairospecialbikes.com.br/products/s\n\n' + RODAPE);
+  var c = a.comLink, F = 'Link para parcelamento direto no site da loja:\n', N = 'https://cairospecialbikes.com.br/products/nova';
+  [['sem nada: bloco no fim', 'Bike\nR$ 1', 'Bike\nR$ 1\n\n' + F + N],
+   ['antes do rodapé', 'Bike\n\n' + RODAPE, 'Bike\n\n' + F + N + '\n\n' + RODAPE],
+   ['antes das hashtags', 'Bike\n\n#bike #speed', 'Bike\n\n' + F + N + '\n\n#bike #speed'],
+   ['embaixo da frase que prometia', 'Bike\n\nLink para parcelamento:\n\n' + RODAPE, 'Bike\n\nLink para parcelamento:\n' + N + '\n\n' + RODAPE],
+   ['troca o antigo', 'Bike\nhttps://www.cairospecialbikes.com.br/collections/a/products/velha?variant=12&x=1.\nfim', 'Bike\n' + N + '.\nfim'],
+   ['troca o início do site', 'Link:\nwww.cairospecialbikes.com.br\nfim', 'Link:\n' + N + '\nfim'],
+   ['link de outro lugar fica', 'Bike\nhttps://mpago.la/abc', 'Bike\nhttps://mpago.la/abc']].forEach(function (x) { igual('link: ' + x[0], c(x[1], N), x[2]); igual('link de novo: ' + x[0], c(c(x[1], N), N), x[2]); });
+  igual('link com cifrão não estraga o texto', c('Bike', 'a$&b').indexOf('a$&b') > 0, true);
+  a = com('6', 'x'.repeat(2150) + '\nR$ 8500', { redes: ['instagram'], direto: ['site'], foto: {} });
+  igual('com o link passa do limite: avisa antes', /passa do limite/.test((a.falta() || [''])[0]), true);
 })();
 
 if (erros.length) { console.error(erros.join('\n')); console.error(erros.length + ' falharam, ' + certos + ' passaram'); process.exit(1); }

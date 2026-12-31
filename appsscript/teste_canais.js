@@ -6,7 +6,7 @@ const FOTO = '/9j/' + 'A'.repeat(200), INICIO = Date.UTC(2026, 11, 24, 21, 0);
 const CHAVES = { SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'a', AGENTE_EMAIL: 'e', AGENTE_SENHA: 's', SHOPIFY_LOJA: 'cairo', SHOPIFY_CLIENT_ID: 'i', SHOPIFY_CLIENT_SECRET: 's',
   ML_APP_ID: '77', ML_SECRET: 'z', ML_RETORNO: 'https://script.google.com/macros/s/x/exec', ML_REFRESH: 'R0' };
 const DESCRICAO = 'Bicicleta Cannondale Systemsix Hi-Mod 🚴\n\nTamanho: 58 cm\nQuadro em carbono\nGrupo Shimano Dura-Ace Di2 2x12v\nAno 2021-2022\n\nDe: R$ 59.900\nPor: R$ 53.900\n12x de R$ 5.120 no cartão\n\nLink do site: https://cairospecialbikes.com.br/products/x\nWhatsApp: (11) 98765-4321\n@cairospecialbikes';
-const PUBLICAS = 'escolherFotosDoLugar salvarKit abrirKit jaTroquei trocarNoSite listarAnuncios kitDoCanal marcarAnuncio listarTaxas salvarTaxa criarNoSite adotarDoSite linkMercadoLivre cotarMercadoLivre publicarNoMercadoLivre acertarPreco tirarDoAr porNoAr publicarPosts testarCanais registrarSaida doGet agendarPost corrigirPost'.split(' ');
+const PUBLICAS = 'escolherFotosDoLugar salvarKit abrirKit jaTroquei trocarNoSite listarAnuncios kitDoCanal marcarAnuncio listarTaxas salvarTaxa criarNoSite adotarDoSite conferirNoSite linkMercadoLivre cotarMercadoLivre publicarNoMercadoLivre acertarPreco tirarDoAr porNoAr publicarPosts testarCanais registrarSaida doGet agendarPost corrigirPost'.split(' ');
 const INTERNAS = 'conta_ fechar_ precoMinimo_ cobra_ arredondar_ centavos_ taxaBp_ fixoC_ reais_ decimal_ porcento_ textoLimpo_ conferirPrecoNoTexto_ titulo_ tarifaMl_ contaMl_ lerTaxas_ situacaoPreco_ lidoC_ tokenMl_ tokenShopify_ codigo_ CANAIS'.split(' ');
 
 function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', semexe: '15' }, valor = 53900 } = {}) {
@@ -47,7 +47,7 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
     if (/productVariantsBulkUpdate/.test(q)) { const p = sh.produtos[v.productId]; p.price = v.variants[0].price; return { data: { productVariantsBulkUpdate: { productVariants: [{ id: 'V', price: p.price }], userErrors: [] } } }; }
     if (/fileUpdate\(/.test(q)) { v.files.forEach(f => f.referencesToRemove.forEach(id => { const p = sh.produtos[id]; p.fotos = p.fotos.filter(x => x.id !== f.id); })); return { data: { fileUpdate: { files: v.files.map(f => ({ id: f.id })), userErrors: [] } } }; }
     if (/query fotos/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { media: { nodes: p.fotos.map(f => ({ id: f.id, status: f.status || 'READY' })) } } : null } }; }
-    if (/product\(id/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { status: p.status, totalInventory: p.totalInventory, tracksInventory: p.tracksInventory, variants: { nodes: [{ id: 'V' + p.id, price: p.price }] } } : null } }; }
+    if (/product\(id/.test(q)) { const p = sh.produtos[v.id]; return { data: { product: p ? { status: p.status, onlineStoreUrl: p.status === 'ACTIVE' && !sh.semCanal ? 'https://cairospecialbikes.com.br/products/' + p.handle : null, totalInventory: p.totalInventory, tracksInventory: p.tracksInventory, variants: { nodes: [{ id: 'V' + p.id, price: p.price }] } } : null } }; }
     throw new Error('consulta desconhecida: ' + q);
   };
   // ---- Mercado Livre de mentira
@@ -84,12 +84,20 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
     return i;
   };
   const resposta = (cod, corpo) => ({ getResponseCode: () => cod, getContentText: () => typeof corpo === 'string' ? corpo : JSON.stringify(corpo) });
+  // a página como o cliente a abre: demora g.demora consultas para aparecer
+  const pagina = h => {
+    if (g.pagina) return g.pagina(h);
+    const p = Object.values(sh.produtos).find(x => x.handle === h && x.status === 'ACTIVE'), s = (g.noSite || []).find(x => x.handle === h);
+    if (p && g.demora) { g.demora--; return [404, 'x']; }
+    return p ? { price: Math.round(Number(p.price) * 100), available: p.totalInventory > 0 } : s ? { price: Math.round(Number(s.price) * 100), available: s.available } : [404, '<html>'];
+  };
   const rede = (url, op = {}) => {
     g.pedidos.push((op.method || 'get') + ' ' + url); let r;
     if (g.semRede && g.semRede.test(url)) throw new Error('Address unavailable');
     if (/auth\/v1/.test(url)) r = { access_token: 't' };
     else if (/storage\/v1/.test(url)) { if (op.method === 'post') g.guardadas[url.split('/posts/')[1]] = 1; else JSON.parse(op.payload).prefixes.forEach(n => delete g.guardadas[n]); r = {}; }
     else if (/suggest\.json/.test(url)) r = { resources: { results: { products: g.noSite || [] } } };
+    else if (/cairospecialbikes\.com\.br\/products\/[^/]+\.js/.test(url)) r = pagina(url.match(/products\/([^/]+)\.js/)[1]);
     else if (/myshopify/.test(url)) r = shopify(url, op);
     else if (/mercadolibre/.test(url)) r = mercado(url, op);
     else throw new Error('endereço inesperado: ' + url);
@@ -320,6 +328,31 @@ caso('app em outra organização é explicado', () => { const g = comKit(); g.sh
 caso('Shopify gravou outro preço: não segue adiante', () => { const g = comKit(); g.sh.outroPreco = '5390.00'; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'gravou outro preço'); igual(g.anuncio('site')['Situação'], 'Falhou'); });
 caso('preço da tela velho é recusado antes de falar com a Shopify', () => { const g = comKit(), n = g.pedidos.length; g.mudar('Valor (R$)', 49900); falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'R$ 49.900'); igual(g.pedidos.length, n); });
 caso('bike que já está no site é reconhecida, e não duplicada', () => { const g = comKit(); g.noSite = [{ title: 'Cannondale Systemsix Hi-Mod', price: '53900.00', available: true, handle: 'systemsix' }]; igual([g.criarNoSite({ id: '101', preco: 53900 }).jaTem, Object.keys(g.sh.produtos).length], ['https://cairospecialbikes.com.br/products/systemsix', 0]); });
+// ---- site primeiro: a página abre, e só então o endereço entra na descrição
+const TXT = 'Bicicleta Cannondale Systemsix Hi-Mod\n\nR$ 53900\n\nLink para parcelamento direto no site da loja:\n[[LINK]]\n\nA Cairo Special Bikes é uma empresa', LOJA = 'https://cairospecialbikes.com.br/products/';
+const noAr = o => { const g = noSite(o); g.porNoAr({ id: '101', canal: 'site', preco: 53900 }); return g; }, HANDLE = 'bicicleta-cannondale-systemsix-hi-mod-cairo-101';
+caso('site primeiro: devolve o link público e guarda a descrição com ele', () => { const g = noAr(), r = g.conferirNoSite('101', TXT); igual([r.link, r.legenda, g.linha('Kits', 0)['Descrição'], g.anuncio('site').Aviso], [LOJA + HANDLE, TXT.replace('[[LINK]]', LOJA + HANDLE), r.legenda, '']); });
+caso('o resto do kit fica como estava, e chamar de novo dá o mesmo', () => { const g = noAr(), k = g.linha('Kits', 0); g.conferirNoSite('101', TXT); const d = g.conferirNoSite('101', TXT), n = g.linha('Kits', 0); for (const c of ['Pasta', 'Nome', 'Tamanho', 'Ano', 'Fotos', 'Arte']) igual(n[c], k[c]); igual([d.link, g.abas.Kits.length], [LOJA + HANDLE, 2]); });
+caso('descrição sem lugar para o link fica como a pessoa escreveu', () => igual(noAr().conferirNoSite('101', 'Bike\nR$ 53.900').legenda, 'Bike\nR$ 53.900'));
+caso('o endereço não aparece na descrição do próprio site', () => { const g = noAr(); g.conferirNoSite('101', TXT); g.trocarNoSite('101'); igual(/products|parcelamento/.test(Object.values(g.sh.produtos)[0].texto), false); });
+caso('página que demora uns segundos: espera abrir', () => { const g = noAr(); g.demora = 3; igual(g.conferirNoSite('101', TXT).link, LOJA + HANDLE); });
+caso('página que não abre: erro, e a descrição não muda', () => { const g = noAr(); g.demora = 9; falha(() => g.conferirNoSite('101', TXT), 'ainda não abriu'); igual(g.linha('Kits', 0)['Descrição'].includes('parcelamento'), false); });
+caso('loja fechada com senha não conta como página aberta', () => { const g = noAr(); g.pagina = () => [200, '<html>senha</html>']; falha(() => g.conferirNoSite('101', TXT), 'ainda não abriu'); });
+caso('site que recusa a consulta: vale o que a Shopify diz', () => { for (const n of [429, 403, 430, 503]) { const g = noAr(); g.pagina = () => [n, 'x']; igual(g.conferirNoSite('101', TXT).link, LOJA + HANDLE); } });
+caso('site que recusa a consulta, em anúncio feito à mão: não dá para saber', () => { const g = comKit(); g.noSite = [{ title: 'Cannondale Systemsix Hi-Mod', price: '53900.00', available: true, handle: 'systemsix' }]; g.adotarDoSite('101', LOJA + 'systemsix'); igual(g.conferirNoSite('101', TXT).link, LOJA + 'systemsix'); g.pagina = () => [429, 'x']; falha(() => g.conferirNoSite('101', TXT), 'não respondeu'); });
+caso('fora da Loja virtual o link não existe: diz onde marcar', () => { const g = noAr(); g.sh.semCanal = true; falha(() => g.conferirNoSite('101', TXT), 'marque Loja virtual'); });
+caso('rascunho não serve', () => falha(() => noSite().conferirNoSite('101', TXT), 'não está publicada'));
+caso('sem anúncio no site não serve', () => falha(() => comKit().conferirNoSite('101', TXT), 'não está publicada'));
+caso('produto apagado na Shopify é explicado', () => { const g = noAr(); g.sh.produtos = {}; falha(() => g.conferirNoSite('101', TXT), 'excluído na Shopify'); });
+caso('preço diferente na página: não vai para a descrição', () => { const g = noAr(); Object.values(g.sh.produtos)[0].price = '5390.00'; falha(() => g.conferirNoSite('101', TXT), 'R$ 5.390, e o preço certo é R$ 53.900'); });
+caso('sem estoque na página: avisa', () => { const g = noAr(); Object.values(g.sh.produtos)[0].totalInventory = 0; falha(() => g.conferirNoSite('101', TXT), 'sem estoque'); });
+caso('preço da descrição diferente da planilha: recusa', () => falha(() => noAr().conferirNoSite('101', TXT.replace('53900', '49900')), 'A descrição informa'));
+caso('descrição que passa do limite com o link: recusa', () => falha(() => noAr().conferirNoSite('101', TXT + 'a'.repeat(2060)), 'longa demais'));
+caso('anúncio marcado à mão sem link: diz como informar', () => { const g = comKit(); g.marcarAnuncio({ id: '101', canal: 'site', noAr: true, preco: 53900, link: '' }); falha(() => g.conferirNoSite('101', TXT), 'sem o link'); });
+caso('bike vendida não passa', () => { const g = noAr(); g.mudar('Status', 'Vendido'); falha(() => g.conferirNoSite('101', TXT), 'não está mais em estoque'); });
+caso('o link que está na descrição é reconhecido, mesmo com outro nome no site', () => { const g = comKit({ kit: { descricao: 'Bike\nR$ 53.900\nhttps://www.cairospecialbikes.com.br/collections/road/products/outro-nome?variant=1' } }); g.noSite = [{ title: 'Outro nome', price: '53900.00', available: true, handle: 'outro-nome' }]; igual(g.criarNoSite({ id: '101', preco: 53900 }).jaTem, LOJA + 'outro-nome'); g.adotarDoSite('101', LOJA + 'outro-nome'); igual(g.conferirNoSite('101', TXT).link, LOJA + 'outro-nome'); });
+caso('link antigo na descrição, de página com outro preço, não vale', () => { const g = comKit({ kit: { descricao: 'Bike\nR$ 53.900\nhttps://cairospecialbikes.com.br/products/velha' } }); g.noSite = [{ title: 'Velha', price: '100.00', available: true, handle: 'velha' }]; igual(g.criarNoSite({ id: '101', preco: 53900 }).jaTem, undefined); });
+caso('página que já é de outra bike igual não serve para esta', () => { const g = comKit(); g.noSite = [{ title: 'Cannondale Systemsix Hi-Mod', price: '53900.00', available: true, handle: 'systemsix' }]; g.adotarDoSite('101', LOJA + 'systemsix'); g.abas['Anúncios'][1][0] = '103'; igual(g.criarNoSite({ id: '101', preco: 53900 }).jaTem, undefined); });
 caso('dá para adotar o produto que já existe', () => { const g = comKit(), l = 'https://cairospecialbikes.com.br/products/systemsix'; g.noSite = [{ title: 'Cannondale Systemsix Hi-Mod', price: '53900.00', available: true, handle: 'systemsix' }]; g.adotarDoSite('101', l); igual([g.anuncio('site')['Situação'], g.tela('site').cuidado, g.tela('site').link], ['No ar', false, l]); falha(() => g.adotarDoSite('101', l + '2'), 'Este link é de outra bike'); falha(() => g.adotarDoSite('101', 'https://outro.com/products/x'), 'Este link é de outra bike'); });
 caso('pôr no ar ativa, publica na loja virtual e confere o preço', () => { const g = noSite(); g.porNoAr({ id: '101', canal: 'site', preco: 53900 }); const p = Object.values(g.sh.produtos)[0]; igual([p.status, p.price, g.sh.publicados.length, g.anuncio('site')['Situação'], g.anuncio('site').Aviso], ['ACTIVE', '53900.00', 1, 'No ar', '']); });
 caso('sem permissão para o canal de venda, ativa e avisa', () => { const g = noSite(); g.sh.forcar = q => /publications/.test(q) && { errors: [{ message: 'Access denied' }] }; g.porNoAr({ id: '101', canal: 'site', preco: 53900 }); igual([g.anuncio('site')['Situação'], /Loja virtual/.test(g.anuncio('site').Aviso)], ['No ar', true]); });

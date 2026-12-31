@@ -263,8 +263,8 @@ confere('número de série fora da capa e do anúncio', /function capaDe\(r\) \{
 // Curiosidades: a peça escolhida para a capa tem de entrar no desenho, em todas as artes. Oficina e Pista já ignoraram a escolha
 (function () {
   var a = html.slice(html.indexOf('var ARTES = {')), ps = a.slice(0, a.indexOf('\n};\n')).split(/\n  (\w+): \{\n    nome: /), sem = [], n = 0;
-  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b/.test(ps[i + 1])) sem.push(ps[i]); }
-  confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 13 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
+  for (var i = 1; i < ps.length; i += 2) { n++; if (!/semPeca: true/.test(ps[i + 1]) && !/\bd\.desenho\b|\bpecaDe\(d, i\)/.test(ps[i + 1])) sem.push(ps[i]); }
+  confere('trocar o desenho da capa muda a arte, em todas as que têm desenho', n === 20 && !sem.length, n + ' artes; ignoram: ' + sem.join(', '));
 })();
 
 // Dias fixos: qual horário está livre, e para onde vão a bike nova e a curiosidade

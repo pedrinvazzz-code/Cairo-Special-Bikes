@@ -631,7 +631,7 @@ function criarNoSite(f) {
   exigirEdicao_(); pedido_(f);
   var p = paraAnunciar_(f.id), c = contaDoCanal_(canal_('site'), p.valorC), k = p.kit, fotos = fotosDoLugar_(k, canal_('site'));
   conferirVisto_(f.preco, c);
-  var achado = !f.mesmoAssim && !anuncioDe_(f.id, 'site') && linkDoSite_(k['Nome'], p.item);
+  var achado = !f.mesmoAssim && !anuncioDe_(f.id, 'site') && jaNoSite_(p);
   if (achado) return { jaTem: achado };
 
   var lugar = shopify_('query { locations(first: 1) { nodes { id } } }').locations.nodes[0];
@@ -658,11 +658,62 @@ function criarNoSite(f) {
   return listarAnuncios();
 }
 
+/**
+ * A página desta bike que alguém já fez no site: a do link que está na descrição ou, sem ele, a que tem o mesmo nome e preço.
+ * A que já é de outra bike do app não serve: a loja pode ter duas iguais.
+ */
+function jaNoSite_(p) {
+  var m = LINK_DA_LOJA.exec(p.kit['Descrição']), pg = m && paginaNoSite_(m[1]);
+  var link = pg && pg.aberta && pg.venda && pg.precoC === p.valorC ? SITE + '/products/' + m[1] : linkDoSite_(p.kit['Nome'], p.item);
+  return link && !lerAba_(ABA_ANUNCIOS).some(function (a) { return a['Link'] === link && a['ID_Consignação'] !== p.item.id && NO_AR.indexOf(a['Situação']) >= 0; }) ? link : '';
+}
+
+var LINK_DA_LOJA = /cairospecialbikes\.com\.br\/(?:[\w%-]+\/)*products\/([\w%-]+)/i;
+/** A página como o cliente a abre. { aberta, precoC, venda }, ou null se o site não quis responder: aí não se sabe, e não é prova de que está fechada. */
+function paginaNoSite_(nome) {
+  try {
+    var r = UrlFetchApp.fetch(SITE + '/products/' + nome + '.js?t=' + Date.now(), { muteHttpExceptions: true }), n = r.getResponseCode(), d;
+    if (n === 429 || n === 403 || n === 430 || n >= 500) return null;
+    d = n === 200 ? json_(r) : {};
+    return { aberta: Number(d.price) > 0, precoC: Number(d.price), venda: d.available === true };       // o preço já vem em centavos
+  } catch (e) { console.warn('Página do site: ' + e.message); return null; }
+}
+/**
+ * O site vem antes do post: confere se a página da bike abre, põe o endereço dela na descrição e guarda o texto. A tela manda a
+ * descrição com [[LINK]] no lugar do endereço. Enquanto a página não abre, dá erro, e o post não é agendado.
+ */
+function conferirNoSite(id, descricao) {
+  exigirEdicao_();
+  var p = paraAnunciar_(id), a = anuncioDe_(id, 'site'), link, pg = null, i, texto;
+  if (!a || a['Situação'] !== 'No ar') throw new Error('Esta bike ainda não está publicada no site.');
+  link = a['Link'];
+  if (a['ID no canal']) {
+    var la = shopify_('query publico($id: ID!) { product(id: $id) { id onlineStoreUrl } }', { id: a['ID no canal'] }).product;
+    if (!la) sumiu_(a, 'site');
+    if (!la.onlineStoreUrl) throw new Error('O produto não está visível na loja. Na Shopify, marque Loja virtual nos canais de venda dele e tente novamente.');
+  }
+  var m = LINK_DA_LOJA.exec(link);
+  if (!m) throw new Error('O anúncio do site está sem o link. Abra a bike em Anúncios, toque em Site da loja e informe o link.');
+  for (i = 0; i < 4; i++) {                             // recém-publicada, a página leva alguns segundos
+    if (i) Utilities.sleep(3000);
+    pg = paginaNoSite_(m[1]);
+    if (!pg || pg.aberta) break;
+  }
+  if (pg && !pg.aberta) throw new Error('A página da bike ainda não abriu no site. Tente novamente em um minuto.');
+  if (!pg && !a['ID no canal']) throw new Error('O site não respondeu. Tente novamente em um minuto.');
+  if (pg && pg.precoC !== lidoC_(a['Preço'])) throw new Error('A página da bike no site está com ' + reais_(pg.precoC) + ', e o preço certo é ' + reais_(lidoC_(a['Preço'])) + '. Corrija o preço no site.');
+  if (pg && !pg.venda) throw new Error('A bike está sem estoque no site. Altere o estoque para 1 na Shopify e tente novamente.');
+  texto = conferirLegenda_(String(descricao || '').split('[[LINK]]').join(link));
+  conferirPrecoNoTexto_(texto, p.valorC);
+  if (texto !== p.kit['Descrição']) gravarNaAba_(ABA_KITS, function (l) { return l['ID_Consignação'] === p.item.id; }, { 'ID_Consignação': p.item.id, 'Descrição': texto });
+  return { link: link, legenda: texto };
+}
+
 /** O produto que já existia no site passa a ser o anúncio dessa bike. O app não mexe nele. */
 function adotarDoSite(id, link) {
   exigirAcesso_();
   var p = paraAnunciar_(id), c = contaDoCanal_(canal_('site'), p.valorC);
-  if (String(link).indexOf(SITE + '/products/') !== 0 || linkDoSite_(p.kit['Nome'], p.item) !== link) throw new Error('Este link é de outra bike.');
+  if (String(link).indexOf(SITE + '/products/') !== 0 || jaNoSite_(p) !== link) throw new Error('Este link é de outra bike.');
   gravarAnuncio_(id, 'site', { 'Situação': 'No ar', 'Link': link, 'Aviso': '' }, c);
   return listarAnuncios();
 }
