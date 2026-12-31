@@ -356,5 +356,15 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   var sai = new Function('qualPeca', linha('function jaSaiu(') + ' return jaSaiu;')(function (d, k) { return d[k]; });
   confere('peça que se repete no carrossel aparece de perto', pecas.length === 14 && pecas.every(function (p) { return P[p] && P[p].length === 2 && P[p].every(function (v) { return v.length === 3 && v[2] > 1; }); }) && [0, 1, 2, 3].map(function (k) { return sai(['roda', 'disco', 'roda', 'roda'], k); }).join() === '0,0,1,2');
 })();
+// Dentro de um carrossel, a cena de uma tela não volta em outra: quem aparece, a pose e o que está em volta mudam em pelo menos seis telas.
+(function () {
+  function lista(abre) { var a = html.indexOf(abre), i = a + abre.length - 1, f = 0, j; if (a < 0) return null; for (j = i; j < html.length; j++) { if (html[j] === '[') f++; else if (html[j] === ']' && !--f) return html.slice(i, j + 1); } return null; }
+  function itens(t) { var f = 0, s = '', r = []; t.slice(1, -1).split('').forEach(function (l) { if ('[{('.indexOf(l) >= 0) f++; if (']})'.indexOf(l) >= 0) f--; if (l === ',' && !f) { r.push(s.trim()); s = ''; } else s += l; }); r.push(s.trim()); return r; }
+  var ruins = ['var OUTRAS = [', 'var CENAS = [', 'var PASSA = [', 'AREIA = [', 'MONTES = [', 'var naRoca = [', 'var TRIO = ['].filter(function (a) { var t = lista(a), x = t && itens(t).filter(function (v) { return v !== "''"; }); return !x || x.length < 5 || x.some(function (v, i) { return x.indexOf(v) !== i; }); });
+  var artes = html.slice(html.indexOf('var ARTES = {'), html.indexOf('function desenharCurio('));
+  ['muro', 'chuva', 'cordel', 'trilha', 'metro', 'sala', 'prancheta'].forEach(function (a) { var de = artes.indexOf('\n  ' + a + ': {'), t = artes.slice(de, artes.indexOf('\n  },\n', de)); if (de < 0 || (t.match(/(?:\bm|\bv|i % 6) === [0-6]/g) || []).filter(function (v, i, xs) { return xs.indexOf(v) === i; }).length < 4) ruins.push(a); });
+  confere('nenhuma cena se repete dentro do carrossel', !ruins.length, ruins.join(', '));
+})();
+
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
