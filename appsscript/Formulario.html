@@ -325,6 +325,7 @@ window.addEventListener('load', function () {
   .primario { background: var(--carbono); color: var(--sobre-carbono); }
   .acoes a { text-decoration: none; } .acoes:has(> :nth-child(3):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .acoes:has(> :nth-child(3):last-child) > :first-child { grid-column: 1 / -1; }
   .secundario { background: var(--campo); color: var(--tinta); }
+  .acoes.quadra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .acoes.quadra button { padding: 0 6px; line-height: 1.2; } .acoes.quadra:has(> :nth-child(5)) > :first-child { grid-column: 1 / -1; }
   .acoes.pares:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .acoes.pares button { padding: 0 6px; line-height: 1.2; }
 
   /* ------------------------------------------------------------ corrigir */
@@ -543,6 +544,11 @@ window.addEventListener('load', function () {
   .ondeEsta { display: grid; gap: 2px; margin-top: 4px; } .ondeEsta > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; color: var(--tinta); text-decoration: none; } .ondeEsta small { font-size: 14px; color: var(--grafite); } .ondeEsta a small { text-decoration: underline; text-underline-offset: 3px; }
   .passado { margin: 8px 0 0; padding: 0; list-style: none; } .passado li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 5px 0; font-size: 14px; line-height: 1.45; } .passado time { color: var(--grafite); font-variant-numeric: tabular-nums; }
   .recadoTx { min-height: 148px; resize: vertical; } .recadoTx ~ .acoes, #anotarTel ~ .acoes, #contatoTel ~ .acoes { margin-top: 18px; } .folha .dica:empty { display: none; } .folha .acoes a.primario { border-radius: var(--r-campo); } .folha a[aria-disabled="true"] { opacity: .5; }
+
+  /* alterar preço e enviar para cliente */
+  .preco2 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: var(--fio) solid var(--linha); font-size: 15px; line-height: 1.4; } .preco2:last-child { border-bottom: none; } .preco2 > span { min-width: 0; overflow-wrap: anywhere; } .preco2 small { display: block; font-size: 13px; line-height: 1.4; color: var(--grafite); } .preco2 small.ruim { color: var(--vermelho-tx); } .preco2 b { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .paraCliente { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0 18px; align-items: start; } .arteCliente { aspect-ratio: 4 / 5; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--campo); border-radius: var(--r-mini); font-size: 13px; line-height: 1.4; text-align: center; color: var(--grafite); } .arteCliente img { width: 100%; height: 100%; object-fit: cover; display: block; } .arteCliente span { padding: 10px; }
+  #clienteTx { min-height: 216px; } .paraCliente .bt { min-height: 44px; padding: 0 16px; margin-top: 6px; font: inherit; font-size: 15px; color: var(--tinta); background: var(--campo); border: none; border-radius: var(--r-campo); cursor: pointer; } .paraCliente .bt:disabled { opacity: .5; } .paraCliente > div:last-child > p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; color: var(--grafite); }
 
   /* foto no formulário: o mesmo jeito dos atalhos do Início, texto à esquerda e a bike à direita */
   .fotoEntrada { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 148px; padding: 16px 18px; overflow: hidden; border: none; border-radius: var(--r-card); background: #232326; color: #F4F4F4; font: inherit; text-align: left; cursor: pointer; }
@@ -1437,12 +1443,14 @@ window.addEventListener('load', function () {
       <div class="ajuste"><div>Dados na tela<small id="cfgAtualizado"></small></div><button type="button" class="bt" id="cfgAtualizar" onclick="atualizarAgora()">Atualizar</button></div>
       <div class="ajuste" id="cfgAvisos"><div>Avisos por e-mail<small id="cfgAvisosTx"></small></div><button type="button" class="bt" id="cfgAvisosBt" onclick="abrirAvisos()">Alterar</button></div>
       <div class="ajuste" id="cfgFotos"><div>Fotos do site da loja<small id="cfgFotosTx"></small></div><button type="button" class="bt" id="cfgFotosBt" onclick="buscarFotos()">Buscar</button></div>
+      <div class="ajuste" id="cfgMeta"><div>Meta do mês<small id="cfgMetaTx"></small></div><button type="button" class="bt" id="cfgMetaBt" onclick="abrirMeta()">Alterar</button></div>
+      <div class="ajuste" id="cfgCopia"><div>Cópia de segurança<small id="cfgCopiaTx"></small></div><button type="button" class="bt" id="cfgCopiaBt" onclick="abrirCopias()">Ver</button></div>
       <div class="ajuste"><div>Regras dos números<small>Meta, comissão, giro e período</small></div><button type="button" class="bt" onclick="abrirRegras()">Ver regras</button></div>
       <div class="ajuste" id="cfgErros"><div>Registro de erros<small id="cfgErrosTx"></small></div><button type="button" class="bt" onclick="abrirErros()">Ver</button></div>
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.5.11, dezembro de 2026<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.6.0, dezembro de 2026<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2709,6 +2717,9 @@ function abrirDetalhe(id) {
           if (kitDe(r.id)) { fecharTudo(); ir('post'); verVista('anuncios'); abrirAnuncio(r.id); return; }
           anunciarBike(r.id, d);
         }));
+        acoes.appendChild(botao('secundario', 'Enviar para cliente', function () { enviarParaCliente(r.id, d); }));
+        acoes.appendChild(botao('secundario', 'Alterar preço', function () { abrirPreco(r.id); }));
+        acoes.classList.add('quadra');
       }
       acoes.appendChild(botao(r.status === 'Em estoque' ? 'secundario' : 'primario', 'Corrigir registro', function () { abrirCorrecao(r.id); }));
       if (/^(Vendido|Retirado)$/.test(r.status) && temBuscaFora()) acoes.appendChild(botao('secundario', 'Buscar anúncios', function () { abrirFora(r.id, r.valor); }));
@@ -2735,6 +2746,177 @@ function abrirDetalhe(id) {
   abrirFolha(cfg);
   ler();
   if (temCanais() && !ANUN.dados) lerAnuncios(encher);
+}
+// ------------------------------------------------- alterar preço num lugar só
+function temPreco() { return typeof google.script.run.mudarPreco === 'function'; }
+/** O preço novo, e depois tudo o que vai mudar com ele, para confirmar vendo. */
+function abrirPreco(id) {
+  var r = registro(id), texto = '';
+  if (!r) return;
+  var cfg = { titulo: 'Alterar preço', sujo: function () { return !!texto; }, desenhar: function (corpo) {
+    var l = criar('label', '', 'Novo preço'), m = criar('div', 'moeda'), n = criar('input'), dica = criar('p', 'dica'), a = criar('div', 'acoes'), b = criar('button', 'primario', 'Continuar');
+    corpo.appendChild(criar('p', 'p-frase', r.item + '. ' + (r.valor ? 'Preço atual: ' + dinheiro(r.valor) + '.' : 'Sem preço na planilha.')));
+    l.htmlFor = n.id = 'precoNovo'; n.type = 'text'; n.inputMode = 'decimal'; n.autocomplete = 'off'; n.maxLength = 14; n.value = texto; dica.id = 'precoDica'; dica.setAttribute('role', 'alert'); n.setAttribute('aria-describedby', dica.id); b.type = 'button'; b.id = 'precoContinuar';
+    n.oninput = function () { texto = n.value; dica.textContent = ''; n.removeAttribute('aria-invalid'); }; n.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); b.click(); } };
+    b.onclick = function () {
+      var ruim = problemaValor(n.value, true), v = lerValor(n.value);
+      if (!ruim && v === Number(r.valor)) ruim = 'A bike já está com este preço.';
+      if (ruim) { dica.textContent = ruim; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+      b.disabled = n.disabled = true; b.innerHTML = '<span class="giro"></span>Conferindo anúncios…';
+      function falhou(e) { b.disabled = n.disabled = false; b.textContent = 'Continuar'; if (FOLHA === cfg) dica.textContent = traduzir(e); else aviso(traduzir(e)); }
+      pedir('preverPreco', [r.id, v], function (q) { if (FOLHA !== cfg) return; texto = ''; fecharFolha(); confirmarPreco(r, Number(r.valor) || 0, q); }, falhou);
+    };
+    m.appendChild(criar('span', '', 'R$')); m.appendChild(n); a.appendChild(b); [l, m, dica, a].forEach(function (x) { corpo.appendChild(x); });
+  } };
+  abrirFolha(cfg);
+}
+/** O preço já foi corrigido na planilha: falta levar para os posts e anúncios, se houver algum. */
+function levarPreco(id, era, valor) {
+  pedir('preverPreco', [id, valor, era], function (q) {
+    if (!q.lugares.length && !q.posts.length && q.descricao !== 'troca') return;
+    if (FOLHA) { aviso('O preço também precisa mudar nos anúncios. Abra a bike em Anúncios.'); return; }
+    confirmarPreco(registro(id) || { id: id, item: '' }, era, q, true);
+  }, function (e) { console.warn('Preço nos anúncios: ' + e.message); });
+}
+function linhaPreco(corpo, nome, baixo, valor, ruim) {
+  var d = criar('div', 'preco2'), s = criar('span', '', nome); if (baixo) s.appendChild(criar('small', ruim ? 'ruim' : '', baixo));
+  d.appendChild(s); if (valor) d.appendChild(criar('b', '', valor)); corpo.appendChild(d);
+}
+function postEm(p) { return 'Post no ' + p.rede + ', ' + quandoErro(p.quando); }
+function confirmarPreco(r, era, q, soAnuncios) {
+  var erro = '', cfg = { titulo: soAnuncios ? 'Atualizar preço nos anúncios' : 'Confirmar preço', alta: q.lugares.length + q.posts.length > 3, desenhar: function (corpo) {
+    corpo.appendChild(criar('b', 'precoLugar', dinheiro(q.valor))); corpo.appendChild(criar('p', 'p-frase', r.item + (era ? '. Era ' + dinheiro(era) + '.' : '.')));
+    if (erro) { var a = criar('p', 'alerta', erro); a.setAttribute('role', 'alert'); corpo.appendChild(a); }
+    if (!soAnuncios) linhaPreco(corpo, 'Planilha', 'Alterado pelo app', dinheiro(q.valor));
+    q.lugares.forEach(function (l) { linhaPreco(corpo, l.nome, l.erro ? semEndereco(l.erro) : l.sozinho ? 'Alterado pelo app' : 'Alterar manualmente', l.preco ? dinheiro(l.preco) : '', !!l.erro); });
+    q.posts.forEach(function (p) { linhaPreco(corpo, postEm(p), p.motivo ? p.motivo + ' Corrija na Agenda.' : 'Descrição alterada pelo app', '', !!p.motivo); });
+    if (q.descricao) linhaPreco(corpo, 'Descrição do anúncio', q.descricao === 'troca' ? 'Alterada pelo app' : q.descricao + ' Corrija em Anúncios.', '', q.descricao !== 'troca');
+  }, rodape: function (f) {
+    acoesDe(f, [['Alterar para ' + dinheiro(q.valor), function (b) {
+      var vistos = {}; q.lugares.forEach(function (l) { if (l.preco) vistos[l.canal] = l.preco; });
+      b.disabled = true; b.innerHTML = '<span class="giro"></span>Alterando…';
+      pedir('mudarPreco', [{ id: r.id, antes: era, depois: q.valor, vistos: vistos }], function (x) {
+        ANUN.dados = x.anuncios; var no = registro(r.id); if (no) no.valor = x.valor;
+        recarregarOpcoes(); lerAgenda(); desenharAnuncios(); avisarNoMenu();
+        var falta = x.descricao || x.parados.length || x.lugares.some(function (l) { return l.erro || !l.sozinho; });
+        if (naFrente(cfg)) fecharTudo(); else if (FOLHA) { aviso(r.item + ': preço alterado' + (falta ? '. Veja em Anúncios o que falta.' : '')); return; }
+        if (falta) precoMudou(r, x); else aviso('Preço alterado para ' + dinheiro(x.valor));
+      }, function (e) { erro = traduzir(e); b.disabled = false; b.textContent = 'Alterar para ' + dinheiro(q.valor); if (FOLHA === cfg) redesenharFolha(); else aviso(erro); });
+    }]]);
+  } };
+  abrirFolha(cfg);
+}
+/** Só aparece quando sobrou alguma coisa para alguém fazer. */
+function precoMudou(r, x) {
+  abrirFolha({ titulo: 'Preço alterado', alta: x.lugares.length + x.parados.length > 3, desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', r.item + ' está por ' + dinheiro(x.valor) + ' na planilha. Falta alterar:'));
+    x.lugares.forEach(function (l) { if (l.erro || !l.sozinho) linhaPreco(corpo, l.nome, l.erro ? semEndereco(l.erro) : 'Altere no site ou aplicativo e marque em Anúncios.', l.preco ? dinheiro(l.preco) : '', !!l.erro); });
+    x.parados.forEach(function (p) { linhaPreco(corpo, postEm(p), p.motivo + ' O post não será publicado até ser corrigido.', '', true); });
+    if (x.descricao) linhaPreco(corpo, 'Descrição do anúncio', x.descricao, '', true);
+    var feito = x.lugares.filter(function (l) { return l.sozinho && !l.erro; }).map(function (l) { return l.nome; }).concat(x.posts ? plural(x.posts, 'post agendado', 'posts agendados') : []);
+    if (feito.length) corpo.appendChild(criar('p', 'dica', 'Já alterado: ' + listaDe(feito) + '.'));
+  }, rodape: function (f) {
+    acoesDe(f, [['Ver anúncios', function () { fecharTudo(); ir('post'); verVista('anuncios'); if (kitDe(r.id)) abrirAnuncio(r.id); }], x.parados.length ? ['Ver agenda', function () { fecharTudo(); ir('post/agenda'); }] : ['Fechar', fecharTudo]]);
+  } });
+}
+
+// ------------------------------------------------- enviar para um cliente
+/** O texto do cliente: o que é público da bike, o preço e o link do site. Dono, comissão e observação nunca entram aqui. */
+function textoParaCliente(r, v, link) {
+  function tem(k, antes) { var x = String(v[k] || '').trim(); return !x || /^n\/?a$/i.test(x) ? '' : (antes || '') + x; }
+  return [tem('nome') || r.item, [tem('ano', 'Ano '), tem('tamanho', 'Tamanho '), tem('quadro') || tem('material'), tem('grupo'), tem('freios'), tem('rodas'), tem('garfo'), tem('amortecedor'), tem('extra')].filter(Boolean).join('\n'),
+    r.valor >= VALOR_MIN ? 'R$ ' + brl(r.valor) : '', link ? FRASE_LINK + '\n' + link : ''].filter(Boolean).join('\n\n');
+}
+/** Os campos da arte: o anúncio salvo diz mais que a planilha. */
+function dadosParaCliente(r, k) {
+  var v = daPlanilha(r), t = k && k.texto ? lerTexto(k.texto, r.valor) : {}, s = {};
+  CAMPOS_POST.forEach(function (c) { s[c[0]] = t[c[0]] || v[c[0]] || ''; });
+  if (k && k.nome) s.nome = k.nome;
+  if (r.tipo !== 'Bicicleta') s.quadro = s.garfo = s.amortecedor = s.extra = '';
+  return s;
+}
+/** A arte de sempre, desenhada fora da Oficina: o que estiver aberto lá não muda. */
+function arteParaCliente(r, v, arq) {
+  return Promise.all([abrirArquivo(arq), comLogo().catch(function () {})]).then(function (x) {
+    var i = x[0], f = reduzir(i, 2400, i.naturalWidth, i.naturalHeight), c = folhaDe(1080, 1350), p = { x: 0, y: 0, k: 1 }, d = {}, crua = POST.crua, q;
+    for (q in v) d[q] = v[q];
+    d.marca = (((OPCOES || {}).bikes || []).filter(function (b) { return b.id === r.idBike; })[0] || {}).marca || ''; d.marcas = (OPCOES || {}).marcas;
+    POST.crua = false;
+    try { enquadrarEm(f, 1350, p, null); desenharArte(c.getContext('2d'), 1350, d, f, p, POST.logo); } finally { POST.crua = crua; }
+    return telaEmArquivo(c, nomeArquivo(v.nome || r.item, 'bike')).then(function (a) { soltar(c, f, f.tons); return a; }, function (e) { soltar(c, f, f.tons); throw e; });
+  });
+}
+function enviarParaCliente(id, d) {
+  var r = registro(id), arte = null, endereco = '', semArte = '', site = null, erroSite = '', texto = '', mexeu = false, tel = '', v, cfg, kit = null, artes = [], qual = 0, vez = 0;
+  if (!r) return;
+  function celular() { return matchMedia('(pointer: coarse)').matches && !!arte && !!navigator.canShare && navigator.canShare({ files: [arte] }); }
+  function escrever() { v = dadosParaCliente(r, kit); if (!mexeu) texto = textoParaCliente(r, v, site && site.link); }
+  function redesenhar() { escrever(); if (FOLHA === cfg) cfg.encher(); }
+  escrever();
+  cfg = { titulo: 'Enviar para cliente', alta: true, aoFechar: function () { if (endereco) URL.revokeObjectURL(endereco); }, desenhar: function (corpo) {
+    var topo = criar('div', 'paraCliente'), q = criar('div', 'arteCliente'), lado = criar('div'), nota = criar('p'), outra = criar('button', 'bt', 'Trocar arte'), lt = criar('label', '', 'Mensagem'), t = criar('textarea', 'recadoTx'), ln = criar('label', '', 'WhatsApp do cliente (opcional)'), n = criar('input'), dica = criar('p', 'dica'), a = criar('div', 'acoes');
+    lt.htmlFor = t.id = 'clienteTx'; t.value = texto; ln.htmlFor = n.id = 'clienteTel'; n.type = 'tel'; n.autocomplete = 'off'; n.placeholder = '34 99999-9999'; dica.id = 'clienteDica'; dica.setAttribute('role', 'alert'); n.setAttribute('aria-describedby', dica.id); nota.setAttribute('role', 'status'); a.id = 'clienteAcoes';
+    t.oninput = function () { mexeu = true; texto = t.value; }; n.value = tel; n.oninput = function () { tel = n.value; dica.textContent = ''; n.removeAttribute('aria-invalid'); };
+    function zap(classe) {
+      var e = criar('a', classe, 'Abrir no WhatsApp'); e.target = '_blank'; e.rel = 'noopener'; e.href = 'https://wa.me/'; a.appendChild(e);
+      e.onclick = function (ev) {
+        var z = telefoneLimpo(n.value);
+        if (n.value.trim() && !z) { ev.preventDefault(); dica.textContent = 'Telefone inválido. Informe o DDD e o número.'; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+        e.href = 'https://wa.me/' + (z ? '55' + z : '') + '?text=' + encodeURIComponent(t.value);
+      };
+    }
+    function salvarArte() { baixar(arte, arte.name); aviso('Arte salva em Downloads. Anexe na conversa.'); }
+    cfg.encher = function () {
+      if (!mexeu) t.value = texto;
+      q.innerHTML = ''; a.innerHTML = '';
+      if (endereco) { var i = criar('img'); i.src = endereco; i.alt = 'Arte de ' + r.item; q.appendChild(i); } else q.appendChild(criar('span', '', semArte || 'Gerando arte…'));
+      outra.classList.toggle('oculto', artes.length < 2); outra.disabled = !endereco && !semArte;
+      nota.textContent = erroSite ? 'Não foi possível buscar o link do site. ' + erroSite : !site ? 'Buscando o link do site…' : site.link ? 'Com o link da bike no site.' : site.outro ? 'Sem link: no site a bike está por ' + dinheiro(site.outro) + ', e na planilha por ' + dinheiro(r.valor) + '.' : 'Sem link: a bike não foi encontrada no site.';
+      function bt(classe, tx, faz) { var b = criar('button', classe, tx); b.type = 'button'; b.onclick = function () { faz(b); }; a.appendChild(b); return b; }
+      if (celular()) {
+        // o WhatsApp do iPhone às vezes recebe só a imagem: a mensagem vai também copiada
+        bt('primario', 'Enviar arte e mensagem', function () {
+          try { if (navigator.clipboard) navigator.clipboard.writeText(t.value).catch(function () {}); } catch (e) { /* sem copiar, envia igual */ }
+          navigator.share({ files: [arte], text: t.value }).catch(function (e) { if (!/^(AbortError|InvalidStateError)$/.test(e.name)) aviso('Não foi possível abrir o compartilhamento. Baixe a arte e use Abrir no WhatsApp.'); });
+        });
+        zap('secundario');
+      } else zap('primario');
+      if (arte) bt('secundario', 'Baixar arte', salvarArte);
+      if (!celular()) bt('secundario', 'Copiar mensagem', function (b) { copiarCom(t.value, b, 'Copiar mensagem'); });
+      ajuda.textContent = !arte ? '' : celular() ? 'Se a mensagem não aparecer junto da arte, cole na conversa: ela já foi copiada.' : 'O link do WhatsApp leva só a mensagem. Baixe a arte e anexe na conversa.';
+    };
+    var ajuda = criar('p', 'dica');
+    lado.appendChild(criar('p', '', r.item)); lado.appendChild(nota); outra.type = 'button'; outra.onclick = trocar; lado.appendChild(outra); topo.appendChild(q); topo.appendChild(lado);
+    [topo, lt, t, ln, n, dica, a, ajuda].forEach(function (x) { corpo.appendChild(x); });
+    cfg.encher();
+  } };
+  abrirFolha(cfg);
+  /** As artes possíveis, a melhor primeiro: a do anúncio salvo, a que já está no site e uma com cada foto. */
+  function listar(ficha) {
+    var us = kit && kit.fotos.length ? kit.fotos : fotosDeAnuncio(ficha), xs = us.map(function (u) { return { u: u }; }), doSite = !ficha.conferir && ficha.origem === 'site' && ficha.fotos[0];
+    // a do site pode mostrar o preço: só vai na frente quando ele é o de hoje
+    if (doSite && !(kit && kit.fotos.length)) xs.splice(site && site.link || !xs.length ? 0 : xs.length, 0, { u: doSite, pronta: true });
+    // a de promoção também leva o preço
+    if (kit && kit.arte && (!/(^|\n)\s*de\s*:?\s*R\$/i.test(kit.texto || '') || kit.texto.indexOf(brl(r.valor)) >= 0)) xs.unshift({ u: kit.arte, pronta: true });
+    if (!xs.length) semArte = ficha.conferir ? 'Confirme a foto do site na ficha para gerar a arte.' : 'Sem foto. Adicione uma na ficha para gerar a arte.';
+    return xs;
+  }
+  function gerar() {
+    var o = artes[qual], meu = ++vez;
+    function mostrar(a) {
+      if (meu !== vez || FOLHA !== cfg && PILHA.indexOf(cfg) < 0) return;
+      if (endereco) URL.revokeObjectURL(endereco);
+      arte = a || null; endereco = a ? URL.createObjectURL(a) : ''; if (!a) semArte = semArte || 'Não foi possível gerar a arte. Tente novamente.'; redesenhar();
+    }
+    if (!o) return mostrar(null);
+    baixarFotos([o.u], id).then(function (xs) { return xs[0] && (o.pronta ? xs[0] : arteParaCliente(r, dadosParaCliente(r, kit), xs[0])); }).then(mostrar).catch(function (e) { console.warn('Arte do cliente: ' + (e && e.message)); mostrar(null); });
+  }
+  function trocar() { qual = (qual + 1) % artes.length; arte = null; if (endereco) URL.revokeObjectURL(endereco); endereco = semArte = ''; redesenhar(); gerar(); }
+  var lerFicha = new Promise(function (ok) { if (d) ok(d); else pedir('fichaDaBike', [id], ok, function (e) { semArte = 'Não foi possível carregar as fotos. ' + traduzir(e); ok({ fotos: [] }); }); });
+  var lerKit = new Promise(function (ok) { if (!temCanais()) return ok(null); pedir('abrirKit', [id], ok, function () { ok(null); }); });      // sem anúncio salvo, valem a ficha e a planilha
+  var lerSite = new Promise(function (ok) { pedir('linkNoSite', [id], function (x) { site = x; redesenhar(); ok(); }, function (e) { erroSite = traduzir(e); redesenhar(); ok(); }); });
+  lerKit.then(function (k) { kit = k; redesenhar(); });
+  Promise.all([lerFicha, lerKit]).then(function (x) { return (x[0].origem === 'site' ? lerSite : Promise.resolve()).then(function () { var era = semArte; artes = listar(x[0]); if (era) semArte = era; redesenhar(); gerar(); }); });
 }
 /** Abre um post novo com a bike já escolhida e as fotos da ficha. lote: as da entrada que acabou de ser gravada, que ainda estão no aparelho. */
 function anunciarBike(id, d, lote) {
@@ -3284,7 +3466,7 @@ function mostrarConfig() {
   el('cfgPlanilha').textContent = u.planilha || '';
   el('cfgLink').classList.toggle('oculto', !u.link);
   if (u.link) el('cfgLink').href = u.link;
-  mostrarAvisos(); mostrarErros(); lerErros(mostrarErros);
+  mostrarAvisos(); mostrarMeta(); mostrarCopia(); mostrarErros(); lerErros(mostrarErros);
   el('cfgFotos').classList.toggle('oculto', !OPCOES || !OPCOES.fotos);
   if (OPCOES && OPCOES.fotos) contarFotos('');
   verConfig(CFG);
@@ -3300,7 +3482,7 @@ function abrirAvisos() {
   var cfg = { titulo: 'Avisos por e-mail', desenhar: function (corpo) {
     var s = criar('div', 'segmento'), l = criar('label', '', 'Destinatários'), n = criar('input'), dica = criar('p', 'dica', AJUDA), a = criar('div', 'acoes'), b = criar('button', 'primario', 'Salvar');
     function marcar() { [].forEach.call(s.children, function (x) { x.setAttribute('aria-pressed', (x.dataset.avisos === 'sim') === sim); }); }
-    corpo.appendChild(criar('p', 'p-frase', 'Avisa quando um post falha, uma bike é vendida online ou uma conta é desconectada.'));
+    corpo.appendChild(criar('p', 'p-frase', 'Avisa quando um post falha, uma bike é vendida online, uma conta é desconectada, o publicador para ou a cópia de segurança não é feita.'));
     s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Receber avisos por e-mail');
     [['sim', 'Ativados'], ['nao', 'Desativados']].forEach(function (x) {
       var o = criar('button', '', x[1]); o.type = 'button'; o.dataset.avisos = x[0]; o.onclick = function () { sim = x[0] === 'sim'; marcar(); }; s.appendChild(o);
@@ -3324,6 +3506,44 @@ function abrirAvisos() {
     a.appendChild(b); [s, l, n, dica, a].forEach(function (x) { corpo.appendChild(x); });
   } };
   abrirFolha(cfg);
+}
+function mostrarMeta() {
+  el('cfgMeta').classList.toggle('oculto', !OPCOES || typeof OPCOES.meta !== 'number');
+  el('cfgMetaTx').textContent = OPCOES && OPCOES.meta ? reais(OPCOES.meta) : 'Média dos meses anteriores';
+}
+function abrirMeta() {
+  var media = metaMensal(vendasPainel()), cfg = { titulo: 'Meta do mês', desenhar: function (corpo) {
+    var l = criar('label', '', 'Receita do mês'), m = criar('div', 'moeda'), n = criar('input'), dica = criar('p', 'dica', 'Em branco, usa a média dos meses anteriores' + (media ? ', ' + reais(media) : '') + '.'), a = criar('div', 'acoes'), b = criar('button', 'primario', 'Salvar');
+    corpo.appendChild(criar('p', 'p-frase', 'Aparece na Visão geral do Dashboard e vale para toda a loja.'));
+    l.htmlFor = n.id = 'metaValor'; n.type = 'text'; n.inputMode = 'numeric'; n.autocomplete = 'off'; n.maxLength = 14; n.value = OPCOES.meta ? brl(OPCOES.meta) : ''; dica.id = 'metaDica'; dica.setAttribute('role', 'status'); n.setAttribute('aria-describedby', dica.id); b.type = 'button'; b.id = 'metaSalvar';
+    n.oninput = function () { n.removeAttribute('aria-invalid'); }; n.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); b.click(); } };
+    b.onclick = function () {
+      var t = n.value.trim(), v = t ? lerValor(t) : 0;
+      if (t && !(v >= 1000 && v <= 10000000)) { dica.textContent = 'Informe um valor entre R$ 1.000 e R$ 10.000.000.'; n.setAttribute('aria-invalid', 'true'); n.focus(); return; }
+      b.disabled = true; b.innerHTML = '<span class="giro"></span>Salvando…';
+      pedir('salvarMeta', [t ? v : ''], function (x) { OPCOES.meta = x; mostrarMeta(); if (naFrente(cfg)) fecharFolha(); aviso(x ? 'Meta salva' : 'Meta removida'); if (ABA === 'painel' && !FOLHA) desenharPainel(); },
+        function (e) { b.disabled = false; b.textContent = 'Salvar'; dica.textContent = traduzir(e); });
+    };
+    m.appendChild(criar('span', '', 'R$')); m.appendChild(n); a.appendChild(b); [l, m, dica, a].forEach(function (x) { corpo.appendChild(x); });
+  } };
+  abrirFolha(cfg);
+}
+function mostrarCopia() {
+  var c = OPCOES && OPCOES.copia;
+  el('cfgCopia').classList.toggle('oculto', !c);
+  if (c) el('cfgCopiaTx').textContent = c.atrasada ? 'Atrasada' + (c.ultima ? ', última em ' + quandoErro(c.ultima) : '') : c.ultima ? 'Última em ' + quandoErro(c.ultima) : 'Nenhuma cópia ainda';
+}
+function abrirCopias() {
+  var c = OPCOES.copia, xs = null, falha = '', cfg = { titulo: 'Cópia de segurança', alta: true, desenhar: function (corpo) {
+    corpo.appendChild(criar('p', 'p-frase', 'A planilha é copiada uma vez por dia, de madrugada. As 30 últimas cópias ficam no Google Drive' + (c.de ? ' de ' + c.de : ' da conta que ativou o publicador') + ', e só essa conta consegue abrir.'));
+    if (c.erro) { var a = criar('p', 'alerta', 'A última tentativa falhou. ' + traduzir({ message: c.erro })); a.setAttribute('role', 'alert'); corpo.appendChild(a); }
+    if (!xs || !xs.length) { corpo.appendChild(criar('div', 'semResultado', falha || (!xs ? 'Carregando…' : 'Nenhuma cópia ainda. A primeira é feita até uma hora depois de ativar o Publicador, em Contas.'))); return; }
+    var l = criar('div', 'ondeEsta');
+    xs.forEach(function (x) { var e = criar('a'); e.href = soLink(x.link); e.target = '_blank'; e.rel = 'noopener'; e.appendChild(criar('span', '', quandoErro(x.quando))); e.appendChild(criar('small', '', 'Abrir')); l.appendChild(e); });
+    corpo.appendChild(l);
+  } };
+  abrirFolha(cfg);
+  pedir('listarCopias', [], function (r) { xs = r; if (FOLHA === cfg) redesenharFolha(); }, function (e) { falha = traduzir(e); xs = []; if (FOLHA === cfg) redesenharFolha(); });
 }
 /** Os do servidor e os que este aparelho ainda não conseguiu mandar, do mais novo para o mais velho. */
 function todosErros() { return ERROS.fila.concat(ERROS.dados || []).sort(function (a, b) { return a.q < b.q ? 1 : a.q > b.q ? -1 : 0; }); }
@@ -3908,6 +4128,7 @@ function salvarCorrecao(antes, dep, pecaAntes, peca) {
       aviso('✓ ' + msg);
       recarregarOpcoes();
       if (antes.status === 'Em estoque' && dep.status !== 'Em estoque') tirarDosLugares(antes.id, true, antes.valor);
+      else if (dep.status === 'Em estoque' && Number(depois.valor) !== Number(antes.valor) && temPreco()) levarPreco(antes.id, Number(antes.valor) || 0, Number(depois.valor));
     })
     .withFailureHandler(function (e) { falhou(traduzir(e)); })
     .corrigirRegistro({ id: antes.id, antes: antes, depois: depois, itemAntes: pecaAntes, itemDepois: Object.keys(peca).length ? peca : null });
@@ -4501,6 +4722,7 @@ function corrida(m, o) {
   function porDia(xs) { var ds = [], t = 0, i; for (i = 1; i <= 31; i++) { var v = xs.filter(function (r) { return Number(r.saida.slice(8, 10)) === i; }); t += somar(v, valorDe); if (v.length) ds.push({ dia: Math.min(i, o.dias), vendas: v, total: t }); } return ds; }
   var agora = porDia(o.agora), antes = porDia(o.antes), fim = agora.length ? agora[agora.length - 1].total : 0, fimAntes = antes.length ? antes[antes.length - 1].total : 0;
   var alto = Math.max(fim, fimAntes, o.meta, 1000) * 1.04, dez = Math.pow(10, Math.floor(Math.log(alto) / Math.LN10) - 1), passo = [1, 2, 2.5, 5, 10, 20, 25, 50, 100].map(function (n) { return n * dez; }).filter(function (p) { return alto / p < (A < 210 ? 3.5 : 4.5); })[0];
+  for (d = passo; d <= alto; d += passo) X0 = Math.max(X0, 13 + 6.3 * curto(d).length);           // "200 mil" não cabe em 46
   var x = function (dia) { return X0 + (dia - 1) / (o.dias - 1) * (X1 - X0); }, y = function (v) { return Y1 - v / alto * (Y1 - Y0); };
   caixa.style.height = A + 'px';
   var s = svgNo('svg', { viewBox: '0 0 ' + L + ' ' + A, width: L, height: A, role: 'img', 'aria-label': 'Receita acumulada no mês: ' + reais(fim) + (o.meta ? ', meta de ' + reais(o.meta) : '') + (antes.length ? ', ' + o.nomeAntes + ' inteiro ' + reais(fimAntes) : '') }, caixa);
@@ -4653,6 +4875,8 @@ function montarPainel(corpo) {
 }
 
 /** Média dos meses já fechados desde maio, como no Power BI. */
+/** A que a loja definiu em Configurações. Sem ela, a média dos meses fechados. */
+function metaDoMes(vendas) { return (OPCOES && OPCOES.meta) || metaMensal(vendas); }
 function metaMensal(vendas) {
   var fechados = mesesDoPainel().slice(0, -1);
   if (!fechados.length) return 0;
@@ -4666,7 +4890,7 @@ function paginaGeral() {
   // entrou na janela, ou entrou antes e vendeu dentro dela
   var vendidoAgora = {}; vendas.forEach(function (r) { vendidoAgora[r.id] = true; });
   var mov = REGISTROS.filter(function (r) { return r.entrada >= INICIO_PAINEL || vendidoAgora[r.id]; });
-  var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaMensal(vendas), falta = meta - receita, resta = diasMes - dia;
+  var doMes = vendas.filter(noMes(mes, 'saida')), receita = somar(doMes, valorDe), meta = metaDoMes(vendas), falta = meta - receita, resta = diasMes - dia;
   var doAntes = antes ? vendas.filter(noMes(antes, 'saida')) : [], ateHoje = function (campo) { return function (r) { return ultimo || Number(r[campo].slice(8, 10)) <= dia; }; };
   var giro = mediana(vendas.filter(function (r) { return r.entrada >= INICIO_PAINEL && r.saida >= r.entrada; }).map(function (r) { return diasEntre(r.entrada, r.saida); }));
   var entrou = function (k) { return REGISTROS.filter(noMes(k, 'entrada')); }, ent = meses.map(entrou), sai = meses.map(function (k) { return vendas.filter(noMes(k, 'saida')); });
@@ -4921,7 +5145,7 @@ function mapaTamanhos(m, bikes, ordem) {
 function abrirRegras() {
   abrirFolha({ titulo: 'Como os números são calculados', desenhar: function (corpo) {
     [['Período', 'Visão geral e Financeiro contam o que entrou ou foi vendido a partir de 1º de maio de 2026. Estoque mostra o que está na loja agora. Produtos usa todo o histórico.'],
-     ['Meta do mês', 'Média da receita dos meses já fechados desde maio. É a linha pontilhada da Visão geral e a tracejada do Financeiro.'],
+     ['Meta do mês', (OPCOES && OPCOES.meta ? 'Definida em Configurações: ' + reais(OPCOES.meta) + '.' : 'Média da receita dos meses já fechados desde maio. Para definir outro valor, abra Configurações.') + ' É a linha pontilhada da Visão geral. A tracejada do Financeiro é sempre a média.'],
      ['Comissão da loja', '12% em itens abaixo de R$ 10 mil, 10% de R$ 10 mil a R$ 30 mil e 8% acima de R$ 30 mil.'],
      ['Comparação com o mês anterior', 'Até o último dia do mês, a comparação usa o mesmo período do mês anterior: no dia 12, os dois contam do dia 1 ao dia 12.'],
      ['Giro', 'Metade dos itens que entraram e venderam desde maio saiu em até esse número de dias.'],
@@ -5168,10 +5392,10 @@ function faltam() { return CAMPOS_POST.map(function (c) { return c[0]; }).filter
 
 /** Chama o servidor. Sem o Instagram.gs no projeto, a função nem existe. */
 function pedir(nome, dados, ok, falha) {
-  var p = noPrazo(ok, falha, /^(listar|cliente|ficha|abrirKit|kitDo|estado|link|perfil|(ler|limpar|salvar)Erros|salvar(Avisos|Comprador|Contato|Horarios|Taxa))/.test(nome) ? PRAZO.curto : PRAZO.longo, nome);
+  var p = noPrazo(ok, falha, /^(listar|cliente|ficha|abrirKit|kitDo|estado|link|perfil|(ler|limpar|salvar)Erros|salvar(Avisos|Meta|Comprador|Contato|Horarios|Taxa))/.test(nome) ? PRAZO.curto : PRAZO.longo, nome);
   var r = google.script.run.withSuccessHandler(p.ok).withFailureHandler(p.falha);
   if (typeof r[nome] === 'function') r[nome].apply(r, dados);
-  else setTimeout(function () { p.falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador/.test(nome) ? 'Fichas.gs' : /Conta|Publicador|Erros$|^perfil/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
+  else setTimeout(function () { p.falha(new Error('Arquivo ausente no projeto do Google: ' + (/Curiosidade|Assuntos/.test(nome) ? 'Curiosidades.gs' : /DaBike|DoDono|Cliente|FotosNoSite|Avisos|Comprador|Copias/.test(nome) ? 'Fichas.gs' : /Meta$/.test(nome) ? 'Formulario.gs' : /Conta|Publicador|Erros$|^perfil/.test(nome) ? 'Contas.gs' : /Lugar|Taxa|MercadoLivre|Kit|NoSite|Preco$|jaTroquei|Fora$/.test(nome) ? 'Canais.gs' : 'Instagram.gs') + '.')); });
 }
 
 /** Abre uma imagem. Sem ela a arte sai do mesmo jeito, só sem aquela parte: por isso nunca falha. */
@@ -5185,7 +5409,8 @@ function trazer(campo, endereco) {
 var LOGO_ARTE = 'https://cairospecialbikes.com.br/cdn/shop/files/1_Sem_fundo.png?v=1766172200&width=720';
 /** Antes de montar as imagens. O logo que não baixou é pedido de novo; se ainda assim não vier, avisa uma vez, e depois a arte sai sem ele. */
 function comLogo() {
-  return Promise.resolve(POST.pronta).then(function () { return POST.logo || trazer('logo', LOGO_ARTE); }).then(function () {
+  prepararArte();
+  return POST.pronta.then(function () { return POST.logo || trazer('logo', LOGO_ARTE); }).then(function () {
     if (POST.logo || POST.semLogo) return;
     POST.semLogo = true; throw new Error('Não foi possível carregar o logo da arte. Verifique a conexão e tente novamente. Se continuar, a imagem será criada sem o logo.');
   });
@@ -5193,8 +5418,13 @@ function comLogo() {
 /** A letra e o logo da arte só são baixados por quem abre esta tela. */
 function abrirPost() {
   pintarPost(); lerAgenda();
-  if (POST.pronta) return;
+  if (POST.abriuAqui) return;
+  POST.abriuAqui = true;
   if (POST.voltou && POST.lido) prontoPost(); else lerFoto();       // o que a IA já leu não é lido de novo
+  prepararArte();
+}
+function prepararArte() {
+  if (POST.pronta) return;
   POST.pronta = Promise.all([trazer('logo', LOGO_ARTE), new Promise(function (ok) {
     var l = criar('link'), usa = ['400', '500', '600']; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap';
     l.onload = function () { Promise.all(usa.map(function (p) { return document.fonts.load(p + ' 40px Figtree', 'Aã'); })).then(function () { pintarPost(); ok(); }, ok); }; l.onerror = ok; setTimeout(ok, 8000);
@@ -5229,8 +5459,8 @@ function desenharPost() {
 function desenharCrua(c, h, f, p) { c.fillStyle = f ? '#FFF' : '#2B2D31'; c.fillRect(0, 0, 1080, h); if (!f) return {}; c.imageSmoothingQuality = 'high'; c.drawImage(f, p.x, p.y, f.width * p.k, f.height * p.k); return {}; }
 
 /** O que a planilha sabe da bike escolhida. */
-function daPlanilha() {
-  var r = registro(el('postBike').value), b = {};
+function daPlanilha(r) {
+  var b = {}; r = r || registro(el('postBike').value);
   if (!r) return {};
   (OPCOES.bikes || []).forEach(function (x) { if (x.id === r.idBike) b = x; });
   var t = String(b.tamanho || ''), n = Number(t.replace(',', '.'));
@@ -5450,13 +5680,16 @@ function desenharMinis() {
 
 /** Encaixa a bike entre o nome e os dados, com as rodas sempre na mesma altura. Sem saber onde ela está, vai a foto inteira, de lado a lado. */
 function enquadrar() {
-  var f = POST.foto, h = POST.alt, p = POST.p, m, b = POST.bike, crua = POST.crua, y0 = crua ? 36 : janela(h).y0, y1 = crua ? h - 36 : janela(h).y1;
-  if (!f) return pintarPost();
-  m = minimoFoto(f, h);
+  if (!POST.foto) return pintarPost();
+  enquadrarEm(POST.foto, POST.alt, POST.p, POST.bike);
+  el('postZoom').value = POST.p.k / minimoFoto(POST.foto, POST.alt); pintarPost();
+}
+function enquadrarEm(f, h, p, onde) {
+  var m = minimoFoto(f, h), b = onde, crua = POST.crua, y0 = crua ? 36 : janela(h).y0, y1 = crua ? h - 36 : janela(h).y1;
   p.k = b || crua ? Math.min((crua ? 1044 : 976) / ((b || { x1: 0, x2: f.width }).x2 - (b ? b.x1 : 0)), (y1 - y0) / (b ? b.y2 - b.y1 : f.height)) : 1080 / f.width;
   p.k = Math.min(3 * m, Math.max(m, p.k)); b = b || { x1: 0, y1: 0, x2: f.width, y2: f.height };
-  p.x = 540 - (b.x1 + b.x2) / 2 * p.k; p.y = crua || !POST.bike ? (y0 + y1) / 2 - (b.y1 + b.y2) / 2 * p.k : y1 - b.y2 * p.k;
-  prender(f, h, p); el('postZoom').value = p.k / m; pintarPost();
+  p.x = 540 - (b.x1 + b.x2) / 2 * p.k; p.y = crua || !onde ? (y0 + y1) / 2 - (b.y1 + b.y2) / 2 * p.k : y1 - b.y2 * p.k;
+  return prender(f, h, p);
 }
 /** Aumenta em volta de um ponto da arte; sem ponto, em volta do meio. */
 function ampliar(vezes, x, y) {
@@ -6522,7 +6755,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.5.5';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.6.0';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6535,6 +6768,7 @@ function recados() {
   if (a && !a.relogio && a.posts.some(function (p) { return p.situacao === 'Agendado'; })) r.push(['abaAgenda', 'Publicador inativo']);
   if (n) r.push(['abaPost', n === 1 ? '1 anúncio requer atenção' : n + ' anúncios requerem atenção', '', n === 1 ? qual : '']);
   if (a && a.contasRuins && a.contasRuins.length) r.push(['abaConfig', a.contasRuins.length === 1 ? 'A conta ' + a.contasRuins[0] + ' caiu' : a.contasRuins.length + ' contas caíram']);
+  if (OPCOES && OPCOES.copia && OPCOES.copia.atrasada) r.push(['abaConfig', 'Cópia de segurança atrasada', 'config']);
   if (arquivosVelhos().length) r.push(['abaConfig', 'Arquivos desatualizados', 'config']);
   return r;
 }
@@ -6705,8 +6939,9 @@ function abrirLugar(id, canal, erroDito) {
   }, rodape: xs.length ? function (r) { acoesDe(r, xs); } : null });
 }
 
-function copiar(texto, b) {
-  function feito(sim) { var era = 'Copiar'; b.textContent = sim ? 'Copiado' : 'Segure e copie'; setTimeout(function () { b.textContent = era; }, 1800); }
+function copiar(texto, b) { copiarCom(texto, b, 'Copiar'); }
+function copiarCom(texto, b, era) {
+  function feito(sim) { b.textContent = sim ? 'Copiado' : 'Segure e copie'; setTimeout(function () { b.textContent = era; }, 1800); }
   function velho() { var t = criar('textarea'); t.value = texto; t.style.cssText = 'position:fixed;opacity:0'; (FOLHA ? el('folha') : document.body).appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); b.focus(); feito(ok); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { feito(true); }, velho); else velho();
 }

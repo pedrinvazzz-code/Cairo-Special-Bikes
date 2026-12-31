@@ -76,7 +76,7 @@ function carregar({ props = PROPS, ia = () => ({}), acesso = true, ig = () => nu
   const ctx = {
     Date: Relogio, console: { warn: t => g.registro.push(String(t)), log() {} }, Logger: { log: (...a) => g.registro.push(a.join(' ')) }, HtmlService: {},
     SpreadsheetApp: { getActive: () => ss, flush() {} }, LockService: { getDocumentLock: () => ({ tryLock: () => { if (g.presa) throw new Error('trava dentro de trava'); g.presa = true; return true; }, releaseLock() { g.presa = false; } }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; } }), getUserProperties: () => ({ getProperty: () => null }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
     Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
     Utilities: { sleep: n => { g.relogio += n; }, base64Decode: x => x, formatDate, parseDate },

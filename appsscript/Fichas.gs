@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.5.5';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.6.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -381,6 +381,11 @@ function pendencias_() {
     // caiu com anúncio no ar: sem a conta, o app não tira a bike vendida de lá
     else if (c.id === 'mercadolivre' && c.estado === 'entrar' && noMl) xs.push({ id: 'conta ml', texto: 'O Mercado Livre foi desconectado com ' + (noMl > 1 ? noMl + ' anúncios' : '1 anúncio') + ' no ar. Conecte novamente em Configurações, Contas.' });
   });
+  var props = PropertiesService.getScriptProperties(), visto = Number(props.getProperty('POSTS_RELOGIO')) || 0, copia = estadoCopia_();
+  // só a ronda chega aqui com o publicador parado: ele mesmo não teria como avisar
+  if (visto && !relogioRodou_(PARADO_MIN)) xs.push({ id: 'publicador', texto: 'O publicador está parado desde ' + quandoBr_(quandoFoi_(visto)) + '. Os posts agendados não saem, e as bikes vendidas não são retiradas dos sites. Ative novamente em Configurações, Contas.' });
+  if (copia.atrasada) xs.push({ id: 'copia', texto: 'A cópia de segurança da planilha não é feita ' + (copia.ultima ? 'desde ' + quandoBr_(copia.ultima) : 'desde que foi ativada') + '.' + (copia.erro ? ' ' + copia.erro : '') });
+  if (Number(props.getProperty('INSTAGRAM_FALHAS')) >= 3 && props.getProperty('INSTAGRAM_TOKEN')) xs.push({ id: 'token ig', texto: 'O acesso ao Instagram não está sendo renovado. Quando vencer, os posts param de sair. Cole um token novo em Configurações, Contas.' });
   return xs;
 }
 /** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. */
@@ -401,7 +406,105 @@ function avisarPorEmail_() {
 /** Pega carona no acionador do publicador. Uma coisa que falha não segura a outra. */
 function cuidarFichas_() {
   try { avisarPorEmail_(); } catch (e) { console.warn('Aviso por e-mail: ' + e.message); }
+  try { ligarRonda_(); } catch (e) { console.warn('Ronda: ' + e.message); }        // quem só colou os arquivos novos também ganha a cópia de segurança
   if (Date.now() - (Number(PropertiesService.getScriptProperties().getProperty('FOTOS_VISTO')) || 0) < 86400000) return;
   PropertiesService.getScriptProperties().setProperty('FOTOS_VISTO', String(Date.now()));
   try { buscarFotosNoSite(); } catch (e) { console.warn('Fotos do site: ' + e.message); }
+}
+
+
+// ------------------------------------------- a ronda: cópia de segurança e vigia
+
+/**
+ * Um segundo acionador, de hora em hora, na conta de quem ligou o publicador. Faz a cópia da planilha uma vez por dia,
+ * de madrugada, e avisa se o publicador parou: quem para não consegue avisar que parou.
+ *
+ * As cópias são planilhas comuns no Google Drive dessa conta, sem compartilhar com ninguém. São no máximo 30: depois
+ * disso a mais antiga é regravada com os dados de hoje. Assim o app não precisa de permissão para mexer no Drive, e quem
+ * quiser pode mover os arquivos para uma pasta, que o app continua achando.
+ */
+var COPIAS_MAX = 30, COPIA_HORA = 2, PARADO_MIN = 45;
+function quandoFoi_(ms) { return Utilities.formatDate(new Date(ms), FUSO, "yyyy-MM-dd'T'HH:mm"); }
+function quandoBr_(q) { return q.slice(8, 10) + '/' + q.slice(5, 7) + ' às ' + q.slice(11, 16); }
+/** Da mais antiga para a mais nova. q vazio: começou a ser gravada e não terminou. */
+function copias_() {
+  try { var xs = JSON.parse(PropertiesService.getScriptProperties().getProperty('COPIAS')); return Array.isArray(xs) ? xs : []; } catch (e) { return []; }
+}
+function guardarCopias_(xs) { PropertiesService.getScriptProperties().setProperty('COPIAS', JSON.stringify(xs)); }
+function estadoCopia_() {
+  var props = PropertiesService.getScriptProperties(), prontas = copias_().filter(function (x) { return x.q; }), criada = Number(props.getProperty('RONDA_CRIADA')) || 0, ultima = prontas.length ? prontas[prontas.length - 1].q : '';
+  return { ultima: ultima, quantas: prontas.length, de: props.getProperty('COPIAS_DE') || '', erro: props.getProperty('COPIA_ERRO') || '',
+           atrasada: !!criada && Date.now() - criada > 2 * 86400000 && ultima < agora_(-2 * 24 * 60) };
+}
+function listarCopias() {
+  exigirAcesso_();
+  return copias_().filter(function (x) { return x.q; }).reverse().map(function (x) { return { quando: x.q, link: 'https://docs.google.com/spreadsheets/d/' + x.id }; });
+}
+/** Todas as abas de agora no arquivo de destino. Fórmula vira o valor que ela mostra: a cópia não depende de nada de fora. */
+function copiarPlanilha_() {
+  var ss = SpreadsheetApp.getActive(), xs = copias_(), usa = xs[0] && (!xs[0].q || xs.length >= COPIAS_MAX) ? xs[0] : null, destino = null, hoje = hojeIso_(), nome;
+  nome = 'Cópia de segurança ' + hoje.split('-').reverse().join('-') + ', ' + ss.getName();
+  if (usa) {
+    try { destino = SpreadsheetApp.openById(usa.id); } catch (e) { xs.shift(); }                 // apagada, ou de outra conta
+    if (destino) { usa.q = ''; guardarCopias_(xs); }                                              // enquanto regrava, não vale como cópia
+  }
+  if (!destino) {
+    destino = SpreadsheetApp.create(nome);
+    xs.unshift({ id: destino.getId(), q: '' }); guardarCopias_(xs);                                // cortado no meio, continua neste mesmo arquivo
+  }
+  destino.setSpreadsheetLocale(ss.getSpreadsheetLocale()); destino.setSpreadsheetTimeZone(ss.getSpreadsheetTimeZone());      // senão a data anda um dia
+  var eram = destino.getSheets(), novas = ss.getSheets().map(function (aba) {
+    var c = aba.copyTo(destino);
+    if (aba.getLastRow() && aba.getLastColumn()) {
+      var tudo = aba.getDataRange(), formulas = tudo.getFormulas();
+      if (formulas.some(function (l) { return l.some(Boolean); })) {
+        var valores = tudo.getValues();
+        porValores_(c, valores, formulas);
+        SpreadsheetApp.flush();
+        // a fórmula que enche várias células só existe na primeira: sem ela, as outras ficaram vazias
+        var ficou = c.getRange(1, 1, valores.length, valores[0].length).getValues();
+        porValores_(c, valores, valores.map(function (l, i) { return l.map(function (v, j) { return v !== '' && ficou[i][j] === ''; }); }));
+      }
+    }
+    return [c, aba.getName()];
+  });
+  eram.forEach(function (a) { destino.deleteSheet(a); });
+  novas.forEach(function (n) { n[0].setName(n[1]); });
+  destino.rename(nome); SpreadsheetApp.flush();
+  xs = copias_().filter(function (x) { return x.id !== destino.getId(); });
+  xs.push({ id: destino.getId(), q: agora_() });
+  guardarCopias_(xs.slice(-COPIAS_MAX));
+}
+/** Escreve só as células marcadas, em blocos de cada coluna. */
+function porValores_(aba, valores, quais) {
+  for (var j = 0; j < valores[0].length; j++) for (var i = 0; i < valores.length; i++) {
+    var de = i; while (i < valores.length && quais[i][j]) i++;
+    if (i > de) aba.getRange(de + 1, j + 1, i - de, 1).setValues(valores.slice(de, i).map(function (l) { return [l[j]]; }));
+  }
+}
+/** Uma por dia, a partir das 2 h. A primeira não espera a madrugada. Falhou, tenta de novo na hora seguinte. */
+function copiarSePrecisa_() {
+  var props = PropertiesService.getScriptProperties(), ultima = estadoCopia_().ultima, corte = hojeIso_() + 'T0' + COPIA_HORA + ':00';
+  if (ultima && (ultima >= corte || agora_() < corte)) return;
+  try {
+    copiarPlanilha_();
+    props.deleteProperty('COPIA_ERRO'); props.setProperty('COPIAS_DE', Session.getEffectiveUser().getEmail() || '');
+  } catch (e) { console.warn('Cópia de segurança: ' + e.message); props.setProperty('COPIA_ERRO', String(e.message).slice(0, 200)); }
+}
+/** Chamada pelo acionador, de hora em hora. */
+function rondaDoApp() {
+  exigirAcesso_();
+  if (!acionadorMeu_('rondaDoApp')) exigirEdicao_();
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('RONDA_RELOGIO', String(Date.now()));
+  copiarSePrecisa_();
+  // com o publicador andando, é ele quem manda os avisos: os dois juntos mandariam em dobro
+  if (props.getProperty('POSTS_RELOGIO') && !relogioRodou_(PARADO_MIN)) avisarPorEmail_();
+}
+/** Na conta do publicador. Cada pessoa só enxerga os acionadores dela: se a de outra conta rodou há pouco, não liga outra. */
+function ligarRonda_() {
+  var props = PropertiesService.getScriptProperties(), recente = Math.max(Number(props.getProperty('RONDA_RELOGIO')) || 0, Number(props.getProperty('RONDA_CRIADA')) || 0);
+  if (Date.now() - recente < 3 * 3600000 || !acionadorMeu_('publicarPosts') || acionadorMeu_('rondaDoApp')) return;
+  ScriptApp.newTrigger('rondaDoApp').timeBased().everyHours(1).create();
+  props.setProperty('RONDA_CRIADA', String(Date.now()));
 }

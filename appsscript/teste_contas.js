@@ -40,13 +40,13 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
   const p2 = x => String(x).padStart(2, '0');
   const ctx = {
     Date: Relogio, console: { warn: t => g.log.push(String(t)), log() {} }, Logger: { log: (f, ...a) => g.log.push(String(f).replace(/%s/g, () => a.shift())) },
-    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile(n) { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { getContent: () => tela }; } }, SpreadsheetApp: { getActive: () => ss, flush() {} },
+    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile(n) { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { getContent: () => tela }; } }, SpreadsheetApp: { getActive: () => Object.assign(ss, { getSheets: () => [], getSpreadsheetLocale: () => 'pt_BR' }), flush() {}, create: () => ({ getId: () => 'copia1', getSheets: () => [], rename() {}, setSpreadsheetLocale() {}, setSpreadsheetTimeZone() {} }) },
     LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }), getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
-    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
+    Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }), getEffectiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
     ScriptApp: { getService: () => ({ getUrl: () => url }), getProjectTriggers: () => g.gatilhos.slice(), deleteTrigger: t => { g.gatilhos = g.gatilhos.filter(x => x !== t); },
-      newTrigger: f => ({ timeBased: () => ({ everyMinutes: m => ({ create() { if (semGatilho) throw new Error('Authorization is required'); g.gatilhos.push({ getHandlerFunction: () => f, m }); } }) }) }) },
+      newTrigger: f => ({ timeBased: () => ({ everyMinutes: m => ({ create() { if (semGatilho) throw new Error('Authorization is required'); g.gatilhos.push({ getHandlerFunction: () => f, m }); } }), everyHours: h => ({ create() { g.gatilhos.push({ getHandlerFunction: () => f, h }); } }) }) }) },
     Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'uuid-1', base64Decode: x => x, formatDate, parseDate },
     MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {} }, UrlFetchApp: { fetch: rede, fetchAll: rs => rs.map(r => rede(r.url, r)) }
   };
@@ -149,10 +149,10 @@ caso('as chaves do assistente não saem por engano', () => { const g = carregar(
 caso('erro antigo some quando a chave é trocada', () => { const g = carregar({ props: { INSTAGRAM_TOKEN: 'v'.repeat(60) } }); g.conferirConta('instagram'); igual(g.conta('instagram').estado, 'erro'); g.salvar('instagram'); igual(g.conta('instagram').estado, 'ligada'); });
 
 // ------------------------------------------------------------------ publicador
-caso('ligar cria um acionador de 5 em 5 minutos', () => { const g = carregar(); igual(g.ligarPublicador()[0].estado, 'indo'); igual(g.gatilhos.map(t => [t.getHandlerFunction(), t.m]), [['publicarPosts', 5]]); g.relogio += 300000; g.publicarPosts(); igual(g.conta('relogio').estado, 'ligada'); });
-caso('ligar duas vezes não cria dois', () => { const g = carregar(); g.ligarPublicador(); g.ligarPublicador(); igual(g.gatilhos.length, 1); g.publicarPosts(); g.ligarPublicador(); igual(g.gatilhos.length, 1); });
+caso('ligar cria um acionador de 5 em 5 minutos', () => { const g = carregar(); igual(g.ligarPublicador()[0].estado, 'indo'); igual(g.gatilhos.map(t => [t.getHandlerFunction(), t.m || t.h]), [['publicarPosts', 5], ['rondaDoApp', 1]]); g.relogio += 300000; g.publicarPosts(); igual(g.conta('relogio').estado, 'ligada'); });
+caso('ligar duas vezes não cria dois', () => { const g = carregar(); g.ligarPublicador(); g.ligarPublicador(); igual(g.gatilhos.length, 2); g.publicarPosts(); g.ligarPublicador(); g.relogio += 86400000; g.publicarPosts(); igual(g.gatilhos.length, 2); });
 caso('publicador de outra pessoa rodando: não cria outro', () => { const g = carregar({ props: { POSTS_RELOGIO: String(INICIO - 200000) } }); g.ligarPublicador(); igual(g.gatilhos.length, 0); });
-caso('parou de rodar: troca o acionador velho por um novo', () => { const g = carregar(); g.gatilhos = [{ getHandlerFunction: () => 'publicarPosts' }, { getHandlerFunction: () => 'outra' }]; g.ligarPublicador(); igual(g.gatilhos.map(t => t.getHandlerFunction()), ['outra', 'publicarPosts']); });
+caso('parou de rodar: troca o acionador velho por um novo', () => { const g = carregar(); g.gatilhos = [{ getHandlerFunction: () => 'publicarPosts' }, { getHandlerFunction: () => 'outra' }]; g.ligarPublicador(); igual(g.gatilhos.map(t => t.getHandlerFunction()), ['outra', 'publicarPosts', 'rondaDoApp']); });
 caso('sem autorização não anota que criou', () => { const g = carregar({ semGatilho: true }); falha(() => g.ligarPublicador(), 'Authorization'); igual(g.conta('relogio').estado, 'falta'); });
 caso('criado e nunca rodou: volta a dizer que está parado', () => { const g = carregar(); g.ligarPublicador(); g.relogio += 16 * 60000; igual(g.conta('relogio').estado, 'falta'); });
 caso('confere as contas uma vez por dia, sem ninguém pedir', () => {
@@ -163,7 +163,7 @@ caso('conta quebrada não para o publicador', () => { const g = carregar({ props
 
 // ------------------------------------------------------------------- pelo editor
 caso('prepararTudo cria as abas, liga o publicador e diz o que falta', () => {
-  const g = carregar({ props: { ...BOAS.fotos } }); igual(g.prepararTudo(), false); igual(['Posts', 'Taxas', 'Kits', 'Anúncios'].filter(a => !g.abas[a]), []); igual(g.gatilhos.length, 1);
+  const g = carregar({ props: { ...BOAS.fotos } }); igual(g.prepararTudo(), false); igual(['Posts', 'Taxas', 'Kits', 'Anúncios'].filter(a => !g.abas[a]), []); igual(g.gatilhos.length, 2);
   const t = g.log.join('\n'); ['OK    Pasta das fotos', 'FALTA Instagram', 'FALTA taxa do Mercado Livre'].forEach(x => { if (!t.includes(x)) throw new Error('faltou "' + x + '" em ' + t); });
 });
 caso('arquivo que ficou numa versão antiga é apontado pelo nome', () => {
@@ -173,7 +173,7 @@ caso('arquivo que ficou numa versão antiga é apontado pelo nome', () => {
   igual(velhos(carregar({ props: { ...TODAS }, tela: ler('Formulario.html').replace("VERSAO_TELA = '" + v, "VERSAO_TELA = '4.0") })), [false, ['Formulário_visual']]);
   igual(velhos(carregar({ props: { ...TODAS } }))[1], []);
 });
-caso('prepararTudo de novo não repete aba nem acionador', () => { const g = carregar({ props: { ...TODAS } }); g.prepararTudo(); const n = g.abas.Posts.length; g.prepararTudo(); igual([g.abas.Posts.length, g.gatilhos.length], [n, 1]); });
+caso('prepararTudo de novo não repete aba nem acionador', () => { const g = carregar({ props: { ...TODAS } }); g.prepararTudo(); const n = g.abas.Posts.length; g.prepararTudo(); igual([g.abas.Posts.length, g.gatilhos.length], [n, 2]); });
 
 // ------------------------------------------------------ registro de erros
 const ERRO = (t, o) => ({ q: '2026-12-25T09:00', t, f: 'lerFotos', a: 'estoque', d: 'iPhone, iOS 18.5', v: '5.5.6', n: 1, ...o });

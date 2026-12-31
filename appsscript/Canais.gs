@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.5.5';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.6.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -348,8 +348,9 @@ function escolherFotosDoLugar(canal, modo) {
   return modo;
 }
 
+function kitSeTiver_(id) { return lerAba_(ABA_KITS).filter(function (x) { return x['ID_Consignação'] === String(id); })[0]; }
 function kitDe_(id) {
-  var k = lerAba_(ABA_KITS).filter(function (x) { return x['ID_Consignação'] === String(id); })[0];
+  var k = kitSeTiver_(id);
   if (!k) throw new Error('Esta bike não tem fotos e descrição salvas. Crie um novo anúncio.');
   return k;
 }
@@ -430,7 +431,8 @@ function pastaEmUso_(pasta) {
 function abrirKit(id) {
   exigirAcesso_();
   var k = paraAnunciar_(id).kit;
-  return { fotos: fotosDoKit_(k).fotos, texto: k['Descrição'], nome: k['Nome'], tamanho: k['Tamanho'], ano: k['Ano'], crua: k['Arte'] !== 'sim' };
+  var f = fotosDoKit_(k);
+  return { fotos: f.fotos, arte: f.arte, texto: k['Descrição'], nome: k['Nome'], tamanho: k['Tamanho'], ano: k['Ano'], crua: k['Arte'] !== 'sim' };
 }
 /** Guardaram o anúncio de novo: onde ele já existe, as fotos continuam as de antes até alguém trocar. */
 function avisarQueMudou_(id) {
@@ -1027,6 +1029,99 @@ function acertarPreco(f) {
   }
   gravarAnuncio_(f.id, canal.id, { 'Aviso': comFotos_(a, '') }, c);
   return listarAnuncios();
+}
+
+// ------------------------------------------- o preço num lugar só
+
+/** O preço de antes vira o novo, escrito do mesmo jeito: 53900, 53.900 ou 53.900,00. Parcela e o que custou não são mexidos. */
+function trocarPrecoNoTexto_(t, antesC, depoisC) {
+  return String(t || '').replace(/R\$\s*\d(?:[\d.,]*\d)?/gi, function (v, onde, todo) {
+    var antes = todo.slice(todo.lastIndexOf('\n', onde) + 1, onde), n = v.replace(/^R\$\s*/i, ''), c = Math.round(numero_(n.replace(/(\d),(\d{3}),(\d\d)$/, '$1.$2,$3')) * 100);
+    if (c !== antesC || OUTRO_VALOR.test(antes)) return v;
+    var inteiro = String(Math.floor(depoisC / 100)), cent = ('0' + depoisC % 100).slice(-2);
+    if (/[.,]\d{3}(?!\d)/.test(n)) inteiro = inteiro.replace(/\B(?=(\d{3})+$)/g, '.');
+    return v.slice(0, v.length - n.length) + inteiro + (cent !== '00' || /[.,]\d\d$/.test(n) ? ',' + cent : '');
+  });
+}
+/** { texto } com o preço novo, ou { motivo } quando só uma pessoa resolve. Aí o texto fica como estava. */
+function textoComPreco_(t, antesC, depoisC) {
+  var novo = trocarPrecoNoTexto_(t, antesC, depoisC), promo = /(?:^|\n)\s*de\s*:?\s*R\$\s*\d/i.test(novo);
+  if (promo && novo !== t) return { motivo: 'A arte de promoção mostra o preço antigo. Gere a arte novamente.' };
+  if (/(?:\d\s*(?:x|vezes|parcelas)|parcelas?)\s*(?:sem juros\s*|s\/ juros\s*|iguais\s*)?(?:de\s*)?R\$/i.test(novo)) return { motivo: 'A descrição informa o valor da parcela.' };
+  try { conferirPrecoNoTexto_(novo, depoisC); } catch (e) { return { motivo: 'A descrição informa outro preço.' }; }
+  return { texto: novo };
+}
+function lugaresNoAr_(id) {
+  return lerAba_(ABA_ANUNCIOS).filter(function (a) { return a['ID_Consignação'] === String(id) && NO_AR.indexOf(a['Situação']) >= 0 && a['Situação'] !== 'Criando' && canalDaLinha_(a); }).map(function (a) { var c = canalDaLinha_(a); return { canal: c, a: a, sozinho: !!c.api && !!a['ID no canal'] }; });
+}
+function agendadosDaBike_(id) { return postsDaAba_().filter(function (p) { return p['ID_Consignação'] === String(id) && p['Situação'] === 'Agendado'; }); }
+function emEstoque_(id) {
+  var item = itemDoPost_(id);
+  if (!item) throw new Error('Esta bike não está mais na planilha.');
+  if (item.status !== 'Em estoque') throw new Error('Esta bike não está mais em estoque.');
+  return item;
+}
+/** O que vai mudar, antes de mudar: a pessoa confirma vendo o preço de cada lugar. Não altera nada. era: o preço de antes, quando a planilha já foi corrigida. */
+function preverPreco(id, valor, era) {
+  exigirEdicao_();
+  var item = emEstoque_(id), novo = valorValido_(valor), novoC = centavos_(novo, 'O valor da bike'), antesC = Math.round((era === undefined ? item.valor : Number(era)) * 100) || 0, k = kitSeTiver_(item.id);
+  if (novoC === antesC) throw new Error('A bike já está com este preço.');
+  return {
+    id: item.id, antes: antesC / 100, valor: novo,
+    lugares: lugaresNoAr_(item.id).map(function (l) {
+      var r = { canal: l.canal.id, nome: l.canal.nome, sozinho: l.sozinho };
+      try { r.preco = (l.sozinho && l.canal.id === 'mercadolivre' ? contaDoItemMl_(novoC, l.a) : contaDoAnuncio_(l.canal, novoC, l.a)).preco / 100; } catch (e) { r.erro = e.message; }
+      return r;
+    }),
+    posts: agendadosDaBike_(item.id).map(function (p) { return { id: p.ID, quando: p.Quando, rede: REDES[redeDe_(p)].nome, motivo: textoComPreco_(p.Legenda, antesC, novoC).motivo || '' }; }),
+    descricao: k && k['Descrição'] ? textoComPreco_(k['Descrição'], antesC, novoC).motivo || 'troca' : ''
+  };
+}
+/**
+ * f: { id, antes, depois, vistos }. vistos: o preço que a tela mostrou para cada lugar. A planilha vai primeiro, e é ela que
+ * vale; o que falhar depois não desfaz o resto e volta na lista. Tocar de novo termina o que faltou.
+ */
+function mudarPreco(f) {
+  exigirEdicao_(); pedido_(f);
+  var item = emEstoque_(f.id), novo = valorValido_(f.depois), novoC = centavos_(novo, 'O valor da bike'), antesC = Math.round(Number(f.antes) * 100) || 0, vistos = f.vistos || {}, r = { id: item.id, valor: novo, posts: 0, parados: [], descricao: '', lugares: [] }, k;
+  if (item.valor !== novo) corrigirRegistro({ id: item.id, antes: { valor: f.antes }, depois: { valor: String(novo) } });
+  k = kitSeTiver_(item.id);
+  if (k && k['Descrição']) {
+    var x = textoComPreco_(k['Descrição'], antesC, novoC);
+    if (x.motivo) r.descricao = x.motivo;
+    else if (x.texto !== k['Descrição']) {
+      try { gravarNaAba_(ABA_KITS, function (l) { return l['ID_Consignação'] === item.id; }, { 'ID_Consignação': item.id, 'Descrição': x.texto }); } catch (e) { r.descricao = e.message; }
+    }
+  }
+  agendadosDaBike_(item.id).forEach(function (p) {
+    var y = textoComPreco_(p.Legenda, antesC, novoC), motivo = y.motivo;
+    if (!motivo && y.texto === p.Legenda && p.Valor === String(novo)) { r.posts++; return; }
+    if (!motivo) try {
+      if (p['Contêiner']) conferirSeSaiu_(p);                 // e o contêiner guarda a legenda velha
+      mudarPost_(p.ID, { 'Legenda': y.texto, 'Valor': String(novo), 'Contêiner': '' }, ['Agendado']); r.posts++;
+    } catch (e) { motivo = e.message; }
+    // com o preço antigo ele não sai: a publicação confere com a planilha e para
+    if (motivo) r.parados.push({ id: p.ID, quando: p.Quando, rede: REDES[redeDe_(p)].nome, motivo: motivo });
+  });
+  lugaresNoAr_(item.id).forEach(function (l) {
+    var y = { canal: l.canal.id, nome: l.canal.nome, sozinho: l.sozinho, preco: vistos[l.canal.id] || 0, erro: '' };
+    if (l.sozinho) try { acertarPreco({ id: item.id, canal: l.canal.id, preco: vistos[l.canal.id] }); } catch (e) { y.erro = e.message; }
+    r.lugares.push(y);
+  });
+  r.anuncios = listarAnuncios();
+  return r;
+}
+
+/** O endereço da bike no site da loja, para mandar a um cliente. { link }, ou { outro } quando ela está lá com outro preço. */
+function linkNoSite(id) {
+  exigirAcesso_();
+  var item = emEstoque_(id), valorC = Math.round(item.valor * 100) || 0, a = anuncioDe_(item.id, 'site');
+  if (a && a['Situação'] === 'No ar' && LINK_DA_LOJA.test(a['Link'])) return lidoC_(a['Preço']) === valorC ? { link: a['Link'], outro: 0 } : { link: '', outro: lidoC_(a['Preço']) / 100 || 0 };
+  var nome = palavrasDoNome_(item.item), xs = produtosDoSite_().filter(function (p) { return p.aVenda && /^[\w%-]+$/.test(p.endereco) && mesmoNome_(nome, p.palavras); });
+  var certos = xs.filter(function (p) { return p.precos.indexOf(valorC) >= 0; });
+  // link de outra bike é pior que nenhum: só vale se for uma só
+  if (certos.length) return { link: certos.length === 1 ? SITE + '/products/' + certos[0].endereco : '', outro: 0 };
+  return { link: '', outro: xs.length === 1 && xs[0].precos.length === 1 ? xs[0].precos[0] / 100 : 0 };
 }
 
 /** Tira de um canal com API. Pausa em vez de encerrar: se a venda cair, dá para voltar. false: já não existia mais por lá. */

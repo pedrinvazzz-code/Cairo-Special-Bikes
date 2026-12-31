@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.5.5';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.6.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -501,10 +501,12 @@ function renovarToken_() {
     if (!d.access_token) throw new Error('respondeu ' + r.getResponseCode());
     props.setProperty('INSTAGRAM_TOKEN', d.access_token);
     props.setProperty('INSTAGRAM_RENOVADO', String(Date.now()));
+    props.deleteProperty('INSTAGRAM_FALHAS');
   } catch (e) {
     // o endereço leva o token: ele não pode ir para o registro
     console.warn('Token do Instagram não renovado: ' + String(e.message).replace(/access_token=[^&\s]+/g, 'access_token=…'));
     props.setProperty('INSTAGRAM_RENOVADO', String(Date.now() - 6 * dia));       // tenta de novo amanhã
+    props.setProperty('INSTAGRAM_FALHAS', String((Number(props.getProperty('INSTAGRAM_FALHAS')) || 0) + 1));      // com três seguidas, vai no e-mail (Fichas.gs)
   }
 }
 
@@ -558,8 +560,8 @@ function publicarFb_(p, alvo) {
 // ----------------------------------------------------- publicar na hora
 
 /** O Google só mostra a cada pessoa os acionadores dela. */
-function acionadorMeu_() {
-  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'publicarPosts'; }); } catch (e) { return false; }
+function acionadorMeu_(qual) {
+  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === (qual || 'publicarPosts'); }); } catch (e) { return false; }
 }
 /** Chamada pelo acionador, a cada 5 minutos. */
 function publicarPosts() {

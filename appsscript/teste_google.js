@@ -63,6 +63,7 @@ function carregar(o = {}) {
     getLastColumn: () => Math.max(0, ...m.map(r => { let k = r.length; while (k > 0 && (r[k - 1] === '' || r[k - 1] === undefined)) k--; return k; })),
     insertRowsAfter(depois, quantas) { podeGravar(); if (depois > tam(n).linhas) throw new Error('Those rows are out of bounds.'); tam(n).linhas += quantas; }, insertColumnsAfter(depois, quantas) { podeGravar(); tam(n).colunas += quantas; },
     appendRow(r) { podeGravar(); while (m.length > cheia(m)) m.pop(); m.push(r.map(v => celula(v))); if (m.length > tam(n).linhas) tam(n).linhas = m.length; },
+    copyTo(d) { return d.receber(n, m, (g.formulas || {})[n] || {}); }, getDataRange() { const nl = this.getLastRow(), nc = this.getLastColumn(), f = (g.formulas || {})[n] || {}, x = this.getRange(1, 1, nl, nc); x.getFormulas = () => Array.from({ length: nl }, (_, i) => Array.from({ length: nc }, (_, j) => typeof f[i + ',' + j] === 'string' ? f[i + ',' + j] : '')); return x; },
     deleteRow(r) { podeGravar(); if (r < 1 || r > tam(n).linhas) throw new Error('Those rows are out of bounds.'); vivo(() => { m.splice(r - 1, 1); tam(n).linhas--; }); }, setFrozenRows() {},
     getRange(r, c, nr = 1, nc = 1) {
       if (![r, c, nr, nc].every(x => Number.isInteger(x) && x >= 1)) throw new Error('The parameters (' + [r, c, nr, nc].map(x => x === undefined || Number.isNaN(x) ? '(class)' : typeof x) + ') don\'t match the method signature for SpreadsheetApp.Sheet.getRange.');
@@ -78,7 +79,18 @@ function carregar(o = {}) {
       return x;
     } }; };
   const acesso = () => { if (g.semAcesso) throw new Error('You do not have permission to access the requested document.'); };
-  const ss = { getName() { acesso(); return 'Cairo'; }, getUrl: () => 'https://docs.google.com/x', getSpreadsheetTimeZone: () => PLANILHA, setSpreadsheetTimeZone() { podeGravar(); }, getSheetByName: n => { acesso(); return g.abas[n] ? aba(n) : null; },
+  /** As cópias de segurança: outros arquivos do Drive. Fórmula que aponta para fora do arquivo quebra ao ser copiada. */
+  g.drive = {}; g.lixo = [];
+  const arquivo = id => { const a = g.drive[id]; const folha = f => ({ getName: () => f.nome, setName(x) { vivo(() => { if (a.abas.some(y => y !== f && y.nome === x)) throw new Error('A sheet with the name "' + x + '" already exists.'); f.nome = x; }); },
+    getRange: (r, c, nr = 1, nc = 1) => ({ getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (f.m[r - 1 + i] || [])[c - 1 + j] ?? '')), setValues(vs) { if (vs.length !== nr || vs.some(l => l.length !== nc)) throw new Error('The number of rows in the data does not match the number of rows in the range.'); vivo(() => vs.forEach((l, i) => l.forEach((v, j) => { f.m[r - 1 + i][c - 1 + j] = v; }))); } }), dado: f });
+    return { getId: () => id, getSheets: () => a.abas.map(folha), rename(x) { a.nome = x; }, setSpreadsheetLocale(x) { a.lingua = x; }, setSpreadsheetTimeZone(x) { a.fuso = x; },
+      deleteSheet(s) { vivo(() => { if (a.abas.length === 1) throw new Error("You can't remove all the sheets in a document."); a.abas = a.abas.filter(y => y !== s.dado); }); },
+      receber(n, m, f) { const nova = { nome: 'Cópia de ' + n, m: m.map((l, i) => l.map((v, j) => f[i + ',' + j] ? (typeof f[i + ',' + j] === 'string' ? '#REF!' : '') : v)) }; while (a.abas.some(y => y.nome === nova.nome)) nova.nome += ' 1'; vivo(() => a.abas.push(nova)); return folha(nova); } }; };
+  const drive = {
+    create(nome) { if (g.semDrive) throw new Error('Limite de armazenamento atingido'); const id = 'copia' + (g.nDrive = (g.nDrive || 0) + 1); vivo(() => { g.drive[id] = { nome, abas: [{ nome: 'Página1', m: [] }] }; }); return arquivo(id); },
+    openById(id) { if (!g.drive[id]) throw new Error('Unexpected error while getting the method or property openById on object SpreadsheetApp.'); return arquivo(id); }
+  };
+  const ss = { getSheets: () => Object.keys(g.abas).map(aba), getSpreadsheetLocale: () => 'pt_BR', getName() { acesso(); return 'Cairo'; }, getUrl: () => 'https://docs.google.com/x', getSpreadsheetTimeZone: () => PLANILHA, setSpreadsheetTimeZone() { podeGravar(); }, getSheetByName: n => { acesso(); return g.abas[n] ? aba(n) : null; },
     insertSheet: n => { podeGravar(); if (g.abas[n]) throw new Error('A sheet with the name "' + n + '" already exists.'); g.abas[n] = []; g.tamanho[n] = { linhas: 1000, colunas: 26 }; return aba(n); } };
 
   // ---------------------------------------------------------------- as lojas e as redes
@@ -164,12 +176,12 @@ function carregar(o = {}) {
   const ctx = {
     Date: Relogio, console: { warn: t => g.registro.push(String(t)), log: t => g.registro.push(String(t)) }, Logger: { log: (t, ...a) => g.registro.push(a.reduce((s, x) => s.replace('%s', x), String(t))) },
     HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile: n => { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { h: 'app', getContent: () => fs.readFileSync(path.join(__dirname, 'Formulario.html'), 'utf8'), addMetaTag() {}, setTitle() {}, setFaviconUrl() {} }; } },
-    SpreadsheetApp: { getActive: () => ss, flush: cobrar }, LockService: { getDocumentLock: () => trava, getScriptLock: () => trava },
+    SpreadsheetApp: { getActive: () => ss, flush: cobrar, create: drive.create, openById: drive.openById }, LockService: { getDocumentLock: () => trava, getScriptLock: () => trava },
     PropertiesService: { getScriptProperties: () => guardar(g.props, 9216), getUserProperties: () => guardar(minhas, 9216) },
     CacheService: { getScriptCache: () => ({ get: k => { if (k.length > 250) throw new Error('Argument too large: key'); return g.cache[k] || null; }, put: (k, v, s) => { if (k.length > 250) throw new Error('Argument too large: key'); if (v.length > 100000) throw new Error('Argument too large: value'); if (s > 21600) throw new Error('Argument too large: expiration'); vivo(() => { g.cache[k] = v; }); }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
     Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => g.quem }), getEffectiveUser: () => ({ getEmail: () => g.quem }) },
     Utilities: { sleep: n => { g.relogio += n; }, getUuid: () => 'u-' + (g.uuid = (g.uuid || 0) + 1), base64Decode: x => x, formatDate, parseDate },
-    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/x/exec' }), getProjectTriggers: () => g.acionadores, deleteTrigger: t => { g.acionadores = g.acionadores.filter(x => x !== t); }, newTrigger: f => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => { g.acionadores.push({ getHandlerFunction: () => f }); } }) }) }) },
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/x/exec' }), getProjectTriggers: () => g.acionadores, deleteTrigger: t => { g.acionadores = g.acionadores.filter(x => x !== t); }, newTrigger: f => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => { g.acionadores.push({ getHandlerFunction: () => f }); } }), everyHours: () => ({ create: () => { g.acionadores.push({ getHandlerFunction: () => f }); } }) }) }) },
     MailApp: { getRemainingDailyQuota: () => 100, sendEmail: m => { if (g.semEmail) throw new Error('Service invoked too many times for one day: email.'); g.emails.push(m); } },
     UrlFetchApp: { fetch: (u, op) => vivo(() => rede(u, op)), fetchAll: rs => vivo(() => rs.map(r => rede(r.url, r))) }
   };

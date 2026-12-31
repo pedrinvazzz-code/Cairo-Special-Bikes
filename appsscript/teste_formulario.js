@@ -54,12 +54,12 @@ function carregar(agora) {
     // em app da Web o Google pode devolver null na trava do documento
     LockService: { getDocumentLock: () => p.semTravaDoDocumento ? null : trava, getScriptLock: () => trava },
     CacheService: { getScriptCache: () => { if (p.semCache) throw new Error('cache fora do ar'); return { get: k => guardado[k] || null, put: (k, v) => { guardado[k] = v; } }; } },
-    PropertiesService: { getUserProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props['L:' + k] || null, setProperty: (k, v) => { props['L:' + k] = v; }, deleteProperty: k => { delete props['L:' + k]; } }), getUserProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     Session: { getScriptTimeZone: () => PROJETO, getActiveUser: () => ({ getEmail: () => 'cairo@loja.com' }) },
     Utilities: { formatDate, parseDate },
     HtmlService: {},
   };
-  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarPreferencia, listarHistorico };');
+  const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregarOpcoes, corrigirRegistro, registrarEntrada, registrarSaida, desfazerEntrada, desfazerSaida, registrarConferencia, salvarPreferencia, listarHistorico, salvarMeta };');
   return Object.assign(f(...Object.values(ctx)), { abas: p.abas, planilha: p, passos });
 }
 

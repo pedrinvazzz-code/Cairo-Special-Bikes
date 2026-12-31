@@ -18,7 +18,7 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '5.5.5';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.6.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 /** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
 var CONTAS = [
@@ -186,7 +186,7 @@ function salvarConta(f) {
   }
   for (var k in novos) props.setProperty(k, novos[k]);
   if (mudou && c.id === 'mercadolivre') { props.deleteProperty('ML_REFRESH'); props.deleteProperty('ML_ACESSO'); }
-  if (novos.INSTAGRAM_TOKEN) props.deleteProperty('INSTAGRAM_RENOVADO');
+  if (novos.INSTAGRAM_TOKEN) { props.deleteProperty('INSTAGRAM_RENOVADO'); props.deleteProperty('INSTAGRAM_FALHAS'); }
   anotarConta_(c.id, { dito: dito, erro: '', conferida: agora_(), quem: Session.getActiveUser().getEmail() || '', quando: agora_() });
   return estadoContas();
 }
@@ -197,7 +197,7 @@ function desligarConta(id) {
   var c = contaPorId_(id), props = PropertiesService.getScriptProperties();
   if (id === 'fotos') throw new Error('Estas chaves também são usadas pelo assistente. Cole novas para substituir.');
   c.campos.forEach(function (f) { props.deleteProperty(f[0]); });
-  ({ mercadolivre: ['ML_REFRESH', 'ML_ACESSO'], instagram: ['INSTAGRAM_RENOVADO'] }[id] || []).forEach(function (k) { props.deleteProperty(k); });
+  ({ mercadolivre: ['ML_REFRESH', 'ML_ACESSO'], instagram: ['INSTAGRAM_RENOVADO', 'INSTAGRAM_FALHAS'] }[id] || []).forEach(function (k) { props.deleteProperty(k); });
   esquecerAcesso_(id);
   anotarConta_(id, { dito: '', erro: '', conferida: '', quem: Session.getActiveUser().getEmail() || '', quando: agora_() });
   return estadoContas();
@@ -216,6 +216,7 @@ function ligarPublicador() {
       ScriptApp.newTrigger('publicarPosts').timeBased().everyMinutes(5).create();
       PropertiesService.getScriptProperties().setProperty('RELOGIO_CRIADO', String(Date.now()));
     }
+    if (typeof ligarRonda_ === 'function') ligarRonda_();
   } finally { soltar_(trava); }
   return estadoContas();
 }
@@ -235,6 +236,10 @@ function prepararTudo() {
   }
   Logger.log('OK    abas da planilha');
   ligarPublicador();
+  if (typeof copiarSePrecisa_ === 'function') {
+    copiarSePrecisa_(); var copia = estadoCopia_();
+    if (copia.erro) Logger.log('ERRO  cópia de segurança: %s', copia.erro); else Logger.log('OK    cópia de segurança: %s', copia.ultima.replace('T', ' '));
+  }
   CONTAS.forEach(function (c) { conferirConta(c.id); });
   var bom = true, velhas = typeof partesVelhas_ === 'function' ? partesVelhas_() : ['Formulário.gs'], tela = typeof paginaDoApp_ === 'function' && paginaDoApp_([]);
   if (tela && tela.getContent().indexOf("VERSAO_TELA = '" + VERSAO + "'") < 0) velhas.push('Formulário_visual');

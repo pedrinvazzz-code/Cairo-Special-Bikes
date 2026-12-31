@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.5.5';
+var VERSAO = '5.6.0';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -500,6 +500,18 @@ function salvarPreferencia(chave, valor) {
   return valor;
 }
 
+/** A meta de receita do mês é da loja, a mesma para todos. Vazia, o app usa a média dos meses fechados. */
+var META_MIN = 1000, META_MAX = 10000000;
+function metaDaLoja_() { return Number(PropertiesService.getScriptProperties().getProperty('META_MES')) || 0; }
+function salvarMeta(valor) {
+  exigirEdicao_();
+  var props = PropertiesService.getScriptProperties(), n = Number(valor);
+  if (valor === '' || valor === null || valor === undefined) { props.deleteProperty('META_MES'); return 0; }
+  if (typeof valor === 'object' || !isFinite(n) || n < META_MIN || n > META_MAX) throw new Error('A meta precisa estar entre R$ 1.000 e R$ 10.000.000.');
+  props.setProperty('META_MES', String(Math.round(n)));
+  return metaDaLoja_();
+}
+
 /** Sem foto o estoque abre do mesmo jeito: falta do Fichas.gs ou do Supabase não pode fechar o app. */
 function fotosOuNada_() {
   try { return typeof fotosDaLoja_ === 'function' ? fotosDaLoja_() : {}; } catch (e) { console.warn('Fotos: ' + e.message); return {}; }
@@ -549,6 +561,8 @@ function carregarOpcoes() {
     fotos: fotosOuNada_(),
     avisos: typeof avisosLigados_ === 'function' ? avisosLigados_() : null,
     avisosPara: typeof avisosPara_ === 'function' ? avisosPara_() : '',
+    meta: metaDaLoja_(),
+    copia: typeof estadoCopia_ === 'function' ? estadoCopia_() : null,
     donos: donos,
     registros: registros,
     bikes: bikes.filter(comId),

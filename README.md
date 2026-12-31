@@ -167,7 +167,11 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 - **Com arte ou sem arte:** o Mercado Livre recusa foto com texto, logo ou moldura, então para lá vão sempre as fotos cruas. Nos outros lugares, a escolha é por lugar e fica guardada. O post também pode sair só com a foto.
 - **Contas conectadas pelo próprio app:** em Configurações, Contas, quem edita a planilha cola a chave de cada serviço. O app faz uma chamada de verdade, que não publica nem gasta nada, e só guarda a chave se ela funcionar. A chave não volta para a tela. Uma vez por dia o publicador confere todas, e a que caiu aparece no início antes de um post falhar.
 - **Histórico da loja:** entradas, vendas, retiradas e correções por dia, da mais nova para a mais antiga, com a foto da bike e filtro por tipo. Na correção aparecem quem mudou, o valor de antes e o de depois.
-- **Aviso por e-mail:** se um post não sair, uma bike vender num site ou uma conta cair, sai um e-mail, uma vez por problema. Em Configurações dá para escolher até cinco endereços ou desligar; sem escolha, vai para quem ligou o publicador.
+- **Aviso por e-mail:** se um post não sair, uma bike vender num site, uma conta cair, o acesso ao Instagram parar de ser renovado, o publicador parar ou a cópia de segurança atrasar, sai um e-mail, uma vez por problema. Em Configurações dá para escolher até cinco endereços ou desligar; sem escolha, vai para quem ligou o publicador. Quem percebe que o publicador parou é um segundo acionador, de hora em hora.
+- **Cópia de segurança:** uma vez por dia, de madrugada, a planilha inteira é copiada para o Google Drive da conta que ligou o publicador. Ficam as 30 últimas: depois disso a mais antiga é regravada. Fórmula vira o valor que mostra. A lista, com a data de cada uma, está em Configurações.
+- **Preço num lugar só:** em Alterar preço, na ficha da bike, o app mostra antes o que vai mudar e depois troca o valor na planilha, na descrição, nos posts agendados e nos anúncios que têm API. O que só uma pessoa resolve (Semexe, OLX, parcela escrita na legenda, arte de promoção) aparece numa lista. Corrigir o preço pelo registro oferece o mesmo.
+- **Enviar para cliente:** na ficha da bike, a arte e a mensagem com os dados, o preço e o link do site da loja, prontas para o WhatsApp. O link só entra se a bike estiver no site com o mesmo preço da planilha.
+- **Meta do mês:** definida em Configurações para a loja toda. Sem ela, o Dashboard usa a média dos meses fechados.
 - **Um desenho só, com regra:** os cantos têm quatro nomes (painel, campo, miniatura e gráfico) e nenhum valor solto; o que fica dentro de outro acompanha a curva de fora. Os painéis se separam pelo tom, sem contorno em volta, e a linha fina aparece só entre itens de lista. Letra de uma família, numa escala de tamanhos; cinza neutro e o vermelho da marca como única cor, cheio só no botão que conclui a tela. O teste da tela recusa o que sair disso.
 - **Tela de abertura própria:** o "O" do logo é a roda de trás da bicicleta, e os raios giram nele enquanto a planilha é lida. Se a leitura falha, a mesma tela diz por quê e deixa tentar de novo. A página do atalho, com o ícone da loja, usa a mesma abertura.
 
@@ -196,6 +200,8 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
 </p>
 <p align="center">
   <img src="docs/app/ficha_bike.png" width="200" alt="Ficha da bike (dados fictícios)">
+  <img src="docs/app/enviar_cliente.png" width="200" alt="Enviar a bike para um cliente (dados fictícios)">
+  <img src="docs/app/alterar_preco.png" width="200" alt="Alterar o preço em todos os lugares (dados fictícios)">
   <img src="docs/app/mensagem.png" width="200" alt="Mensagem pronta para o dono (dados fictícios)">
   <img src="docs/app/historico.png" width="200" alt="Histórico da loja (dados fictícios)">
   <img src="docs/app/ficha_proprietario.png" width="200" alt="Ficha do cliente (dados fictícios)">
@@ -211,7 +217,7 @@ Cadastrar uma bicicleta exigia mexer em três abas e digitar dois IDs à mão, e
   <img src="docs/app/contas.png" width="200" alt="Contas conectadas ao app (dados fictícios)">
   <img src="docs/app/estoque_escuro.png" width="200" alt="Painel de estoque no modo escuro (dados fictícios)">
 </p>
-<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Oficina no computador · Clientes no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha da bike · Mensagem para o dono · Histórico · Ficha do cliente · Correção de registro · Busca · Revisão dos parados · Oficina · Curiosidade · Clientes · Configurações · Contas · Modo escuro</sub></p>
+<p align="center"><sub><b>Dados fictícios</b> · Início no computador · Dashboard no computador · Oficina no computador · Clientes no computador · Início · Agenda · Dashboard · Menu · Estoque · Entrada · Ficha da bike · Enviar para cliente · Alterar preço · Mensagem para o dono · Histórico · Ficha do cliente · Correção de registro · Busca · Revisão dos parados · Oficina · Curiosidade · Clientes · Configurações · Contas · Modo escuro</sub></p>
 
 ## O assistente
 
@@ -263,11 +269,12 @@ Quatro páginas (visão geral, financeiro, estoque e segmentação) com o modelo
 | Posts (`appsscript/teste_instagram.js`) | 147 casos contra um Instagram e um Facebook de mentira, a fila inteira repetida com o token de cada um dos dois logins da Meta: resposta perdida depois de publicar, uma rede que falha sem segurar a outra, fonte que a IA inventou, contêiner apagado, token vencido, bike vendida ou valor alterado antes da hora, post trocado no mesmo minuto em que o antigo sai, acionador parado, link do site que não é da bike | `node appsscript/teste_instagram.js` |
 | Anúncios (`appsscript/teste_canais.js`) | 443 casos contra uma Shopify e um Mercado Livre de mentira: a conta do preço comparada com uma busca exaustiva em inteiros, leitura de taxa e de valor, texto de cada lugar, resposta perdida depois de publicar, tarifa que muda, token de uso único, duas pessoas publicando ao mesmo tempo, fotos trocadas depois de publicar, chaves que não podem aparecer na tela | `node appsscript/teste_canais.js` |
 | Contas (`appsscript/teste_contas.js`) | 80 casos contra seis serviços de mentira: chave errada que não pode ser guardada, chave que não pode voltar para a tela nem aparecer em mensagem de erro, quem pode ligar e desligar, conta que caiu, permissão da Shopify que falta dita pelo nome, acionador que não pode duplicar, arquivo que ficou numa versão antiga | `node appsscript/teste_contas.js` |
-| Fichas (`appsscript/teste_fichas.js`) | 72 casos: foto do site que não é da bike, foto tirada por um aparelho enquanto outro troca a capa, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir nem ir para endereço torto | `node appsscript/teste_fichas.js` |
+| Fichas (`appsscript/teste_fichas.js`) | 82 casos: foto do site que não é da bike, foto tirada por um aparelho enquanto outro troca a capa, foto e comprador que somem quando a entrada ou a venda é desfeita, telefone que não pode aparecer na lista, aviso que não pode se repetir nem ir para endereço torto | `node appsscript/teste_fichas.js` |
 | Anúncios de fora (`appsscript/teste_fora.js`) | 46 casos: anúncio parecido que é de outra bike, lista pública atrasada, bike ainda em estoque que não pode sair do ar, anúncio de outra bike recusado mesmo que alguém o marque, um lugar que falha sem segurar o outro, pôr de volta quando a venda cai, e os dias fixos com hora ou dia tortos | `node appsscript/teste_fora.js` |
+| Rotina da loja (`appsscript/teste_rotina.js`) | 39 casos: cópia de segurança cortada em cada chamada, regravada depois da trigésima, com fórmula e com o Drive cheio; publicador parado que vira um e-mail só; preço alterado em todos os lugares, com resposta perdida, site fora do ar e outra pessoa mudando junto; link do site que não é da bike | `node appsscript/teste_rotina.js` |
 | Descrições (`appsscript/teste_descricao.js`) | 347 casos com trechos de anúncios que a loja já publicou: cada campo lido do texto corrido e do texto em ficha, o preço da bike separado de parcela, preço antigo e valor de compra, a ordem das peças na hora de escrever, o texto e as fotos que são de outra bike e o que impede o post de ser agendado | `node appsscript/teste_descricao.js` |
 | Mercado Livre (`appsscript/teste_mercadolivre.js`) | 66 publicações nas 14 categorias reais de bike e peça, copiadas da API pública: campo obrigatório, lista fechada, sugestão, número, código de barras | `node appsscript/teste_mercadolivre.js` |
-| Segurança do app (`appsscript/teste_seguranca.js`) | 3.105 chamadas às 69 funções que o navegador alcança, como estranho com o link, como leitor e como editor: chave que não pode voltar em resposta nem em erro, estranho que não pode ver dado, gastar a conta da loja nem mudar configuração, leitor que não pode publicar | `node appsscript/teste_seguranca.js` |
+| Segurança do app (`appsscript/teste_seguranca.js`) | 3.375 chamadas às 75 funções que o navegador alcança, como estranho com o link, como leitor e como editor: chave que não pode voltar em resposta nem em erro, estranho que não pode ver dado, gastar a conta da loja nem mudar configuração, leitor que não pode publicar | `node appsscript/teste_seguranca.js` |
 | Desastre (`appsscript/teste_desastre.js`) | 26 ensaios com anúncios no ar e post marcado: aba apagada ou renomeada, coluna renomeada, linhas apagadas, situação em branco. Nada sai do ar, nenhum post é cancelado, nenhuma foto é apagada, e tudo volta quando a planilha volta | `node appsscript/teste_desastre.js` |
 | Tela (`appsscript/teste_tela.js`) | 105 regras lidas no próprio arquivo, sem navegador: nada que o Google corte ao servir a página, todo botão e toda chamada ao servidor com função existente, todo texto da arte com letra carregada, nenhuma resposta atrasada do servidor fecha a tela que a pessoa abriu depois, leitura que falha com botão de tentar de novo, foto com a resposta perdida que não entra duas vezes, nenhum resto de teste | `node appsscript/teste_tela.js` |
 | Anúncios (`testarCanais`) | conferência das chaves e permissões contra os serviços de verdade, sem publicar nada | ao ligar as contas |
@@ -304,6 +311,7 @@ node ../appsscript/teste_desastre.js     # planilha quebrada com anúncios no ar
 node ../appsscript/teste_contas.js       # testes das contas ligadas ao app (sem rede)
 node ../appsscript/teste_fichas.js       # testes das fotos, da ficha e dos avisos (sem rede)
 node ../appsscript/teste_fora.js         # testes dos anúncios de fora e dos dias fixos (sem rede)
+node ../appsscript/teste_rotina.js     # cópia de segurança, avisos, preço, meta e link do site (sem rede)
 node ../appsscript/teste_descricao.js    # testes de ler e escrever as descrições (sem rede)
 node ../appsscript/teste_tela.js         # regras da tela (sem rede e sem navegador)
 ```
@@ -318,7 +326,7 @@ Dois ajustes que o código não faz sozinho:
 ### Ligar as contas
 
 1. Rodar `sql/posts.sql` no Supabase (cria a pasta pública das fotos).
-2. No editor do Apps Script, rodar `prepararTudo` uma vez: autoriza o app, cria as abas `Posts`, `Taxas`, `Kits` e `Anúncios`, liga o publicador (a cada 5 minutos) e escreve no registro o que ainda falta.
+2. No editor do Apps Script, rodar `prepararTudo` uma vez: autoriza o app, cria as abas `Posts`, `Taxas`, `Kits` e `Anúncios`, liga o publicador (a cada 5 minutos), faz a primeira cópia de segurança e escreve no registro o que ainda falta.
 3. No app, em **Configurações, Contas**, tocar em cada conta e colar a chave. Os passos para conseguir cada uma estão na própria tela.
 4. Em **Configurações, Canais**, cadastrar a taxa do Mercado Livre e da Semexe.
 
@@ -358,7 +366,7 @@ appsscript/
 ├── Instagram.gs            → descrição, fotos, agenda e publicação dos posts
 ├── Curiosidades.gs         → textos dos posts de curiosidade, prontos ou escritos pela IA com fonte
 ├── Canais.gs               → preço por lugar, anúncios, Shopify e Mercado Livre
-├── Fichas.gs               → foto de cada bike, contato do dono, comprador e avisos por e-mail
+├── Fichas.gs               → foto de cada bike, contato do dono, comprador, avisos por e-mail e cópia de segurança
 ├── Contas.gs               → ligar, conferir e desligar as contas pelo app; o publicador; prévia do perfil; registro de erros
 ├── Codigo.gs               → ID automático e sincronismo de status na planilha
 ├── teste_formulario.js     → testes do servidor do app
@@ -373,6 +381,7 @@ appsscript/
 ├── teste_contas.js         → testes das contas ligadas ao app
 ├── teste_fichas.js         → testes das fotos, da ficha e dos avisos
 ├── teste_fora.js           → testes dos anúncios de fora e dos dias fixos
+├── teste_rotina.js         → testes da cópia de segurança, dos avisos, do preço e da meta
 ├── teste_descricao.js      → testes de ler e escrever as descrições
 ├── teste_fuso.js           → o relógio dos testes, com fusos de verdade
 └── teste_tela.js           → regras da tela que nenhum outro teste enxerga
@@ -398,6 +407,7 @@ O app não toma decisão sobre planilha com defeito: anúncio só sai do ar, e p
 
 | Versão | Data | Destaques |
 |---|---|---|
+| **v5.6.0** | dez/2026 | Enviar para cliente: arte e mensagem com o link do site, prontas para o WhatsApp. Alterar preço num lugar só: planilha, descrição, posts agendados e anúncios com API. Meta do mês definida pela loja. Cópia de segurança diária, com as 30 últimas guardadas. E-mail quando o publicador para, a cópia atrasa ou o acesso ao Instagram deixa de ser renovado |
 | **v5.5.11** | dez/2026 | Dashboard redesenhado depois de um estudo de leitura de dados: receita do mês dia a dia contra o mês anterior e a meta, meses em linhas com a média, estoque em fotos por tempo na loja, marcas em tabela com barras. Saem a roda-medidor, as texturas e a grade de cartões iguais. Os números e as regras são os mesmos. Só o `Formulario.html` mudou |
 | **v5.5.10** | dez/2026 | Curiosidades: todo assunto funciona em toda arte. Corrente, pedal, capacete, selim, guidão, quadro, bike e pelotão, que ficavam cortados ou atrás do cenário em algumas, aparecem inteiros, e pneu, cassete e bike ganharam contorno claro nas cenas escuras. A lista de artes separa as sugeridas para o assunto. Só o `Formulario.html` mudou |
 | **v5.5.9** | dez/2026 | Site primeiro: com o site marcado, a bike é publicada nele, o app confere se a página abriu com o preço certo, põe o link na descrição e só então agenda as redes; se o site falhar, nada é agendado, e tentar de novo não cria outra página. Conferência antes de agendar: preço, tamanho, ano, nota fiscal e link que faltam na descrição aparecem e entram com um toque. Prévia do post como no Instagram, com o carrossel e o corte do texto. Sete artes novas em ambientes diferentes (Muro, Chuva, Lavoura, Metrô, Subida, Ferramentas e Sala) e uma lista com as vinte em miniatura. Só `Formulario.html` e `Canais.gs` mudaram |
