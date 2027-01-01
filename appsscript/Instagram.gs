@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.7.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.8.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -58,6 +58,7 @@ var COLUNAS_POSTS = ['ID', 'Quando', 'ID_Consignação', 'Bike', 'Valor', 'Legen
 /** Vieram depois. Vazias numa aba antiga querem dizer anúncio, no Instagram. */
 var COLUNAS_NOVAS = ['Tipo', 'Onde'];
 var CURIOSIDADE = 'Curiosidade';
+var VENDIDA = 'Vendida';                // o post que avisa que a bike foi vendida: sem preço, e só enquanto a venda valer
 
 
 // ----------------------------------------------------------------- a fila
@@ -144,7 +145,7 @@ function listarPosts() {
     // o calendário volta meses; a descrição, que é o que pesa, só vai nos recentes e no que ainda pode mudar
     posts: postsDaAba_().reverse().filter(function (p, i) { return i < 200 || MEXIVEL.indexOf(p['Situação']) >= 0; }).map(function (p, i) {
       return { id: p.ID, bike: p['ID_Consignação'], quando: p.Quando, nome: p.Bike, legenda: i < 40 || MEXIVEL.indexOf(p['Situação']) >= 0 ? p.Legenda : '', situacao: p['Situação'], fotos: Number(p.Fotos) || 0,
-               rede: redeDe_(p), curiosidade: p.Tipo === CURIOSIDADE,
+               rede: redeDe_(p), curiosidade: p.Tipo === CURIOSIDADE, vendida: p.Tipo === VENDIDA,
                aviso: p.Aviso, link: /^https:\/\//.test(p.Link) ? p.Link : '',
                capa: p['Situação'] === 'Cancelado' ? '' : base + '/storage/v1/object/public/posts/' + p.ID + '/1.jpg' };
     })
@@ -218,7 +219,7 @@ function itemDoPost_(id) {
 }
 
 /**
- * f: { chave, id, nome, legenda, quando, fotos, onde, curiosidade, troca, antes }. A chave vem
+ * f: { chave, id, nome, legenda, quando, fotos, onde, curiosidade, vendida, troca, antes }. A chave vem
  * da tela e vira o ID do post: tocar de novo porque a resposta se perdeu não agenda duas
  * vezes. Cada rede de `onde` ganha uma linha. Curiosidade não tem bike nem preço.
  * troca: posts da agenda que este substitui. antes: chaves que este mesmo formulário já mandou,
@@ -244,8 +245,8 @@ function agendarPost(f) {
   } else {
     item = itemDoPost_(f.id);
     if (!item) throw new Error('Selecione a bike do post.');
-    if (item.status !== 'Em estoque') throw new Error('Esta bike não está mais em estoque.');
-    if (f.preco !== undefined && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, f.preco, legenda);
+    if (f.vendida ? item.status !== 'Vendido' : item.status !== 'Em estoque') throw new Error(f.vendida ? 'Esta bike não está como vendida na planilha.' : 'Esta bike não está mais em estoque.');
+    if (!f.vendida && f.preco !== undefined && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, f.preco, legenda);
   }
   var velhos = postsDaTroca_(troca, bike);
   velhos.forEach(conferirSeSaiu_);
@@ -263,9 +264,9 @@ function agendarPost(f) {
     faltam.forEach(function (r) {
       var id = chave + REDES[r].fim, linha = [];
       if (acharPost_(id)) return;
-      var v = { 'ID': id, 'Quando': quando, 'ID_Consignação': item ? item.id : '', 'Bike': nome || limparLinha_(item.item, 80), 'Valor': item ? String(item.valor) : '', 'Legenda': legenda,
+      var v = { 'ID': id, 'Quando': quando, 'ID_Consignação': item ? item.id : '', 'Bike': nome || limparLinha_(item.item, 80), 'Valor': item && !f.vendida ? String(item.valor) : '', 'Legenda': legenda,
                 'Fotos': fotos.length, 'Situação': 'Agendado', 'Tentativas': 0, 'Quem': Session.getActiveUser().getEmail() || '', 'Mexido em': agora_(),
-                'Tipo': item ? 'Anúncio' : CURIOSIDADE, 'Onde': REDES[r].nome };
+                'Tipo': !item ? CURIOSIDADE : f.vendida ? VENDIDA : 'Anúncio', 'Onde': REDES[r].nome };
       for (var c in cols) linha[cols[c] - 1] = v[c] === undefined ? '' : textoPuro_(v[c]);
       for (var i = 0; i < linha.length; i++) if (linha[i] === undefined) linha[i] = '';
       aba.getRange(linhaNova_(aba), 1, 1, linha.length).setNumberFormat('@').setValues([linha]);
@@ -321,7 +322,7 @@ function corrigirPost(id, f) {
   exigirEdicao_(); pedido_(f);
   var quando = conferirQuando_(f.quando), legenda = conferirLegenda_(f.legenda), p = acharPost_(id);
   if (p) conferirSeSaiu_(p);        // e o contêiner guarda a legenda velha
-  var item = p && itemDoPost_(p['ID_Consignação']);
+  var item = p && p.Tipo !== VENDIDA && itemDoPost_(p['ID_Consignação']);
   if (item && typeof conferirAnuncio_ === 'function') conferirAnuncio_(item, item.valor, legenda);
   if (p) recusarIgual_(redeDe_(p), legenda, quando, [p.ID]);
   mudarPost_(id, { 'Quando': quando, 'Legenda': legenda, 'Valor': String(item ? item.valor : ''), 'Situação': 'Agendado', 'Contêiner': '', 'Tentativas': 0, 'Aviso': '' }, MEXIVEL);
@@ -635,11 +636,11 @@ function publicarUm_(p) {
       var item = itemDoPost_(p['ID_Consignação']);
       // bike que sumiu da planilha não foi vendida: tenta de novo e, se não voltar, o post vira Falhou, com as fotos guardadas
       if (!item || (item.status !== 'Em estoque' && !saiuDoEstoque_(item))) throw new Error('A bike não está na planilha, ou está sem situação. Corrija a planilha e agende novamente.');
-      if (item.status !== 'Em estoque') {
-        mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': 'A bike saiu do estoque antes da publicação.' });
+      if (p.Tipo === VENDIDA ? item.status !== 'Vendido' : item.status !== 'Em estoque') {
+        mudarPost_(p.ID, { 'Situação': 'Cancelado', 'Aviso': p.Tipo === VENDIDA ? 'A venda foi desfeita antes da publicação.' : 'A bike saiu do estoque antes da publicação.' });
         return apagarFotos_(p.ID, 1, Number(p.Fotos));
       }
-      if (p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike foi alterado após o agendamento. Confira o preço na legenda.' });
+      if (p.Tipo !== VENDIDA && p.Valor !== String(item.valor)) return mudarPost_(p.ID, { 'Situação': 'Falhou', 'Aviso': 'O valor da bike foi alterado após o agendamento. Confira o preço na legenda.' });
     }
     if (face) return publicarFb_(p, alvo);
 

@@ -310,6 +310,17 @@ caso('duas redes: uma linha e uma pasta de fotos para cada, e as duas saem uma v
 caso('curiosidade não olha estoque nem preço; anúncio no Facebook olha', () => {
   const g = curiosa(); g.agendarPost({ ...PEDIDO, onde: ['facebook'] }); g.mudar('Status', 'Vendido'); g.passar(60); g.passar(5); igual([g.saidos.length, g.face.length, linhas(g).map(p => p['Situação'])], [1, 1, ['Publicado', 'Publicado', 'Cancelado']]);
 });
+const VENDEU = { ...PEDIDO, chave: 'vendida-abc-1', vendida: true, nome: 'Vendida: Tarmac SL7', legenda: 'Vendida: Specialized Tarmac SL7', fotos: [FOTO] };
+const vendeu = o => { const g = carregar({ props: DUAS, ...o }); g.mudar('Status', 'Vendido'); g.agendarPost({ ...VENDEU, onde: ['instagram', 'facebook'] }); return g; };
+caso('post de vendida: só para bike vendida, sem preço na linha, e sai nas duas redes uma vez', () => {
+  falha(() => carregar({ props: DUAS }).agendarPost(VENDEU), 'não está como vendida'); falha(() => { const g = carregar({ props: DUAS }); g.mudar('Status', 'Retirado'); g.agendarPost(VENDEU); }, 'não está como vendida');
+  const g = vendeu(), l = linhas(g); igual(l.map(p => [p.Tipo, p['ID_Consignação'], p.Valor]), [['Vendida', '101', ''], ['Vendida', '101', '']]); igual(g.listarPosts().posts.map(p => [p.vendida, p.curiosidade]), [[true, false], [true, false]]);
+  falha(() => g.agendarPost({ ...PEDIDO, chave: 'post-abc-999' }), 'não está mais em estoque'); g.mudar('Valor (R$)', 1); g.passar(60); g.passar(5); g.passar(5); igual([g.saidos.length, g.face.length, linhas(g).map(p => p['Situação'])], [1, 1, ['Publicado', 'Publicado']]);
+});
+caso('post de vendida: venda desfeita ou trocada por retirada cancela, e as fotos saem do ar; corrigir não põe preço', () => {
+  ['Em estoque', 'Retirado'].forEach(s => { const g = vendeu(); g.mudar('Status', s); g.passar(60); igual([g.saidos.length, g.face.length, Object.keys(g.guardadas).length, ...linhas(g).map(p => p['Situação'] + ' ' + p.Aviso)], [0, 0, 0, 'Cancelado A venda foi desfeita antes da publicação.', 'Cancelado A venda foi desfeita antes da publicação.']); });
+  const g = vendeu(); g.corrigirPost('vendida-abc-1', { quando: '2026-12-24T18:30', legenda: 'Vendida' }); igual(linhas(g)[0].Valor, ''); g.passar(30); igual(linhas(g)[0]['Situação'] !== 'Falhou', true);
+});
 caso('arrastar no calendário: muda o dia nas duas redes de uma vez, e só o dia', () => {
   const g = curiosa(), ids = ['curio-abc-123', 'curio-abc-123-fb'], antes = linhas(g); g.remarcarPost(ids, '2026-12-28T09:30'); const l = linhas(g);
   igual(l.map(p => p.Quando), ['2026-12-28T09:30', '2026-12-28T09:30']); igual(l.map(p => ({ ...p, Quando: '', 'Mexido em': '' })), antes.map(p => ({ ...p, Quando: '', 'Mexido em': '' })));

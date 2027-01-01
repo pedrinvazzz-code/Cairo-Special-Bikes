@@ -385,5 +385,26 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   confere('nenhum rosto se repete na turma', l.length === 7 && ['cabelo', 'cara', 'corpo'].every(function (k) { return l.every(function (p, i) { return p[k] && l.map(function (q) { return q[k]; }).indexOf(p[k]) === i; }); }), JSON.stringify(l).slice(0, 300));
 })();
 
+// Vídeo da curiosidade: o arquivo no formato que o Instagram aceita, e o tempo dentro do limite do Reels e do Stories
+(function () {
+  function corte(nome) { var i = html.indexOf('function ' + nome + '('); return html.slice(i, html.indexOf('\n}', i) + 2); }
+  var V = html.match(/var VIDEO = \{.*?\};/)[0], tudo = null, F = new Function('Blob', V + corte('montarMp4') + corte('temposDoVideo') + ' return { mp4: montarMp4, tempos: temposDoVideo, v: VIDEO };')(function (ps) { tudo = Buffer.concat(ps.map(function (p) { return Buffer.from(p); })); });
+  var qs = [0, 1, 2, 3, 4, 5].map(function (i) { return { dados: new Uint8Array(10 + i).fill(i + 1), chave: i % 3 === 0 }; }), nomes = [], p = 0, mdat = 0, onde, s;
+  F.mp4(qs, new Uint8Array([1, 66, 224, 40]), { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false });
+  while (p < tudo.length) { nomes.push(tudo.toString('latin1', p + 4, p + 8)); if (nomes[nomes.length - 1] === 'mdat') mdat = p; p += tudo.readUInt32BE(p); }
+  s = tudo.toString('latin1'); onde = tudo.readUInt32BE(s.indexOf('stco') + 12);
+  confere('MP4 com o índice antes do vídeo, sem lista de edição e com o tamanho certo', nomes.join() === 'ftyp,moov,mdat' && p === tudo.length && s.indexOf('edts') < 0, nomes.join());
+  confere('o índice do MP4 aponta para o primeiro quadro, e os quadros-chave são os marcados', onde === mdat + 8 && tudo[onde] === 1 && tudo.readUInt32BE(s.indexOf('stss') + 8) === 2 && tudo.readUInt32BE(s.indexOf('stss') + 16) === 4 && tudo.readUInt32BE(s.indexOf('stsz') + 12) === 6, onde + ' ' + mdat);
+  confere('vídeo em pé, 9 por 16, entre 23 e 60 quadros por segundo', F.v.w * 16 === F.v.h * 9 && F.v.fps >= 23 && F.v.fps <= 60);
+  var longo = { titulo: 'um dois três', telas: [] }, soma = function (d) { return F.tempos(d).reduce(function (a, b) { return a + b; }, 0); }, i; for (i = 0; i < 8; i++) longo.telas.push({ titulo: 'palavra', texto: new Array(60).join('palavra ') });
+  confere('o vídeo nunca passa de 60 segundos nem fica com menos de 3', soma(longo) <= 60 && soma({ titulo: 'a', telas: [{ texto: 'b' }] }) >= 3, soma(longo));
+})();
+// Arte de vendida: sem preço, comprador, dono ou comissão
+(function () {
+  var i = html.indexOf('function textoDeVendida('), f = html.slice(i, html.indexOf('\n}', html.indexOf('function arteDeVendida(', i)));
+  confere('a arte de vendida não usa valor, comprador, dono nem comissão', i > 0 && !/r\.(valor|dono|comprador|obs)|brl\(|dinheiro\(|comiss[aã]o/i.test(f.replace(/consigna[^ ]+/g, '')), (f.match(/r\.(valor|dono|comprador|obs)/) || [])[0]);
+  confere('a agenda não confunde o post de vendida com o anúncio da bike', (html.match(/!p\.vendida|!x\.vendida|!g\.vendida/g) || []).length >= 5);
+})();
+
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

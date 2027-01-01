@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.7.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.8.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -1054,7 +1054,7 @@ function textoComPreco_(t, antesC, depoisC) {
 function lugaresNoAr_(id) {
   return lerAba_(ABA_ANUNCIOS).filter(function (a) { return a['ID_Consignação'] === String(id) && NO_AR.indexOf(a['Situação']) >= 0 && a['Situação'] !== 'Criando' && canalDaLinha_(a); }).map(function (a) { var c = canalDaLinha_(a); return { canal: c, a: a, sozinho: !!c.api && !!a['ID no canal'] }; });
 }
-function agendadosDaBike_(id) { return postsDaAba_().filter(function (p) { return p['ID_Consignação'] === String(id) && p['Situação'] === 'Agendado'; }); }
+function agendadosDaBike_(id) { return postsDaAba_().filter(function (p) { return p['ID_Consignação'] === String(id) && p['Situação'] === 'Agendado' && p.Tipo !== VENDIDA; }); }
 function emEstoque_(id) {
   var item = itemDoPost_(id);
   if (!item) throw new Error('Esta bike não está mais na planilha.');
