@@ -792,7 +792,7 @@ window.addEventListener('load', function () {
   .instaTexto { margin: 12px 20px 4px; font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; } .instaTexto b { font-weight: 500; } .instaTexto .vazia { color: var(--grafite); } .instaTexto button { min-height: 44px; margin: -12px 0; padding: 0; font: inherit; line-height: 20px; color: var(--grafite); background: none; border: none; cursor: pointer; }
   @media (min-width: 900px) { .instaQuadro { width: min(100%, calc((90vh - 270px) * .8)); margin: 0 auto; } }      /* no computador a descrição cabe junto da foto */
   .linksCurio { display: flex; justify-content: center; gap: 28px; } .linksCurio .linkBt { margin: 0; }
-  .filme { position: relative; width: 100%; max-width: 270px; aspect-ratio: 9 / 16; margin: 0 auto 16px; overflow: hidden; background: var(--campo); border-radius: var(--r-mini); } .filme canvas, .filme video { display: block; width: 100%; height: 100%; object-fit: cover; } #videoConta { margin: 0 0 8px; text-align: center; font-variant-numeric: tabular-nums; } .pronto270 { text-align: center; }
+  .filme { position: relative; width: 100%; max-width: 270px; aspect-ratio: 9 / 16; margin: 0 auto 16px; overflow: hidden; background: var(--campo); border-radius: var(--r-mini); } .filme canvas, .filme video { display: block; width: 100%; height: 100%; object-fit: cover; } .filme > span { display: flex; align-items: center; height: 100%; padding: 20px; color: var(--grafite); font-size: 14px; line-height: 1.5; text-align: center; } #videoConta { margin: 0 0 8px; text-align: center; font-variant-numeric: tabular-nums; } .pronto270 { text-align: center; }
   #faltaTexto { margin-bottom: 8px; } #faltaTextoBt { display: flex; flex-wrap: wrap; margin-top: 8px; } #faltaTextoBt.oculto { display: none; } #faltaTextoBt button { flex: none; }
   .titulo.comLink { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; } .titulo.comLink .linkBt { margin: -12px 0; } .peCurio { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .peCurio .linkBt { flex: none; margin: -8px 0; }
   .soVoce.assuntos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } #soVoce .assuntos button { padding: 6px 4px; text-align: center; } #soVoceTx { margin: 12px 0 8px; } @media (max-width: 359px) { .soVoce.assuntos { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 1440px) { .soVoce.assuntos { grid-template-columns: repeat(6, minmax(0, 1fr)); } #soVoce .assuntos button { font-size: 13px; } }
@@ -1460,7 +1460,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.8.0, janeiro de 2027<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.8.1, janeiro de 2027<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2995,7 +2995,7 @@ function arteDeVendida(id, d) {
     outra.type = pega.type = 'button'; arq.type = 'file'; arq.accept = 'image/' + '*';
     outra.onclick = function () { qual = (qual + 1) % artes.length; gerar(); };
     pega.onclick = function () { arq.click(); };
-    arq.onchange = function () { if (!arq.files[0]) return; artes.unshift({ arq: arq.files[0] }); qual = 0; gerar(); };
+    arq.onchange = function () { if (!arq.files[0]) return; artes.unshift({ arq: arq.files[0] }); arq.value = ''; qual = 0; gerar(); };
     function bt(classe, tx, faz) { var b = criar('button', classe, tx); b.type = 'button'; b.disabled = indo; b.onclick = function () { faz(b); }; a.appendChild(b); return b; }
     function campo(pai, tipo, idc, rotulo, n) { var c = criar('div'), l = criar('label', '', rotulo), i = criar('input'); l.htmlFor = i.id = idc; i.type = tipo; i.value = quando[n]; i.onchange = function () { quando[n] = i.value; rotular(); }; c.appendChild(l); c.appendChild(i); pai.appendChild(c); return i; }
     function rotular() { var b = el('vendidaAgendar'); if (b && !indo) b.textContent = quando[0] ? agendarPara('vendidaDia') : 'Agendar'; }
@@ -3054,6 +3054,8 @@ function arteDeVendida(id, d) {
     arte = null; if (endereco) URL.revokeObjectURL(endereco); endereco = ''; if (o) semArte = ''; redesenhar();
     function mostrar(a) {
       if (meu !== vez || FOLHA !== cfg && PILHA.indexOf(cfg) < 0) return;
+      // arquivo que não abre sai da lista, e a arte de antes volta
+      if (!a && o && o.arq) { artes.splice(artes.indexOf(o), 1); qual = 0; aviso('Não foi possível abrir esta foto. Envie outra.'); if (artes.length) return gerar(); semArte = 'Sem foto. Envie uma da bike.'; }
       arte = a || null; endereco = a ? URL.createObjectURL(a) : ''; if (!a) semArte = semArte || 'Não foi possível gerar a arte. Tente novamente.'; redesenhar();
     }
     if (!o) return mostrar(null);
@@ -6914,7 +6916,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.8.0';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.8.1';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -8916,7 +8918,7 @@ var ARTES = {
         c.save(); c.beginPath(); c.rect(1080 * i, 0, 1080, 1080); c.clip();
         if (jaSaiu(d, i)) { c.translate(1080 * i + 540, sobe ? 776 : 304); c.scale(1.7, 1.7); pecaVista(c, d, i, k, [320, 180]); q = c.createLinearGradient(0, sobe ? -180 : 110, 0, sobe ? -110 : 180); q.addColorStop(sobe ? 1 : 0, 'rgba(20,22,26,0)'); q.addColorStop(sobe ? 0 : 1, '#14161A'); c.fillStyle = q; c.fillRect(-320, sobe ? -181 : 110, 640, 71); }
         else { c.translate(1080 * i + q[2], sobe ? q[3] : q[3] > 900 ? 110 : q[3] - 420); c.scale(q[1], q[1]); pecaVista(c, d, i, k); }
-        c.restore(); if (sobe) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 806, 84, 190);
+        c.restore(); if (sobe) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 806, 372, 190);
       }
     },
     caixa: function (i) { return i % 2 ? { x: 84, y: 88, w: 912, h: 372 } : { x: 84, y: 650, w: 912, h: 346, baixo: true }; },
@@ -8986,7 +8988,7 @@ var ARTES = {
 
   pista: {
     nome: 'Pista', beirada: 'sua', letra: '700 $px "Unbounded", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.1, tam: 84,
-    cor: '#14161A', fraco: '#565C66', assina: '#D22630',
+    cor: '#14161A', fraco: '#565C66', assina: '#14161A',
     fundo: function (c, n, d) {
       var W = 1080 * n, K = { campo: '#F1F2F3', costa: '#D22630', tabua: '#CDD1D6', veio: '#B4BAC1', fora: '#14161A', preto: '#14161A', verm: '#D22630' }, R = 470, cy = 222, esq = 742, dir = W - 760, i, j, y0 = cy + R, S = Math.PI / 2 * R, reta = dir - esq;
       /** Um ponto da pista: s ao longo dela, contado do começo da reta; m para fora, a partir da borda de dentro. */
@@ -9000,7 +9002,7 @@ var ARTES = {
       faixa(700, K.fora, 740); faixa(224, K.tabua, 340); for (j = 0; j < 17; j++) faixa(64 + j * 20, K.veio, 2.500, [150 + (j * 53) % 90, 5]);
       faixa(27, K.costa, 54); faixa(76, K.preto, 6); faixa(136, K.verm, 7); faixa(252, '#6B717B', 7); faixa(396, '#FFFFFF', 10); faixa(410, K.verm, 18);
       // nome pintado na faixa azul, só na reta, e o logo na madeira, como patrocinador de velódromo
-      for (i = 1; i < n; i++) logoNoFim(c, d, i, '#D22630', 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
+      for (i = 1; i < n; i++) logoNoFim(c, d, i, '#14161A', 1080 * i + (i === n - 1 ? 96 : 430), y0 + 256, 190);
       c.fillStyle = '#FFFFFF'; c.font = '700 26px "Unbounded", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; for (i = 0; i < n - 1; i++) c.fillText('CAIRO SPECIAL BIKES', 1080 * i + 1180, y0 + 28);
       for (i = 1; i < n; i++) { c.save(); c.translate(1080 * i + 838, 506); c.scale(.8, .8); c.lineCap = c.lineJoin = 'round'; if (i < n - 1 && pecaVista(c, d, i, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 7 }, 190)) { bola(c, 0, 0, 190); risca(c, '#14161A', 9); } c.restore(); }
       c.save(); c.translate(876, 548); c.scale(.6, .6); c.lineCap = c.lineJoin = 'round'; PECAS[d.desenho || 'roda'](c, { l: '#14161A', a: '#FFFFFF', b: '#C3C8CF', d: K.verm, f: K.campo, w: 8 }); c.restore();
@@ -9354,7 +9356,7 @@ var ARTES = {
         adesivo(524, y(832), -.09, (REDONDA[minha] ? 1.02 : 1.1) * z, 520, 520, function (x) { if (REDONDA[minha] || i && jaSaiu(d, i)) { bola(x, 0, 0, 204); pinta(x, K.p); } pecaVista(x, d, i, CLARA, 204); if (i && jaSaiu(d, i)) { bola(x, 0, 0, 204); risca(x, K.l, 9); } });
         SOLTOS[i % 7].forEach(function (s) { if (s[0] !== xadrez) adesivo(s[1], y(s[2]), s[3], s[4] * Math.min(1.15, z), 560, 400, s[0]); });
         // a etiqueta do texto
-        c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 6; c.shadowOffsetX = 3; c.shadowOffsetY = 7; caixinha(c, 52, 52, 976, pe - 52, 34); pinta(c, K.p); c.restore(); caixinha(c, 70, 70, 940, pe - 88, 22); risca(c, K.l, 5); if (!i) logoEm(c, K.v, 762, pe - 146, 206); else logoNoFim(c, d, i, K.v, 762, pe - 146, 206);
+        c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 6; c.shadowOffsetX = 3; c.shadowOffsetY = 7; caixinha(c, 52, 52, 976, pe - 52, 34); pinta(c, K.p); c.restore(); caixinha(c, 70, 70, 940, pe - 88, 22); risca(c, K.l, 5); if (!i) logoEm(c, '#14161A', 762, pe - 146, 206); else logoNoFim(c, d, i, '#14161A', 762, pe - 146, 206);
         c.restore();
       }
     },
@@ -9482,7 +9484,7 @@ var ARTES = {
       // mato
       r = sorteio(9); c.lineCap = 'round'; for (x = -10; x < W + 10; x += 13 + 16 * r()) { var a = 9 + 13 * r(), v = -.5 + r(); y = chao(x) + 5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + a * v * .3, y - a * .7, x + a * v, y - a); risca(c, K.chao, 3.6); }
       for (i = 0; i < n; i++) if (!longe(i)) {
-        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 866, 412, 150);
+        if (i) logoNoFim(c, d, i, '#F4F4F4', 1080 * i + 600, 412, 150);
         // quem aparece na trilha muda a cada tela
         var m = i % 7, px, z = 1.72;
         function noChao(x, s, desenhar) { c.save(); c.translate(1080 * i + x, chao(1080 * i + Math.abs(x)) + 3); c.scale(s, Math.abs(s)); desenhar(); c.restore(); }
@@ -9503,7 +9505,7 @@ var ARTES = {
       c.restore();
     },
     caixa: function () { return { x: 84, y: 652, w: 912, h: 344, baixo: true }; },
-    pe: 0, corPe: '#F4F4F4', marca: [866, 40, 150]
+    pe: 0, corPe: '#F4F4F4', marca: [600, 40, 150]
   },
 
   prancheta: {
@@ -9825,7 +9827,7 @@ var ARTES = {
 
   sala: {
     nome: 'Sala', letra: '700 $px "Gabarito", sans-serif', corpo: '600 $px "Figtree", sans-serif', passo: 1.02, tam: 116, tela: 68,
-    cor: '#14161A', fraco: '#565C66', assina: '#14161A',
+    cor: '#14161A', fraco: '#565C66', assina: '#F4F4F4',
     fundo: function (c, n, d, tela) {
       var W = 1080 * n, CH = 956, K = { parede: '#3A3F48', piso: '#8D939C', tinta: '#14161A', claro: '#F4F4F4', verm: '#D22630', cinza: '#C3C8CF' }, i, j, x;
       c.fillStyle = K.parede; c.fillRect(0, 0, W, 1080); c.fillStyle = K.piso; c.fillRect(0, CH, W, 130); for (x = -60; x < W + 220; x += 120) traco(c, [[x + 40, CH], [x + 40 - 40 * (peDaCena() - CH) / 124, peDaCena()]], '#7D838D', 3); c.fillStyle = K.claro; c.fillRect(0, CH - 24, W, 24); c.fillStyle = K.cinza; c.fillRect(0, CH - 6, W, 6);
@@ -9867,11 +9869,11 @@ var ARTES = {
         // aparador embaixo do quadro
         c.restore(); c.save(); c.translate(X - (m === 2 ? 520 : 0), 0); c.fillStyle = K.tinta; c.fillRect(600, 900, 372, 66); c.fillRect(616, 966, 12, 26); c.fillRect(944, 966, 12, 26); traco(c, [[786, 906], [786, 960]], '#3A3F48', 4); [770, 802].forEach(function (a) { bola(c, a, 932, 5); pinta(c, K.cinza); });
         [[[620, 14, K.verm, 30], [636, 12, K.claro, 34], [650, 16, '#8D939C', 27]], [[880, 60, K.claro, 12], [884, 52, K.verm, 24], [888, 48, '#8D939C', 34]], [[624, 26, K.claro, 34], [660, 26, K.verm, 22]], [[850, 74, K.verm, 11], [856, 62, K.claro, 21]], [[622, 12, K.claro, 32], [636, 15, K.verm, 26], [653, 11, K.claro, 36], [666, 14, '#8D939C', 30]], [[900, 44, '#8D939C', 10], [748, 20, K.claro, 30]]][i % 6].forEach(function (b) { c.fillStyle = b[2]; c.fillRect(b[0], 900 - b[3], b[1], b[3]); }); c.restore();
-        if (i) logoNoFim(c, d, i, '#14161A', X + (m === 2 ? 84 : 800), 994, 150);
+        if (i) logoNoFim(c, d, i, '#F4F4F4', X + (m === 2 ? 84 : 800), 722, 150);
       }
     },
     caixa: function (i, n) { return { x: 114, y: 112, w: 528, h: i && i === n - 1 ? 390 : 510 }; },
-    pe: 0, corPe: '#14161A', marca: [800, 994, 150]
+    pe: 0, corPe: '#14161A', marca: [800, 722, 150]
   }
 };
 
@@ -10578,6 +10580,7 @@ function videoCurio() {
     }
     if (!endereco) endereco = URL.createObjectURL(feito.arq);
     v = criar('video'); v.src = endereco; v.controls = v.loop = v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-label', 'Vídeo: ' + d.titulo); q.appendChild(v);
+    v.onerror = function () { if (endereco && v.parentNode === q) q.replaceChild(criar('span', '', 'Prévia indisponível neste aparelho. O vídeo está pronto para salvar.'), v); };
     if (!CALMA.matches) { v.autoplay = true; x = v.play(); if (x) x.catch(function () {}); }
     corpo.appendChild(criar('p', 'p-frase pronto270', Math.round(feito.dura) + ' segundos, no formato de Reels e Stories. Adicione a música no Instagram.'));
     b = criar('button', 'enviar salvarTodas', 'Salvar vídeo'); b.type = 'button'; b.id = 'videoSalvar'; b.onclick = salvar; corpo.appendChild(b);

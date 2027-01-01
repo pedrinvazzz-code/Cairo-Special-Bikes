@@ -406,5 +406,10 @@ confere('foto da entrada que ainda sobe é esperada antes de guardar o anúncio'
   confere('a agenda não confunde o post de vendida com o anúncio da bike', (html.match(/!p\.vendida|!x\.vendida|!g\.vendida/g) || []).length >= 5);
 })();
 
+// O que a varredura de janeiro achou: prévia que não toca, foto que não abre e logo em cima do texto na arte Gigante
+confere('vídeo que o aparelho não toca diz que dá para salvar', /v\.onerror = function[^\n]*pronto para salvar/.test(html));
+confere('foto que não abre na arte de vendida sai da lista e avisa', /artes\.splice\(artes\.indexOf\(o\), 1\)[^\n]*Não foi possível abrir esta foto/.test(html));
+confere('na arte Gigante o logo do fim fica abaixo do texto', /if \(sobe\) logoNoFim\(c, d, i, '#F4F4F4', 1080 \* i \+ 806, 372, 190\)/.test(html));
+
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');
