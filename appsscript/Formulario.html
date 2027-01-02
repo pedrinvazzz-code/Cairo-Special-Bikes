@@ -269,7 +269,7 @@ window.addEventListener('load', function () {
   }
   .faixa:active, .faixa.ativa { background: var(--campo); }
   .faixa .nome { color: var(--grafite); text-align: left; white-space: nowrap; }
-  .faixa .trilho { display: block; height: 4px; overflow: hidden; }
+  .faixa .trilho { display: block; align-self: center; height: 4px; overflow: hidden; }
   .faixa .preench { display: block; height: 100%; min-width: 0; transition: width .4s ease-out; }
   .faixa.critica .preench { background: var(--vermelho); }
   .faixa .qtd { font-size: 13px; font-weight: 500; text-align: right; }
@@ -409,7 +409,7 @@ window.addEventListener('load', function () {
   .progresso { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; color: var(--grafite); }
   .progresso .trilho { flex: 1; height: 3px; background: var(--campo); overflow: hidden; }
   .progresso .trilho span { display: block; height: 100%; background: var(--vermelho); transition: width .3s; }
-  .rev-cartao .foto { margin-bottom: 14px; } @media (max-height: 740px) { .rev-cartao .foto { aspect-ratio: 2 / 1; } }
+  .rev-cartao .foto { margin-bottom: 14px; } @media (max-height: 740px), (min-width: 1000px) and (max-height: 900px) { .rev-cartao .foto { aspect-ratio: 2 / 1; } }
   .rev-cartao { animation: aparecer .25s ease-out both; }
   .rev-cartao h3 { overflow-wrap: anywhere; margin: 0 0 4px 0; font-size: 24px; font-weight: 500; }
   .rev-cartao .sub { font-size: 14px; color: var(--grafite); margin-bottom: 14px; }
@@ -803,13 +803,13 @@ window.addEventListener('load', function () {
   .it.lugar .vl small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--grafite); } .it.lugar .vl .sim { font-weight: 500; color: var(--tinta); } .it .ruim, .it .nm small.ruim { color: var(--vermelho-tx); }
   .precoLugar { display: block; margin: 4px 0 10px; font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .alerta { margin: 0 0 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: var(--vermelho-tx); background: var(--rosado); border-radius: var(--r-campo); } .alerta.calmo { color: var(--tinta); background: var(--campo); }
-  .copia { margin-top: 18px; } .copia > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .copia h4 { margin: 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
+  .copia { margin-top: 18px; } .copia > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .copia > .tiraFotos { justify-content: flex-start; } .copia h4 { margin: 0; font-size: 14px; font-weight: 500; color: var(--grafite); }
   .copia button { min-height: 44px; padding: 0 4px 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; }
   .copia p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .copia .longo { max-height: 210px; overflow: auto; padding: 12px 14px; background: var(--campo); border-radius: var(--r-campo); }
   .tiraFotos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; } .tiraFotos img { flex: none; width: 84px; height: 84px; object-fit: cover; background: var(--campo); border-radius: var(--r-campo); }
-  .folha .segmento { margin: 0 0 16px; } .folha .p-frase + .segmento { margin-top: 14px; } .folha .dica:not(:empty) + .acoes { margin-top: 16px; }
+  .folha .segmento { margin: 0 0 16px; } .folha .p-frase + .segmento { margin-top: 14px; } .folha .dica + .acoes { margin-top: 16px; }
   #telaPost .cartao > .bt { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: var(--campo2); border: none; border-radius: var(--r-campo); cursor: pointer; }
-  main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: auto; }
+  main input[type=range] { flex: 1 1 160px; width: 0; height: 44px; padding: 0; accent-color: var(--tinta); background: none; border: none; box-shadow: none; appearance: none; -webkit-appearance: none; } input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--risco); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; background: var(--tinta); border: none; border-radius: 50%; corner-shape: round; }
   .estadoPost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin: 12px 0 0; font-size: 14px; color: var(--grafite); } .estadoPost:empty { min-height: 0; margin: 0; } .estadoPost button, #dicaPreco button { min-height: 44px; padding: 0 4px; font: inherit; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; }
   .camposPost { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; } .camposPost > div { grid-column: span 6; } .camposPost > div:nth-child(n+2):nth-child(-n+4) { grid-column: span 2; }
   .camposPost .conferir input { border-color: var(--tinta); } .camposPost .falta input { border-color: var(--vermelho); } .camposPost .falta .dica { color: var(--vermelho-tx); } #telaPost .titulo .p-frase { margin-top: 4px; } #telaPost .cartao > .bt { margin-top: 12px; }
@@ -834,7 +834,7 @@ window.addEventListener('load', function () {
   /* a mesma composição nas duas telas: a frase com a roda ao lado, três fotos com o texto em cima e a semana num painel */
   .hj { display: flex; flex-direction: column; padding-top: 6px; }
   .hjTopo { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; } .hjTopo > div:first-child, .hjHoje, .hjNota { display: contents; }
-  .hj h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.22; letter-spacing: -.02em; } #hjOla, .hjData, .hjHora { display: none; } #hjOla { color: var(--grafite); } .hjHora { font-variant-numeric: tabular-nums; }
+  .hj h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.22; letter-spacing: -.02em; } .hjData, .hjHora { display: none; } .hjHora { font-variant-numeric: tabular-nums; }
   /* no celular, a situação e os avisos ficam no painel dos dias, para o topo ter só a frase e a hora */
   #hjAgora { margin: 0; font-size: 14px; line-height: 1.4; color: var(--grafite); } #hjAgora b { font-weight: 500; color: var(--tinta); } #hjAgora .linkBt { color: var(--tinta); }
   .recado { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 500; text-align: left; color: var(--vermelho-tx); background: none; border: none; cursor: pointer; }
@@ -876,8 +876,8 @@ window.addEventListener('load', function () {
   .cal table { width: 100%; margin-top: 4px; border-collapse: collapse; table-layout: fixed; } .cal th { height: 28px; padding: 0; font-size: 13px; font-weight: 400; color: var(--grafite); } .cal td { height: 70px; padding: 1px; vertical-align: top; }
   .diaBt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; min-height: 68px; padding: 4px 0 5px; font: inherit; color: var(--tinta); background: none; border: 1.5px solid transparent; border-radius: var(--r-campo); cursor: pointer; } .diaBt .num { width: 26px; height: 26px; margin: -3px 0; font-size: 14px; line-height: 26px; text-align: center; border-radius: 50%; font-variant-numeric: tabular-nums; }
   .diaBt.foi .num { color: var(--fraco); } .diaBt.foi .capinha { opacity: .5; } .diaBt[aria-pressed="true"] { background: var(--campo2); } .diaBt[aria-current] .num { color: #FFF; background: var(--vermelho); }
-  .capas { display: flex; justify-content: center; gap: 3px; max-width: 100%; } .capinha { position: relative; display: block; width: 34px; height: 34px; background: var(--campo) center / cover; border-radius: var(--r-mini); } .capinha.ruim { box-shadow: 0 0 0 2px var(--papel), 0 0 0 3.5px var(--vermelho); } .capinha.solta { cursor: grab; }
-  .mais { position: absolute; right: 3px; bottom: 3px; min-width: 17px; padding: 0 4px; font-size: 12px; font-weight: 500; line-height: 17px; text-align: center; color: var(--sobre-carbono); background: var(--carbono); border-radius: var(--r-mini); }
+  .capas { position: relative; display: flex; justify-content: center; gap: 3px; max-width: 100%; } .capinha { position: relative; display: block; width: 34px; height: 34px; background: var(--campo) center / cover; border-radius: var(--r-mini); } .capinha.ruim { box-shadow: 0 0 0 2px var(--papel), 0 0 0 3.5px var(--vermelho); } .capinha.solta { cursor: grab; }
+  .mais { position: absolute; right: -6px; bottom: -6px; min-width: 17px; padding: 0 4px; font-size: 12px; font-weight: 500; line-height: 17px; text-align: center; color: var(--sobre-carbono); background: var(--carbono); border-radius: var(--r-mini); }
   .movendo .diaBt:not(:disabled) { border: 1.5px dashed var(--risco); } .movendo .diaBt:disabled { opacity: .35; cursor: default; } .diaBt.alvo, .movendo .diaBt.alvo { background: var(--campo); border: 1.5px solid var(--vermelho); }
   .calDica { margin: 8px 8px 2px; font-size: 14px; color: var(--grafite); }
   .aviso2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 8px 8px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 1.4; background: var(--campo); border-radius: var(--r-campo); } .aviso2 b { font-weight: 500; } .aviso2 button, .mover { flex: none; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tinta); background: none; border: none; cursor: pointer; } .doDia .aviso2 { margin: 0 0 12px; }
@@ -898,13 +898,13 @@ window.addEventListener('load', function () {
     .duasColunas main .dentro, .duasColunas #barra .dentro { max-width: var(--largura); } .duasForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; } .duasForm .secao { margin-top: 18px; } .duasForm > div > .secao:first-child { margin-top: 0; } .duasForm .titulo { margin-bottom: 8px; } .duasForm label { margin-top: 10px; } .duasForm input, .duasForm select { height: 46px; } .duasForm .campoBusca { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } .duasForm .moeda span { height: 46px; line-height: 46px; } .duasForm textarea { height: 64px; }
     .duasColunas #barra { padding-left: 32px; padding-right: 32px; } .duasColunas #barra .dentro { display: flex; justify-content: flex-end; } .duasColunas #barra .enviar { width: calc(50% - 16px); } .duasColunas main { padding-bottom: 96px; }
     /* configurações em duas colunas; --metade é onde a primeira acaba */
-    #cfgGeral { --metade: 4; } #cfgGeral, .cfgLista { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--metade, 3), auto); column-gap: 56px; } #cfgGeral .ajuste:nth-child(5) { padding-top: 0; border-top: none; } #cfgGeral .ajuste:nth-child(4) { padding-bottom: 0; }
+    #cfgGeral, .cfgLista { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--metade, 3), auto); column-gap: 56px; } #cfgGeral .ajuste.prim { padding-top: 0; border-top: none; } #cfgGeral .ajuste.ult { padding-bottom: 0; }
     .cfg .cfgLista .it.prim { padding-top: 0; } .cfg .cfgLista .it.ult { padding-bottom: 0; border-bottom: none; }
     /* perguntar: as sugestões lado a lado, a conversa de uma margem à outra e o texto numa largura boa de ler */
     .sugestoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; } .fala .texto { max-width: 640px; }
     /* início: a frase e a hora em cima, os quatro atalhos com imagem e a semana embaixo, tudo na mesma grade */
     .hj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0 20px; padding-top: 0; }
-    .hjTopo { display: contents; } .hj h1 { grid-area: 1 / 1; } #hjOla, .hjHora { display: block; } .hj h1, .hjHora { align-self: end; font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; }
+    .hjTopo { display: contents; } .hj h1 { grid-area: 1 / 1; } .hjHora { display: block; } .hj h1, .hjHora { align-self: end; font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; }
     .hjNota { grid-area: 2 / 1; display: flex; align-items: baseline; gap: 18px; margin-top: 7px; font-size: 16px; line-height: 1.4; } #hjAgora { font-size: 16px; } #hjAgora .linkBt { font-size: 16px; color: var(--grafite); } #hjRecados { display: flex; flex-wrap: wrap; gap: 20px 18px; } .recado { margin: -11px 0; font-size: 16px; }
     .hjBusca { grid-area: 1 / 2 / 3 / 3; align-self: center; width: clamp(170px, 21vw, 320px); margin: 0 12px 0 0; } .hjHora { grid-area: 1 / 3; justify-self: end; color: var(--tinta); } .hjData { display: block; grid-area: 2 / 3; justify-self: end; margin: 7px 0 0; font-size: 16px; line-height: 1.4; color: var(--grafite); } #hjRoda { grid-area: 1 / 4 / 3 / 5; align-self: auto; } .p-roda.relogio { width: 92px; height: 92px; }
     .hjFazer { grid-area: 3 / 1 / 4 / -1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
@@ -923,7 +923,7 @@ window.addEventListener('load', function () {
     .folha { bottom: auto; top: 50%; border-radius: var(--r-card); transform: translateY(calc(-50% + 14px)); opacity: 0; transition: transform .2s cubic-bezier(.2,.8,.2,1), opacity .16s, visibility 0s .2s; } .folha.aberta { transform: translateY(-50%); opacity: 1; transition: transform .2s cubic-bezier(.2,.8,.2,1), opacity .16s, visibility 0s; } .folha .alca { display: none; } .folha .cab { padding-top: 14px; } .rodapeFolha { border-radius: 0 0 var(--r-card) var(--r-card); }
     .folha.larga { max-width: 940px; height: auto; } .larga .bike { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 32px; align-items: start; } .larga .corpo { padding: 4px 26px 28px; } .larga .cab { padding-left: 26px; } .larga .fotos { margin: 0; padding: 0; scroll-padding: 0; border-radius: var(--r-campo); } .larga .bikePreco { margin-top: -4px; } .larga .ladoFoto { position: sticky; top: 0; }
     .fatosLoja { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 28px; align-items: start; } .fatosLoja > :not(.diaLoja) { grid-column: 1 / -1; } .d2, .d3 { grid-column: span 2; } .d2 .fatosDia, .d3 .fatosDia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } .fato .txtFoto { grid-template-columns: 96px minmax(0, 1fr); } #filtroHistorico { max-width: 460px; } .fotoEntrada { height: 168px; } .escolhido { display: block; margin-top: 12px; } .escolhido .foto { aspect-ratio: 16 / 10; border-radius: var(--r-card); }
-    .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; }
+    .agenda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-top: 12px; } .agenda .dia { margin-top: 0; } .cal td { height: 92px; } .cal .capinha { width: 38px; height: 38px; } .cal .num { font-size: 15px; } .fixa .agenda .cal .diaBt { gap: 7px; }
     :root:not(.recolhido) { --menu: 248px; --aberto: 1; } body { padding-left: var(--menu); } .barra { left: var(--menu); } .toast { left: calc(50% + var(--menu) / 2); }
     :root:not(.recolhido) .topo, .recolhido .menu, #veuMenu { display: none; } main { padding: 0 32px 120px 32px; } body:not(.painel):not(.oficina):not(.ajustes) main { padding-top: 12px; } main .dentro { max-width: 600px; } .abas { margin: 0 -32px; padding: 0 32px; } :root:not(.recolhido) .abas { top: 0; } .pag { justify-content: flex-start; gap: 36px; } .pag button { height: 55px; } #abasPost .pag, #abasCfg .pag { gap: 36px; }
     /* abrindo ou fechando a coluna: menu, página e logo andam juntos, no mesmo passo. Fora desse instante, nada disto vale */
@@ -968,7 +968,7 @@ window.addEventListener('load', function () {
   @media (max-height: 640px) and (max-width: 999px) { #cfgGeral .ajuste { padding: 0; } #cfgGeral { padding: 8px 16px 6px; } .cfg .ajuste { padding: 5px 0; } .cfg .it.lugar { padding: 7px 0; } #telaConfig .p-topo { margin: 0; } .p-cartao.cfg { padding: 12px 14px; } .versao { margin-top: 8px; } #cfgLugares .p-frase { margin-bottom: 8px; } }
   @media (min-width: 1140px) and (max-width: 1259px) { .hjFazer { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); } .hjFazer button { padding: 18px 16px; } .hjFazer b { font-size: 17px; } }
   @media (min-width: 1000px) and (max-width: 1139px) { .hjFazer { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); } .hjFazer button { padding: 14px 16px; } .hjFazer b { font-size: 17px; } #hjAnuncio { --tx: 36px; } }
-  @media (min-width: 1580px) { #hjOla { display: inline; } } @media (min-width: 1260px) { .fatosLoja { --cols: 3; } .d3 { grid-column: span 3; } .d3 .fatosDia { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 1000px) and (max-width: 1579px) { #hjOla, #hjAgora:has(+ #hjRecados .recado) { display: none; } } @media (min-width: 1000px) and (max-width: 1259px) { .hj .hjBusca { justify-content: center; width: 48px; padding: 0; } .hjBusca span { display: none; } } @media (min-width: 1000px) and (max-width: 1139px) { .hj h1 { font-size: 28px; } }   /* faltou largura: primeiro o que pede atenção */
+  @media (min-width: 1260px) { .fatosLoja { --cols: 3; } .d3 { grid-column: span 3; } .d3 .fatosDia { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 1000px) and (max-width: 1579px) { #hjAgora:has(+ #hjRecados .recado) { display: none; } } @media (min-width: 1000px) and (max-width: 1259px) { .hj .hjBusca { justify-content: center; width: 48px; padding: 0; } .hjBusca span { display: none; } } @media (min-width: 1000px) and (max-width: 1139px) { .hj h1 { font-size: 28px; } }   /* faltou largura: primeiro o que pede atenção */
   @media (min-height: 540px) and (min-width: 1000px) {
     .fixa main { padding-bottom: 24px; } .fixa main:has(> .dentro > #telaEstoque:not(.oculto), > .dentro > #telaClientes:not(.oculto), > .dentro > #telaHistorico:not(.oculto)) { padding-bottom: 0; } .fixa .hj { max-height: clamp(620px, 420px + 20vw, 800px); margin: auto 0; width: 100%; } 
     .depois { margin-top: 18px; padding-top: 14px; border-top: var(--fio) solid var(--linha); } .depois h3 { margin: 0 0 4px; font-size: 14px; font-weight: 500; color: var(--grafite); } .fixa .doDia .depois { flex: 0 1 auto; min-height: 0; overflow: hidden auto; } .depois .mover { display: none; }
@@ -1282,7 +1282,7 @@ window.addEventListener('load', function () {
   <!-- ============================================================ início -->
   <div id="telaInicio" class="oculto">
     <div class="hj">
-      <div class="hjTopo"><div><h1><span id="hjOla"></span>O que deseja fazer hoje?</h1><div class="hjHoje"><p class="hjData" id="hjData"></p><time class="hjHora" id="hjHora"></time><div class="hjNota"><p id="hjAgora"></p><div id="hjRecados"></div></div></div></div><div id="hjRoda" aria-hidden="true"></div></div>
+      <div class="hjTopo"><div><h1 id="hjOla">Início</h1><div class="hjHoje"><p class="hjData" id="hjData"></p><time class="hjHora" id="hjHora"></time><div class="hjNota"><p id="hjAgora"></p><div id="hjRecados"></div></div></div></div><div id="hjRoda" aria-hidden="true"></div></div>
       <button type="button" class="hjBusca" id="hjBusca" aria-label="Buscar bike, cliente ou post" onclick="abrirBuscaGeral()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg><span>Buscar bike, cliente ou post</span></button>
       <div class="hjFazer">
         <button type="button" id="hjAnuncio" onclick="comecarPost('novo')"><img alt="" width="1180" height="944" decoding="async"><b>Anunciar uma bike</b><small>Criar e agendar&nbsp;post.</small></button>
@@ -1460,7 +1460,7 @@ window.addEventListener('load', function () {
     </section>
     <section class="p-cartao cfg oculto" id="cfgContas" role="tabpanel" aria-labelledby="cfg_contas"><div id="cfgContasLista" class="cfgLista"></div></section>
     <section class="p-cartao cfg oculto" id="cfgLugares" role="tabpanel" aria-labelledby="cfg_lugares"><p class="p-frase">A taxa de cada canal é somada ao preço. A loja recebe o valor da planilha.</p><div id="cfgTaxasLista" class="cfgLista"></div></section>
-    <p class="versao">Versão 5.8.1, janeiro de 2027<span id="cfgVelhos"></span></p>
+    <p class="versao">Versão 5.9.0, janeiro de 2027<span id="cfgVelhos"></span></p>
   </div>
 
   <!-- ============================================================ sucesso -->
@@ -2337,7 +2337,7 @@ function abrirBusca(idSelect) {
       });
       if (!achados.length) {
         corpo.appendChild(criar('div', 'semResultado',
-          termo ? 'Nada encontrado para "' + termo + '".' : 'A lista está vazia.'));
+          termo ? 'Nada encontrado para “' + termo + '”.' : 'A lista está vazia.'));
       }
       // depois dos resultados: no topo, convidava a duplicar quem já existe
       var exato = termo && opcoesSel.some(function (o) {
@@ -2346,7 +2346,7 @@ function abrirBusca(idSelect) {
       if (cfg.criar && !exato) {
         var novo = criar('button', 'opcao criar');
         novo.type = 'button';
-        novo.appendChild(criar('span', 'txt', termo ? 'Cadastrar "' + termo + '" como novo' : 'Cadastrar novo proprietário'));
+        novo.appendChild(criar('span', 'txt', termo ? 'Cadastrar “' + termo + '” como novo' : 'Cadastrar novo proprietário'));
         novo.onclick = function () { escolher(sel, 'NOVO'); cfg.criar(termo); };
         corpo.appendChild(novo);
       }
@@ -2584,7 +2584,7 @@ function desenharLista() {
   }
   xs.slice(0, LIMITE).forEach(function (r) { lista.appendChild(cartao(r, termo)); });
   if (!xs.length) {
-    var nada = criar('div', 'semResultado', base.length ? 'Nenhum item com estes filtros.' : termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhum item aqui.'), sai;
+    var nada = criar('div', 'semResultado', base.length ? 'Nenhum item com estes filtros.' : termo ? 'Nada encontrado para “' + termo + '”.' : 'Nenhum item nesta lista.'), sai;
     if (base.length) { sai = criar('button', 'linkBt', 'Limpar filtros'); sai.type = 'button'; sai.onclick = function () { semFacetas(); desenharEstoque(); }; nada.appendChild(sai); termo = ''; }
     if (termo) { sai = criar('button', 'linkBt', 'Limpar busca'); sai.type = 'button'; sai.onclick = function () { el('buscaEstoque').value = ''; desenharLista(); el('buscaEstoque').focus(); }; nada.appendChild(sai); }
     lista.appendChild(nada);
@@ -3621,14 +3621,14 @@ function mostrarConfig() {
   el('cfgLink').classList.toggle('oculto', !u.link);
   if (u.link) el('cfgLink').href = u.link;
   mostrarAvisos(); mostrarMeta(); mostrarCopia(); mostrarErros(); lerErros(mostrarErros);
-  el('cfgFotos').classList.toggle('oculto', !OPCOES || !OPCOES.fotos);
+  el('cfgFotos').classList.toggle('oculto', !OPCOES || !OPCOES.fotos); duasListas(el('cfgGeral'));
   if (OPCOES && OPCOES.fotos) contarFotos('');
   verConfig(CFG);
 }
 /** Sem lista, o e-mail vai para a conta que ligou o publicador. */
 function mostrarAvisos() {
   var v = OPCOES && OPCOES.avisos, xs = String((OPCOES && OPCOES.avisosPara) || '').split(', ');
-  el('cfgAvisos').classList.toggle('oculto', typeof v !== 'boolean');
+  el('cfgAvisos').classList.toggle('oculto', typeof v !== 'boolean'); duasListas(el('cfgGeral'));
   el('cfgAvisosTx').textContent = !v ? 'Desativados' : !xs[0] ? 'Conta que ativou o publicador' : 'Para ' + xs[0] + (xs[1] ? ' e mais ' + (xs.length - 1) : '');
 }
 function abrirAvisos() {
@@ -3662,7 +3662,7 @@ function abrirAvisos() {
   abrirFolha(cfg);
 }
 function mostrarMeta() {
-  el('cfgMeta').classList.toggle('oculto', !OPCOES || typeof OPCOES.meta !== 'number');
+  el('cfgMeta').classList.toggle('oculto', !OPCOES || typeof OPCOES.meta !== 'number'); duasListas(el('cfgGeral'));
   el('cfgMetaTx').textContent = OPCOES && OPCOES.meta ? reais(OPCOES.meta) : 'Média dos meses anteriores';
 }
 function abrirMeta() {
@@ -3684,7 +3684,7 @@ function abrirMeta() {
 }
 function mostrarCopia() {
   var c = OPCOES && OPCOES.copia;
-  el('cfgCopia').classList.toggle('oculto', !c);
+  el('cfgCopia').classList.toggle('oculto', !c); duasListas(el('cfgGeral'));
   if (c) el('cfgCopiaTx').textContent = c.atrasada ? 'Atrasada' + (c.ultima ? ', última em ' + quandoErro(c.ultima) : '') : c.ultima ? 'Última em ' + quandoErro(c.ultima) : 'Nenhuma cópia ainda';
 }
 function abrirCopias() {
@@ -3749,7 +3749,7 @@ function buscarFotos() {
 }
 var CFG = 'geral';
 function verConfig(qual) {
-  CFG = qual;
+  CFG = qual; if (qual === 'geral') duasListas(el('cfgGeral'));
   [['geral', 'cfgGeral'], ['contas', 'cfgContas'], ['lugares', 'cfgLugares']].forEach(function (x) { marcarAba(el('cfg_' + x[0]), x[0] === qual); el(x[1]).classList.toggle('oculto', x[0] !== qual); });
   if (qual === 'contas') lerContas();
   if (qual === 'lugares') lerTaxas();
@@ -3837,7 +3837,7 @@ function abrirConta() {
     titulo: 'Sua conta',
     desenhar: function (corpo) {
       corpo.appendChild(criar('p', 'conta-email', u.email || 'Conta não identificada'));
-      corpo.appendChild(criar('p', 'conta-sub', u.planilha ? 'Gravando na planilha "' + u.planilha + '"' : 'Ainda carregando a planilha…'));
+      corpo.appendChild(criar('p', 'conta-sub', u.planilha ? 'Gravando na planilha “' + u.planilha + '”' : 'Ainda carregando a planilha…'));
 
       var acoes = criar('div', 'acoes');
       // link com target=_top: o app roda num iframe do Google, e window.open seria bloqueado
@@ -3849,7 +3849,7 @@ function abrirConta() {
       }
       corpo.appendChild(acoes);
 
-      corpo.appendChild(criar('p', 'conta-dica', 'Conta errada? Com várias contas Google no navegador, o app pode abrir em outra. ' +
+      corpo.appendChild(criar('p', 'conta-dica', 'Com várias contas Google no navegador, o app pode abrir com a conta errada. ' +
         'Troque de conta ou abra o link em uma janela anônima com a conta da loja.'));
     }
   });
@@ -4608,7 +4608,7 @@ function problemaEntrada() {
     if (!nome) return ['Informe o nome do novo proprietário.', 'donoNovo'];
     // mesmo nome de quem já existe: escolher na lista, não duplicar
     var igual = OPCOES.donos.filter(function (p) { return mesmoNome(p.nome, nome); })[0];
-    if (igual) return ['Já existe o proprietário "' + igual.nome + '". Selecione na lista.', 'donoNovo'];
+    if (igual) return ['Já existe o proprietário “' + igual.nome + '”. Selecione na lista.', 'donoNovo'];
     if (problemaTelefone(el('donoContato').value)) return [problemaTelefone(el('donoContato').value), 'donoContato'];
   }
   var pv = problemaValor(el('valor').value, true);
@@ -4959,7 +4959,7 @@ function ranking(m, itens, cfg) {
   function todos() {
     abrirFolha({ titulo: cfg.titulo, alta: itens.length > 10, busca: itens.length > 15 ? 'Buscar' : null, desenhar: function (corpo, termo) {
       var xs = itens.filter(function (x) { return sem(x.nome).indexOf(sem(termo)) >= 0; });
-      if (!xs.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+      if (!xs.length) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para “' + termo + '”.'));
       xs.forEach(function (x) { corpo.appendChild(linha(x)); });
     } });
   }
@@ -4990,7 +4990,7 @@ function ultimasVendas(m, vendas) {
 function folhaDeVendas(titulo, xs) {
   abrirFolha({ titulo: titulo, alta: xs.length > 6, busca: xs.length > 10 ? 'Buscar item ou proprietário' : null, desenhar: function (corpo, termo) {
     var ys = xs.filter(function (r) { return sem(r.item + ' ' + r.dono).indexOf(sem(termo)) >= 0; });
-    if (!ys.length) corpo.appendChild(criar('div', 'semResultado', termo ? 'Nada encontrado para "' + termo + '".' : 'Nenhuma venda neste mês.'));
+    if (!ys.length) corpo.appendChild(criar('div', 'semResultado', termo ? 'Nada encontrado para “' + termo + '”.' : 'Nenhuma venda neste mês.'));
     ys.forEach(function (r) { corpo.appendChild(linhaVenda(r)); });
   } });
 }
@@ -5304,7 +5304,7 @@ function abrirRegras() {
      ['Comissão da loja', '12% em itens abaixo de R$ 10 mil, 10% de R$ 10 mil a R$ 30 mil e 8% acima de R$ 30 mil.'],
      ['Comparação com o mês anterior', 'Até o último dia do mês, a comparação usa o mesmo período do mês anterior: no dia 12, os dois contam do dia 1 ao dia 12.'],
      ['Giro', 'Metade dos itens que entraram e venderam desde maio saiu em até esse número de dias.'],
-     ['Tamanhos', 'Número de quadro vira letra. Na speed, S vai de 48 a 51, M de 52 a 54 e L de 55 a 58. Na MTB, S é 15 e 16, M é 17 e 18 e L é 19 e 20.'],
+     ['Tamanhos', 'Os tamanhos em número são agrupados em letras. Na speed, S vai de 48 a 51, M de 52 a 54 e L de 55 a 58. Na MTB, S é 15 e 16, M é 17 e 18 e L é 19 e 20.'],
      ['Clientes ativos', 'Donos com item que entrou ou foi vendido desde maio.']].forEach(function (r) {
       var d = criar('div', 'regra'); d.appendChild(criar('b', '', r[0])); d.appendChild(document.createTextNode(r[1])); corpo.appendChild(d);
     });
@@ -6916,7 +6916,7 @@ var FOTOS_VELHAS = 'As fotos ou o texto foram alterados. Atualize este canal.';
 function fotosVelhas(c) { return /FOTOS: /.test(c.aviso || ''); }
 /** O que está esperando alguém: [item do menu, frase, para onde ir, frase do Início]. No Início, quando é um só, a frase diz qual. */
 /** Os arquivos do app que ficaram numa versão antiga: são colados à mão no Apps Script, um por um. */
-var VERSAO_TELA = '5.8.1';              // a dos arquivos .gs que esta tela espera
+var VERSAO_TELA = '5.9.0';              // a dos arquivos .gs que esta tela espera
 function arquivosVelhos() {
   var s = String((OPCOES && OPCOES.versao) || ''), a = s.split('.'), b = VERSAO_TELA.split('.');
   if (!OPCOES || s === VERSAO_TELA) return (OPCOES && OPCOES.velhos) || [];
@@ -6928,7 +6928,7 @@ function recados() {
   if (ruins) r.push(['abaAgenda', ruins === 1 ? '1 post não publicado' : ruins + ' posts não publicados', '', ruins === 1 ? 'Não publicado: ' + falhos[0].nome : '']);
   if (a && !a.relogio && a.posts.some(function (p) { return p.situacao === 'Agendado'; })) r.push(['abaAgenda', 'Publicador inativo']);
   if (n) r.push(['abaPost', n === 1 ? '1 anúncio requer atenção' : n + ' anúncios requerem atenção', '', n === 1 ? qual : '']);
-  if (a && a.contasRuins && a.contasRuins.length) r.push(['abaConfig', a.contasRuins.length === 1 ? 'A conta ' + a.contasRuins[0] + ' caiu' : a.contasRuins.length + ' contas caíram']);
+  if (a && a.contasRuins && a.contasRuins.length) r.push(['abaConfig', a.contasRuins.length === 1 ? 'A conta ' + a.contasRuins[0] + ' foi desconectada' : a.contasRuins.length + ' contas desconectadas']);
   if (OPCOES && OPCOES.copia && OPCOES.copia.atrasada) r.push(['abaConfig', 'Cópia de segurança atrasada', 'config']);
   if (arquivosVelhos().length) r.push(['abaConfig', 'Arquivos desatualizados', 'config']);
   return r;
@@ -7078,7 +7078,7 @@ function abrirLugar(id, canal, erroDito) {
       if (!r.jaTem) return false;
       if (!aqui) { aviso(k.nome + ': já existe um anúncio igual no site. Abra a bike em Anúncios para confirmar.'); return true; }
       fecharFolha();
-      abrirFolha({ titulo: 'Esta bike já está no site', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Encontramos um produto com o mesmo nome e preço. Você pode usar o anúncio existente ou criar outro.')); }, rodape: function (r2) {
+      abrirFolha({ titulo: 'Esta bike já está no site', desenhar: function (corpo) { corpo.appendChild(criar('p', 'p-frase', 'Já existe um produto com o mesmo nome e preço. Use o anúncio existente ou crie outro.')); }, rodape: function (r2) {
         acoesDe(r2, [['Usar o existente', function (b2) { mandarLugar(b2, 'Salvando…', 'adotarDoSite', [id, r.jaTem], id, canal, 'Registrado: no ar no site.'); }], ['Ver no site', r.jaTem], ['Criar outro', function (b2) { criarSite(b2, true); }]]);
       } });
       return true;
@@ -7216,7 +7216,7 @@ var A_MAO = [['Semexe', 'https://www.semexe.com/'], ['OLX', 'https://www.olx.com
 function temBuscaFora() { return typeof google.script.run.procurarFora === 'function'; }
 function essa(id) { var r = registro(id); return !r || r.tipo === 'Bicicleta' ? 'dessa bike' : 'desse item'; }
 function listaDe(xs) { return xs.filter(function (x, i) { return xs.indexOf(x) === i; }).join(', ').replace(/, ([^,]*)$/, ' e $1'); }
-function acheiFora(n, id) { return n === 1 ? 'Encontramos um anúncio que parece ser ' + essa(id) + ', feito fora do app.' : 'Encontramos ' + n + ' anúncios que parecem ser ' + essa(id) + ', feitos fora do app.'; }
+function acheiFora(n, id) { return n === 1 ? '1 possível anúncio ' + essa(id) + ', criado fora do app.' : n + ' possíveis anúncios ' + essa(id) + ', criados fora do app.'; }
 /** Logo depois de fechar. Quem já saiu da tela de pronto recebe só o aviso, e só se houver o que conferir. */
 function procurarDepois(id, valor, g, naCorrecao, avisado) {
   if (!temBuscaFora()) return;
@@ -7306,7 +7306,7 @@ function desenharTaxas() {
     c.innerHTML = '';
     ANUN.taxas.forEach(function (t) {
       var x = t.exemplo, nada = t.taxa === '' && t.exige;
-      linhaLugar(c, t.nome, t.erro || (nada ? 'Cadastre a taxa para calcular o preço.' : x ? 'Bike de R$ 10.000 sai por ' + dinheiro(x.preco) : 'Usa o preço da planilha'), nada ? 'Cadastrar' : x ? (t.taxa ? porCento(t.taxa) : '') + (t.taxa && t.fixo ? ' + ' : '') + (t.fixo ? dinheiro(t.fixo) : '') : 'Sem taxa',
+      linhaLugar(c, t.nome, t.erro || (nada ? 'Cadastre a taxa para calcular o preço.' : x ? 'Bike de R$ 10.000: preço de ' + dinheiro(x.preco) : 'Usa o preço da planilha'), nada ? 'Cadastrar' : x ? (t.taxa ? porCento(t.taxa) : '') + (t.taxa && t.fixo ? ' + ' : '') + (t.fixo ? dinheiro(t.fixo) : '') : 'Sem taxa',
                  t.modo === 'arte' ? 'com arte' : 'sem arte', t.erro || nada ? 'ruim' : '', function () { editarTaxa(t.canal); });
     });
     duasListas(c);
@@ -7323,7 +7323,7 @@ function editarTaxa(canal) {
     corpo.appendChild(criar('h4', 'rotuloFotos', 'Taxa'));
     corpo.appendChild(criar('p', 'p-frase', canal === 'mercadolivre' ? 'Usada enquanto a conta não estiver conectada. Depois, a tarifa é consultada no Mercado Livre.' : 'Consulte a taxa descontada no extrato da última venda. Exemplo: 15 para 15%.'));
     i = campo(corpo, 'taxaPct', 'Taxa, em %', t.taxa === '' ? '' : String(t.taxa).replace('.', ','), 'Exemplo: 15'); j = campo(corpo, 'taxaFixo', 'Valor fixo por venda, em R$', t.fixo ? String(t.fixo).replace('.', ',') : '', 'Opcional');
-    if (t.exemplo && (t.taxa || t.fixo)) corpo.appendChild(criar('p', 'dica', 'Hoje, uma bike de R$ 10.000 sai por ' + dinheiro(t.exemplo.preco) + ' e a loja recebe ' + dinheiro(t.exemplo.recebe) + '.'));
+    if (t.exemplo && (t.taxa || t.fixo)) corpo.appendChild(criar('p', 'dica', 'Com a taxa atual, uma bike de R$ 10.000 é anunciada por ' + dinheiro(t.exemplo.preco) + ' e a loja recebe ' + dinheiro(t.exemplo.recebe) + '.'));
     er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
   }, rodape: canal === 'site' ? null : function (r) {
     acoesDe(r, [['Salvar taxa', function (b) {
@@ -7336,9 +7336,9 @@ function editarTaxa(canal) {
 
 /** No computador a lista de Configurações vai em duas colunas: aqui se marca onde a primeira acaba. */
 function duasListas(c) {
-  var m = Math.ceil(c.children.length / 2);
+  var xs = [].filter.call(c.children, function (x) { return !x.classList.contains('oculto'); }), m = Math.ceil(xs.length / 2);
   c.style.setProperty('--metade', m);
-  [].forEach.call(c.children, function (x, i) { x.classList.toggle('prim', i === m); x.classList.toggle('ult', i === m - 1); });
+  xs.forEach(function (x, i) { x.classList.toggle('prim', i === m); x.classList.toggle('ult', i === m - 1); });
 }
 
 /** Contas.gs diz o que está ligado. Chave nunca volta para cá: a tela só sabe que existe. */
@@ -7348,9 +7348,16 @@ function lerContas(depois) {
   if (CONTAS) desenharContas(); else el('cfgContasLista').textContent = 'Carregando…';
   pedir('estadoContas', [], function (cs) { CONTAS = cs; desenharContas(); if (depois) depois(); }, function (e) { if (CONTAS) aviso(traduzir(e)); else trocarPor('cfgContasLista', naoVeio(traduzir(e), function () { lerContas(); })); });
 }
+/** De "Conectado à conta @loja.", só o nome: a situação já está ao lado. */
+function contaLigada(t) { var m = /^Conectado à (?:conta|Página) (.+?)\.(?: O token vence em (.+)\.)?$/.exec(t); return m ? m[1] + (m[2] ? ', token até ' + m[2] : '') : ''; }
+/** Trocou a conta: o que já estava agendado vai sair nela. */
+function agendadosNela(id) {
+  var n = ((POST.agenda || {}).posts || []).filter(function (p) { return p.rede === id && p.situacao === 'Agendado'; }).length;
+  return n ? ' ' + (n === 1 ? 'Há 1 post agendado que vai' : 'Há ' + n + ' posts agendados que vão') + ' sair nela.' : '';
+}
 function desenharContas() {
   var c = el('cfgContasLista');
-  mantendoLugar(c, function () { c.innerHTML = ''; CONTAS.forEach(function (x) { linhaLugar(c, x.nome, x.estado === 'ligada' ? '' : x.texto, '', SINAIS[x.estado][0], SINAIS[x.estado][1], function () { abrirLigacao(x.id); }); }); duasListas(c); });
+  mantendoLugar(c, function () { c.innerHTML = ''; CONTAS.forEach(function (x) { linhaLugar(c, x.nome, x.estado === 'ligada' ? contaLigada(x.texto) : x.texto, '', SINAIS[x.estado][0], SINAIS[x.estado][1], function () { abrirLigacao(x.id); }); }); duasListas(c); });
 }
 /** Mudou uma conta: agenda, anúncios e avisos do menu dependem dela. */
 function contasMudaram(cs) { CONTAS = cs; desenharContas(); lerAgenda(); if (temCanais()) lerAnuncios(); }
@@ -7365,7 +7372,7 @@ function abrirLigacao(id) {
     var era = b.textContent, cfg = FOLHA; [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); b.textContent = indo; if (er) er.classList.add('oculto');
     pedir(nome, dados, function (cs) {
       var n = cs.filter(function (x) { return x.id === id; })[0], aqui = naFrente(cfg); contasMudaram(cs); if (aqui) fecharTudo();
-      if (aqui && (n.estado === 'entrar' || n.estado === 'erro')) abrirLigacao(id); else aviso(dito || c.nome + ': ' + n.texto);
+      if (aqui && (n.estado === 'entrar' || n.estado === 'erro')) abrirLigacao(id); else aviso(dito || c.nome + ': ' + n.texto + (nome === 'salvarConta' ? agendadosNela(id) : ''));
     }, function (e) { if (FOLHA !== cfg) return aviso(c.nome + ': ' + traduzir(e)); [].forEach.call(b.parentNode.children, function (x) { x.disabled = false; }); b.textContent = era; er.textContent = traduzir(e); er.classList.remove('oculto'); er.scrollIntoView({ block: 'nearest' }); });
   }
   function guardar_(b) { var v = {}; for (var k in campos) v[k] = campos[k].value; mandar(b, 'Conferindo…', 'salvarConta', [{ id: id, valores: v }]); }
@@ -7382,7 +7389,7 @@ function abrirLigacao(id) {
   function voltei() { pedir('estadoContas', [], function (cs) { var n = cs.filter(function (x) { return x.id === id; })[0]; contasMudaram(cs); if (!FOLHA || FOLHA.conta !== id) return; if (n.estado === 'entrar') { rodape(el('rodapeFolha')); aviso('Autorização pendente.'); } else { fecharTudo(); aviso(n.texto); } }, function (e) { rodape(el('rodapeFolha')); aviso(traduzir(e)); }); }
   abrirFolha({ titulo: c.nome, conta: id, voltei: voltei, alta: c.campos.length > 1, sujo: digitou, marcar: function () {}, rodape: rodape, desenhar: function (corpo) {
     var d, l, p;
-    if (c.estado === 'erro') { p = criar('p', 'alerta', c.texto); p.setAttribute('role', 'alert'); corpo.appendChild(p); } else corpo.appendChild(criar('p', 'p-frase', c.texto));
+    if (c.estado === 'erro') { p = criar('p', 'alerta', c.texto); p.setAttribute('role', 'alert'); corpo.appendChild(p); } else if (c.estado !== 'entrar') corpo.appendChild(criar('p', 'p-frase', c.texto));
     if (id === 'relogio') corpo.appendChild(criar('p', 'p-frase', 'Funciona com o app fechado, usando a conta Google que o ativou. O Google pode solicitar autorização.'));
     if (c.estado === 'entrar') corpo.appendChild(criar('p', 'p-frase', 'Entre com a conta principal da loja. O link expira em 30 minutos.'));
     if (c.quem) corpo.appendChild(criar('p', 'dica', 'Conectado por ' + c.quem.split('@')[0] + ' em ' + dataBR(c.quando.slice(0, 10)) + (c.conferida ? '. Verificado em ' + dataBR(c.conferida.slice(0, 10)) + ' às ' + c.conferida.slice(11, 16) : '') + '.'));
@@ -7393,12 +7400,12 @@ function abrirLigacao(id) {
     c.campos.forEach(function (f) {
       var r = criar('label', '', f.nome), i = criar('input'), caixa = criar('div', 'escrever'), b;
       r.htmlFor = i.id = 'conta_' + f.chave; i.type = f.segredo ? 'password' : 'text'; i.autocomplete = f.segredo ? 'new-password' : 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.value = i.era = f.valor;
-      i.placeholder = f.segredo && f.tem ? 'Chave salva. Cole uma nova para substituir.' : 'Cole aqui'; i.oninput = function () { rodape(el('rodapeFolha')); }; campos[f.chave] = i;
+      i.placeholder = f.segredo && f.tem ? 'Chave salva. Cole uma nova para substituir.' : f.opcional || 'Cole aqui'; i.oninput = function () { rodape(el('rodapeFolha')); }; campos[f.chave] = i;
       corpo.appendChild(r); caixa.appendChild(i);
       if (f.chave === 'ML_RETORNO') { b = criar('button', '', 'Copiar'); b.type = 'button'; b.onclick = function () { copiar(i.value, b); }; caixa.appendChild(b); }
       corpo.appendChild(caixa);
     });
-    er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
+    er = criar('p', 'alerta oculto'); er.style.marginTop = '14px'; er.style.scrollMarginBottom = '16px'; er.setAttribute('role', 'alert'); corpo.appendChild(er);
   } });
   rodape(el('rodapeFolha'));
   if (c.estado === 'entrar') pedir('linkMercadoLivre', [], function (u) { link = u; if (FOLHA && FOLHA.conta === id) rodape(el('rodapeFolha')); }, function (e) { er.textContent = traduzir(e); er.classList.remove('oculto'); });
@@ -7516,8 +7523,8 @@ function botaoDia(dia, gs, cabem) {
     if (g.solto) { i.classList.add('solta'); i.dataset.post = g.chave; }
     m.appendChild(i);
   });
+  if (n > cabem) m.appendChild(criar('span', 'mais', '+' + (n - cabem)));
   if (n) b.appendChild(m);
-  if (n > cabem) b.appendChild(criar('span', 'mais', '+' + (n - cabem)));
   b.setAttribute('aria-label', diaPorExtenso(dia) + (dia === hoje ? ', hoje' : '') + (n ? ', ' + n + (n === 1 ? ' post' : ' posts') : ''));
   return b;
 }
@@ -7610,7 +7617,7 @@ function desenharAgenda() {
   });
 }
 /** A capinha acompanha a altura que sobrou para cada dia. */
-function medirDias(c) { var d = c.querySelector('.cal td .diaBt'); if (d) c.style.setProperty('--capa', Math.max(14, Math.min(LARGA.matches ? 46 : 36, d.clientHeight - 24)) + 'px'); }
+function medirDias(c) { var d = c.querySelector('.cal td .diaBt'); if (d) c.style.setProperty('--capa', Math.max(14, Math.min(LARGA.matches ? 46 : 36, d.clientHeight - (LARGA.matches ? 30 : 24))) + 'px'); }
 function calendario(dias, hoje) {
   var s = criar('section', 'p-cartao cal' + (CAL.mover ? ' movendo' : '')), topo = criar('div', 'calTopo'), j = aVista(), aqui = CAL.mes === hoje.slice(0, 7) && !CAL.inteiro, tb = criar('table'), tr = criar('tr'), i, dia, td, b, foco, livre, cabem = LARGA.matches ? 2 : 1,
       nome = function (iso) { return MESES_LONGOS[Number(iso.slice(5, 7)) - 1]; }, vira = nome(CAL.mes) !== nome(j.ate), h = criar('h2', '', nome(CAL.mes).replace(/^./, function (l) { return l.toUpperCase(); }) + (vira ? (nome(somarMes(CAL.mes, 1)) === nome(j.ate) ? ' e ' : ' a ') + nome(j.ate) : ' '));
@@ -7845,7 +7852,7 @@ function relogioInicio() {
   if (el('hjRoda').firstChild) return;
   var s = svgNo('svg', { viewBox: '0 0 200 200', 'class': 'p-roda relogio' }); svgNo('image', { href: FOTO_RODA, width: 200, height: 200 }, s); el('hjRoda').appendChild(ponteiros(s));
 }
-function saudacao(h) { return h < 5 || h > 17 ? 'Boa noite. ' : h < 12 ? 'Bom dia. ' : 'Boa tarde. '; }
+function saudacao(h) { return h < 5 || h > 17 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde'; }
 function acertarRelogio() {
   if (ABA !== 'inicio' || document.hidden || !el('rSeg')) return;
   var d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = horaIso(d);
@@ -7944,7 +7951,7 @@ function abrirBuscaGeral() {
     var falta = [[!CLI.dados, CLI.erro, 'clientes'], [!POST.agenda, POST.erroAgenda, 'posts']].filter(function (x) { return x[0]; }), caiu = falta.filter(function (x) { return x[1]; });
     if (caiu.length) corpo.appendChild(naoVeio('Não foi possível buscar em ' + caiu.map(function (x) { return x[2]; }).join(' e ') + '.', ler));
     else if (falta.length) { var q = criar('div', 'semResultado', 'Buscando em ' + falta.map(function (x) { return x[2]; }).join(' e ') + '…'); q.setAttribute('role', 'status'); corpo.appendChild(q); }
-    else if (!n) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para "' + termo + '".'));
+    else if (!n) corpo.appendChild(criar('div', 'semResultado', 'Nada encontrado para “' + termo + '”.'));
   } };
   function ler() { if (!CLI.dados) lerClientes(); if (!POST.agenda) lerAgenda(cfg.encher); }
   abrirFolha(cfg);

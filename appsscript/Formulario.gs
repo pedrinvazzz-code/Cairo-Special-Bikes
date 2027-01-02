@@ -40,7 +40,7 @@ var TIPO_COMP = 'Componente/Acessório';
  * Os arquivos do app são colados à mão, um por um, e cada um diz a sua versão. Se algum ficar
  * para trás, o app avisa qual é, em vez de falhar de um jeito que ninguém entende.
  */
-var VERSAO = '5.8.1';
+var VERSAO = '5.9.0';
 function partesVelhas_() {
   var v = {
     'Agente.gs':       typeof VERSAO_AGENTE === 'string' ? VERSAO_AGENTE : '',
@@ -74,7 +74,7 @@ function paginaDoApp_(erros) {
 
 function doGet(e) {
   // de volta do Mercado Livre, com o código que liga a conta da loja (Canais.gs)
-  if (e && e.parameter && e.parameter.code && typeof receberMercadoLivre_ === 'function') return receberMercadoLivre_(e.parameter);
+  if (e && e.parameter && (e.parameter.code || (e.parameter.error && e.parameter.state)) && typeof receberMercadoLivre_ === 'function') return receberMercadoLivre_(e.parameter);
   var erros = [], pagina = paginaDoApp_(erros);
   if (!pagina) {
     return HtmlService.createHtmlOutput(
@@ -854,7 +854,7 @@ function corrigirRegistro(f) {
       if (normalizar_(campo, atual[campo]) === depois) continue;
       if (normalizar_(campo, atual[campo]) !== antes) {
         throw new Error('Este registro foi alterado por outra pessoa enquanto você corrigia. ' +
-                        'Feche e abra de novo para ver a versão atual.');
+                        'Feche e abra novamente para ver a versão atual.');
       }
       mudancas.push({ campo: campo, antes: antes, depois: depois });
     }
@@ -867,7 +867,7 @@ function corrigirRegistro(f) {
       if (nomeDono !== null) mudarLinha_(abaCons, cols, linha, [['Proprietário', valores[cols['Proprietário'] - 1], texto_(nomeDono)]]);
       // a tentativa anterior gravou e caiu antes de chegar na aba do item
       var resto = propagarCorrecao_(abaCons, cols, linha, pedidos, atual);
-      if (!peca.mudancas.length) return 'Nada mudou.' + resto;
+      if (!peca.mudancas.length) return 'Nenhuma alteração.' + resto;
       mudarLinha_(peca.aba, peca.cols, peca.linha, peca.lista);
       return corrigida_(f.id, peca.mudancas.length) + resto + anotarOuAvisar_(f.id, peca.mudancas);
     }
@@ -956,7 +956,7 @@ function mudancasDoItem_(abaCons, cols, valores, f) {
     exigir_(chave, colsItem, [campos[campo]]);
     var era = celulas[colsItem[campos[campo]] - 1], atual = limpo(campo, era);
     if (atual === depois) continue;                                  // a tentativa anterior já gravou
-    if (atual !== antes) throw new Error('Este registro foi alterado por outra pessoa enquanto você corrigia. Feche e abra de novo para ver a versão atual.');
+    if (atual !== antes) throw new Error('Este registro foi alterado por outra pessoa enquanto você corrigia. Feche e abra novamente para ver a versão atual.');
     mudancas.push({ campo: campo, antes: antes, depois: depois });
     lista.push([campos[campo], era, campo === 'ano' ? Number(depois) || '' : texto_(depois)]);
   }

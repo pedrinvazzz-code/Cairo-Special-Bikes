@@ -10,8 +10,8 @@ const BOAS = {
   site: { SHOPIFY_LOJA: 'cairo', SHOPIFY_CLIENT_ID: 'id' + T, SHOPIFY_CLIENT_SECRET: 'sec' + T },
   mercadolivre: { ML_APP_ID: '7788990011', ML_SECRET: 'ml' + T, ML_RETORNO: 'https://script.google.com/macros/s/x/exec' }
 };
-const IG_FACE = 'EAA' + T;
-const SEGREDOS = [IG_FACE].concat(Object.values(BOAS).flatMap(o => Object.entries(o)).filter(([k]) => /KEY|SENHA|TOKEN|SECRET/.test(k)).map(([, v]) => v), 'REFRESH-1', 'ACESSO-1');
+const IG_FACE = 'EAA' + T, FB_PESSOA = 'EAAP' + T;
+const SEGREDOS = [IG_FACE, FB_PESSOA].concat(Object.values(BOAS).flatMap(o => Object.entries(o)).filter(([k]) => /KEY|SENHA|TOKEN|SECRET/.test(k)).map(([, v]) => v), 'REFRESH-1', 'ACESSO-1');
 
 function carregar({ props = {}, leitura = false, acesso = true, url = 'https://script.google.com/macros/s/x/exec', semGatilho = false, mexer = c => c, tela = ler('Formulario.html') } = {}) {
   const g = { relogio: INICIO, props: { ...props }, cache: {}, guardadas: {}, log: [], idas: [], gatilhos: [], fora: '', contasIg: [{ id: '178', username: 'cairobikes' }], abas: { 'Consignações': [['ID_Consignação', 'ID_Bike', 'Tipo', 'Item / Produto', 'Proprietário', 'Valor (R$)', 'Status', 'Data Entrada', 'Data Saída']], 'Bicicletas': [['ID_Bike']], 'Componentes': [['ID_Componente']], 'Proprietários': [['ID_Cliente', 'Nome']] } };
@@ -32,15 +32,25 @@ function carregar({ props = {}, leitura = false, acesso = true, url = 'https://s
     // token do login do Facebook: a conta vem numa lista, em outro endereço
     if (h.Authorization === 'Bearer ' + IG_FACE && quem === 'facebook') return g.venceu ? R(400, { error: { code: 190 } }) : /assigned/.test(u) ? R(200, { data: g.contasIg }) : /limit/.test(u) ? R(200, { data: [{ quota_usage: 2 }] }) : /accounts/.test(u) ? R(200, { data: [] }) : R(400, { error: { code: 100 } });
     if (quem === 'instagram') { if (h.Authorization !== 'Bearer ' + b.INSTAGRAM_TOKEN || g.venceu) return R(400, { error: { code: 190, message: 'x' } }); if (/media_type/.test(u)) return R(200, { data: g.midias || [] }); return /limit/.test(u) ? (g.semPermissao ? R(403, { error: { code: 10 } }) : R(200, { data: [{ quota_usage: 2 }] })) : R(200, { user_id: 178, username: 'cairobikes' }); }
-    if (quem === 'facebook') { if (h.Authorization !== 'Bearer ' + b.FACEBOOK_TOKEN || !u.includes(b.FACEBOOK_PAGINA)) return R(400, { error: { code: 190 } }); return R(200, { name: 'Cairo Bikes', data: [] }); }
-    if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(400, 'invalid'); if (/accessScopes/.test(op.payload)) return R(200, { data: { currentAppInstallation: { accessScopes: ['write_products', 'write_files', 'write_inventory', 'read_locations', 'write_publications'].filter(x => !(g.faltaEscopo || []).includes(x)).map(handle => ({ handle })) } } }); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
-    if (/oauth/.test(u)) return op.payload.client_secret === b.ML_SECRET && (op.payload.code === 'BOM' || /^REFRESH/.test(op.payload.refresh_token)) ? R(200, { access_token: 'ACESSO-1', refresh_token: 'REFRESH-1', expires_in: 21600 }) : R(400, { error: 'invalid_grant' });
+    // Facebook: o token da Página, ou o de um usuário, que alcança as Páginas dele
+    if (quem === 'facebook') {
+      const pessoa = h.Authorization === 'Bearer ' + FB_PESSOA, pagina = h.Authorization === 'Bearer ' + b.FACEBOOK_TOKEN;
+      if (!pessoa && !pagina) return R(400, { error: { code: 190 } });
+      if (/debug_token/.test(u)) return g.semDebug ? R(400, { error: { code: 100 } }) : R(200, { data: { is_valid: true, expires_at: g.vence || 0, scopes: g.escopos } });
+      if (/\/me\?/.test(u)) return R(200, pessoa ? { id: '55', name: 'App da loja' } : { id: b.FACEBOOK_PAGINA, name: 'Cairo Bikes' });
+      if (/me\/accounts/.test(u)) return pessoa ? R(200, { data: g.paginas || [{ id: b.FACEBOOK_PAGINA, name: 'Cairo Bikes', access_token: b.FACEBOOK_TOKEN }] }) : R(400, { error: { code: 100 } });
+      if (/access_token/.test(u)) return g.direto ? R(200, { name: 'Cairo Bikes', access_token: b.FACEBOOK_TOKEN }) : R(400, { error: { code: 100 } });
+      if (!u.includes(b.FACEBOOK_PAGINA)) return R(400, { error: { code: 100, message: 'Unsupported get request' } });
+      return R(200, { name: 'Cairo Bikes', data: [] });
+    }
+    if (quem === 'site') { if (/oauth/.test(u)) return op.payload.client_secret === b.SHOPIFY_CLIENT_SECRET && op.payload.client_id === b.SHOPIFY_CLIENT_ID ? R(200, { access_token: 'SHOP' }) : R(g.codigoShop || 400, g.motivoShop || 'invalid'); if (/accessScopes/.test(op.payload)) return R(200, { data: { currentAppInstallation: { accessScopes: ['write_products', 'write_files', 'write_inventory', 'read_locations', 'write_publications'].filter(x => !(g.faltaEscopo || []).includes(x)).map(handle => ({ handle })) } } }); return R(200, g.semEscopo ? { errors: [{ message: 'Access denied for locations' }] } : { data: { locations: { nodes: g.semLocal ? [] : [{ id: 1 }] } } }); }
+    if (/oauth/.test(u)) return op.payload.client_secret === b.ML_SECRET && (op.payload.code === 'BOM' || /^REFRESH/.test(op.payload.refresh_token)) ? R(200, { access_token: 'ACESSO-1', refresh_token: 'REFRESH-1', expires_in: 21600 }) : R(400, { error: g.erroMl || 'invalid_grant' });
     return h.Authorization === 'Bearer ACESSO-1' ? R(200, { nickname: 'CAIROBIKES' }) : R(401, {});
   };
   const p2 = x => String(x).padStart(2, '0');
   const ctx = {
     Date: Relogio, console: { warn: t => g.log.push(String(t)), log() {} }, Logger: { log: (f, ...a) => g.log.push(String(f).replace(/%s/g, () => a.shift())) },
-    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile(n) { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { getContent: () => tela }; } }, SpreadsheetApp: { getActive: () => Object.assign(ss, { getSheets: () => [], getSpreadsheetLocale: () => 'pt_BR' }), flush() {}, create: () => ({ getId: () => 'copia1', getSheets: () => [], rename() {}, setSpreadsheetLocale() {}, setSpreadsheetTimeZone() {} }) },
+    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; }, addMetaTag(n, v) { this[n] = v; return this; } }), createHtmlOutputFromFile(n) { if (n !== 'Formulário_visual') throw new Error('No HTML file named ' + n); return { getContent: () => tela }; } }, SpreadsheetApp: { getActive: () => Object.assign(ss, { getSheets: () => [], getSpreadsheetLocale: () => 'pt_BR' }), flush() {}, create: () => ({ getId: () => 'copia1', getSheets: () => [], rename() {}, setSpreadsheetLocale() {}, setSpreadsheetTimeZone() {} }) },
     LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }), getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
@@ -78,8 +88,8 @@ caso('aspas numa senha fazem parte dela', () => { const g = carregar(); falha(()
 caso('a foto de teste é apagada', () => { const g = carregar(); g.salvar('fotos'); igual(g.idas.some(i => /^delete/.test(i)), true); });
 
 // ------------------------------------------------------------ chave que não presta
-for (const [id, o, m] of [['ia', { ANTHROPIC_API_KEY: 'sk-ant-' + 'y'.repeat(50) }, 'não reconheceu'], ['ia', { ANTHROPIC_API_KEY: 'abc' }, 'começa com sk-ant-'], ['instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }, 'expirou ou foi revogado. Gere um novo token no painel da Meta'], ['instagram', { INSTAGRAM_TOKEN: 'curto' }, 'incompleto'],
-  ['facebook', { FACEBOOK_PAGINA: 'cairobikes' }, 'apenas dígitos'], ['facebook', { FACEBOOK_TOKEN: 'z'.repeat(60) }, 'Facebook'], ['site', { SHOPIFY_CLIENT_SECRET: 'z'.repeat(40) }, 'recusou o acesso'], ['site', { SHOPIFY_LOJA: 'cairo.com.br/x' }, 'começo do endereço'],
+for (const [id, o, m] of [['ia', { ANTHROPIC_API_KEY: 'sk-ant-' + 'y'.repeat(50) }, 'não reconheceu'], ['ia', { ANTHROPIC_API_KEY: 'abc' }, 'começa com sk-ant-'], ['instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }, 'não reconheceu este token. Copie'], ['instagram', { INSTAGRAM_TOKEN: 'curto' }, 'incompleto'],
+  ['facebook', { FACEBOOK_PAGINA: 'cairobikes' }, 'apenas dígitos'], ['facebook', { FACEBOOK_TOKEN: 'z'.repeat(60) }, 'não reconheceu este token'], ['site', { SHOPIFY_CLIENT_SECRET: 'z'.repeat(40) }, 'recusou o acesso'], ['site', { SHOPIFY_LOJA: 'cairo.com.br/x' }, 'começo do endereço'],
   ['fotos', { AGENTE_SENHA: 'errada123' }, 'não aceitou o e-mail, a senha'], ['fotos', { SUPABASE_URL: 'https://malandro.com' }, 'supabase.co'], ['fotos', { SUPABASE_URL: 'https://x.supabase.co.malandro.com' }, 'supabase.co'], ['fotos', { SUPABASE_URL: 'http://abcdefgh.supabase.co' }, 'supabase.co'], ['mercadolivre', { ML_RETORNO: 'https://malandro.com/exec' }, 'endereço deste app'],
   ['mercadolivre', { ML_RETORNO: 'https://script.google.com/macros/s/x/dev' }, '/exec'], ['ia', { ANTHROPIC_API_KEY: '' }, 'Preencha: Chave da Anthropic']])
   caso('recusa em ' + id + ': ' + m, () => { const g = carregar(); falha(() => g.salvar(id, o), m); igual(Object.keys(g.props), []); });
@@ -94,7 +104,7 @@ caso('trocar o token por um do outro login muda o endereço na hora', () => {
   const g = carregar({ props: { ...TODAS } }); g.conferirConta('instagram'); igual(/graph\.instagram/.test(g.cache.conta_ig), true); g.salvar('instagram', { INSTAGRAM_TOKEN: IG_FACE }); igual([/graph\.facebook/.test(g.cache.conta_ig), g.conta('instagram').estado], [true, 'ligada']);
 });
 caso('chave ruim não derruba a que funcionava', () => {
-  const g = carregar({ props: { ...TODAS } }); falha(() => g.salvar('instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }), 'expirou'); igual([g.props.INSTAGRAM_TOKEN, g.prop_('INSTAGRAM_TOKEN'), g.conferirConta('instagram').find(c => c.id === 'instagram').estado], [BOAS.instagram.INSTAGRAM_TOKEN, BOAS.instagram.INSTAGRAM_TOKEN, 'ligada']);
+  const g = carregar({ props: { ...TODAS } }); falha(() => g.salvar('instagram', { INSTAGRAM_TOKEN: 'z'.repeat(60) }), 'não reconheceu'); igual([g.props.INSTAGRAM_TOKEN, g.prop_('INSTAGRAM_TOKEN'), g.conferirConta('instagram').find(c => c.id === 'instagram').estado], [BOAS.instagram.INSTAGRAM_TOKEN, BOAS.instagram.INSTAGRAM_TOKEN, 'ligada']);
 });
 caso('acesso conseguido com a chave recusada não fica guardado', () => { const g = carregar(); g.semPasta = true; falha(() => g.salvar('fotos'), 'posts.sql'); igual(g.cache.token_agente, undefined); });
 caso('site: diz pelo nome as permissões que faltam, e liga quando elas entram', () => {
@@ -106,6 +116,32 @@ caso('pasta que não é pública é avisada', () => { const g = carregar(); g.se
 caso('token sem permissão de publicar é recusado', () => { const g = carregar(); g.semPermissao = true; falha(() => g.salvar('instagram'), 'Sem permissão para publicar. Gere um novo token com a permissão de publicar conteúdo'); });
 caso('chave da IA sem o modelo é recusada', () => { const g = carregar(); g.semModelo = true; falha(() => g.salvar('ia'), 'Chave sem acesso ao modelo'); });
 caso('Shopify sem permissão e sem local de estoque', () => { let g = carregar(); g.semEscopo = true; falha(() => g.salvar('site'), 'Falta uma permissão'); g = carregar(); g.semLocal = true; falha(() => g.salvar('site'), 'local de estoque'); });
+
+// ------------------------------------------- o que pode dar errado com as contas de verdade
+const TOKENP = { FACEBOOK_PAGINA: '', FACEBOOK_TOKEN: FB_PESSOA }, LOJA = BOAS.facebook;
+caso('Facebook: token de usuário vira o da Página, sem precisar do número', () => { const g = carregar(), c = g.salvar('facebook', TOKENP).find(x => x.id === 'facebook'); igual([c.estado, c.texto, g.props.FACEBOOK_PAGINA, g.props.FACEBOOK_TOKEN], ['ligada', 'Conectado à Página Cairo Bikes.', LOJA.FACEBOOK_PAGINA, LOJA.FACEBOOK_TOKEN]); igual(Object.values(g.props).join().includes(FB_PESSOA), false); });
+caso('Facebook: token da Página também dispensa o número', () => { const g = carregar(); g.salvar('facebook', { FACEBOOK_PAGINA: '' }); igual(g.props.FACEBOOK_PAGINA, LOJA.FACEBOOK_PAGINA); });
+caso('Facebook: usuário que não lista a Página mas a alcança pelo número', () => { const g = carregar(); g.paginas = []; g.direto = true; g.salvar('facebook', { FACEBOOK_TOKEN: FB_PESSOA }); igual(g.props.FACEBOOK_TOKEN, LOJA.FACEBOOK_TOKEN); });
+caso('Facebook: nenhuma Página, duas Páginas e número de outra', () => {
+  let g = carregar(); g.paginas = []; falha(() => g.salvar('facebook', TOKENP), 'não dá acesso a nenhuma Página'); falha(() => g.salvar('facebook', { FACEBOOK_TOKEN: FB_PESSOA }), 'não dá acesso à Página 1234567890'); igual(g.props, {});
+  g.paginas = [{ id: '11111', name: 'Pessoal', access_token: 'a' }, { id: LOJA.FACEBOOK_PAGINA, name: 'Cairo Bikes', access_token: LOJA.FACEBOOK_TOKEN }]; falha(() => g.salvar('facebook', TOKENP), 'mais de uma Página: Pessoal (11111), Cairo Bikes (1234567890)'); igual(g.props, {});
+  g.salvar('facebook', { FACEBOOK_TOKEN: FB_PESSOA }); igual(g.props.FACEBOOK_TOKEN, LOJA.FACEBOOK_TOKEN);
+  g = carregar(); falha(() => g.salvar('facebook', { FACEBOOK_PAGINA: '999999' }), 'é da Página Cairo Bikes, de número 1234567890'); igual(g.props, {});
+});
+caso('Facebook: token que vence em horas ou sem permissão não é guardado', () => {
+  const g = carregar(); g.vence = (INICIO + 3600000) / 1000; falha(() => g.salvar('facebook', TOKENP), 'vence em 25/12 às 10:00'); g.vence = 0; g.escopos = ['pages_read_engagement']; falha(() => g.salvar('facebook', TOKENP), 'sem pages_manage_posts'); igual(g.props, {});
+  g.semDebug = true; g.salvar('facebook', TOKENP); igual(g.conta('facebook').estado, 'ligada');
+});
+caso('Facebook: trocar para um token de outra Página recusa pelo número digitado e aceita com ele vazio', () => { const g = carregar({ props: { FACEBOOK_PAGINA: '22222', FACEBOOK_TOKEN: 'velho' } }); falha(() => g.salvar('facebook', { FACEBOOK_PAGINA: '22222' }), 'Confira o número'); g.salvar('facebook', { FACEBOOK_PAGINA: '' }); igual(g.props.FACEBOOK_PAGINA, LOJA.FACEBOOK_PAGINA); });
+for (const [motivo, c, m] of [['app_not_installed', 400, 'ainda não está instalado na loja'], ['application_cannot_be_found', 400, 'não encontrou esse Client ID'], ['shop_not_permitted', 400, 'mesma organização'], ['Not Found', 404, 'não encontrou essa loja'], ['x', 503, 'não respondeu (503)'], ['x', 400, 'Confira o endereço da loja, o Client ID e o Client secret']])
+  caso('Shopify recusa: ' + motivo + ' ' + c, () => { const g = carregar(); g.motivoShop = motivo; g.codigoShop = c; const e = falha(() => g.salvar('site', { SHOPIFY_CLIENT_ID: 'z'.repeat(20) }), m); igual([/SHOPIFY_/.test(e), g.props], [false, {}]); });
+caso('endereço da loja copiado do painel da Shopify é entendido', () => { const g = carregar(); for (const u of ['https://admin.shopify.com/store/cairo/products?x=1', 'admin.shopify.com/store/cairo', 'cairo.myshopify.com']) { g.salvar('site', { SHOPIFY_LOJA: u }); igual(g.props.SHOPIFY_LOJA, 'cairo'); } });
+caso('Mercado Livre: cada recusa do login diz o que fazer, e a ligação de antes fica', () => {
+  const g = carregar({ props: { ...TODAS } });
+  for (const [erro, m] of [['invalid_grant', 'endereço de retorno'], ['invalid_client', 'não reconheceu o ID'], ['invalid_operator_user_id', 'colaborador']]) { g.erroMl = erro; g.linkMercadoLivre(); igual([g.receberMercadoLivre_({ code: 'RUIM', state: 'uuid-1' }).h.includes(m), g.props.ML_REFRESH], [true, 'REFRESH-0']); }
+  igual([g.receberMercadoLivre_({ error: 'access_denied', state: 'x' }).h.includes('não foi concluído'), g.receberMercadoLivre_({ error: 'invalid_operator_user_id', state: 'x' }).h.includes('colaborador')], [true, true]);
+  g.linkMercadoLivre(); igual(g.receberMercadoLivre_({ code: 'BOM', state: 'uuid-1' }).h.includes('conectado à conta CAIROBIKES.'), true);
+});
 
 // ------------------------------------------------------------------ trocar
 caso('campo vazio mantém o que estava', () => { const g = carregar({ props: { ...BOAS.facebook } }); g.salvarConta({ id: 'facebook', valores: { FACEBOOK_TOKEN: '' } }); igual([g.props.FACEBOOK_PAGINA, g.props.FACEBOOK_TOKEN], Object.values(BOAS.facebook)); });
@@ -143,7 +179,7 @@ caso('conta que caiu vira erro com o motivo, e volta ao normal', () => {
   const g = carregar({ props: { ...TODAS } }); g.venceu = true; let c = g.conferirConta('instagram').find(x => x.id === 'instagram'); igual([c.estado, /expirou ou foi revogado\. Gere um novo token no painel da Meta|Este link expirou ou já foi usado\. Volte ao app e conecte novamente/.test(c.texto), g.contasRuins_(), g.listarPosts().contasRuins], ['erro', true, ['Instagram'], ['Instagram']]);
   g.venceu = false; c = g.conferirConta('instagram').find(x => x.id === 'instagram'); igual([c.estado, g.contasRuins_()], ['ligada', []]);
 });
-caso('conferir conta incompleta não chama ninguém', () => { const g = carregar({ props: { FACEBOOK_PAGINA: '1234567890' } }); igual([g.conferirConta('facebook').find(c => c.id === 'facebook').texto, g.idas.length], ['Falta: token da página.', 0]); });
+caso('conferir conta incompleta não chama ninguém', () => { const g = carregar({ props: { FACEBOOK_PAGINA: '1234567890' } }); igual([g.conferirConta('facebook').find(c => c.id === 'facebook').texto, g.idas.length], ['Falta: token de acesso.', 0]); });
 caso('desligar apaga as chaves, a renovação e o acesso', () => { const g = carregar({ props: { ...TODAS, ML_ACESSO: '{}', INSTAGRAM_RENOVADO: '1' } }); g.desligarConta('mercadolivre'); g.desligarConta('instagram'); igual(['ML_APP_ID', 'ML_SECRET', 'ML_REFRESH', 'ML_ACESSO', 'INSTAGRAM_TOKEN', 'INSTAGRAM_RENOVADO'].filter(k => g.props[k]), []); igual([g.conta('instagram').estado, g.props.ANTHROPIC_API_KEY], ['falta', BOAS.ia.ANTHROPIC_API_KEY]); });
 caso('as chaves do assistente não saem por engano', () => { const g = carregar({ props: { ...TODAS } }); falha(() => g.desligarConta('fotos'), 'assistente'); igual(g.props.SUPABASE_URL, BOAS.fotos.SUPABASE_URL); });
 caso('erro antigo some quando a chave é trocada', () => { const g = carregar({ props: { INSTAGRAM_TOKEN: 'v'.repeat(60) } }); g.conferirConta('instagram'); igual(g.conta('instagram').estado, 'erro'); g.salvar('instagram'); igual(g.conta('instagram').estado, 'ligada'); });
@@ -167,7 +203,7 @@ caso('prepararTudo cria as abas, liga o publicador e diz o que falta', () => {
   const t = g.log.join('\n'); ['OK    Pasta das fotos', 'FALTA Instagram', 'FALTA taxa do Mercado Livre'].forEach(x => { if (!t.includes(x)) throw new Error('faltou "' + x + '" em ' + t); });
 });
 caso('arquivo que ficou numa versão antiga é apontado pelo nome', () => {
-  const v = /^var VERSAO = '([\d.]+)'/m.exec(codigo)[1], velhos = g => { const bom = g.prepararTudo(); return [bom, g.log.filter(l => /colar de novo/.test(l)).map(l => /arquivo (\S+):/.exec(l)[1])]; };
+  const v = /^var VERSAO = '([\d.]+)'/m.exec(codigo)[1], velhos = g => { const bom = g.prepararTudo(); return [bom, g.log.filter(l => /colar novamente/.test(l)).map(l => /arquivo (\S+):/.exec(l)[1])]; };
   igual(carregar().partesVelhas_(), []);
   igual(velhos(carregar({ props: { ...TODAS }, mexer: c => c.replace("VERSAO_INSTAGRAM = '" + v, "VERSAO_INSTAGRAM = '4.0").replace(/^var VERSAO_CANAIS.*$/m, '') })), [false, ['Canais.gs', 'Instagram.gs']]);
   igual(velhos(carregar({ props: { ...TODAS }, tela: ler('Formulario.html').replace("VERSAO_TELA = '" + v, "VERSAO_TELA = '4.0") })), [false, ['Formulário_visual']]);

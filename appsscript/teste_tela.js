@@ -411,5 +411,12 @@ confere('vídeo que o aparelho não toca diz que dá para salvar', /v\.onerror =
 confere('foto que não abre na arte de vendida sai da lista e avisa', /artes\.splice\(artes\.indexOf\(o\), 1\)[^\n]*Não foi possível abrir esta foto/.test(html));
 confere('na arte Gigante o logo do fim fica abaixo do texto', /if \(sobe\) logoNoFim\(c, d, i, '#F4F4F4', 1080 \* i \+ 806, 372, 190\)/.test(html));
 
+// Linguagem de software comum: o app não conversa nem fala de si na primeira pessoa (mensagem para cliente e post são da loja)
+blocos.forEach(function (b) { partes(b).forEach(function (p) {
+  if (p[0] === 'texto') confere('texto de interface sem tom de conversa', !/\b(encontramos|prontinho|vamos lá|oba|ops|opa|uhu|que tal|deu certo|deu ruim|tudo certo|sem problemas?|relaxa|fique tranquilo|estou aqui|posso ajudar|deixa comigo|vou te|o que deseja|sinto muito|desculpe)\b/i.test(p[1].slice(1, -1)), p[1].slice(0, 80));
+}); });
+confere('barra de tempo em loja alinhada com o rótulo', /\.faixa \.trilho \{[^}]*align-self: center/.test(html));
+confere('fotos do anúncio começam juntas à esquerda', /\.copia > \.tiraFotos \{ justify-content: flex-start; \}/.test(html));
+
 if (erros.length) { console.log(erros.length + ' problema(s):\n- ' + erros.slice(0, 30).join('\n- ')); process.exit(1); }
 console.log(Object.keys(regras).length + ' regras da tela passaram');

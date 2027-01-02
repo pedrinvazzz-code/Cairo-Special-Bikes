@@ -183,7 +183,7 @@ caso('descrição corrigida também muda na aba Bicicletas', () => {
 
 caso('sem mudança real ("31500" vs 31500) não grava nada', () => {
   const g = carregar(), a = reg(g, 102);
-  igual(g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '31500.00' }) }), 'Nada mudou.');
+  igual(g.corrigirRegistro({ id: '102', antes: a, depois: Object.assign({}, a, { valor: '31500.00' }) }), 'Nenhuma alteração.');
   igual(g.abas['Histórico de correções'], undefined);
 });
 
@@ -201,12 +201,12 @@ caso('dados da bike e valor de uma vez contam juntos', () => {
   const g = carregar(); igual(peca(g, { marca: 'Trek Bikes' }, { depois: { valor: '29900' } }), 'Consignação 102 corrigida (2 alterações).');
   igual([g.abas['Bicicletas'][2][3], g.abas['Consignações'][2][7]], ['Trek Bikes', 29900]);
 });
-caso('nada mudou nos dados da bike: não grava', () => { const g = carregar(); igual(peca(g, {}), 'Nada mudou.'); igual(g.abas['Histórico de correções'], undefined); });
+caso('nada mudou nos dados da bike: não grava', () => { const g = carregar(); igual(peca(g, {}), 'Nenhuma alteração.'); igual(g.abas['Histórico de correções'], undefined); });
 caso('outra pessoa mudou o mesmo dado: recusa tudo, valor também', () => {
   const g = carregar(); g.abas['Bicicletas'][2][5] = 'L';
   falha(() => peca(g, { tamanho: '56' }, { depois: { valor: '29900' } }), 'alterado por outra pessoa'); igual([g.abas['Bicicletas'][2][5], g.abas['Consignações'][2][7]], ['L', 31500]);
 });
-caso('tentar de novo depois de a resposta se perder não reclama', () => { const g = carregar(), a = reg(g, 102), f = { id: '102', antes: a, depois: Object.assign({}, a), itemAntes: PECA, itemDepois: Object.assign({}, PECA, { tamanho: '56' }) }; g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nada mudou.'); });
+caso('tentar de novo depois de a resposta se perder não reclama', () => { const g = carregar(), a = reg(g, 102), f = { id: '102', antes: a, depois: Object.assign({}, a), itemAntes: PECA, itemDepois: Object.assign({}, PECA, { tamanho: '56' }) }; g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nenhuma alteração.'); });
 caso('ano torto é recusado antes de gravar qualquer coisa', () => { const g = carregar(); ['20', '1800', '2200', 'abc'].forEach(x => falha(() => peca(g, { ano: x, tamanho: '56' }, { depois: { valor: '29900' } }), 'Ano de fabricação')); igual([g.abas['Bicicletas'][2][5], g.abas['Consignações'][2][7]], ['M', 31500]); });
 caso('ano apagado fica vazio, e texto com cara de fórmula entra como texto', () => { const g = carregar(), era = { marca: 'Specialized', categoria: 'Speed', tamanho: '54', material: 'Carbono', ano: '2022' }; peca(g, { ano: '', marca: '=1+1' }, { id: 101, era }); igual([g.abas['Bicicletas'][1][7], g.abas['Bicicletas'][1][3]], ['', "'=1+1"]); });
 caso('coluna que a planilha não tem: diz qual falta e não grava', () => { const g = carregar(); falha(() => peca(g, { modelo: 'SLR', tamanho: '56' }, { era: Object.assign({ modelo: '' }, PECA) }), 'Modelo'); igual(g.abas['Bicicletas'][2][5], 'M'); });
@@ -411,7 +411,7 @@ caso('repetir a mesma entrada ou saída não grava duas vezes', () => {
 
 caso('repetir uma correção que já entrou não acusa conflito', () => {
   const g = carregar(), a = reg(g, 102), f = { id: '102', antes: a, depois: Object.assign({}, a, { valor: '29900' }) };
-  g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nada mudou.');
+  g.corrigirRegistro(f); igual(g.corrigirRegistro(f), 'Nenhuma alteração.');
 });
 
 caso('cache fora do ar não impede nem desfaz a gravação', () => {

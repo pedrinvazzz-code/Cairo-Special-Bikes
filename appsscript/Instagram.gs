@@ -37,7 +37,7 @@
  *                         aviso próprios: se o Facebook recusar, o Instagram sai igual
  */
 
-var VERSAO_INSTAGRAM = '5.8.1';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_INSTAGRAM = '5.9.0';         // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var IG_API = 'https://graph.instagram.com/v24.0/';
 var FB_API = 'https://graph.facebook.com/v24.0/';
@@ -423,8 +423,8 @@ function vigiarPastas_(pastas) {
  */
 function ig_(metodo, caminho, dados) { return meta_('Instagram', contaIg_().base, 'INSTAGRAM_TOKEN', metodo, caminho, dados); }
 function fb_(metodo, caminho, dados) { return meta_('Facebook', FB_API, 'FACEBOOK_TOKEN', metodo, caminho, dados); }
-function meta_(rede, base, chave, metodo, caminho, dados) {
-  var url = base + caminho, op = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop_(chave) } };
+function meta_(rede, base, chave, metodo, caminho, dados, token) {
+  var url = base + caminho, op = { method: metodo, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + (token || prop_(chave)) } };
   if (dados) { op.contentType = 'application/json'; op.payload = JSON.stringify(dados); }
   var r = UrlFetchApp.fetch(url, op), c = r.getResponseCode(), d = {};
   // os números de identificação não cabem em número do JavaScript: viram texto antes de ler
@@ -443,6 +443,7 @@ function erroMeta_(rede, x, codigo) {
   if (x.code === 190) return 'O acesso ao ' + rede + ' expirou ou foi revogado. Gere um novo token no painel da Meta.';
   if (x.code === 10 || x.code === 200) return 'Sem permissão para publicar. Gere um novo token com a permissão de publicar conteúdo.';
   if (x.code === 9) return 'O ' + rede + ' atingiu o limite diário de posts desta conta.';
+  if ([4, 17, 32, 613].indexOf(x.code) >= 0) return 'O ' + rede + ' recebeu pedidos demais. Aguarde alguns minutos.';
   return rede + ': ' + (x.error_user_msg || x.message || 'respondeu ' + codigo);
 }
 
@@ -832,6 +833,39 @@ function linkDoSite_(nome, item) {
 
 /** As três provas também servem à tela de Contas (Contas.gs). Cada uma lança erro se não der. */
 function provarInstagram_() { return ig_('get', contaIg_().id + '/content_publishing_limit?fields=quota_usage').data[0].quota_usage; }
+/**
+ * Que Página o token colado alcança. Ele pode ser da própria Página ou de um usuário (pessoa ou usuário do sistema do
+ * portfólio): nesse caso a Meta entrega o da Página, que é o que publica. Entre duas Páginas, nunca escolhe.
+ */
+function acharPagina_(numero) {
+  var token = prop_('FACEBOOK_TOKEN'), eu = fb_('get', 'me?fields=id,name'), ps = null, x;
+  if (String(eu.id) !== numero) try { ps = fb_('get', 'me/accounts?fields=id,name,access_token&limit=100').data || []; } catch (e) { if (!e.sumiu) throw e; }
+  if (!ps) {
+    if (numero && numero !== String(eu.id)) throw new Error('Este token é da Página ' + eu.name + ', de número ' + eu.id + '. Confira o número informado.');
+    conferirToken_(token, SCOPES_FB);
+    return { id: String(eu.id), token: token };
+  }
+  ps = ps.filter(function (p) { return p.access_token && (!numero || String(p.id) === numero); });
+  if (!ps.length && numero) try { x = fb_('get', numero + '?fields=name,access_token'); if (x.access_token) ps = [{ id: numero, name: x.name, access_token: x.access_token }]; } catch (e) { if (!e.definitivo) throw e; }
+  if (!ps.length) throw new Error((numero ? 'Este token não dá acesso à Página ' + numero : 'Este token não dá acesso a nenhuma Página') + '. Ao gerar, inclua a Página da loja e a permissão pages_show_list.');
+  if (ps.length > 1) throw new Error('Este token dá acesso a mais de uma Página: ' + ps.slice(0, 5).map(function (p) { return p.name + ' (' + p.id + ')'; }).join(', ') + '. Informe o número da Página da loja.');
+  conferirToken_(token, SCOPES_FB);
+  return { id: String(ps[0].id), token: ps[0].access_token };
+}
+var SCOPES_FB = ['pages_manage_posts', 'pages_read_engagement'];
+/**
+ * O que a Meta diz do token: se vence e o que ele pode. Recusa o que morre em horas, que ligaria a conta e derrubaria os
+ * posts de amanhã. Devolve o dia em que vence, ou ''. Se ela não quiser dizer, segue sem saber.
+ */
+function conferirToken_(token, precisa) {
+  var d, tem, falta, fim;
+  try { d = meta_('Facebook', FB_API, 'FACEBOOK_TOKEN', 'get', 'debug_token?input_token=' + encodeURIComponent(token), null, token).data || {}; } catch (e) { return ''; }
+  tem = Array.isArray(d.scopes) ? d.scopes : []; fim = Number(d.expires_at) * 1000 || 0;
+  falta = tem.length ? (precisa || []).filter(function (x) { return tem.indexOf(x) < 0; }) : [];
+  if (falta.length) throw new Error('O token está sem ' + falta.join(' e ') + '. Gere outro com essa permissão.');
+  if (fim && fim - Date.now() < 3 * 86400000) throw new Error('Este token vence em ' + Utilities.formatDate(new Date(fim), FUSO, "dd/MM 'às' HH:mm") + '. Gere um que não vença, pelo usuário do sistema do portfólio da loja.');
+  return fim ? Utilities.formatDate(new Date(fim), FUSO, 'dd/MM/yyyy') : '';
+}
 function provarFacebook_() {
   var nome = fb_('get', prop_('FACEBOOK_PAGINA') + '?fields=name').name;
   fb_('get', prop_('FACEBOOK_PAGINA') + '/published_posts?fields=message&limit=1');
@@ -863,7 +897,7 @@ function testarInstagram() {
   try { provarPasta_(); diz(true, 'pasta das fotos no Supabase'); } catch (e) { diz(false, 'pasta das fotos: ' + e.message); }
   diz(!!props.getProperty('ANTHROPIC_API_KEY'), 'chave da Anthropic, para ler a descrição e as fotos');
   diz(Date.now() - (Number(props.getProperty('POSTS_RELOGIO')) || 0) < 30 * 60000,
-      'acionador de publicarPosts (se acabou de criar, espere 5 minutos e rode de novo)');
-  Logger.log(ok ? 'Tudo pronto.' : 'Resolva o que está em FALTA e rode de novo.');
+      'acionador de publicarPosts (se acabou de criar, espere 5 minutos e execute novamente)');
+  Logger.log(ok ? 'Tudo pronto.' : 'Resolva o que está em FALTA e execute novamente.');
   return ok;
 }

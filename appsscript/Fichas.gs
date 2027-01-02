@@ -15,7 +15,7 @@
  *   dado pessoal no banco    o comprador fica na aba Compradores, que o pipeline não lê
  */
 
-var VERSAO_FICHAS = '5.8.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_FICHAS = '5.9.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var ABA_FOTOS = 'Fotos', ABA_COMPRADORES = 'Compradores';       // as colunas estão em COLUNAS_CANAIS, no Canais.gs
 var FICHA_FOTOS_MAX = 8, FOTOS_POR_BIKE = 12;        // por envio e no total
@@ -365,7 +365,7 @@ function salvarAvisos(sim, para) {
 function pendencias_() {
   var xs = [];
   postsDaAba_().forEach(function (p) {
-    if (p['Situação'] === 'Falhou') xs.push({ id: 'post ' + p.ID + ' ' + p.Quando, texto: 'O post de "' + p.Bike + '" no ' + REDES[redeDe_(p)].nome + ' não saiu. ' + p.Aviso });
+    if (p['Situação'] === 'Falhou') xs.push({ id: 'post ' + p.ID + ' ' + p.Quando, texto: 'O post de "' + p.Bike + '" no ' + REDES[redeDe_(p)].nome + ' não foi publicado. ' + p.Aviso });
   });
   var noMl = 0;
   lerAba_(ABA_ANUNCIOS).forEach(function (a) {
@@ -377,7 +377,7 @@ function pendencias_() {
     xs.push({ id: (presa ? 'tirar ' : /^VENDEU/.test(a['Aviso']) ? 'venda ' : 'planilha ') + a['ID_Consignação'] + ' ' + a['Canal'], texto: '"' + (item ? item.item : 'Consignação ' + a['ID_Consignação']) + '" (' + a['Canal'] + '): ' + a['Aviso'].replace(/^PREÇO: e/, 'E') });
   });
   if (typeof estadoContas === 'function') estadoContas().forEach(function (c) {
-    if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' parou de responder. ' + c.texto });
+    if (c.estado === 'erro') xs.push({ id: 'conta ' + c.id, texto: 'A conta do ' + c.nome + ' está com erro. ' + c.texto });
     // caiu com anúncio no ar: sem a conta, o app não tira a bike vendida de lá
     else if (c.id === 'mercadolivre' && c.estado === 'entrar' && noMl) xs.push({ id: 'conta ml', texto: 'O Mercado Livre foi desconectado com ' + (noMl > 1 ? noMl + ' anúncios' : '1 anúncio') + ' no ar. Conecte novamente em Configurações, Contas.' });
   });
@@ -385,7 +385,7 @@ function pendencias_() {
   // só a ronda chega aqui com o publicador parado: ele mesmo não teria como avisar
   if (visto && !relogioRodou_(PARADO_MIN)) xs.push({ id: 'publicador', texto: 'O publicador está parado desde ' + quandoBr_(quandoFoi_(visto)) + '. Os posts agendados não saem, e as bikes vendidas não são retiradas dos sites. Ative novamente em Configurações, Contas.' });
   if (copia.atrasada) xs.push({ id: 'copia', texto: 'A cópia de segurança da planilha não é feita ' + (copia.ultima ? 'desde ' + quandoBr_(copia.ultima) : 'desde que foi ativada') + '.' + (copia.erro ? ' ' + copia.erro : '') });
-  if (Number(props.getProperty('INSTAGRAM_FALHAS')) >= 3 && props.getProperty('INSTAGRAM_TOKEN')) xs.push({ id: 'token ig', texto: 'O acesso ao Instagram não está sendo renovado. Quando vencer, os posts param de sair. Cole um token novo em Configurações, Contas.' });
+  if (Number(props.getProperty('INSTAGRAM_FALHAS')) >= 3 && props.getProperty('INSTAGRAM_TOKEN')) xs.push({ id: 'token ig', texto: 'O acesso ao Instagram não está sendo renovado. Quando o token vencer, os posts deixarão de ser publicados. Cole um token novo em Configurações, Contas.' });
   return xs;
 }
 /** Um e-mail por rodada, no máximo, e nunca duas vezes o mesmo assunto. */

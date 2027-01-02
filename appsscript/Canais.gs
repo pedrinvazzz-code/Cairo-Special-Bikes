@@ -39,7 +39,7 @@
  *   da loja                 outro preço, ele é pausado na hora
  */
 
-var VERSAO_CANAIS = '5.8.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CANAIS = '5.9.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
 var CANAIS = [
   { id: 'site',         nome: 'Site da loja',            api: true,             titulo: 100 },
@@ -582,7 +582,7 @@ var SHOPIFY_VERSAO = '2026-10';
 
 function lojaShopify_() {
   var l = prop_('SHOPIFY_LOJA').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\.myshopify\.com.*$/, '');
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(l)) throw new Error('SHOPIFY_LOJA precisa ser o começo do endereço xxxx.myshopify.com.');
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(l)) throw new Error('O endereço da loja precisa ser o começo de xxxx.myshopify.com.');
   return 'https://' + l + '.myshopify.com/admin/';
 }
 function tokenShopify_(novo) {
@@ -592,7 +592,12 @@ function tokenShopify_(novo) {
     payload: { grant_type: 'client_credentials', client_id: prop_('SHOPIFY_CLIENT_ID').trim(), client_secret: prop_('SHOPIFY_CLIENT_SECRET').trim() } });
   var d = json_(r), motivo = r.getContentText();
   if (r.getResponseCode() !== 200 || !d.access_token) {
-    throw recusa_(/shop_not_permitted/.test(motivo) ? 'O app da Shopify precisa ser da mesma organização da loja.' : 'A Shopify recusou o acesso. Confira SHOPIFY_LOJA, SHOPIFY_CLIENT_ID e SHOPIFY_CLIENT_SECRET.');
+    if (r.getResponseCode() >= 500 || r.getResponseCode() === 429) throw new Error('A Shopify não respondeu (' + r.getResponseCode() + ').');
+    throw recusa_(/shop_not_permitted/.test(motivo) ? 'O app da Shopify precisa ser da mesma organização da loja.'
+      : /app_not_installed/.test(motivo) ? 'O aplicativo ainda não está instalado na loja. Em dev.shopify.com, abra o aplicativo, toque em Install app e escolha a loja.'
+      : /application_cannot_be_found/.test(motivo) ? 'A Shopify não encontrou esse Client ID. Copie em Settings, no aplicativo em dev.shopify.com. Não é o número que aparece no endereço da página.'
+      : r.getResponseCode() === 404 ? 'A Shopify não encontrou essa loja. Confira o endereço dela.'
+      : 'A Shopify recusou o acesso. Confira o endereço da loja, o Client ID e o Client secret.');
   }
   cache.put('token_shopify', d.access_token, 21600);
   return d.access_token;
@@ -806,22 +811,29 @@ function linkMercadoLivre() {
 }
 /** Chamado pelo doGet quando o Mercado Livre manda a pessoa de volta com o código. */
 function receberMercadoLivre_(p) {
-  var msg, cache = CacheService.getScriptCache();
+  var msg, quem = '', cache = CacheService.getScriptCache();
   try {
     exigirAcesso_();
+    if (p.error) throw new Error(/operator/.test(p.error + ' ' + p.error_description) ? ML_COLABORADOR : 'O login no Mercado Livre não foi concluído. Volte ao app e toque em Entrar no Mercado Livre.');
     if (!p.state || p.state !== cache.get('ml_estado')) throw new Error('Este link expirou ou já foi usado. Volte ao app e conecte novamente.');
     cache.remove('ml_estado');
     trocarToken_({ grant_type: 'authorization_code', code: String(p.code), redirect_uri: prop_('ML_RETORNO').trim() });
-    if (typeof conferirConta === 'function') try { conferirConta('mercadolivre'); } catch (e) { console.warn(e.message); }
-    msg = 'Mercado Livre conectado. Feche esta página e volte ao app.';
+    if (typeof conferirConta === 'function') try { quem = (conferirConta('mercadolivre').filter(function (c) { return c.id === 'mercadolivre' && c.estado === 'ligada'; })[0] || {}).texto || ''; } catch (e) { console.warn(e.message); }
+    quem = (/^Conectado à conta (.+)\.$/.exec(quem) || [])[1];
+    msg = quem ? 'Mercado Livre conectado à conta ' + quem + '. Se for a conta da loja, feche esta página e volte ao app. Se não for, desconecte no app e entre com a conta certa.' : 'Mercado Livre conectado. Feche esta página e volte ao app.';
   } catch (e) { msg = e.message; }
-  return HtmlService.createHtmlOutput('<p style="font-family:system-ui;padding:32px;font-size:18px;line-height:1.5">' + msg.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').setTitle('Cairo Special Bikes');
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.5 system-ui,sans-serif;color:#171a20;max-width:420px;margin:0 auto;padding:18vh 24px"><p style="margin:0 0 8px;font-size:14px;color:#5c5e62">Cairo Special Bikes</p><p style="margin:0">' + msg.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p></div>')
+    .setTitle('Cairo Special Bikes').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
+var ML_COLABORADOR = 'Este usuário é colaborador da conta. Entre com o usuário principal do Mercado Livre da loja.';
 function trocarToken_(corpo) {
   var props = PropertiesService.getScriptProperties();
   corpo.client_id = prop_('ML_APP_ID').trim(); corpo.client_secret = prop_('ML_SECRET').trim();
   var r = UrlFetchApp.fetch(ML_API + '/oauth/token', { method: 'post', muteHttpExceptions: true, headers: { Accept: 'application/json' }, payload: corpo }), d = json_(r), c = r.getResponseCode();
   if (c !== 200 || !d.access_token || !d.refresh_token) {
+    if (/operator/.test(d.error + ' ' + d.message)) throw recusa_(ML_COLABORADOR);
+    if (d.error === 'invalid_client') throw recusa_('O Mercado Livre não reconheceu o ID ou a chave secreta do aplicativo. Confira os dois em Configurações, Contas.');
+    if (d.error === 'invalid_grant' && corpo.grant_type === 'authorization_code') throw recusa_('O Mercado Livre recusou o login. Confira se o endereço de retorno cadastrado no aplicativo é igual ao do app e entre novamente.');
     if (c === 400 && d.error === 'invalid_grant') { props.deleteProperty('ML_REFRESH'); throw recusa_('O Mercado Livre foi desconectado. Conecte novamente em Configurações.'); }
     throw new Error(c >= 500 ? 'O Mercado Livre não respondeu (' + c + '). Tente novamente em alguns minutos.' : 'O Mercado Livre não autorizou o acesso (' + c + ').');
   }

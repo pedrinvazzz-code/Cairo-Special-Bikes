@@ -18,9 +18,9 @@
  * publicador e escreve no registro o que ainda falta.
  */
 
-var VERSAO_CONTAS = '5.8.1';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
+var VERSAO_CONTAS = '5.9.0';            // a mesma em todos os arquivos do app (ver partesVelhas_, em Formulario.gs)
 
-/** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo]. */
+/** campos: [propriedade, nome na tela, formato, o que dizer se não bater, segredo, o que dizer no campo que pode ficar vazio]. */
 var CONTAS = [
   { id: 'fotos', nome: 'Pasta das fotos', site: ['Abrir o Supabase', 'https://supabase.com/dashboard'], serve: 'Guarda as fotos dos posts e dos anúncios.', certo: 'As fotos dos posts são guardadas aqui.',
     campos: [['SUPABASE_URL', 'Endereço do projeto', /^https:\/\/[a-z0-9-]+\.supabase\.co$/, 'O endereço é como https://abcdefgh.supabase.co'],
@@ -30,23 +30,24 @@ var CONTAS = [
     passos: ['São as mesmas chaves do assistente. Se ele já funciona, siga para o passo 2.', 'No Supabase, abra SQL Editor, cole o arquivo posts.sql e toque em Run (apenas uma vez).'] },
   { id: 'ia', nome: 'Inteligência artificial', site: ['Abrir a Anthropic', 'https://platform.claude.com/'], serve: 'Lê a descrição e as fotos, escolhe a capa e escreve curiosidades.', certo: 'Lê a descrição e as fotos da bike.',
     campos: [['ANTHROPIC_API_KEY', 'Chave da Anthropic', /^sk-ant-[\w-]{20,}$/, 'A chave da Anthropic começa com sk-ant-', true]],
-    passos: ['Entre em platform.claude.com e abra API keys.', 'Crie uma chave para o app e copie na hora: ela só aparece uma vez.', 'É paga por uso. Defina lá um limite de gasto por mês.'] },
+    passos: ['Entre em platform.claude.com e abra API keys.', 'Crie uma chave para o app e copie na hora: ela só aparece uma vez.', 'A cobrança é por uso. Defina um limite de gasto mensal no painel da Anthropic.'] },
   { id: 'instagram', nome: 'Instagram', site: ['Abrir a Meta', 'https://developers.facebook.com/apps/'], serve: 'Publica os posts no horário agendado.', certo: 'Publicação automática no horário agendado.',
     campos: [['INSTAGRAM_TOKEN', 'Token de acesso', /^[\w.-]{40,}$/, 'Token incompleto. Copie novamente.', true]],
     passos: ['O Instagram da loja precisa ser conta profissional. No login novo da Meta, também precisa estar no portfólio empresarial da loja.', 'Em developers.facebook.com, abra o aplicativo da loja, entre em Instagram e gere o token da conta, com permissão de publicar.',
              'Cole aqui. O token de 60 dias o app renova sozinho. Se a Meta perguntar a validade, escolha a que não vence.'] },
   { id: 'facebook', nome: 'Facebook', site: ['Abrir a Meta', 'https://developers.facebook.com/apps/'], serve: 'Publica os mesmos posts na Página da loja.', certo: 'Publica também na Página.',
-    campos: [['FACEBOOK_PAGINA', 'Número da Página', /^\d{5,25}$/, 'O número da Página deve conter apenas dígitos.'], ['FACEBOOK_TOKEN', 'Token da Página', /^[\w.-]{40,}$/, 'Token incompleto. Copie novamente.', true]],
-    passos: ['Use o mesmo aplicativo da Meta, no modo Ativo. Em modo de desenvolvimento, os posts só aparecem para a equipe do aplicativo.', 'Gere o token da Página com as permissões pages_manage_posts e pages_read_engagement.', 'O número fica na Página, em Sobre, Transparência da Página.'] },
+    campos: [['FACEBOOK_TOKEN', 'Token de acesso', /^[\w.-]{40,}$/, 'Token incompleto. Copie novamente.', true], ['FACEBOOK_PAGINA', 'Número da Página', /^\d{5,25}$/, 'O número da Página deve conter apenas dígitos.', false, 'Opcional, se houver só uma']],
+    passos: ['Use o mesmo aplicativo da Meta, no modo Ativo. Em modo de desenvolvimento, os posts só aparecem para a equipe do aplicativo.', 'No portfólio da loja, em Usuários do sistema, dê acesso ao aplicativo e à Página. Gere um token que não vence, com pages_show_list, pages_manage_posts, pages_read_engagement e pages_manage_engagement.',
+             'Cole aqui. O app encontra a Página pelo token. O número só é necessário se houver mais de uma.'] },
   { id: 'site', nome: 'Site da loja', site: ['Abrir a Shopify', 'https://dev.shopify.com/'], serve: 'Cria a bike na Shopify, como rascunho.', certo: 'O app cria o produto como rascunho.',
     campos: [['SHOPIFY_LOJA', 'Endereço da loja', /^[a-z0-9][a-z0-9-]*$/, 'É o começo do endereço xxxx.myshopify.com'], ['SHOPIFY_CLIENT_ID', 'Client ID', /^[\w-]{16,}$/, 'Client ID incompleto.'],
              ['SHOPIFY_CLIENT_SECRET', 'Client secret', /^[\w-]{16,}$/, 'Client secret incompleto.', true]],
     passos: ['Quem cria o aplicativo precisa ser da organização da loja, com a função App developer. Acesso de colaborador não basta.', 'Em dev.shopify.com, crie o aplicativo. Em Versions, marque write_products, write_files, write_inventory, read_locations e write_publications e toque em Release.',
-             'Em Install app, instale na loja. Em Settings, copie o Client ID e o Client secret.'] },
+             'Em Install app, instale na loja. Em Settings, copie o Client ID e o Client secret. O endereço da loja pode ser copiado do navegador, com o painel da Shopify aberto.'] },
   { id: 'mercadolivre', nome: 'Mercado Livre', site: ['Abrir o Mercado Livre', 'https://developers.mercadolivre.com.br/'], serve: 'Consulta a tarifa, publica e pausa anúncios.', certo: 'O app consulta a tarifa, publica e pausa.',
     campos: [['ML_APP_ID', 'ID do aplicativo', /^\d{6,25}$/, 'O ID do aplicativo deve conter apenas dígitos.'], ['ML_SECRET', 'Chave secreta', /^\w{16,}$/, 'Chave secreta incompleta.', true],
              ['ML_RETORNO', 'Endereço de retorno', /^https:\/\/script\.google\.com\/.+\/exec$/, 'É o endereço deste app, terminado em /exec']],
-    passos: ['Entre em developers.mercadolivre.com.br com a conta principal da loja e crie um aplicativo. É um por conta, e ele não muda de dono.', 'Em URL de redirecionamento, cole o endereço de retorno abaixo, igual. Nas permissões, marque leitura e escrita para publicações.',
+    passos: ['Entre em developers.mercadolivre.com.br com a conta principal da loja e crie um aplicativo. Cada conta tem um único aplicativo, que não pode ser transferido.', 'Em URL de redirecionamento, cole o endereço de retorno abaixo, igual. Nas permissões, marque leitura e escrita para publicações. Deixe o PKCE desligado.',
              'Cole aqui o ID e a chave secreta e salve. Depois, entre com a conta da loja.'] }
 ];
 
@@ -82,7 +83,7 @@ function estadoContas() {
       texto: estado === 'erro' ? u.erro : estado === 'ligada' ? (u.dito || c.certo) : estado === 'entrar' ? 'Entre com a conta da loja.' : falta.length < c.campos.length ? 'Falta: ' + falta.map(function (f) { return f[1].toLowerCase(); }).join(', ') + '.' : c.serve,
       campos: c.campos.map(function (f) {
         var v = props.getProperty(f[0]) || '';
-        return { chave: f[0], nome: f[1], segredo: !!f[4], tem: !!v, valor: f[4] ? '' : v || (f[0] === 'ML_RETORNO' ? enderecoDoApp_() : '') };
+        return { chave: f[0], nome: f[1], segredo: !!f[4], tem: !!v, opcional: f[5] || '', valor: f[4] ? '' : v || (f[0] === 'ML_RETORNO' ? enderecoDoApp_() : '') };
       })
     };
   }));
@@ -101,7 +102,11 @@ function estadoRelogio_() {
 /** Uma chamada de verdade, que não publica nem gasta nada. Devolve a frase que vai para a tela. */
 function provarConta_(id) {
   if (id === 'fotos') { provarPasta_(); return ''; }
-  if (id === 'instagram') { provarInstagram_(); return 'Conectado à conta @' + contaIg_().nome + '.'; }
+  if (id === 'instagram') {
+    provarInstagram_();
+    var ig = contaIg_(), vence = ig.base === FB_API ? conferirToken_(prop_('INSTAGRAM_TOKEN')) : '';      // o do login do Instagram o app renova sozinho
+    return 'Conectado à conta @' + ig.nome + '.' + (vence ? ' O token vence em ' + vence + '.' : '');
+  }
   if (id === 'facebook') return 'Conectado à Página ' + provarFacebook_() + '.';
   if (id === 'site') { provarSite_(); return ''; }
   if (id === 'mercadolivre') return 'Conectado à conta ' + ml_('get', '/users/me').nickname + '.';
@@ -123,7 +128,8 @@ function motivoConta_(e) {
   var t = String((e && e.message) || e);
   if (/Login do agente/.test(t)) return /respondeu 4/.test(t) ? 'O Supabase não aceitou o e-mail, a senha ou a chave anon.' : 'O Supabase não respondeu. Tente novamente.';
   if (/Address unavailable|DNS|Endereço indisponível/i.test(t)) return 'O endereço não respondeu. Verifique se está correto.';
-  return t.slice(0, 220);
+  if (/Unsupported (get|post) request|does not exist/i.test(t)) return 'A Meta não encontrou essa conta com este token. Confira o número e as permissões do token.';
+  return t.slice(0, 320);
 }
 
 /** Tem todas as chaves e, no Mercado Livre, alguém já entrou. */
@@ -172,16 +178,19 @@ function salvarConta(f) {
     var v = String((f.valores || {})[x[0]] || '').trim();
     if (x[0] !== 'AGENTE_SENHA') v = v.replace(/^["']+|["']+$/g, '');
     if (x[0] === 'SUPABASE_URL') v = v.replace(/\/+$/, '');
-    if (x[0] === 'SHOPIFY_LOJA') v = v.toLowerCase().replace(/^https?:\/\//, '').replace(/\.myshopify\.com.*$/, '');
-    if (!v) { if (!props.getProperty(x[0])) throw new Error('Preencha: ' + x[1] + '.'); return; }
+    if (x[0] === 'SHOPIFY_LOJA') v = v.toLowerCase().replace(/^https?:\/\//, '').replace(/^admin\.shopify\.com\/store\/([a-z0-9-]+).*$/, '$1').replace(/\.myshopify\.com.*$/, '');
+    if (!v) { if (!x[5] && !props.getProperty(x[0])) throw new Error('Preencha: ' + x[1] + '.'); return; }
     if (v.length > 2000 || !x[2].test(v)) throw new Error(x[3]);
     if (v !== props.getProperty(x[0])) novos[x[0]] = v;
   });
   var mudou = Object.keys(novos).length > 0;
   if (c.id !== 'mercadolivre' || (!mudou && completa_(c))) {   // chave nova do Mercado Livre quem prova é a pessoa, entrando com a conta
     esquecerAcesso_(c.id); PROVA_ = novos;
-    try { dito = provarConta_(c.id); }
-    catch (e) { esquecerAcesso_(c.id); throw new Error(motivoConta_(e)); }
+    try {
+      if (c.id === 'facebook') { var pg = acharPagina_(String((f.valores || {}).FACEBOOK_PAGINA || '').trim() || (novos.FACEBOOK_TOKEN ? '' : props.getProperty('FACEBOOK_PAGINA') || '')); novos.FACEBOOK_PAGINA = pg.id; novos.FACEBOOK_TOKEN = pg.token; }
+      dito = provarConta_(c.id);
+    }
+    catch (e) { esquecerAcesso_(c.id); throw new Error(novos.INSTAGRAM_TOKEN || novos.FACEBOOK_TOKEN ? motivoConta_(e).replace(/^O acesso ao \S+ expirou ou foi revogado\. .*$/, 'A Meta não reconheceu este token. Copie o token inteiro ou gere outro.') : motivoConta_(e)); }
     finally { PROVA_ = null; }
   }
   for (var k in novos) props.setProperty(k, novos[k]);
@@ -232,7 +241,7 @@ function prepararTudo() {
   if (typeof fotosDaLoja_ === 'function') {
     abaCanais_(ABA_FOTOS, true); abaCanais_(ABA_COMPRADORES, true);
     try { var achou = buscarFotosNoSite(); Logger.log('OK    fotos do site: %s novas, %s para conferir', achou.achadas, achou.conferir); } catch (e) { Logger.log('AVISO fotos do site: %s', e.message); }
-    if (MailApp.getRemainingDailyQuota() < 1) Logger.log('AVISO o Google não deixa mandar mais e-mails hoje');
+    if (MailApp.getRemainingDailyQuota() < 1) Logger.log('AVISO limite diário de e-mails do Google atingido');
   }
   Logger.log('OK    abas da planilha');
   ligarPublicador();
@@ -243,7 +252,7 @@ function prepararTudo() {
   CONTAS.forEach(function (c) { conferirConta(c.id); });
   var bom = true, velhas = typeof partesVelhas_ === 'function' ? partesVelhas_() : ['Formulário.gs'], tela = typeof paginaDoApp_ === 'function' && paginaDoApp_([]);
   if (tela && tela.getContent().indexOf("VERSAO_TELA = '" + VERSAO + "'") < 0) velhas.push('Formulário_visual');
-  velhas.forEach(function (n) { bom = false; Logger.log('FALTA colar de novo o arquivo %s: ele ficou numa versão antiga', n); });
+  velhas.forEach(function (n) { bom = false; Logger.log('FALTA colar novamente o arquivo %s: a versão está desatualizada', n); });
   estadoContas().forEach(function (c) {
     var ok = c.estado === 'ligada' || c.estado === 'indo'; if (!ok) bom = false;
     Logger.log('%s %s: %s', ok ? 'OK   ' : c.estado === 'erro' ? 'ERRO ' : 'FALTA', c.nome, c.texto);
@@ -251,7 +260,7 @@ function prepararTudo() {
   if (typeof lerTaxas_ === 'function') {
     var ts = lerTaxas_(); CANAIS.forEach(function (c) { if (c.taxa && (ts[c.id].erro || ts[c.id].bp === null)) { bom = false; Logger.log('FALTA taxa do %s: cadastre em Configurações, Canais', c.nome); } });
   }
-  Logger.log(bom ? 'Tudo pronto.' : velhas.length ? 'Cole primeiro os arquivos que ficaram para trás e rode de novo.' : 'O que está em FALTA se resolve no app, em Configurações, Contas.');
+  Logger.log(bom ? 'Tudo pronto.' : velhas.length ? 'Cole primeiro os arquivos desatualizados e execute novamente.' : 'O que está em FALTA se resolve no app, em Configurações, Contas.');
   return bom;
 }
 

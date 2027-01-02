@@ -107,7 +107,7 @@ function carregar({ props = {}, acesso = true, taxas = { mercadolivre: '15', sem
   const doc = trava('t1'), scr = trava('t2');
   const ctx = {
     Date: Relogio, console: { warn: t => g.registro.push(String(t)), log: t => g.registro.push(String(t)) }, Logger: { log: t => g.registro.push(String(t)) },
-    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; } }), createHtmlOutputFromFile: n => ({ h: 'app', addMetaTag() {}, setTitle() {}, setFaviconUrl() {} }) },
+    HtmlService: { createHtmlOutput: h => ({ h, setTitle() { return this; }, addMetaTag() { return this; } }), createHtmlOutputFromFile: n => ({ h: 'app', addMetaTag() {}, setTitle() {}, setFaviconUrl() {} }) },
     SpreadsheetApp: { getActive: () => ss, flush() {} }, LockService: { getDocumentLock: () => doc, getScriptLock: () => scr },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => g.props[k] || null, setProperty: (k, v) => { g.props[k] = v; }, deleteProperty: k => { delete g.props[k]; } }), getUserProperties: () => ({ getProperty: () => null }) },
     CacheService: { getScriptCache: () => ({ get: k => g.cache[k] || null, put: (k, v) => { g.cache[k] = v; }, remove: k => { delete g.cache[k]; }, removeAll: ks => ks.forEach(k => delete g.cache[k]) }) },
@@ -323,7 +323,7 @@ caso('dois toques seguidos: o segundo espera', () => { const g = comKit(); g.sh.
 caso('já criado não cria de novo', () => falha(() => noSite().criarNoSite({ id: '101', preco: 53900 }), 'já tem anúncio'));
 caso('recusa da Shopify aparece com o motivo e libera nova tentativa', () => { const g = comKit(); g.sh.forcar = q => /productSet/.test(q) && { data: { productSet: { product: null, userErrors: [{ message: 'Price inválido' }] } } }; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'Price inválido'); igual(g.anuncio('site')['Situação'], 'Falhou'); g.sh.forcar = null; g.criarNoSite({ id: '101', preco: 53900 }); igual(g.anuncio('site')['Situação'], 'Rascunho'); });
 caso('permissão que falta é dita com todas as letras', () => { const g = comKit(); g.sh.forcar = () => ({ errors: [{ message: 'Access denied for locations field' }] }); falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'Falta uma permissão'); });
-caso('chave errada é explicada', () => { const g = comKit(); g.sh.negaToken = '{"error":"invalid_client"}'; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'Confira SHOPIFY_LOJA'); });
+caso('chave errada é explicada', () => { const g = comKit(); g.sh.negaToken = '{"error":"invalid_client"}'; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'Confira o endereço da loja, o Client ID'); });
 caso('app em outra organização é explicado', () => { const g = comKit(); g.sh.negaToken = '{"error":"shop_not_permitted"}'; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'mesma organização'); });
 caso('Shopify gravou outro preço: não segue adiante', () => { const g = comKit(); g.sh.outroPreco = '5390.00'; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'gravou outro preço'); igual(g.anuncio('site')['Situação'], 'Falhou'); });
 caso('preço da tela velho é recusado antes de falar com a Shopify', () => { const g = comKit(), n = g.pedidos.length; g.mudar('Valor (R$)', 49900); falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'R$ 49.900'); igual(g.pedidos.length, n); });
@@ -364,7 +364,7 @@ caso('alguém mudou o preço direto na Shopify: o app avisa', () => { const g = 
 caso('aviso some quando o problema some', () => { const g = noSite(); g.porNoAr({ id: '101', canal: 'site', preco: 53900 }); const p = Object.values(g.sh.produtos)[0]; p.price = '1.00'; g.passar(61); p.price = '53900.00'; g.passar(61); igual(g.tela('site').aviso, ''); });
 caso('ativado à mão na Shopify: a situação acompanha', () => { const g = noSite(); Object.values(g.sh.produtos)[0].status = 'ACTIVE'; g.passar(61); igual(g.anuncio('site')['Situação'], 'No ar'); });
 caso('loja sem local de estoque é avisada antes de criar', () => { const g = comKit(); g.sh.semLocal = true; falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'local de estoque'); igual(g.anuncio('site'), undefined); });
-for (const [l, ok] of [['cairo', 1], ['https://cairo.myshopify.com/', 1], ['Cairo.myshopify.com', 1], ['cairo.com.br', 0], ['cairo/../x', 0]]) caso('endereço da loja ' + l + (ok ? ' serve' : ' é recusado'), () => { const g = comKit({ props: { SHOPIFY_LOJA: l } }); if (ok) { g.criarNoSite({ id: '101', preco: 53900 }); igual(g.pedidos.some(p => p.includes('https://cairo.myshopify.com/admin/api/')), true); } else falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'SHOPIFY_LOJA'); });
+for (const [l, ok] of [['cairo', 1], ['https://cairo.myshopify.com/', 1], ['Cairo.myshopify.com', 1], ['cairo.com.br', 0], ['cairo/../x', 0]]) caso('endereço da loja ' + l + (ok ? ' serve' : ' é recusado'), () => { const g = comKit({ props: { SHOPIFY_LOJA: l } }); if (ok) { g.criarNoSite({ id: '101', preco: 53900 }); igual(g.pedidos.some(p => p.includes('https://cairo.myshopify.com/admin/api/')), true); } else falha(() => g.criarNoSite({ id: '101', preco: 53900 }), 'O endereço da loja precisa ser'); });
 
 // ==================================================================== R. Mercado Livre
 parte('R', 'Mercado Livre');
