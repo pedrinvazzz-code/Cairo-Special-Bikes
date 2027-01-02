@@ -51,6 +51,9 @@ CASOS_FMT_STATUS = [
     ('Vendido', 'Vendido'),
     ('em estoque', 'Em estoque'),
     ('retirado', 'Retirado'),
+    ('Vendida ', 'Vendido'),     # escrita à mão: não entrava em venda nem em estoque
+    ('retirada', 'Retirado'),
+    ('Em  estoque', 'Em estoque'),
     ('Outro', 'Outro'),  # valor não mapeado passa como veio
     (None, None),
 ]
@@ -83,6 +86,8 @@ CASOS_SAFE_INT = [
     ('abc', None),
     (42.0, 42),
     ('-5', None),  # negativo também não é ID válido
+    ('1.234', 1234),  # ponto de milhar: virava o ID 1 e gravava por cima dele
+    ('12,5', None),
 ]
 
 

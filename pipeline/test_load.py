@@ -32,7 +32,7 @@ class SupabaseFalso:
         self.aceitos = []
         self.status_fixo = status_fixo
 
-    def post(self, url, json, headers):
+    def post(self, url, json, headers, timeout):
         self.chamadas += 1
         if self.status_fixo:
             return Resposta(self.status_fixo, {'message': 'fora do ar'})
@@ -69,7 +69,7 @@ def caso(nome, falso, tabela, registros, erros_esperados, aceitos_esperados, cha
 
 
 def main():
-    original = load.requests.post
+    original, load.time.sleep = load.requests.post, lambda s: None
     falhas = 0
     try:
         # lote inteiro bom: uma chamada só, nada reenviado
@@ -91,9 +91,9 @@ def main():
                        proprietarios(ids, sem_nome={120}), 1,
                        [i for i in ids if i != 120], 1 + 1 + 50)
 
-        # erro que não é de dado (fora do ar): não reenvia linha por linha
+        # erro que não é de dado (fora do ar): tenta o lote 3 vezes, mas não linha por linha
         falhas += caso('fora do ar não reenvia', SupabaseFalso(status_fixo=503), 'proprietarios',
-                       proprietarios(range(1, 11)), 1, [], 1)
+                       proprietarios(range(1, 11)), 1, [], 3)
 
         # tabela sem chave em CHAVES (resumo_mensal) não quebra a mensagem
         meses = [{'mes': f'2026-0{m}-01', 'nome': None if m == 2 else 'x'} for m in (1, 2, 3)]

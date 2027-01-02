@@ -1,11 +1,17 @@
-import pandas as pd
 import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import pandas as pd
 
 
+# as mesmas grafias que o app aceita (situacao_ em Formulario.gs)
 STATUS_MAP = {
     'vendido':    'Vendido',
+    'vendida':    'Vendido',
     'em estoque': 'Em estoque',
     'retirado':   'Retirado',
+    'retirada':   'Retirado',
 }
 
 LOJA_MAP = {
@@ -20,15 +26,67 @@ LOJA_MAP = {
 DIAS_IMPUTACAO_SAIDA = 15
 
 
+def hoje():
+    """O dia na loja. O GitHub roda em UTC, onde o dia vira às 21h daqui."""
+    return datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%Y-%m-%d')
+
+
 def safe_int(v):
+    """Número de linha (ID). "1.234" é mil duzentos e trinta e quatro, e não 1."""
     try:
         s = str(v).strip()
-        if not s or s in ('nan', 'None', '', ' '):
-            return None
-        i = int(float(s))
-        return i if i > 0 else None
-    except:
+        if re.match(r'^\d{1,3}([.,]\d{3})+$', s):
+            s = re.sub(r'[.,]', '', s)
+        f = float(s)
+        return int(f) if f > 0 and f == int(f) else None
+    except (ValueError, OverflowError):
         return None
+
+
+def fmt_ano(v):
+    """Ano de fabricação, na mesma faixa do app (anoValido_). 20023 é erro de digitação."""
+    n = safe_int(v)
+    return n if n and 1950 <= n <= int(hoje()[:4]) + 2 else None
+
+
+def avisar(texto):
+    """Aparece no resumo da execução no GitHub, sem derrubar a carga."""
+    print(f"::warning::{texto}")
+
+
+# campo do banco -> coluna da planilha, só os de detalhe: sem a coluna, o campo
+# não é enviado, e o banco fica com o que já tinha em vez de ser apagado
+DETALHES = {
+    'proprietarios': {'contato': 'Contato', 'cidade': 'Cidade'},
+    'bicicletas':    {'marca': 'Marca', 'modelo': 'Modelo', 'ano': 'Ano', 'categoria': 'Categoria',
+                      'tamanho': 'Tamanho', 'material': 'Material'},
+    'componentes':   {'marca': 'Marca', 'categoria': 'Categoria'},
+    'consignacoes':  {'observacoes': 'Observações'},
+}
+
+
+def sem_colunas_que_faltam(tabela, df, registros):
+    for campo, coluna in DETALHES[tabela].items():
+        if coluna not in df.columns:
+            avisar(f"{tabela}: a planilha não tem a coluna {coluna}; o banco fica com o que já tinha")
+            for r in registros:
+                r.pop(campo, None)
+
+
+def numeros_ruins(aba, df, coluna, problemas):
+    """Linha preenchida sem número, ou dois itens com o mesmo: algum dos dois some do banco."""
+    vistos, repetidos, sem = set(), set(), 0
+    nomeadas = [c for c in dict.fromkeys(df.columns) if c]          # anotação solta à direita da tabela não é uma linha
+    for _, row in df.iterrows():
+        id_ = safe_int(row.get(coluna))
+        if id_:
+            (repetidos if id_ in vistos else vistos).add(id_)
+        elif any(str(row[c]).strip() for c in nomeadas):
+            sem += 1
+    if repetidos:
+        problemas.append(f"{aba}: número repetido em mais de uma linha: {', '.join(map(str, sorted(repetidos)))}")
+    if sem:
+        problemas.append(f"{aba}: {sem} linha(s) preenchida(s) sem número, fora do banco")
 
 
 def fmt_val(v):
@@ -42,14 +100,14 @@ def fmt_status(v):
     val = fmt_val(v)
     if not val:
         return None
-    return STATUS_MAP.get(val.lower(), val)
+    return STATUS_MAP.get(' '.join(val.lower().split()), val)
 
 
 def fmt_loja(v):
     val = fmt_val(v)
     if not val:
         return None
-    return LOJA_MAP.get(val.lower(), val)
+    return LOJA_MAP.get(' '.join(val.lower().split()), val)
 
 
 ISO_DATA = re.compile(r'^\d{4}-\d{2}-\d{2}')
@@ -118,7 +176,15 @@ def fmt_rm_valor(v):
 
 
 def transform(dados):
-    resultado = {}
+    """
+    Devolve os registros por tabela e, em '_problemas', o que a planilha tem de
+    errado e só uma pessoa resolve. A carga entra do mesmo jeito; quem termina a
+    execução em erro é a verificação, no fim.
+    """
+    resultado, problemas = {}, []
+    for tabela, coluna in (('proprietarios', 'ID_Cliente'), ('bicicletas', 'ID_Bike'),
+                           ('componentes', 'ID_Componente'), ('consignacoes', 'ID_Consignação')):
+        numeros_ruins(tabela, dados[tabela], coluna, problemas)
 
     for k in dados:
         if isinstance(dados[k], pd.DataFrame) and not dados[k].empty:
@@ -137,6 +203,7 @@ def transform(dados):
             'contato':    fmt_val(row.get('Contato')),
             'cidade':     fmt_val(row.get('Cidade')),
         })
+    sem_colunas_que_faltam('proprietarios', df, resultado['proprietarios'])
 
     # Bicicletas
     df = dados['bicicletas'].copy()
@@ -145,21 +212,18 @@ def transform(dados):
         id_ = safe_int(row.get('ID_Bike'))
         if not id_:
             continue
-        try:
-            ano = int(float(row.get('Ano'))) if row.get('Ano') else None
-        except:
-            ano = None
         resultado['bicicletas'].append({
             'id_bike':        id_,
             'nome_descricao': fmt_val(row.get('Nome/Descrição')),
             'marca':          fmt_val(row.get('Marca')),
             'modelo':         fmt_val(row.get('Modelo')),
-            'ano':            ano,
+            'ano':            fmt_ano(row.get('Ano')),
             'categoria':      fmt_val(row.get('Categoria')),
             'tamanho':        fmt_val(row.get('Tamanho')),
             'material':       fmt_val(row.get('Material')),
             'status':         fmt_status(row.get('Status')),
         })
+    sem_colunas_que_faltam('bicicletas', df, resultado['bicicletas'])
 
     # Componentes
     df = dados['componentes'].copy()
@@ -175,42 +239,42 @@ def transform(dados):
             'categoria':      fmt_val(row.get('Categoria')),
             'status':         fmt_status(row.get('Status')),
         })
+    sem_colunas_que_faltam('componentes', df, resultado['componentes'])
 
     # Consignações
     df = dados['consignacoes'].copy()
-    ids_bikes = {r['id_bike'] for r in resultado['bicicletas']}
-    ids_comps = {r['id_componente'] for r in resultado['componentes']}
+    existe = {
+        'ID_Bike':       {r['id_bike'] for r in resultado['bicicletas']},
+        'ID_Componente': {r['id_componente'] for r in resultado['componentes']},
+        # dono sem nome é recusado pelo banco, e levaria a consignação junto
+        'ID_Cliente':    {r['id_cliente'] for r in resultado['proprietarios'] if r['nome']},
+    }
     resultado['consignacoes'] = []
-    skipped = 0
+    soltas, estranhas = {}, []
     imputadas = 0
     for _, row in df.iterrows():
         id_ = safe_int(row.get('ID_Consignação'))
         if not id_:
             continue
-        id_bike = safe_int(row.get('ID_Bike'))
-        id_comp = safe_int(row.get('ID_Componente'))
-        # Validar FK
-        if id_bike and id_bike not in ids_bikes:
-            skipped += 1
-            continue
-        if id_comp and id_comp not in ids_comps:
-            skipped += 1
-            continue
-        # Obter valor com fallback flexivel
-        val_raw = row.get('Valor (R$)')
-        if val_raw is None:
-            for col_name in row.index:
-                if 'valor' in str(col_name).lower():
-                    val_raw = row[col_name]
-                    break
+        # Aponta para uma linha que não existe mais: a venda entra sem o vínculo.
+        # Antes ela era ignorada aqui e, em seguida, apagada do banco com o valor junto.
+        liga = {}
+        for coluna, ids in existe.items():
+            liga[coluna] = safe_int(row.get(coluna))
+            if liga[coluna] and liga[coluna] not in ids:
+                soltas.setdefault(coluna, []).append(id_)
+                liga[coluna] = None
 
         status = fmt_status(row.get('Status'))
+        if status not in STATUS_MAP.values():
+            estranhas.append(id_)
         data_entrada = fmt_date(row.get('Data Entrada'), id_, 'Data Entrada')
         data_saida = fmt_date(row.get('Data Saída'), id_, 'Data Saída')
 
         # Vendido sem data de saída: imputa entrada + 15 dias (regra do relatório)
         if status == 'Vendido' and data_saida is None and data_entrada:
             data_saida = (pd.to_datetime(data_entrada) + pd.Timedelta(days=DIAS_IMPUTACAO_SAIDA)).strftime('%Y-%m-%d')
+            data_saida = max(data_entrada, min(data_saida, hoje()))      # venda não acontece no futuro
             imputadas += 1
 
         # Saída antes ou igual à entrada: só avisa, não altera
@@ -219,21 +283,24 @@ def transform(dados):
 
         resultado['consignacoes'].append({
             'id_consignacao': id_,
-            'id_bike':        id_bike,
-            'id_componente':  id_comp,
-            'id_cliente':     safe_int(row.get('ID_Cliente')),
+            'id_bike':        liga['ID_Bike'],
+            'id_componente':  liga['ID_Componente'],
+            'id_cliente':     liga['ID_Cliente'],
             'tipo':           fmt_val(row.get('Tipo')),
             'item_produto':   fmt_val(row.get('Item / Produto')),
             'proprietario':   fmt_val(row.get('Proprietário')),
-            'valor':          fmt_valor(val_raw),
+            'valor':          fmt_valor(row.get('Valor (R$)')),
             'loja':           fmt_loja(row.get('Loja')),
             'status':         status,
             'data_entrada':   data_entrada,
             'data_saida':     data_saida,
             'observacoes':    fmt_val(row.get('Observações')),
         })
-    if skipped:
-        print(f"  ⚠ {skipped} consignações ignoradas por FK inválida")
+    sem_colunas_que_faltam('consignacoes', df, resultado['consignacoes'])
+    for coluna, ids in soltas.items():
+        problemas.append(f"consignação {', '.join(map(str, ids))}: o {coluna} dela não existe na outra aba (entrou no banco sem o vínculo)")
+    if estranhas:
+        avisar(f"Situação que não é Em estoque, Vendido nem Retirado: consignação {', '.join(map(str, estranhas))}. Não conta no estoque nem nas vendas.")
     if imputadas:
         print(f"  ℹ {imputadas} vendidos sem Data Saída receberam entrada + {DIAS_IMPUTACAO_SAIDA} dias")
 
@@ -279,4 +346,5 @@ def transform(dados):
     for tabela, registros in resultado.items():
         print(f"  ✓ {tabela}: {len(registros)} registros válidos")
 
+    resultado['_problemas'] = problemas
     return resultado
